@@ -3,6 +3,7 @@ import { NewPassword } from '../screens/auth/NewPassword';
 import { ResetPassword } from '../screens/auth/ResetPassword';
 import { SignIn } from '../screens/auth/SignIn';
 import { SignUp } from '../screens/auth/SignUp';
+import { Review } from '../screens/review/Review';
 import { Agent } from '../screens/tabs/Agent';
 import { ConceptMap } from '../screens/tabs/ConceptMap';
 import { Profile } from '../screens/tabs/Profile';
@@ -29,6 +30,8 @@ export const router = createBrowserRouter([
           { path: '/perfil', element: <Profile /> },
         ],
       },
+      // Full screen, without the tab bar: the review is a focused moment.
+      { path: '/revisao', element: <RequireSession><Review /></RequireSession> },
       { path: '*', element: <Navigate to="/hoje" replace /> },
     ],
   },

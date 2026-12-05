@@ -1,0 +1,222 @@
+import {
+  advance,
+  answeredCount,
+  buildSession,
+  chooseOption,
+  currentItem,
+  isFinished,
+  startReview,
+  type Box,
+  type ReviewState,
+} from '@lume/core';
+import { X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import { Button } from '../../components/Button';
+import { CodeBlock } from '../../components/CodeBlock';
+import { LoadError, Loading, Notice } from '../../components/Status';
+import { UserFacingError } from '../../data/DataStore';
+import { useStore } from '../../data/storeContext';
+import { useStudyData } from '../../data/useStudyData';
+import { planToday, type StudyData } from '../../lib/today';
+import { OptionButton } from './OptionButton';
+import { optionState } from './optionState';
+import { ReviewEnd } from './ReviewEnd';
+import styles from './Review.module.css';
+
+export function Review() {
+  const data = useStudyData();
+  if (data.status === 'loading') return <Loading />;
+  if (data.status === 'error') return <LoadError onRetry={data.reload} />;
+  return <ReviewSession data={data.data} />;
+}
+
+/** Everything fixed when the session starts: the queue, the questions and the "before" picture. */
+function useSessionSetup(data: StudyData, extraRound: boolean) {
+  const [setup] = useState(() => {
+    const plan = planToday(data, new Date());
+    // "Revisar mais" opens a new round once the goal is met; otherwise take what's left of the goal.
+    const limit = extraRound ? data.profile.dailyGoal : plan.sessionSize;
+    const items = buildSession({ ...data, today: plan.today, dailyGoal: limit });
+    return {
+      items,
+      questions: new Map(data.questions.map((question) => [question.id, question])),
+      boxesBefore: new Map<string, Box>(data.mastery.map((row) => [row.conceptId, row.box])),
+      streakBefore: plan.streak,
+    };
+  });
+  return setup;
+}
+
+function ReviewSession({ data }: { data: StudyData }) {
+  const store = useStore();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const setup = useSessionSetup(data, searchParams.has('mais'));
+  const [state, setState] = useState<ReviewState>(() => startReview(setup.items, setup.questions));
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Answers are saved one after another (each one reads what the previous wrote); the end screen waits for them.
+  const saving = useRef<Promise<void>>(Promise.resolve());
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = performance.now();
+  }, [state.position]);
+
+  const choose = useCallback(
+    (index: number) => {
+      const { state: next, result } = chooseOption(state, index);
+      if (!result) return;
+      setState(next);
+      const durationMs = performance.now() - shownAt.current;
+      saving.current = saving.current
+        .then(() => store.recordReview({ ...result, durationMs }))
+        .catch((error: unknown) => {
+          setSaveError(error instanceof UserFacingError ? error.message : 'Não conseguimos salvar uma resposta.');
+        });
+    },
+    [state, store],
+  );
+
+  // After answering, bring the explanation into view (it may sit below the fold on small phones).
+  const feedbackRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (state.chosen === null) return;
+    const timer = window.setTimeout(() => feedbackRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150);
+    return () => window.clearTimeout(timer);
+  }, [state.chosen]);
+
+  const waitForSaves = useCallback(() => saving.current, []);
+  const next = useCallback(() => setState((current) => advance(current, setup.questions)), [setup.questions]);
+
+  // Keyboard: 1–5 pick an option, Enter continues.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const number = Number(event.key);
+      if (state.chosen === null && number >= 1 && number <= (state.options?.options.length ?? 0)) {
+        event.preventDefault();
+        choose(number - 1);
+      } else if (state.chosen !== null && event.key === 'Enter') {
+        event.preventDefault();
+        next();
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [state, choose, next]);
+
+  if (setup.items.length === 0) {
+    return (
+      <div className={styles.empty}>
+        <h1>Nada para revisar agora</h1>
+        <p className="muted">Tudo o que estava marcado para hoje já foi feito.</p>
+        <Button onClick={() => navigate('/hoje')}>Voltar para Hoje</Button>
+      </div>
+    );
+  }
+
+  if (isFinished(state)) {
+    return (
+      <ReviewEnd
+        results={state.results}
+        boxesBefore={setup.boxesBefore}
+        streakBefore={setup.streakBefore}
+        waitForSaves={waitForSaves}
+        concepts={data.concepts}
+      />
+    );
+  }
+
+  const item = currentItem(state)!;
+  const question = setup.questions.get(item.questionId)!;
+  const answered = answeredCount(state);
+  const total = state.queue.length;
+  const options = state.options!;
+  const concept = data.concepts.find((c) => c.id === item.conceptId);
+
+  return (
+    <div className={styles.screen}>
+      <header className={styles.top}>
+        <button type="button" className={styles.leave} onClick={() => navigate('/hoje')} aria-label="Sair da revisão (o que você respondeu fica salvo)">
+          <X size={22} />
+        </button>
+        <div
+          className={styles.progress}
+          role="progressbar"
+          aria-label="Progresso da revisão"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={answered}
+        >
+          <motion.div className={styles.progressFill} animate={{ width: `${(answered / total) * 100}%` }} transition={{ duration: 0.25 }} />
+        </div>
+        <span className={styles.count}>
+          {state.position + 1}/{total}
+        </span>
+      </header>
+
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.main
+          key={state.position}
+          className={styles.body}
+          initial={{ opacity: 0, x: 32 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -32 }}
+          transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+        >
+          <div className={styles.meta}>
+            {concept && <span className={styles.concept}>{concept.title}</span>}
+            {item.isRepeat && <span className={styles.repeat}>De novo, para fixar</span>}
+          </div>
+          <h1 className={styles.prompt}>{question.prompt}</h1>
+          {question.code && <CodeBlock code={question.code} />}
+
+          <ol className={styles.options} aria-label="Alternativas">
+            {options.options.map((text, index) => (
+              <li key={`${state.position}-${index}`}>
+                <OptionButton
+                  index={index}
+                  text={text}
+                  state={optionState(index, state.chosen, options.correctIndex)}
+                  onChoose={() => choose(index)}
+                />
+              </li>
+            ))}
+          </ol>
+
+          <AnimatePresence>
+            {state.chosen !== null && (
+              <motion.section
+                ref={feedbackRef}
+                className={styles.feedback}
+                data-correct={state.chosen === options.correctIndex || undefined}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, delay: 0.12 }}
+                aria-live="polite"
+              >
+                <h2>{state.chosen === options.correctIndex ? 'Isso mesmo!' : 'Quase. A certa está marcada em verde.'}</h2>
+                <p>{question.explanation}</p>
+              </motion.section>
+            )}
+          </AnimatePresence>
+          {saveError && <Notice tone="error">{saveError}</Notice>}
+        </motion.main>
+      </AnimatePresence>
+
+      <footer className={styles.bottom}>
+        <AnimatePresence>
+          {state.chosen !== null && (
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+              <Button block onClick={next} autoFocus>
+                Continuar
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </footer>
+    </div>
+  );
+}
