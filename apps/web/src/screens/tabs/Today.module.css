@@ -11,10 +11,33 @@
   color: var(--accent);
 }
 
-.soon {
+.today {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.todayLabel,
+.weekHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
   font-size: var(--text-sm);
-  color: var(--muted);
-  text-align: center;
+  font-weight: 700;
+}
+
+.track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-strong), var(--accent));
 }
 
 .icon {

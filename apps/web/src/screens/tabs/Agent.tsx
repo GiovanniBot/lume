@@ -3,11 +3,12 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Screen } from '../../components/Screen';
+import { SamplePackButton } from '../../components/SamplePackButton';
 import { Notice } from '../../components/Status';
 import type { LocalDataStore } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
 import { datedFilename, downloadJson } from '../../lib/download';
-import { plural } from '../../lib/format';
+import { plural, samplePackMessage } from '../../lib/format';
 import { useSubmit } from '../../lib/useSubmit';
 import styles from './Agent.module.css';
 
@@ -107,6 +108,10 @@ function PackCard({ store }: { store: LocalDataStore }) {
       </div>
       {error && <Notice tone="error">{error}</Notice>}
       {message && <Notice tone="success">{message}</Notice>}
+      <div className={styles.sample}>
+        <p className="muted">Ainda sem pacote? Experimente com perguntas de exemplo sobre JavaScript e TypeScript.</p>
+        <SamplePackButton store={store} variant="secondary" onLoaded={(added) => setMessage(samplePackMessage(added))} />
+      </div>
     </Card>
   );
 }
