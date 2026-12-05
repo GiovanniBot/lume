@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Only for the WebCrypto and TextEncoder globals, which browsers and Node share.
+    "types": ["node"]
+  },
+  "include": ["src"]
+}
