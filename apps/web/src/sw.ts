@@ -1,0 +1,46 @@
+/// <reference lib="webworker" />
+import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
+import { NavigationRoute, registerRoute } from 'workbox-routing';
+import { REMINDER_SYNC_TAG, remindIfDue } from './reminder/deviceReminder';
+
+declare const self: ServiceWorkerGlobalScope;
+
+/** Chromium's Periodic Background Sync event (not in the WebWorker typings). */
+interface PeriodicSyncEvent extends ExtendableEvent {
+  tag: string;
+}
+
+// Offline app shell: every built file is cached; any page opens index.html and the router takes over.
+precacheAndRoute(self.__WB_MANIFEST);
+cleanupOutdatedCaches();
+registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')));
+
+// A new version waits until the learner taps "Atualizar".
+self.addEventListener('message', (event) => {
+  if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting();
+});
+
+// Woken up in the background (installed app, Chromium only): show the reminder if it's due.
+self.addEventListener('periodicsync', (event) => {
+  const sync = event as PeriodicSyncEvent;
+  if (sync.tag !== REMINDER_SYNC_TAG) return;
+  sync.waitUntil(remindIfDue((title, options) => self.registration.showNotification(title, options)));
+});
+
+// Tapping the reminder opens the app on Hoje (or focuses it if it's already open).
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data as { url?: string } | null)?.url ?? '/hoje';
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const open = windows[0];
+      if (open) {
+        await open.focus();
+        await open.navigate(url);
+      } else {
+        await self.clients.openWindow(url);
+      }
+    })(),
+  );
+});

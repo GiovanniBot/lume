@@ -4,8 +4,12 @@ import { RouterProvider } from 'react-router';
 import { router } from './app/router';
 import { createStore } from './data/createStore';
 import { StoreProvider } from './data/StoreProvider';
+import { captureInstallPrompt } from './lib/install';
 import './styles/fonts';
 import './styles/base.css';
+
+// Before anything awaits: the browser may offer installation right away, and only once.
+captureInstallPrompt();
 
 const store = await createStore(import.meta.env);
 
