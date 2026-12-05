@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment files hold secrets; only the documented example is tracked.
+.env*
+!.env.example
+
+# Personal data lives here and never leaves the machine.
+local/
+
+.DS_Store
+Thumbs.db

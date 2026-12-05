@@ -1,0 +1,16 @@
+{
+  "name": "@lume/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server the learner adds to Claude (placeholder; built in a later phase).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@lume/core": "*"
+  }
+}
