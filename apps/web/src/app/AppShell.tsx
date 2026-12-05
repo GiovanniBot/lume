@@ -1,0 +1,50 @@
+import { AnimatePresence, motion, type Variants } from 'motion/react';
+import { useState } from 'react';
+import { useLocation, useOutlet } from 'react-router';
+import { TabBar } from '../components/TabBar';
+import { TABS } from '../components/tabs';
+import styles from './AppShell.module.css';
+
+// Tabs slide in from the side of the tab that was tapped; `direction` is -1, 0 or 1.
+const pageVariants: Variants = {
+  enter: (direction: number) => ({ opacity: 0, x: direction * 24 }),
+  center: { opacity: 1, x: 0 },
+  exit: (direction: number) => ({ opacity: 0, x: direction * -24 }),
+};
+
+export function AppShell() {
+  const location = useLocation();
+  // Keep the outgoing page's content while it animates out.
+  const outlet = useOutlet();
+  const index = TABS.findIndex((tab) => location.pathname.startsWith(tab.path));
+
+  // Remember the previous tab to know which way to slide (React's "derive state from props" pattern).
+  const [previousIndex, setPreviousIndex] = useState(index);
+  const [direction, setDirection] = useState(0);
+  if (index !== previousIndex) {
+    setDirection(Math.sign(index - previousIndex));
+    setPreviousIndex(index);
+  }
+
+  return (
+    <div className={styles.shell}>
+      <main className={styles.main}>
+        <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+          <motion.div
+            key={location.pathname}
+            className={styles.page}
+            custom={direction}
+            variants={pageVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+          >
+            {outlet}
+          </motion.div>
+        </AnimatePresence>
+      </main>
+      <TabBar />
+    </div>
+  );
+}
