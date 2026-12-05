@@ -1,0 +1,16 @@
+{
+  "name": "@lume/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Postgres schema for Supabase, tested in PGlite.",
+  "scripts": {
+    "generate:seed": "node scripts/generate-seed.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@lume/core": "*"
+  }
+}
