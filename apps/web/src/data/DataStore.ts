@@ -1,0 +1,107 @@
+import type {
+  AgentToken,
+  Answer,
+  Concept,
+  JournalEntry,
+  Mastery,
+  Profile,
+  ProfileUpdate,
+  Question,
+  QuestionPack,
+  StudyDay,
+} from '@lume/core';
+
+export interface SessionUser {
+  id: string;
+  email: string | null;
+}
+
+/** One answered question in the daily review. */
+export interface ReviewInput {
+  questionId: string;
+  correct: boolean;
+  chosenAnswer: string;
+  durationMs: number;
+  /** The end-of-session repeat of a wrong answer: logged, but it doesn't move the box. */
+  isRepeat: boolean;
+}
+
+/** "Exportar meus dados": everything Lume keeps about the learner, as one JSON file. */
+export interface MyDataExport {
+  format: 'lume-export';
+  version: 1;
+  exportedAt: string;
+  profile: Profile;
+  personalConcepts: Concept[];
+  /** All questions, retired ones included. */
+  questions: Question[];
+  mastery: Mastery[];
+  answers: Answer[];
+  journal: JournalEntry[];
+  studyDays: StudyDay[];
+  agentTokens: AgentToken[];
+}
+
+export interface ImportResult {
+  added: number;
+  /** Questions already present (same concept, prompt and answer). */
+  skipped: number;
+}
+
+/** What every screen can rely on, whatever the data mode. */
+interface BaseStore {
+  getUser(): Promise<SessionUser | null>;
+  /** Called whenever the signed-in user changes. Returns an unsubscribe function. */
+  onUserChange(listener: (user: SessionUser | null) => void): () => void;
+  signOut(): Promise<void>;
+
+  /** The global catalog plus the learner's personal concepts. */
+  listConcepts(): Promise<Concept[]>;
+  /** Active (not retired) questions. */
+  listQuestions(): Promise<Question[]>;
+  listMastery(): Promise<Mastery[]>;
+  listStudyDays(): Promise<StudyDay[]>;
+
+  getProfile(): Promise<Profile>;
+  updateProfile(update: ProfileUpdate): Promise<Profile>;
+
+  recordReview(review: ReviewInput): Promise<void>;
+
+  exportMyData(): Promise<MyDataExport>;
+  deleteMyData(): Promise<void>;
+}
+
+/** "Modo local": no account, data in this browser's IndexedDB. */
+export interface LocalDataStore extends BaseStore {
+  mode: 'local';
+  /** "Experimentar sem conta". */
+  startLocalSession(): Promise<void>;
+  importPack(pack: unknown): Promise<ImportResult>;
+  exportPack(): Promise<QuestionPack>;
+}
+
+export interface CloudAuth {
+  signIn(email: string, password: string): Promise<void>;
+  /** Resolves `needsConfirmation: true` when Supabase asks the learner to confirm the e-mail first. */
+  signUp(email: string, password: string, displayName: string): Promise<{ needsConfirmation: boolean }>;
+  signInWithGoogle(): Promise<void>;
+  sendPasswordReset(email: string): Promise<void>;
+  updatePassword(password: string): Promise<void>;
+}
+
+/** Supabase: Auth + Postgres with row level security. */
+export interface CloudDataStore extends BaseStore {
+  mode: 'cloud';
+  auth: CloudAuth;
+  listAgentTokens(): Promise<AgentToken[]>;
+  /** Returns the token itself. It is shown once and never stored in clear. */
+  createAgentToken(name: string): Promise<string>;
+  revokeAgentToken(id: string): Promise<void>;
+}
+
+export type DataStore = LocalDataStore | CloudDataStore;
+
+/** An error whose message is already written for the learner (pt-BR). */
+export class UserFacingError extends Error {
+  override name = 'UserFacingError';
+}

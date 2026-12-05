@@ -1,0 +1,231 @@
+import { CONCEPT_CATALOG, localDay, profileUpdateSchema, type ProfileUpdate } from '@lume/core';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from './database';
+import {
+  UserFacingError,
+  type CloudAuth,
+  type CloudDataStore,
+  type MyDataExport,
+  type ReviewInput,
+  type SessionUser,
+} from '../DataStore';
+import { deviceTimeZone, nextMastery } from '../review';
+import { authError, dataError, unwrap } from './errors';
+import {
+  fromMastery,
+  fromProfileUpdate,
+  toAgentToken,
+  toAnswer,
+  toConcept,
+  toJournalEntry,
+  toMastery,
+  toProfile,
+  toQuestion,
+  toStudyDay,
+} from './rows';
+
+const TOKEN_COLUMNS = 'id, user_id, name, created_at, last_used_at, revoked_at';
+
+
+/**
+ * Data in Supabase. Every query runs with the learner's JWT, so row level security
+ * (supabase/migrations) decides what is visible; the client never filters by user itself.
+ */
+export class SupabaseStore implements CloudDataStore {
+  readonly mode = 'cloud';
+  private readonly client: SupabaseClient<Database>;
+
+  constructor(url: string, anonKey: string) {
+    this.client = createClient<Database>(url, anonKey, { auth: { flowType: 'pkce', persistSession: true } });
+  }
+
+  // --- session -------------------------------------------------------------
+
+  async getUser(): Promise<SessionUser | null> {
+    const { data } = await this.client.auth.getSession();
+    const user = data.session?.user;
+    return user ? { id: user.id, email: user.email ?? null } : null;
+  }
+
+  onUserChange(listener: (user: SessionUser | null) => void): () => void {
+    const { data } = this.client.auth.onAuthStateChange((_event, session) => {
+      listener(session?.user ? { id: session.user.id, email: session.user.email ?? null } : null);
+    });
+    return () => data.subscription.unsubscribe();
+  }
+
+  async signOut(): Promise<void> {
+    await this.client.auth.signOut();
+  }
+
+  readonly auth: CloudAuth = {
+    signIn: async (email, password) => {
+      const { error } = await this.client.auth.signInWithPassword({ email, password });
+      if (error) throw authError(error);
+    },
+    signUp: async (email, password, displayName) => {
+      const { data, error } = await this.client.auth.signUp({
+        email,
+        password,
+        options: {
+          // Read by the signup trigger to fill the profile.
+          data: { display_name: displayName, timezone: deviceTimeZone() },
+          emailRedirectTo: `${window.location.origin}/hoje`,
+        },
+      });
+      if (error) throw authError(error);
+      return { needsConfirmation: data.session === null };
+    },
+    signInWithGoogle: async () => {
+      const { error } = await this.client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/hoje` },
+      });
+      if (error) throw authError(error);
+    },
+    sendPasswordReset: async (email) => {
+      const { error } = await this.client.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/nova-senha`,
+      });
+      if (error) throw authError(error);
+    },
+    updatePassword: async (password) => {
+      const { error } = await this.client.auth.updateUser({ password });
+      if (error) throw authError(error);
+    },
+  };
+
+  // --- reads ---------------------------------------------------------------
+
+  async listConcepts() {
+    const rows = unwrap(await this.client.from('concepts').select('*').order('position'));
+    // Fall back to the bundled catalog if the seed migration hasn't run yet.
+    return rows.length > 0 ? rows.map(toConcept) : [...CONCEPT_CATALOG];
+  }
+
+  async listQuestions() {
+    const rows = unwrap(await this.client.from('questions').select('*').is('retired_at', null));
+    return rows.map(toQuestion);
+  }
+
+  async listMastery() {
+    return unwrap(await this.client.from('mastery').select('*')).map(toMastery);
+  }
+
+  async listStudyDays() {
+    return unwrap(await this.client.from('study_days').select('*')).map(toStudyDay);
+  }
+
+  async getProfile() {
+    return toProfile(unwrap(await this.client.from('profiles').select('*').single()));
+  }
+
+  async updateProfile(update: ProfileUpdate) {
+    const parsed = profileUpdateSchema.safeParse(update);
+    if (!parsed.success) throw new UserFacingError(parsed.error.issues[0]?.message ?? 'Confira os campos.');
+    const user = await this.requireUser();
+    const row = await this.client
+      .from('profiles')
+      .update(fromProfileUpdate(parsed.data))
+      .eq('user_id', user.id)
+      .select('*')
+      .single();
+    return toProfile(unwrap(row));
+  }
+
+  // --- review --------------------------------------------------------------
+
+  async recordReview(review: ReviewInput): Promise<void> {
+    const [question, profile] = await Promise.all([
+      this.client.from('questions').select('*').eq('id', review.questionId).single(),
+      this.getProfile(),
+    ]);
+    const current = toQuestion(unwrap(question));
+
+    // The answers trigger fills concept_id and counts the study day for the streak.
+    const { error } = await this.client.from('answers').insert({
+      question_id: review.questionId,
+      correct: review.correct,
+      chosen_answer: review.chosenAnswer,
+      duration_ms: Math.max(0, Math.round(review.durationMs)),
+    });
+    if (error) throw dataError(error);
+
+    const masteryRow = await this.client
+      .from('mastery')
+      .select('*')
+      .eq('concept_id', current.conceptId)
+      .maybeSingle();
+    if (masteryRow.error) throw dataError(masteryRow.error);
+    const now = new Date();
+    const next = nextMastery(
+      masteryRow.data ? toMastery(masteryRow.data) : undefined,
+      current,
+      review,
+      localDay(now, profile.timezone),
+      now,
+    );
+    if (!next) return;
+    const upsert = await this.client.from('mastery').upsert(fromMastery(next), { onConflict: 'user_id,concept_id' });
+    if (upsert.error) throw dataError(upsert.error);
+  }
+
+  // --- agent tokens --------------------------------------------------------
+
+  async listAgentTokens() {
+    const rows = await this.client
+      .from('agent_tokens')
+      .select(TOKEN_COLUMNS)
+      .order('created_at', { ascending: false });
+    return unwrap(rows).map(toAgentToken);
+  }
+
+  async createAgentToken(name: string) {
+    return unwrap(await this.client.rpc('create_agent_token', { name }));
+  }
+
+  async revokeAgentToken(id: string) {
+    const { error } = await this.client.from('agent_tokens').update({ revoked_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw dataError(error);
+  }
+
+  // --- my data -------------------------------------------------------------
+
+  async exportMyData(): Promise<MyDataExport> {
+    const user = await this.requireUser();
+    const [profile, concepts, questions, mastery, answers, journal, studyDays, agentTokens] = await Promise.all([
+      this.getProfile(),
+      this.client.from('concepts').select('*').eq('owner_id', user.id),
+      this.client.from('questions').select('*'),
+      this.listMastery(),
+      this.client.from('answers').select('*').order('answered_at'),
+      this.client.from('journal').select('*').order('created_at'),
+      this.listStudyDays(),
+      this.listAgentTokens(),
+    ]);
+    return {
+      format: 'lume-export',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      profile,
+      personalConcepts: unwrap(concepts).map(toConcept),
+      questions: unwrap(questions).map(toQuestion),
+      mastery,
+      answers: unwrap(answers).map(toAnswer),
+      journal: unwrap(journal).map(toJournalEntry),
+      studyDays,
+      agentTokens,
+    };
+  }
+
+  async deleteMyData(): Promise<void> {
+    const { error } = await this.client.rpc('delete_my_data');
+    if (error) throw dataError(error);
+  }
+
+  private async requireUser(): Promise<SessionUser> {
+    const user = await this.getUser();
+    if (!user) throw new UserFacingError('Sua sessão terminou. Entre de novo.');
+    return user;
+  }
+}
