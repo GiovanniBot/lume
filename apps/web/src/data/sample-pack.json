@@ -1,0 +1,206 @@
+{
+  "format": "lume-pack",
+  "version": 1,
+  "concepts": [],
+  "questions": [
+    {
+      "conceptId": "js-variables",
+      "prompt": "O que este código imprime?",
+      "code": "const total = 10;\nlet desconto = 2;\ndesconto = desconto + 1;\nconsole.log(total - desconto);",
+      "correctAnswer": "7",
+      "wrongAnswers": ["8", "10", "12", "13", "3", "-7", "NaN", "undefined", "TypeError: Assignment to constant variable."],
+      "explanation": "desconto foi declarado com let, então pode receber um valor novo: passa de 2 para 3. total continua 10, e 10 - 3 dá 7."
+    },
+    {
+      "conceptId": "js-variables",
+      "prompt": "O que acontece ao rodar este código?",
+      "code": "const user = 'Ana';\nuser = 'Bia';\nconsole.log(user);",
+      "correctAnswer": "Lança TypeError ao tentar trocar o valor de user",
+      "wrongAnswers": [
+        "Imprime Bia, o último valor atribuído",
+        "Imprime Ana, porque a segunda linha é ignorada",
+        "Imprime undefined, porque user foi apagado",
+        "Lança ReferenceError porque user não existe",
+        "Imprime AnaBia, juntando os dois valores",
+        "Imprime null depois de tentar trocar o valor",
+        "Não imprime nada e também não mostra erro",
+        "Lança SyntaxError antes de rodar qualquer linha"
+      ],
+      "explanation": "const guarda uma ligação fixa: o nome user não pode apontar para outro valor. O erro só aparece quando a linha da reatribuição roda, e é um TypeError. Se o valor precisa mudar, use let."
+    },
+    {
+      "conceptId": "js-variables",
+      "prompt": "Quando faz sentido usar let em vez de const?",
+      "code": null,
+      "correctAnswer": "Quando o valor daquela variável vai ser trocado depois",
+      "wrongAnswers": [
+        "Sempre que o valor guardado for um número",
+        "Quando a variável guarda um objeto ou um array",
+        "Quando a variável é usada dentro de uma função",
+        "Quando o valor guardado ocupa muita memória",
+        "Quando a variável precisa ser lida em outro arquivo",
+        "Quando o valor vem de uma API ou de um formulário",
+        "Nunca: let é a forma antiga e deve ser evitada",
+        "Quando a variável é declarada dentro de um if"
+      ],
+      "explanation": "A regra prática é começar com const e trocar para let só quando você precisa atribuir um valor novo ao mesmo nome, como num contador. Objetos e arrays em const ainda podem ter o conteúdo alterado; o que não muda é para onde o nome aponta."
+    },
+    {
+      "conceptId": "js-truthy-falsy",
+      "prompt": "O que este código imprime?",
+      "code": "const itens = [];\nif (itens) {\n  console.log('tem itens');\n} else {\n  console.log('vazio');\n}",
+      "correctAnswer": "tem itens",
+      "wrongAnswers": ["vazio", "undefined", "false", "true", "[]", "0", "null", "tem itens vazio", "TypeError: itens is not iterable"],
+      "explanation": "Todo array conta como verdadeiro numa condição, mesmo vazio. Para saber se a lista tem algo, teste itens.length > 0."
+    },
+    {
+      "conceptId": "js-truthy-falsy",
+      "prompt": "O que este código imprime?",
+      "code": "const valores = [0, 'oi', '', null, 42, undefined];\nconst verdadeiros = valores.filter(Boolean);\nconsole.log(verdadeiros.length);",
+      "correctAnswer": "2",
+      "wrongAnswers": ["6", "4", "3", "1", "0", "5", "undefined", "NaN", "[ 'oi', 42 ]"],
+      "explanation": "filter(Boolean) mantém só os valores que contam como verdadeiros. 0, string vazia, null e undefined são falsy; sobram 'oi' e 42, então o tamanho é 2."
+    },
+    {
+      "conceptId": "js-array-methods",
+      "prompt": "O que este código imprime?",
+      "code": "const precos = [10, 20, 30];\nconst dobrados = precos.map((p) => p * 2);\nconsole.log(dobrados);",
+      "correctAnswer": "[ 20, 40, 60 ]",
+      "wrongAnswers": [
+        "[ 10, 20, 30 ]",
+        "[ 60, 40, 20 ]",
+        "[ 12, 22, 32 ]",
+        "[ 20 ]",
+        "[ 10, 20, 30, 20, 40, 60 ]",
+        "[ true, true, true ]",
+        "120",
+        "60",
+        "undefined"
+      ],
+      "explanation": "map cria um array novo do mesmo tamanho, com o resultado da função para cada item. O array original não muda, e a ordem é mantida."
+    },
+    {
+      "conceptId": "js-array-methods",
+      "prompt": "O que este código imprime?",
+      "code": "const notas = [7, 4, 9, 5];\nconst aprovadas = notas.filter((n) => n >= 6);\nconsole.log(aprovadas);",
+      "correctAnswer": "[ 7, 9 ]",
+      "wrongAnswers": ["[ 4, 5 ]", "[ true, false, true, false ]", "[ 7, 4, 9, 5 ]", "[ 9 ]", "[ 7 ]", "[ 6, 7, 9 ]", "2", "16", "undefined"],
+      "explanation": "filter devolve um array só com os itens em que a função retorna true. Ele não transforma os valores, só escolhe quais ficam: 7 e 9."
+    },
+    {
+      "conceptId": "js-array-methods",
+      "prompt": "O que este código imprime?",
+      "code": "const carrinho = [3, 5, 2];\nconst total = carrinho.reduce((soma, item) => soma + item, 0);\nconsole.log(total);",
+      "correctAnswer": "10",
+      "wrongAnswers": ["352", "[ 3, 8, 10 ]", "[ 3, 5, 2 ]", "0", "2", "3", "5", "NaN", "undefined"],
+      "explanation": "reduce percorre a lista levando um acumulador. Começa em 0 (o segundo argumento) e soma cada item: 0 + 3 + 5 + 2 = 10."
+    },
+    {
+      "conceptId": "js-references",
+      "prompt": "O que este código imprime?",
+      "code": "const a = { pontos: 1 };\nconst b = a;\nb.pontos = 5;\nconsole.log(a.pontos);",
+      "correctAnswer": "5",
+      "wrongAnswers": ["1", "6", "0", "undefined", "null", "NaN", "{ pontos: 5 }", "TypeError: Assignment to constant variable.", "ReferenceError: b is not defined"],
+      "explanation": "b = a não copia o objeto: as duas variáveis apontam para o mesmo objeto. Mudar b.pontos muda o que a enxerga. E const não impede isso, porque o nome continua apontando para o mesmo lugar."
+    },
+    {
+      "conceptId": "js-references",
+      "prompt": "O que este código imprime?",
+      "code": "const original = [1, 2];\nconst copia = [...original];\ncopia.push(3);\nconsole.log(original.length);",
+      "correctAnswer": "2",
+      "wrongAnswers": ["3", "1", "0", "4", "5", "undefined", "NaN", "[ 1, 2, 3 ]", "TypeError: original is read-only"],
+      "explanation": "O spread [...original] cria um array novo com os mesmos itens. push muda só a cópia, então original continua com 2 itens."
+    },
+    {
+      "conceptId": "js-closures",
+      "prompt": "O que este código imprime?",
+      "code": "function criarContador() {\n  let contagem = 0;\n  return () => {\n    contagem = contagem + 1;\n    return contagem;\n  };\n}\nconst contar = criarContador();\ncontar();\ncontar();\nconsole.log(contar());",
+      "correctAnswer": "3",
+      "wrongAnswers": ["1", "0", "2", "4", "NaN", "undefined", "[Function (anonymous)]", "ReferenceError: contagem is not defined"],
+      "explanation": "A função devolvida lembra a variável contagem do lugar onde nasceu e continua mexendo nela a cada chamada. Na terceira chamada, contagem chega a 3."
+    },
+    {
+      "conceptId": "js-closures",
+      "prompt": "O que este código imprime?",
+      "code": "function saudacao(nome) {\n  return (msg) => `${msg}, ${nome}!`;\n}\nconst paraAna = saudacao('Ana');\nconsole.log(paraAna('Oi'));",
+      "correctAnswer": "Oi, Ana!",
+      "wrongAnswers": ["Ana, Oi!", "Oi, undefined!", "undefined, Ana!", "Oi, nome!", "${msg}, ${nome}!", "Oi, !", "Oi", "Ana", "ReferenceError: nome is not defined"],
+      "explanation": "saudacao já terminou quando paraAna roda, mas a função interna guardou nome = 'Ana'. Por isso ela monta a frase com a mensagem nova e o nome lembrado."
+    },
+    {
+      "conceptId": "js-closures",
+      "prompt": "Qual frase descreve melhor uma closure?",
+      "code": null,
+      "correctAnswer": "Uma função que continua acessando as variáveis do lugar onde foi criada",
+      "wrongAnswers": [
+        "Uma função que encerra o programa e libera a memória usada",
+        "Uma função escrita entre chaves, isolada do resto do código",
+        "Uma variável que não pode mais ser alterada depois de criada",
+        "Uma função que só pode ser chamada uma vez e depois some",
+        "Um objeto que reúne todas as variáveis globais do programa",
+        "Uma função que copia os valores das variáveis quando é criada",
+        "Uma função anônima, criada sem nome e passada como argumento",
+        "Uma função que roda sozinha assim que é declarada",
+        "Um bloco try/catch que impede que erros escapem da função"
+      ],
+      "explanation": "Closure é a função mais o ambiente onde ela nasceu. Ela não tira uma cópia das variáveis: continua enxergando as mesmas, por isso um contador lembra o valor entre chamadas."
+    },
+    {
+      "conceptId": "js-destructuring-spread",
+      "prompt": "O que este código imprime?",
+      "code": "const pedido = { id: 7, cliente: 'Bia', itens: 2 };\nconst { cliente, itens } = pedido;\nconsole.log(cliente, itens);",
+      "correctAnswer": "Bia 2",
+      "wrongAnswers": ["{ cliente: 'Bia', itens: 2 }", "undefined undefined", "cliente itens", "7 Bia", "Bia", "[ 'Bia', 2 ]", "Bia 7", "2 Bia", "TypeError: pedido is not iterable"],
+      "explanation": "A desestruturação de objeto pega as propriedades pelo nome, não pela posição. cliente recebe 'Bia' e itens recebe 2; id fica de fora porque não foi pedido."
+    },
+    {
+      "conceptId": "js-destructuring-spread",
+      "prompt": "O que este código imprime?",
+      "code": "const padrao = { tema: 'escuro', som: true };\nconst escolhido = { ...padrao, som: false };\nconsole.log(escolhido.som, padrao.som);",
+      "correctAnswer": "false true",
+      "wrongAnswers": ["true true", "false false", "true false", "undefined true", "false undefined", "escuro false", "false", "true", "TypeError: padrao is not iterable"],
+      "explanation": "O spread copia as propriedades de padrao para um objeto novo, e o som: false escrito depois sobrescreve a cópia. padrao fica intacto, com som: true."
+    },
+    {
+      "conceptId": "js-async-await",
+      "prompt": "O que este código imprime?",
+      "code": "async function buscarNome() {\n  return 'Lume';\n}\nconst resultado = buscarNome();\nconsole.log(resultado instanceof Promise);",
+      "correctAnswer": "true",
+      "wrongAnswers": ["false", "Lume", "undefined", "null", "Promise", "object", "Promise { 'Lume' }", "TypeError: buscarNome is not a function"],
+      "explanation": "Uma função async sempre devolve uma Promise, mesmo quando retorna um valor simples. Para pegar o 'Lume' de dentro dela, é preciso usar await ou then."
+    },
+    {
+      "conceptId": "js-async-await",
+      "prompt": "Em que ordem as letras aparecem?",
+      "code": "async function main() {\n  console.log('A');\n  await null;\n  console.log('B');\n}\nmain();\nconsole.log('C');",
+      "correctAnswer": "A, C, B",
+      "wrongAnswers": ["A, B, C", "C, A, B", "C, B, A", "B, A, C", "A, B", "A, C", "C, A", "B, C, A"],
+      "explanation": "main roda normalmente até o primeiro await e imprime A. O await pausa main e devolve o controle, então C aparece. Só depois o resto de main continua e imprime B."
+    },
+    {
+      "conceptId": "ts-narrowing",
+      "prompt": "O que este código imprime?",
+      "code": "function tamanho(valor: string | number) {\n  if (typeof valor === 'string') {\n    return valor.length;\n  }\n  return valor;\n}\nconsole.log(tamanho('casa') + tamanho(3));",
+      "correctAnswer": "7",
+      "wrongAnswers": ["casa3", "43", "4", "3", "8", "5", "NaN", "undefined", "TypeError: valor.length is not a function"],
+      "explanation": "Dentro do if, o TypeScript sabe que valor é string e libera o .length: 'casa' vira 4. Fora dele só pode ser number, que volta como está: 3. A soma dá 7."
+    },
+    {
+      "conceptId": "ts-narrowing",
+      "prompt": "Por que o TypeScript aceita valor.length dentro do if?",
+      "code": "function mostrar(valor: string | null) {\n  if (valor !== null) {\n    console.log(valor.length);\n  }\n}",
+      "correctAnswer": "Porque o if exclui null, então ali dentro valor só pode ser string",
+      "wrongAnswers": [
+        "Porque length existe em todos os tipos, inclusive em null",
+        "Porque o TypeScript desliga a checagem de tipos dentro de um if",
+        "Porque string | null vira string quando a função é chamada",
+        "Porque null tem length igual a zero no JavaScript",
+        "Porque o TypeScript só confere os tipos na hora de rodar",
+        "Porque o parâmetro é de leitura e por isso nunca recebe null",
+        "Porque o operador !== converte valor para string sozinho",
+        "Não aceita: essa linha dá erro de compilação"
+      ],
+      "explanation": "Isso é narrowing: depois de testar valor !== null, o TypeScript estreita o tipo de string | null para string naquele bloco. Sem o if, valor.length daria erro, porque valor poderia ser null."
+    }
+  ]
+}
