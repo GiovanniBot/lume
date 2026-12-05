@@ -1,4 +1,4 @@
-import { daysBetween, type Area, type Day } from '@lume/core';
+import { daysBetween, type Area, type Day, type MasteryColor } from '@lume/core';
 
 export const AREA_LABELS: Record<Area, string> = {
   js: 'JavaScript',
@@ -22,4 +22,26 @@ export function relativeDay(day: Day, today: Day): string {
   if (days < 7) return `em ${days} dias`;
   const [, month, date] = day.split('-');
   return `em ${date}/${month}`;
+}
+
+export const MASTERY_LABELS: Record<MasteryColor, string> = {
+  grey: 'Sem perguntas',
+  red: 'Começando',
+  yellow: 'Firmando',
+  green: 'Dominado',
+};
+
+/** What each colour means, in the concept sheet. */
+export const MASTERY_MEANING: Record<MasteryColor, string> = {
+  grey: 'Ainda não há perguntas sobre este conceito. Peça ao seu agente para te ensinar.',
+  red: 'Está no começo: as revisões vêm com frequência, quase todo dia.',
+  yellow: 'Está firmando: você já acerta, e as revisões vão ficando mais espaçadas.',
+  green: 'Dominado: você acerta com folga, e ele só volta de tempos em tempos.',
+};
+
+/** After loading the sample pack: "19 perguntas de exemplo carregadas." */
+export function samplePackMessage(added: number): string {
+  return added > 0
+    ? `${plural(added, 'pergunta de exemplo carregada', 'perguntas de exemplo carregadas')}.`
+    : 'As perguntas de exemplo já estavam aqui.';
 }

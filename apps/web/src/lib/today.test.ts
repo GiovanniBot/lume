@@ -1,0 +1,73 @@
+import { CONCEPT_CATALOG, type Mastery, type Question } from '@lume/core';
+import { describe, expect, it } from 'vitest';
+import { planToday, type StudyData } from './today';
+
+const now = new Date('2026-05-10T15:00:00Z');
+const question = (id: string, conceptId: string): Question => ({
+  id,
+  userId: 'u',
+  conceptId,
+  prompt: 'p',
+  code: null,
+  correctAnswer: 'c',
+  wrongAnswers: ['a', 'b', 'd', 'e'],
+  explanation: 'x',
+  source: 'import',
+  createdAt: '2026-05-01T00:00:00Z',
+  retiredAt: null,
+});
+const reviewed = (conceptId: string, at: string, dueOn: string): Mastery => ({
+  userId: 'u',
+  conceptId,
+  box: 1,
+  dueOn,
+  correctCount: 1,
+  wrongCount: 0,
+  lastQuestionId: null,
+  lastReviewedAt: at,
+});
+
+function data(overrides: Partial<StudyData>): StudyData {
+  return {
+    profile: { userId: 'u', displayName: '', learningProfile: '', interests: [], dailyGoal: 3, reminderTime: null, timezone: 'UTC' },
+    concepts: [...CONCEPT_CATALOG],
+    questions: [],
+    mastery: [],
+    studyDays: [],
+    ...overrides,
+  };
+}
+
+describe('planToday', () => {
+  it('has nothing to do without questions', () => {
+    expect(planToday(data({}), now)).toMatchObject({ hasQuestions: false, due: 0, sessionSize: 0, nextReview: null });
+  });
+
+  it('caps the session at what is left of the daily goal', () => {
+    const ids = ['js-variables', 'js-types', 'js-operators', 'js-conditionals', 'js-loops'];
+    const plan = planToday(
+      data({
+        questions: ids.map((id, i) => question(`q${i}`, id)),
+        mastery: [reviewed('js-variables', '2026-05-10T09:00:00Z', '2026-05-11')],
+        studyDays: [{ userId: 'u', day: '2026-05-10', reviews: 1 }],
+      }),
+      now,
+    );
+    expect(plan).toMatchObject({ due: 4, done: 1, sessionSize: 2, streak: 1, nextReview: '2026-05-10' });
+    expect(plan.week.at(-1)).toEqual({ day: '2026-05-10', studied: true });
+  });
+
+  it('has an empty session once the goal is met, even with concepts still due', () => {
+    const base = data({});
+    const plan = planToday(
+      {
+        ...base,
+        profile: { ...base.profile, dailyGoal: 1 },
+        questions: [question('q1', 'js-types'), question('q2', 'js-variables')],
+        mastery: [reviewed('js-variables', '2026-05-10T09:00:00Z', '2026-05-11')],
+      },
+      now,
+    );
+    expect(plan).toMatchObject({ due: 1, done: 1, sessionSize: 0 });
+  });
+});

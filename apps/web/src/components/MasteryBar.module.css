@@ -1,0 +1,26 @@
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.segment {
+  flex-basis: 0;
+  min-width: 6px;
+  background: var(--mastery-grey);
+}
+
+.segment[data-color='green'] {
+  background: var(--mastery-green);
+  box-shadow: 0 0 10px rgb(111 207 151 / 0.5);
+}
+
+.segment[data-color='yellow'] {
+  background: var(--mastery-yellow);
+}
+
+.segment[data-color='red'] {
+  background: var(--mastery-red);
+}

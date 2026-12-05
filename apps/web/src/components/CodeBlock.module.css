@@ -1,0 +1,31 @@
+.block {
+  margin: 0;
+  padding: var(--space-4);
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-button);
+  background: var(--bg);
+  font-family: var(--font-code);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  white-space: pre;
+  tab-size: 2;
+  -webkit-overflow-scrolling: touch;
+}
+
+.keyword {
+  color: #f0a868;
+}
+
+.string {
+  color: #a8d58a;
+}
+
+.number {
+  color: #c9a8ff;
+}
+
+.comment {
+  color: #78716c;
+  font-style: italic;
+}
