@@ -13,7 +13,9 @@ import { useLoad } from '../../data/useLoad';
 import { datedFilename, downloadJson } from '../../lib/download';
 import { plural } from '../../lib/format';
 import { useSubmit } from '../../lib/useSubmit';
+import { syncReminder } from '../../reminder/notifications';
 import styles from './Profile.module.css';
+import { ReminderToggle } from './ReminderToggle';
 
 export function Profile() {
   const store = useStore();
@@ -44,6 +46,7 @@ function ProfileForm({ initial }: { initial: ProfileData }) {
     setSaved(false);
     void run(async () => {
       await store.updateProfile({ displayName, dailyGoal, reminderTime: reminderTime || null });
+      await syncReminder(store);
       setSaved(true);
     });
   }
@@ -79,7 +82,11 @@ function ProfileForm({ initial }: { initial: ProfileData }) {
           type="time"
           value={reminderTime}
           onChange={(e) => setReminderTime(e.target.value)}
-          hint="O horário em que você prefere revisar. Os avisos no celular chegam numa próxima versão."
+          hint="O horário em que você prefere revisar."
+        />
+        <ReminderToggle
+          reminderTime={reminderTime}
+          saveTime={() => store.updateProfile({ reminderTime: reminderTime || null }).then(() => undefined)}
         />
         {error && <Notice tone="error">{error}</Notice>}
         {saved && <Notice tone="success">Pronto, salvo.</Notice>}

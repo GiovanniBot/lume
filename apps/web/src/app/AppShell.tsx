@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useLocation, useOutlet } from 'react-router';
 import { TabBar } from '../components/TabBar';
 import { TABS } from '../components/tabs';
+import { useReminderCheck } from '../reminder/useReminderCheck';
 import styles from './AppShell.module.css';
 
 // Tabs slide in from the side of the tab that was tapped; `direction` is -1, 0 or 1.
@@ -14,6 +15,7 @@ const pageVariants: Variants = {
 
 export function AppShell() {
   const location = useLocation();
+  useReminderCheck();
   // Keep the outgoing page's content while it animates out.
   const outlet = useOutlet();
   const index = TABS.findIndex((tab) => location.pathname.startsWith(tab.path));
