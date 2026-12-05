@@ -1,0 +1,161 @@
+import { COUNT_LIMITS, TEXT_LIMITS, type Profile as ProfileData } from '@lume/core';
+import { Download, LogOut, Trash2 } from 'lucide-react';
+import { useCallback, useState, type FormEvent } from 'react';
+import { Button } from '../../components/Button';
+import { Card } from '../../components/Card';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Screen } from '../../components/Screen';
+import { LoadError, Loading, Notice } from '../../components/Status';
+import { Stepper } from '../../components/Stepper';
+import { TextField } from '../../components/TextField';
+import { useSession, useStore } from '../../data/storeContext';
+import { useLoad } from '../../data/useLoad';
+import { datedFilename, downloadJson } from '../../lib/download';
+import { plural } from '../../lib/format';
+import { useSubmit } from '../../lib/useSubmit';
+import styles from './Profile.module.css';
+
+export function Profile() {
+  const store = useStore();
+  const profile = useLoad(useCallback(() => store.getProfile(), [store]));
+  if (profile.status === 'loading') return <Loading />;
+  if (profile.status === 'error') return <LoadError onRetry={profile.reload} />;
+
+  return (
+    <Screen title="Perfil">
+      <ProfileForm initial={profile.data} />
+      {/* Reloading remounts the form, so it shows the cleared profile. */}
+      <DataCard onDeleted={profile.reload} />
+      <AccountCard />
+    </Screen>
+  );
+}
+
+function ProfileForm({ initial }: { initial: ProfileData }) {
+  const store = useStore();
+  const [displayName, setDisplayName] = useState(initial.displayName);
+  const [dailyGoal, setDailyGoal] = useState(initial.dailyGoal);
+  const [reminderTime, setReminderTime] = useState(initial.reminderTime ?? '');
+  const [saved, setSaved] = useState(false);
+  const { busy, error, run } = useSubmit();
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    setSaved(false);
+    void run(async () => {
+      await store.updateProfile({ displayName, dailyGoal, reminderTime: reminderTime || null });
+      setSaved(true);
+    });
+  }
+
+  return (
+    <Card as="div">
+      <form className={styles.form} onSubmit={submit} onChange={() => setSaved(false)}>
+        <TextField
+          label="Seu nome"
+          placeholder="Como quer ser chamado?"
+          autoComplete="given-name"
+          maxLength={TEXT_LIMITS.displayName}
+          value={displayName}
+          onChange={(e) => setDisplayName(e.target.value)}
+        />
+        <div className={styles.group}>
+          <span className={styles.label}>Meta diária</span>
+          <Stepper
+            label="Meta diária"
+            value={dailyGoal}
+            min={COUNT_LIMITS.dailyGoalMin}
+            max={COUNT_LIMITS.dailyGoalMax}
+            onChange={(value) => {
+              setDailyGoal(value);
+              setSaved(false);
+            }}
+            format={(value) => plural(value, 'conceito')}
+          />
+          <p className={styles.hint}>Quantos conceitos revisar por dia, no máximo.</p>
+        </div>
+        <TextField
+          label="Lembrete"
+          type="time"
+          value={reminderTime}
+          onChange={(e) => setReminderTime(e.target.value)}
+          hint="O horário em que você prefere revisar. Os avisos no celular chegam numa próxima versão."
+        />
+        {error && <Notice tone="error">{error}</Notice>}
+        {saved && <Notice tone="success">Pronto, salvo.</Notice>}
+        <Button type="submit" block loading={busy}>
+          Salvar
+        </Button>
+      </form>
+    </Card>
+  );
+}
+
+function DataCard({ onDeleted }: { onDeleted: () => void }) {
+  const store = useStore();
+  const [confirming, setConfirming] = useState(false);
+  const exporting = useSubmit();
+  const deleting = useSubmit();
+
+  async function remove() {
+    const ok = await deleting.run(() => store.deleteMyData());
+    setConfirming(false);
+    if (ok) onDeleted();
+  }
+
+  return (
+    <Card>
+      <h2>Seus dados</h2>
+      <p className="muted">
+        {store.mode === 'local'
+          ? 'Tudo fica guardado só neste aparelho. Baixe uma cópia para guardar ou levar para outro lugar.'
+          : 'Baixe uma cópia de tudo o que o Lume guarda sobre você, num arquivo JSON.'}
+      </p>
+      <Button
+        variant="secondary"
+        block
+        icon={<Download size={18} />}
+        loading={exporting.busy}
+        onClick={() => exporting.run(async () => downloadJson(datedFilename('lume-meus-dados'), await store.exportMyData()))}
+      >
+        Exportar meus dados
+      </Button>
+      {exporting.error && <Notice tone="error">{exporting.error}</Notice>}
+      <Button variant="danger" block icon={<Trash2 size={18} />} onClick={() => setConfirming(true)}>
+        Apagar meus dados
+      </Button>
+      {deleting.error && <Notice tone="error">{deleting.error}</Notice>}
+      <ConfirmDialog
+        open={confirming}
+        title="Apagar todos os seus dados?"
+        description={
+          store.mode === 'local'
+            ? 'Perguntas, progresso, sequência e perfil vão sumir deste aparelho. Não dá para desfazer.'
+            : 'Perguntas, progresso, sequência, diário e chaves do agente vão sumir. Sua conta continua existindo. Não dá para desfazer.'
+        }
+        confirmLabel="Apagar tudo"
+        busy={deleting.busy}
+        onConfirm={remove}
+        onCancel={() => setConfirming(false)}
+      />
+    </Card>
+  );
+}
+
+function AccountCard() {
+  const store = useStore();
+  const session = useSession();
+  const email = session.status === 'signedIn' ? session.user.email : null;
+  const { busy, run } = useSubmit();
+
+  return (
+    <Card tone="raised">
+      <p className="muted">
+        {store.mode === 'local' ? 'Modo local, sem conta. Ao sair, seus dados continuam aqui para a próxima vez.' : `Conectado como ${email ?? 'você'}.`}
+      </p>
+      <Button variant="secondary" block icon={<LogOut size={18} />} loading={busy} onClick={() => run(() => store.signOut())}>
+        Sair
+      </Button>
+    </Card>
+  );
+}
