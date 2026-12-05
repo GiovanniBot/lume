@@ -1,0 +1,20 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.raised {
+  background: var(--raised);
+}
+
+.glow {
+  border-color: rgb(255 179 71 / 0.35);
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgb(255 179 71 / 0.12), transparent 70%),
+    var(--surface);
+}
