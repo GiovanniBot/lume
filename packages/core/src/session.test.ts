@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import { seededRng } from './random';
+import { buildSession, countDue, nextReviewDay, pickQuestion, requeueIfWrong } from './session';
+import { concept, mastery, question } from './test-fixtures';
+
+const today = '2026-05-10';
+
+describe('buildSession', () => {
+  it('includes only concepts that have at least one active question', () => {
+    const items = buildSession({
+      concepts: [concept('a'), concept('b'), concept('c')],
+      questions: [question('qa', 'a'), question('qc', 'c', { retiredAt: '2026-02-01T00:00:00Z' })],
+      mastery: [],
+      today,
+      dailyGoal: 10,
+    });
+    expect(items).toEqual([{ conceptId: 'a', questionId: 'qa', isRepeat: false }]);
+  });
+
+  it('treats a concept without mastery as box 0, due today', () => {
+    const items = buildSession({
+      concepts: [concept('known'), concept('new')],
+      questions: [question('q1', 'known'), question('q2', 'new')],
+      mastery: [mastery('known', { box: 2, dueOn: today })],
+      today,
+      dailyGoal: 10,
+    });
+    expect(items.map((item) => item.conceptId)).toEqual(['new', 'known']);
+  });
+
+  it('skips concepts due in the future', () => {
+    const items = buildSession({
+      concepts: [concept('a'), concept('b')],
+      questions: [question('qa', 'a'), question('qb', 'b')],
+      mastery: [mastery('a', { box: 3, dueOn: '2026-05-11' }), mastery('b', { box: 3, dueOn: '2026-05-09' })],
+      today,
+      dailyGoal: 10,
+    });
+    expect(items.map((item) => item.conceptId)).toEqual(['b']);
+  });
+
+  it('orders by box, then most overdue, then catalog position, and stops at the daily goal', () => {
+    const concepts = ['a', 'b', 'c', 'd', 'e'].map((id, index) => concept(id, index + 1));
+    const items = buildSession({
+      concepts,
+      questions: concepts.map((c) => question(`q-${c.id}`, c.id)),
+      mastery: [
+        mastery('a', { box: 3, dueOn: '2026-05-01' }),
+        mastery('b', { box: 1, dueOn: '2026-05-09' }),
+        mastery('c', { box: 1, dueOn: '2026-05-02' }),
+        mastery('d', { box: 2, dueOn: today }),
+      ],
+      today,
+      dailyGoal: 4,
+    });
+    expect(items.map((item) => item.conceptId)).toEqual(['e', 'c', 'b', 'd']);
+  });
+
+  it('avoids the question seen last time when the concept has another', () => {
+    const questions = [question('q1', 'a'), question('q2', 'a')];
+    for (let seed = 0; seed < 50; seed++) {
+      const [item] = buildSession({
+        concepts: [concept('a')],
+        questions,
+        mastery: [mastery('a', { lastQuestionId: 'q1', dueOn: today })],
+        today,
+        dailyGoal: 5,
+        rng: seededRng(seed),
+      });
+      expect(item?.questionId).toBe('q2');
+    }
+  });
+
+  it('repeats the last question when it is the only one', () => {
+    const [item] = buildSession({
+      concepts: [concept('a')],
+      questions: [question('q1', 'a')],
+      mastery: [mastery('a', { lastQuestionId: 'q1', dueOn: today })],
+      today,
+      dailyGoal: 5,
+    });
+    expect(item?.questionId).toBe('q1');
+  });
+
+  it('picks among the questions at random', () => {
+    const questions = ['q1', 'q2', 'q3'].map((id) => question(id, 'a'));
+    const rng = seededRng(3);
+    const picked = new Set(Array.from({ length: 60 }, () => pickQuestion(questions, null, rng)?.id));
+    expect(picked).toEqual(new Set(['q1', 'q2', 'q3']));
+  });
+});
+
+describe('requeueIfWrong', () => {
+  const item = { conceptId: 'a', questionId: 'q1', isRepeat: false };
+  const rest = [{ conceptId: 'b', questionId: 'q2', isRepeat: false }];
+
+  it('adds the question once more at the end when answered wrong', () => {
+    expect(requeueIfWrong(rest, item, false)).toEqual([...rest, { ...item, isRepeat: true }]);
+  });
+
+  it('does nothing when answered right', () => {
+    expect(requeueIfWrong(rest, item, true)).toEqual(rest);
+  });
+
+  it('does not bring a repeat back a second time', () => {
+    expect(requeueIfWrong(rest, { ...item, isRepeat: true }, false)).toEqual(rest);
+  });
+});
+
+describe('countDue', () => {
+  it('ignores the daily goal', () => {
+    const concepts = Array.from({ length: 25 }, (_, i) => concept(`c${i}`, i));
+    const questions = concepts.map((c) => question(`q-${c.id}`, c.id));
+    expect(countDue({ concepts, questions, mastery: [], today })).toBe(25);
+  });
+});
+
+describe('nextReviewDay', () => {
+  it('is null without questions', () => {
+    expect(nextReviewDay([], [], today)).toBeNull();
+  });
+
+  it('is the earliest due day among concepts with questions', () => {
+    const questions = [question('q1', 'a'), question('q2', 'b'), question('q3', 'c', { retiredAt: today })];
+    const rows = [
+      { conceptId: 'a', dueOn: '2026-05-20' },
+      { conceptId: 'b', dueOn: '2026-05-13' },
+      { conceptId: 'c', dueOn: '2026-05-11' },
+    ];
+    expect(nextReviewDay(questions, rows, today)).toBe('2026-05-13');
+  });
+
+  it('is today for a concept never reviewed', () => {
+    expect(nextReviewDay([question('q1', 'a')], [], today)).toBe(today);
+  });
+});
