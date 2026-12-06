@@ -1,0 +1,16 @@
+# Run Lume on your computer with one command:  docker compose up --build
+# Then open http://localhost:5180
+#
+# By default it runs in local mode (no account, data stays in your browser).
+# For cloud mode, put VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in a .env file next to this one.
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
+    ports:
+      - "5180:80"
+    restart: unless-stopped

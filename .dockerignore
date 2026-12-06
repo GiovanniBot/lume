@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+.git
+.firebase
+local
+supabase/.temp
+
+# Secrets never go into the image; build args carry the Supabase settings.
+**/.env*
+!**/.env.example

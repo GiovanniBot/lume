@@ -67,6 +67,19 @@ npm install
 npm run dev        # http://localhost:5180
 ```
 
+### With Docker
+
+No Node needed, only Docker with Compose:
+
+```sh
+docker compose up --build    # http://localhost:5180
+```
+
+It builds the web app and serves it with nginx, in local mode (no account, data stays in your browser).
+For cloud mode, create a `.env` file at the repository root with `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_ANON_KEY` before building. Stop it with `docker compose down`. The files are
+[`docker-compose.yml`](docker-compose.yml), [`Dockerfile`](Dockerfile) and [`docker/nginx.conf`](docker/nginx.conf).
+
 ### Local mode vs cloud mode
 
 The hosted Lume always runs in cloud mode and **requires an account**. Local mode exists only
