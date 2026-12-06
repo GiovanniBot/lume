@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agentConfig, serverPath } from './agentConfig';
+import { agentConfig, claudeCodeRemoteCommand, remoteMcpUrl, serverPath } from './agentConfig';
 
 describe('agentConfig', () => {
   it('builds the local-mode command and JSON without secrets', () => {
@@ -29,5 +29,18 @@ describe('agentConfig', () => {
   it('quotes paths with spaces and falls back to a placeholder folder', () => {
     expect(agentConfig({ folder: 'C:/Meus Projetos/lume' }).command).toContain('node "C:/Meus Projetos/lume/packages/mcp/dist/index.js"');
     expect(serverPath('  ')).toBe('/caminho/para/lume/packages/mcp/dist/index.js');
+  });
+});
+
+describe('remote server', () => {
+  it('points at the mcp Edge Function of the project', () => {
+    expect(remoteMcpUrl('https://abc.supabase.co')).toBe('https://abc.supabase.co/functions/v1/mcp');
+    expect(remoteMcpUrl(' https://abc.supabase.co/ ')).toBe('https://abc.supabase.co/functions/v1/mcp');
+  });
+
+  it('builds the Claude Code command', () => {
+    expect(claudeCodeRemoteCommand('https://abc.supabase.co/functions/v1/mcp')).toBe(
+      'claude mcp add --transport http lume https://abc.supabase.co/functions/v1/mcp',
+    );
   });
 });

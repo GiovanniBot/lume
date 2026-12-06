@@ -37,3 +37,13 @@ export function agentConfig({ folder, cloud }: AgentConfigInput): AgentConfig {
   const server = { command: 'node', args: [path], ...(cloud ? { env } : {}) };
   return { command, json: JSON.stringify({ mcpServers: { lume: server } }, null, 2) };
 }
+
+/** The remote MCP server's address: the `mcp` Edge Function of the learner's Lume project. */
+export function remoteMcpUrl(projectUrl: string): string {
+  return `${projectUrl.trim().replace(/\/+$/, '')}/functions/v1/mcp`;
+}
+
+/** Adds the remote server to Claude Code; `/mcp` inside Claude Code then signs in. */
+export function claudeCodeRemoteCommand(url: string): string {
+  return `claude mcp add --transport http lume ${url}`;
+}
