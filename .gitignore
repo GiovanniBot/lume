@@ -15,3 +15,4 @@ Thumbs.db
 
 # Supabase CLI state
 supabase/.temp/
+.firebase/

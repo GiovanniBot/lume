@@ -152,3 +152,10 @@ npm run build
   bundle is fresh.
 - `apps/web`: data layer (local store, import, rows), the sample pack (every snippet runs in
   Node and must print the stated answer), reminders and screen logic.
+
+## Hosted app
+
+The hosted Lume lives at <https://lume-estudo.web.app> (Firebase Hosting, site `lume-estudo`, see `firebase.json`).
+Build with the Supabase variables in `apps/web/.env.local` and publish with `npm run deploy:web`.
+The privacy policy and terms are static pages in `apps/web/public/privacidade/` and `apps/web/public/termos/`.
+In Supabase, the Site URL (and so the OAuth consent page) is `https://lume-estudo.web.app`.

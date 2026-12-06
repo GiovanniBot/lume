@@ -13,7 +13,10 @@ interface PeriodicSyncEvent extends ExtendableEvent {
 // Offline app shell: every built file is cached; any page opens index.html and the router takes over.
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
-registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')));
+// The privacy and terms pages are plain HTML files, not app routes.
+registerRoute(
+  new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/privacidade/, /^\/termos/] }),
+);
 
 // A new version waits until the learner taps "Atualizar".
 self.addEventListener('message', (event) => {

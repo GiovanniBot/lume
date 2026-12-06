@@ -61,6 +61,9 @@ function CloudSignIn({ store }: { store: CloudDataStore }) {
       footer={
         <>
           Ainda não tem conta? <Link to="/criar-conta">Criar conta</Link>
+          <span className="mt-3 block text-xs">
+            <a href="/privacidade/">Privacidade</a> · <a href="/termos/">Termos de uso</a>
+          </span>
         </>
       }
     >
