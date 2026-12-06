@@ -27,7 +27,7 @@ context loading, `impeccable detect` and the live overlay did not run)
   1440×900. Each state was also probed in the page for horizontal overflow, interactive elements under 44 px,
   heading order, focus and live regions. Contrast ratios were computed from the tokens in
   `apps/web/src/styles/index.css`.
-- **Screenshots folder:** `C:\Users\Giovanni\AppData\Local\Temp\claude\s\725701120223\scratchpad\audit\shots\`
+- **Screenshots folder:** kept locally, not in the repository.
   (81 PNGs, named `<phone|tablet|desktop>-<nn>-<state>.png`; script: `...\scratchpad\audit\run.mjs`).
 - **Code read:** every file under `apps/web/src/app`, `components` (incl. `components/ui`), `screens` (except
   `CloudAgent.tsx` and the cloud-only auth screens, which local mode cannot render), `styles/index.css`,

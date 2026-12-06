@@ -16,7 +16,7 @@ teach is [`docs/teaching-instructions.md`](docs/teaching-instructions.md).
 
 ## Screenshots
 
-_Coming soon: Hoje, the review, the end of a session, Mapa with the concept sheet, Agente._
+Live at **https://lume-estudo.web.app**. _Screenshots coming soon._
 
 ## Architecture
 
@@ -214,3 +214,7 @@ The hosted Lume lives at <https://lume-estudo.web.app> (Firebase Hosting, site `
 Build with the Supabase variables in `apps/web/.env.local` and publish with `npm run deploy:web`.
 The privacy policy and terms are static pages in `apps/web/public/privacidade/` and `apps/web/public/termos/`.
 In Supabase, the Site URL (and so the OAuth consent page) is `https://lume-estudo.web.app`.
+
+## License
+
+[MIT](LICENSE)
