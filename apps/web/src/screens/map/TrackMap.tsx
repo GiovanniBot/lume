@@ -1,0 +1,351 @@
+import {
+  PERSONAL_CHAPTER,
+  PERSONAL_CHAPTER_TITLE,
+  TRACKS,
+  TRACK_META,
+  localDay,
+  type Concept,
+  type MasteryColor,
+  type Track,
+} from '@lume/core';
+import { TRACK_CATALOG, chapterTitle } from '@lume/core/catalog';
+import { Check, ChevronLeft, Plus } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { Link, Navigate, useParams } from 'react-router';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { DetailSheet } from '../../components/DetailSheet';
+import { MasteryBar } from '../../components/MasteryBar';
+import { MasteryDot } from '../../components/MasteryDot';
+import { LoadError, Notice, TabSkeleton } from '../../components/Status';
+import { useStore } from '../../data/storeContext';
+import { useStudyData } from '../../data/useStudyData';
+import type { StudyData } from '../../lib/today';
+import { DEPTH_LABELS, MASTERY_LABELS } from '../../lib/format';
+import { emptyCounts, masteryColorOf } from '../../lib/mastery';
+import { TRACK_ICONS } from '../../lib/trackIcons';
+import { nextConcept } from '../../lib/tracks';
+import { useSubmit } from '../../lib/useSubmit';
+import { ConceptDetails, type ConceptInfo } from './ConceptDetails';
+import { ConceptTile } from './ConceptTile';
+
+const LEGEND: MasteryColor[] = ['green', 'yellow', 'red', 'grey'];
+
+const isTrack = (value: string | undefined): value is Track => TRACKS.includes(value as Track);
+
+/** `/mapa/:track`: one track's map, chapter by chapter. */
+export function TrackMap() {
+  const { track } = useParams();
+  if (!isTrack(track)) return <Navigate to="/mapa" replace />;
+  // A new track starts at the top, with nothing selected.
+  return <TrackMapScreen key={track} track={track} />;
+}
+
+interface Chapter {
+  id: string;
+  title: string;
+  description: string;
+  concepts: ConceptInfo[];
+  green: number;
+}
+
+/** Everything the map shows, computed once per load. */
+function buildMap(data: StudyData, track: Track) {
+  const colorOf = masteryColorOf(data.questions, data.mastery);
+  const questionCount = new Map<string, number>();
+  for (const question of data.questions) questionCount.set(question.conceptId, (questionCount.get(question.conceptId) ?? 0) + 1);
+  const masteryById = new Map(data.mastery.map((row) => [row.conceptId, row]));
+
+  const infos = new Map<string, ConceptInfo>();
+  const colorById = new Map<string, MasteryColor>();
+  for (const concept of data.concepts) {
+    const color = colorOf(concept.id);
+    colorById.set(concept.id, color);
+    infos.set(concept.id, { concept, color, questions: questionCount.get(concept.id) ?? 0, mastery: masteryById.get(concept.id) });
+  }
+
+  const trackConcepts = data.concepts.filter((concept) => concept.track === track);
+  const counts = emptyCounts();
+  for (const concept of trackConcepts) counts[colorById.get(concept.id)!] += 1;
+
+  const toChapter = (id: string, title: string, description: string, concepts: ConceptInfo[]): Chapter => ({
+    id,
+    title,
+    description,
+    concepts,
+    green: concepts.filter((info) => info.color === 'green').length,
+  });
+  const info = TRACK_CATALOG.find((item) => item.id === track)!;
+  const chapters = info.chapters.map((chapter) =>
+    toChapter(
+      chapter.id,
+      chapter.title,
+      chapter.description,
+      chapter.conceptIds.map((id) => infos.get(id)).filter((item) => item !== undefined),
+    ),
+  );
+  const personal = trackConcepts
+    .filter((concept) => concept.chapter === PERSONAL_CHAPTER)
+    .sort((a, b) => a.position - b.position)
+    .map((concept) => infos.get(concept.id)!);
+  if (personal.length > 0) {
+    chapters.push(toChapter(PERSONAL_CHAPTER, PERSONAL_CHAPTER_TITLE, 'Conceitos que o seu agente criou para você.', personal));
+  }
+
+  return { infos, counts, total: trackConcepts.length, chapters, next: nextConcept(trackConcepts, colorById) };
+}
+
+function TrackMapScreen({ track }: { track: Track }) {
+  const data = useStudyData();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const close = useCallback(() => setSelectedId(null), []);
+  const ready = data.status === 'ready' ? data.data : undefined;
+  const map = useMemo(() => (ready ? buildMap(ready, track) : undefined), [ready, track]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  if (data.status === 'loading') return <TabSkeleton />;
+  if (data.status === 'error' || !ready || !map) return <LoadError onRetry={data.reload} />;
+
+  const Icon = TRACK_ICONS[track];
+  const { title, description } = TRACK_META[track];
+  const today = localDay(new Date(), ready.profile.timezone);
+  const selected = selectedId ? map.infos.get(selectedId) : undefined;
+  const percent = map.total > 0 ? Math.round((map.counts.green / map.total) * 100) : 0;
+
+  return (
+    <div className="flex flex-col gap-4 px-4 pt-6 pb-6 lg:mx-auto lg:max-w-[1120px] lg:px-10 lg:pt-10">
+      <Button asChild variant="ghost" className="-ml-3 self-start">
+        <Link to="/mapa" className="no-underline">
+          <ChevronLeft size={20} aria-hidden />
+          Mapa
+        </Link>
+      </Button>
+
+      <header className="mb-2 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div className="flex items-start gap-4">
+          <span className="grid size-12 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
+            <Icon size={24} />
+          </span>
+          <div className="flex flex-col gap-1">
+            <h1>{title}</h1>
+            <p className="text-muted-foreground">{description}</p>
+          </div>
+        </div>
+        <StudyToggle track={track} initial={ready.profile.studyTracks} />
+      </header>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
+          <div className="flex items-baseline justify-between gap-3 font-semibold">
+            <span>
+              <strong className="text-lg text-primary">{map.counts.green}</strong> de {map.total} conceitos dominados
+            </span>
+            <span className="text-muted-foreground">{percent}%</span>
+          </div>
+          <MasteryBar counts={map.counts} />
+          <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground" aria-label="Legenda das cores">
+            {LEGEND.map((color) => (
+              <li key={color} className="inline-flex items-center gap-2">
+                <MasteryDot color={color} />
+                {MASTERY_LABELS[color]}
+                <span className="font-bold text-foreground tabular-nums">{map.counts[color]}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <NextStep concept={map.next} onOpen={setSelectedId} />
+      </div>
+
+      <div className="mt-4 flex flex-col gap-8 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-10">
+        <ChapterIndex chapters={map.chapters} />
+        <div className="flex flex-col gap-8">
+          {map.chapters.map((chapter, index) => (
+            <ChapterSection
+              key={chapter.id}
+              chapter={chapter}
+              number={chapter.id === PERSONAL_CHAPTER ? null : index + 1}
+              nextId={map.next?.id}
+              onSelect={setSelectedId}
+            />
+          ))}
+        </div>
+      </div>
+
+      <DetailSheet open={selected !== undefined} title={selected?.concept.title ?? ''} onClose={close}>
+        {selected && <ConceptDetails info={selected} infos={map.infos} today={today} onSelect={setSelectedId} />}
+      </DetailSheet>
+    </div>
+  );
+}
+
+/** "Estudar esta trilha" / "Estudando": adds or removes the track from the learner's choice. */
+function StudyToggle({ track, initial }: { track: Track; initial: readonly Track[] | null }) {
+  const store = useStore();
+  const [studyTracks, setStudyTracks] = useState<readonly Track[]>(initial ?? []);
+  const { busy, error, run } = useSubmit();
+  const studying = studyTracks.includes(track);
+
+  function toggle() {
+    void run(async () => {
+      const next = studying ? studyTracks.filter((id) => id !== track) : [...studyTracks, track];
+      const profile = await store.updateProfile({ studyTracks: next });
+      setStudyTracks(profile.studyTracks ?? []);
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-2 md:items-end">
+      <Button
+        variant="secondary"
+        size="sm"
+        className={cn('self-start md:self-auto', studying && 'border-primary/35 text-primary')}
+        aria-pressed={studying}
+        loading={busy}
+        icon={studying ? <Check size={18} /> : <Plus size={18} />}
+        onClick={toggle}
+      >
+        {studying ? 'Estudando' : 'Estudar esta trilha'}
+      </Button>
+      {error && <Notice tone="error">{error}</Notice>}
+    </div>
+  );
+}
+
+function NextStep({ concept, onOpen }: { concept: Concept | undefined; onOpen: (conceptId: string) => void }) {
+  return (
+    <Card tone="glow">
+      <p className="text-sm font-extrabold tracking-[0.08em] text-primary uppercase">Próximo passo</p>
+      {concept ? (
+        <>
+          <div className="flex flex-col gap-1">
+            <h2>{concept.title}</h2>
+            <p className="text-sm text-muted-foreground">
+              {chapterTitle(concept.track, concept.chapter)}
+              {concept.depth && ` · ${DEPTH_LABELS[concept.depth]}`}
+            </p>
+          </div>
+          <Button className="mt-auto w-full md:w-auto md:self-start" onClick={() => onOpen(concept.id)}>
+            Ver conceito
+          </Button>
+        </>
+      ) : (
+        <p className="text-muted-foreground">Você já começou tudo por aqui.</p>
+      )}
+    </Card>
+  );
+}
+
+interface ChapterSectionProps {
+  chapter: Chapter;
+  /** `null` for the personal chapter, which has no number. */
+  number: number | null;
+  nextId: string | undefined;
+  onSelect: (conceptId: string) => void;
+}
+
+function ChapterSection({ chapter, number, nextId, onSelect }: ChapterSectionProps) {
+  const headingId = `chapter-${chapter.id}-title`;
+  return (
+    <section id={`chapter-${chapter.id}`} className="flex scroll-mt-6 flex-col gap-3" aria-labelledby={headingId}>
+      <div className="flex flex-col gap-0.5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id={headingId} className="text-base leading-[1.3] outline-none" tabIndex={-1}>
+            {number !== null && <span className="mr-2 text-muted-foreground tabular-nums">{number}</span>}
+            {chapter.title}
+          </h2>
+          <span className="flex-none text-sm text-muted-foreground tabular-nums">
+            <span className="sr-only">Dominados: </span>
+            {chapter.green} de {chapter.concepts.length}
+          </span>
+        </div>
+        {chapter.description && <p className="text-sm text-muted-foreground">{chapter.description}</p>}
+      </div>
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+        {chapter.concepts.map((info) => (
+          <li key={info.concept.id} className="flex">
+            <ConceptTile concept={info.concept} color={info.color} next={info.concept.id === nextId} onSelect={onSelect} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Desktop only: the chapters as a sticky list, the one in view highlighted. */
+function ChapterIndex({ chapters }: { chapters: readonly Chapter[] }) {
+  const [active, setActive] = useState(chapters[0]?.id);
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = entry.target.id.replace(/^chapter-/, '');
+          if (entry.isIntersecting) visible.add(id);
+          else visible.delete(id);
+        }
+        const first = chapters.find((chapter) => visible.has(chapter.id));
+        if (first) setActive(first.id);
+      },
+      // A band near the top of the window: the chapter being read.
+      { rootMargin: '-15% 0px -60% 0px' },
+    );
+    for (const chapter of chapters) {
+      const section = document.getElementById(`chapter-${chapter.id}`);
+      if (section) observer.observe(section);
+    }
+    return () => observer.disconnect();
+  }, [chapters]);
+
+  // Keep the highlighted chapter visible in a long index.
+  useEffect(() => {
+    navRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
+
+  function jump(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    event.preventDefault();
+    const section = document.getElementById(`chapter-${id}`);
+    if (!section) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    section.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    document.getElementById(`chapter-${id}-title`)?.focus({ preventScroll: true });
+    setActive(id);
+  }
+
+  return (
+    <nav
+      ref={navRef}
+      aria-label="Capítulos"
+      className="sticky top-12 hidden max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain lg:block"
+    >
+      <ol className="flex flex-col gap-0.5">
+        {chapters.map((chapter) => {
+          const current = chapter.id === active;
+          return (
+            <li key={chapter.id}>
+              <a
+                href={`#chapter-${chapter.id}`}
+                onClick={(event) => jump(event, chapter.id)}
+                aria-current={current ? 'true' : undefined}
+                className={cn(
+                  'flex min-h-9 items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-muted-foreground no-underline transition-colors duration-200 ease-lume hover:bg-card hover:text-foreground',
+                  current && 'bg-accent text-primary hover:bg-accent hover:text-primary',
+                )}
+              >
+                <span className="min-w-0 truncate">{chapter.title}</span>
+                <span className="flex-none text-xs tabular-nums opacity-80">
+                  {chapter.green}/{chapter.concepts.length}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}

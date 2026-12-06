@@ -1,0 +1,105 @@
+import { TRACK_META, type Concept, type Day, type Mastery, type MasteryColor } from '@lume/core';
+import { chapterTitle } from '@lume/core/catalog';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+import { MasteryDot } from '../../components/MasteryDot';
+import { DEPTH_LABELS, DEPTH_MEANING, MASTERY_LABELS, MASTERY_MEANING, relativeDay } from '../../lib/format';
+
+export interface ConceptInfo {
+  concept: Concept;
+  color: MasteryColor;
+  questions: number;
+  mastery: Mastery | undefined;
+}
+
+interface ConceptDetailsProps {
+  info: ConceptInfo;
+  infos: ReadonlyMap<string, ConceptInfo>;
+  today: Day;
+  onSelect: (conceptId: string) => void;
+}
+
+/** The body of the concept sheet: where it lives, what it is, how it is going and what comes before. */
+export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsProps) {
+  const { concept, color, questions, mastery } = info;
+  const prerequisites = concept.prerequisites.map((id) => infos.get(id)).filter((item) => item !== undefined);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm font-extrabold tracking-[0.08em] text-primary uppercase">
+        {TRACK_META[concept.track].title} · {chapterTitle(concept.track, concept.chapter)}
+      </p>
+      <p>{concept.summary}</p>
+
+      {concept.depth && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Badge variant="outline">{DEPTH_LABELS[concept.depth]}</Badge>
+          <span className="text-sm text-muted-foreground">{DEPTH_MEANING[concept.depth]}</span>
+        </div>
+      )}
+
+      <div className="flex items-start gap-3 rounded-lg bg-card px-4 py-3 [&>span]:mt-1.5">
+        <MasteryDot color={color} size={12} />
+        <div>
+          <strong>{MASTERY_LABELS[color]}</strong>
+          <p className="text-sm text-muted-foreground">{MASTERY_MEANING[color]}</p>
+        </div>
+      </div>
+
+      <dl className="grid grid-cols-3 gap-2">
+        <Fact label="Acertos" value={mastery?.correctCount ?? 0} />
+        <Fact label="Erros" value={mastery?.wrongCount ?? 0} />
+        <Fact label="Perguntas" value={questions} />
+      </dl>
+
+      <p className="font-semibold">
+        {questions === 0
+          ? 'Sem revisão marcada: ainda não há perguntas.'
+          : mastery
+            ? `Próxima revisão ${relativeDay(mastery.dueOn, today)}.`
+            : 'Ainda não revisado: entra na próxima revisão.'}
+      </p>
+
+      {prerequisites.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h3 className="text-sm tracking-[0.06em] text-muted-foreground uppercase">Vem antes</h3>
+          <ul className="flex flex-wrap gap-2">
+            {prerequisites.map((item) => (
+              <li key={item.concept.id}>
+                <button type="button" className={chipClass(item.color)} onClick={() => onSelect(item.concept.id)}>
+                  <MasteryDot color={item.color} />
+                  <span>
+                    {item.concept.title}
+                    {item.concept.track !== concept.track && (
+                      <span className="font-normal text-muted-foreground"> · {TRACK_META[item.concept.track].title}</span>
+                    )}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex flex-col-reverse items-center rounded-lg border border-border px-2 py-3">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="text-lg font-extrabold tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+/** A concept as a pill, its border tinted by mastery. */
+function chipClass(color: MasteryColor) {
+  return cn(
+    'inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-left text-sm font-semibold text-foreground transition-[border-color,background-color] duration-200 ease-lume hover:border-muted-foreground',
+    color === 'green' && 'border-mastery-green/35',
+    color === 'yellow' && 'border-mastery-yellow/30',
+    color === 'red' && 'border-mastery-red/30',
+    color === 'grey' && 'text-muted-foreground',
+  );
+}
