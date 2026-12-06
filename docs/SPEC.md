@@ -71,7 +71,7 @@ All tables have RLS: a user reads and writes only rows where `user_id = auth.uid
 |---|---|---|
 | `concepts` | catalog. `owner_id null` = global (read-only, seeded); non-null = personal concept | `id` (slug), `owner_id`, `track` (one of the 12 tracks in `docs/CURRICULUM.md`), `chapter` (chapter id inside the track; `personal` for personal concepts), `depth` (`foundation`,`essential`,`deep`; null for personal), `title`, `summary`, `position` (order inside the track), `prerequisites text[]` |
 | `profiles` | one per user | `display_name`, `learning_profile` (text ≤ 4000: how this person learns), `interests text[]` (≤ 12 items, ≤ 60 chars), `daily_goal` (default 10, 3–20), `reminder_time`, `timezone`, `study_tracks text[]` (tracks the learner chose; null until asked) |
-| `questions` | per learner | `concept_id`, `prompt` (≤ 600), `code` (≤ 1200, optional), `correct_answer` (≤ 300), `wrong_answers text[]` (4–12, each ≤ 300, distinct, none equal to the correct one), `explanation` (≤ 800), `source` (`agent`,`import`), `retired_at` |
+| `questions` | per learner | `concept_id`, `prompt` (≤ 600), `code` (≤ 1200, optional), `correct_answer` (≤ 300), `wrong_answers text[]` (4–12, each ≤ 300, distinct, none equal to the correct one), `explanation` (≤ 2000), `source` (`agent`,`import`), `retired_at` |
 | `mastery` | per learner + concept | `box` (0–5), `due_on` (date), `correct_count`, `wrong_count`, `last_question_id`, `last_reviewed_at` |
 | `answers` | review log | `question_id`, `concept_id`, `correct`, `chosen_answer` (≤ 300), `duration_ms`, `answered_at` |
 | `journal` | the learner's own words and what worked | `concept_id` (optional), `kind` (`insight`,`difficulty`,`analogy`,`session`), `text` (≤ 1000), `learner_words` (bool) |

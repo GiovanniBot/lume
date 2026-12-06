@@ -42,7 +42,7 @@ export const TEXT_LIMITS = {
   prompt: 600,
   code: 1200,
   answer: 300,
-  explanation: 800,
+  explanation: 2000,
   journalText: 1000,
   conceptTitle: 80,
   conceptSummary: 300,

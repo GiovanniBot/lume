@@ -187,7 +187,7 @@ export function createTools(backend: Backend): ToolDefinition[] {
       description:
         'Salva perguntas de múltipla escolha para a revisão diária (no fim da sessão ou quando a pessoa pedir; 2 a 4 por conceito). ' +
         'Regras: testa entendimento, não memória; uma única resposta certa e indiscutível; 8 a 10 erradas plausíveis, de tamanho e estilo parecidos; ' +
-        'código em inglês, até 12 linhas, com a saída conferida antes de salvar; explicação curta. Tudo ou nada: um erro recusa a chamada inteira.',
+        'código em inglês, até 12 linhas, com a saída conferida antes de salvar; explicação que lê o código em linguagem natural, do tamanho que a pessoa precisar para entender. Tudo ou nada: um erro recusa a chamada inteira.',
       inputShape: {
         perguntas: z.array(questionShape).describe(`De 1 a ${MAX_QUESTIONS_PER_CALL} perguntas.`),
       },

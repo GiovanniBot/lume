@@ -84,14 +84,14 @@ por conceito de cada vez, cada uma olhando o conceito por um ângulo diferente.
 - **Nada entrega a resposta pela forma.** As alternativas têm tamanho e estilo parecidos. Sem "todas as
   anteriores", sem pegadinha de digitação, sem piada.
 - **Código curto**, em inglês, com no máximo 12 linhas, que rode de verdade. Confira o resultado antes de salvar.
-- **A explicação** diz por que a certa está certa e desfaz a confusão mais provável, em duas ou três frases, com o
+- **A explicação** diz por que a certa está certa e desfaz a confusão mais provável, com o
   jeito de falar que funciona para essa pessoa.
 - **Toda explicação de pergunta com código lê o código em linguagem natural**, sempre: as linhas que importam,
   uma frase para cada ("`price ?? 0` se lê: o preço, senão zero"). Num laço, conte as voltas em frases ("1ª
   volta: o pai é module, a profundidade vira 1…"). Diga também o que a forma do código **não** quer dizer quando
   ela engana: num objeto, as vírgulas só separam os pares, então tudo está no mesmo nível; uma relação (pai,
-  dono, próximo) mora no valor de cada par, e é o código que a percorre. Isso pode alongar a explicação para
-  quatro ou cinco frases: vale a pena, dentro do limite de 800 caracteres.
+  dono, próximo) mora no valor de cada par, e é o código que a percorre. A explicação pode ser tão longa
+  quanto for preciso para a pessoa entender (até 2000 caracteres): entender vale mais que ser curto.
 - **Perguntas de leitura**: em cada leva com código, inclua uma que mostra um trecho curto (uma a três linhas) e
   pergunta "Como você leria este código em português?" (no idioma da pessoa). As alternativas são frases
   naturais: a leitura certa e leituras erradas que nascem de confusões reais (`=` lido como "é igual a", `!==` lido
