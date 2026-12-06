@@ -42,8 +42,8 @@ export function StudyTracksSheet({ open, initial, onClose, onSaved }: StudyTrack
       <p className="text-muted-foreground">Essas trilhas aparecem primeiro no mapa e guiam o seu agente.</p>
       <TrackPicker value={value} onChange={setValue} layout="list" />
       {error && <Notice tone="error">{error}</Notice>}
-      {/* Stays in reach while the list scrolls. */}
-      <div className="sticky bottom-0 flex flex-col gap-2 bg-raised pt-2">
+      {/* Stays in reach while the list scrolls; the fade keeps the card under it from being cut by a hard line. */}
+      <div className="sticky bottom-0 flex flex-col gap-2 bg-linear-to-t from-raised from-70% to-transparent pt-4">
         <Button className="w-full" loading={busy} onClick={save}>
           Salvar
         </Button>
