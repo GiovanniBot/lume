@@ -199,11 +199,24 @@ function Messages({ chat, handoffText, onQuickReply }: { chat: TutorChatState; h
   if (chat.settings === null) {
     items.push({
       kind: 'tutor',
+      key: 'agent',
+      body: (
+        <div className="flex flex-col gap-3">
+          <p>Peça ajuda ao seu agente (Claude, ChatGPT…): copie o pedido e cole na conversa com ele. Ele já vê o exercício.</p>
+          <div className="self-start">
+            {/* Built on each render, so it carries the code as it is now. */}
+            <CopyButton text={handoffText()} label="Copiar pedido para o agente" />
+          </div>
+        </div>
+      ),
+    });
+    items.push({
+      kind: 'tutor',
       key: 'no-key',
       body: (
         <div className="flex flex-col gap-3">
           <p>
-            Para conversar comigo aqui, conecte uma chave de IA em <strong>Perfil → IA no app</strong>. Ela fica só neste aparelho.
+            Ou converse comigo aqui: conecte uma chave de IA em <strong>Perfil → IA no app</strong>. Ela fica só neste aparelho.
           </p>
           <Button asChild variant="secondary" size="sm" className="self-start">
             <Link to="/perfil#ia" className="no-underline">
@@ -211,19 +224,6 @@ function Messages({ chat, handoffText, onQuickReply }: { chat: TutorChatState; h
               Abrir IA no app
             </Link>
           </Button>
-        </div>
-      ),
-    });
-    items.push({
-      kind: 'tutor',
-      key: 'agent',
-      body: (
-        <div className="flex flex-col gap-3">
-          <p>Ou peça ajuda ao seu agente (Claude, ChatGPT…): copie o pedido e cole na conversa com ele.</p>
-          <div className="self-start">
-            {/* Built on each render, so it carries the code as it is now. */}
-            <CopyButton text={handoffText()} label="Copiar pedido para o agente" />
-          </div>
         </div>
       ),
     });
