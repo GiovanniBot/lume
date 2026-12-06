@@ -1,37 +1,56 @@
 import { Navigate, createBrowserRouter } from 'react-router';
-import { NewPassword } from '../screens/auth/NewPassword';
-import { ResetPassword } from '../screens/auth/ResetPassword';
 import { SignIn } from '../screens/auth/SignIn';
-import { SignUp } from '../screens/auth/SignUp';
-import { Review } from '../screens/review/Review';
-import { Agent } from '../screens/tabs/Agent';
-import { ConceptMap } from '../screens/tabs/ConceptMap';
-import { Profile } from '../screens/tabs/Profile';
 import { Today } from '../screens/tabs/Today';
 import { AppShell } from './AppShell';
 import { CloudOnly, RedirectIfSignedIn, RequireSession } from './guards';
 import { Root } from './Root';
 
+// Hoje and Entrar (the screens the app opens on) are in the main bundle; the others load when first
+// visited (and are precached by the service worker, so this also works offline).
 export const router = createBrowserRouter([
   {
     element: <Root />,
     children: [
       { path: '/entrar', element: <RedirectIfSignedIn><SignIn /></RedirectIfSignedIn> },
-      { path: '/criar-conta', element: <CloudOnly><RedirectIfSignedIn><SignUp /></RedirectIfSignedIn></CloudOnly> },
-      { path: '/recuperar-senha', element: <CloudOnly><ResetPassword /></CloudOnly> },
+      {
+        path: '/criar-conta',
+        lazy: async () => {
+          const { SignUp } = await import('../screens/auth/SignUp');
+          return { element: <CloudOnly><RedirectIfSignedIn><SignUp /></RedirectIfSignedIn></CloudOnly> };
+        },
+      },
+      {
+        path: '/recuperar-senha',
+        lazy: async () => {
+          const { ResetPassword } = await import('../screens/auth/ResetPassword');
+          return { element: <CloudOnly><ResetPassword /></CloudOnly> };
+        },
+      },
       // Reached from the e-mail link, which signs the learner in for this one purpose.
-      { path: '/nova-senha', element: <CloudOnly><NewPassword /></CloudOnly> },
+      {
+        path: '/nova-senha',
+        lazy: async () => {
+          const { NewPassword } = await import('../screens/auth/NewPassword');
+          return { element: <CloudOnly><NewPassword /></CloudOnly> };
+        },
+      },
       {
         element: <RequireSession><AppShell /></RequireSession>,
         children: [
           { path: '/hoje', element: <Today /> },
-          { path: '/mapa', element: <ConceptMap /> },
-          { path: '/agente', element: <Agent /> },
-          { path: '/perfil', element: <Profile /> },
+          { path: '/mapa', lazy: async () => ({ Component: (await import('../screens/tabs/ConceptMap')).ConceptMap }) },
+          { path: '/agente', lazy: async () => ({ Component: (await import('../screens/tabs/Agent')).Agent }) },
+          { path: '/perfil', lazy: async () => ({ Component: (await import('../screens/tabs/Profile')).Profile }) },
         ],
       },
       // Full screen, without the tab bar: the review is a focused moment.
-      { path: '/revisao', element: <RequireSession><Review /></RequireSession> },
+      {
+        path: '/revisao',
+        lazy: async () => {
+          const { Review } = await import('../screens/review/Review');
+          return { element: <RequireSession><Review /></RequireSession> };
+        },
+      },
       { path: '*', element: <Navigate to="/hoje" replace /> },
     ],
   },
