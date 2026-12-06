@@ -44,16 +44,24 @@ export function TestResults({ tests, result, running, shown, revealing, reducedM
   // While the run plays, the screen follows it: the test being resolved stays in view (on a phone the console
   // above can push the rows below the fold). "nearest" leaves a row that is already visible where it is.
   useEffect(() => {
-    if (!revealing || total === 0) return;
-    rows.current[Math.min(shown, total - 1)]?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
-  }, [revealing, shown, total, reducedMotion]);
+    if (total === 0 || (!revealing && !done)) return;
+    const behavior = reducedMotion ? 'auto' : 'smooth';
+    if (revealing) {
+      rows.current[Math.min(shown, total - 1)]?.scrollIntoView({ block: 'nearest', behavior });
+      return;
+    }
+    // The run just ended. With failures, the screen stays down on the last test once its message has opened.
+    // (All passing scrolls up to the success card instead; Exercise does that.)
+    if (solved) return;
+    const timer = window.setTimeout(() => rows.current[total - 1]?.scrollIntoView({ block: 'nearest', behavior }), reducedMotion ? 0 : 260);
+    return () => window.clearTimeout(timer);
+  }, [revealing, done, solved, shown, total, reducedMotion]);
 
-  // At the end of a run with failures, the first one asks for a look: it comes into view and pulses once.
+  // At the end of a run with failures, the first one asks for a look: it pulses once.
   useEffect(() => {
     if (!done || firstFailing < 0) return;
     const row = rows.current[firstFailing];
     if (!row) return;
-    row.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
     row.animate(
       [
         { boxShadow: '0 0 0 0 rgb(235 87 87 / 0)' },

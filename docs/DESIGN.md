@@ -210,7 +210,7 @@ colours, no new global CSS unless it is a token, a base element rule or a named 
   two cycles, 250 ms) and opens the message and "Perguntar ao tutor" with an animated height. The run summary's
   dots fill in step with a tiny pop; the console output (above the tests, fixed height) fades in after the last test. At the end: all passing
   springs the success card down from above its place, fires the confetti from the card and pulses a green glow
-  around the editor; otherwise the first failing test scrolls into view and pulses once. The Console tab's badge
+  around the editor; otherwise the screen stays on the last test and the first failing test pulses once. While the run plays, the Console follows the test being resolved (the panel keeps a stable scrollbar gutter, so its width never changes). The Console tab's badge
   pops in. A click or tap in the Console skips to the end; "Rodar testes" during the reveal skips it and starts
   a new run (the button keeps its width: both labels share one grid cell). The live region speaks once, at the end.
 - On the exercise screen the tab highlight is one pill that slides between tabs (`layoutId`), and the incoming

@@ -499,7 +499,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
               <div className="mx-auto flex w-full max-w-[640px] flex-col gap-6">{promptSection}</div>
             </TabsContent>
             <TabsContent data-exercise-panel="console" value="console" forceMount className="min-h-0 flex-1 px-6 pb-6 data-[state=inactive]:hidden">
-              <div className="relative h-full overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-5">{consolePanel}</div>
+              <div className="relative h-full overflow-y-auto overscroll-contain [scrollbar-gutter:stable] rounded-2xl border border-border bg-card p-5">{consolePanel}</div>
             </TabsContent>
             <TabsContent data-exercise-panel="tutor" value="tutor" forceMount className="min-h-0 flex-1 px-6 pb-6 data-[state=inactive]:hidden">
               {tutorChat('overflow-hidden rounded-2xl border border-border bg-card')}
@@ -568,7 +568,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
             </Button>
           </div>
         </TabsContent>
-        <TabsContent data-exercise-panel="console" value="console" forceMount className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
+        <TabsContent data-exercise-panel="console" value="console" forceMount className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
           <div className="mx-auto w-full max-w-[640px]">{consolePanel}</div>
         </TabsContent>
         <TabsContent data-exercise-panel="tutor" value="tutor" forceMount className="min-h-0 flex-1 pb-[env(safe-area-inset-bottom)] data-[state=inactive]:hidden">
