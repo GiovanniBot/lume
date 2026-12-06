@@ -1,8 +1,5 @@
 {
   "id": "browser",
-  "title": "JavaScript no navegador",
-  "description": "Usar JavaScript para mexer na página, reagir ao usuário, falar com APIs e usar os recursos do navegador.",
-  "icon": "AppWindow",
   "chapters": [
     {
       "id": "dom",

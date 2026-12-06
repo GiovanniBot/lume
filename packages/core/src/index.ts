@@ -10,7 +10,7 @@ export * from './session';
 export * from './sampling';
 export * from './mastery';
 export * from './streak';
-export * from './catalog';
+export * from './tracks';
 export * from './review-flow';
 export * from './progress';
 export * from './reminder';

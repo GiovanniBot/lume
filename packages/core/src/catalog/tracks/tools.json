@@ -1,8 +1,5 @@
 {
   "id": "tools",
-  "title": "Ferramentas",
-  "description": "As ferramentas do dia a dia: terminal, npm, Vite, lint, depuração, deploy, CI e IA usada com critério.",
-  "icon": "Wrench",
   "chapters": [
     {
       "id": "terminal",

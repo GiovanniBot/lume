@@ -1,8 +1,5 @@
 {
   "id": "git",
-  "title": "Git e GitHub",
-  "description": "Versionar código com Git e colaborar no GitHub, do primeiro commit aos pull requests em equipe.",
-  "icon": "GitBranch",
   "chapters": [
     {
       "id": "why",

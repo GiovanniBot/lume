@@ -1,8 +1,5 @@
 {
   "id": "career",
-  "title": "Carreira",
-  "description": "Como buscar uma vaga de dev, mostrar seu trabalho, passar pelas entrevistas e crescer no emprego.",
-  "icon": "Briefcase",
   "chapters": [
     {
       "id": "hiring-process",

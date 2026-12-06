@@ -2,7 +2,7 @@ import type { Concept, Mastery, Question } from './types';
 
 /** Small builders shared by the core tests. Not exported from the package. */
 export function concept(id: string, position = 1): Concept {
-  return { id, ownerId: null, area: 'js', title: id, summary: '', position, prerequisites: [] };
+  return { id, ownerId: null, track: 'js', chapter: 'functions', title: id, summary: '', depth: 'essential', position, prerequisites: [] };
 }
 
 export function question(id: string, conceptId: string, overrides: Partial<Question> = {}): Question {

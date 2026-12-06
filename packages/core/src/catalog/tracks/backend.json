@@ -1,8 +1,5 @@
 {
   "id": "backend",
-  "title": "Back-end essencial",
-  "description": "Como construir o lado do servidor: HTTP, APIs, Node, SQL, autenticação, segurança e dados.",
-  "icon": "Server",
   "chapters": [
     {
       "id": "client-server",

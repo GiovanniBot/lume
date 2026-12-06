@@ -1,8 +1,5 @@
 {
   "id": "web",
-  "title": "Fundamentos da web",
-  "description": "Como a web funciona e como escrever HTML semântico, acessível, rápido e seguro.",
-  "icon": "Globe",
   "chapters": [
     {
       "id": "how-internet-works",

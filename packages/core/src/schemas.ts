@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { COUNT_LIMITS, LIMITS, TEXT_LIMITS } from './limits';
 import { isValidTimeZone } from './dates';
 import { charLength, normalizeOption } from './text';
-import { AREAS, JOURNAL_KINDS } from './types';
+import { JOURNAL_KINDS, TRACKS } from './types';
 
 /** Trimmed text between `min` and `max` code points (the same rule as the SQL CHECKs). */
 function text(max: number, min = 1) {
@@ -61,13 +61,28 @@ export const questionInputSchema = z
   });
 export type QuestionInput = z.infer<typeof questionInputSchema>;
 
-export const conceptInputSchema = z.object({
-  slug: slugSchema,
-  area: z.enum(AREAS),
-  title: text(TEXT_LIMITS.conceptTitle),
-  summary: text(TEXT_LIMITS.conceptSummary),
-  prerequisites: z.array(conceptIdSchema).max(COUNT_LIMITS.prerequisitesMax).default([]),
-});
+export const trackSchema = z.enum(TRACKS);
+
+/**
+ * A personal concept. Packs written before tracks existed carry `area` instead of `track`; every old area
+ * is a track with the same id, so it is read as the track.
+ */
+export const conceptInputSchema = z.preprocess(
+  (value) => {
+    if (value && typeof value === 'object' && !('track' in value) && 'area' in value) {
+      const { area, ...rest } = value as { area: unknown };
+      return { ...rest, track: area };
+    }
+    return value;
+  },
+  z.object({
+    slug: slugSchema,
+    track: trackSchema,
+    title: text(TEXT_LIMITS.conceptTitle),
+    summary: text(TEXT_LIMITS.conceptSummary),
+    prerequisites: z.array(conceptIdSchema).max(COUNT_LIMITS.prerequisitesMax).default([]),
+  }),
+);
 export type ConceptInput = z.infer<typeof conceptInputSchema>;
 
 /**
@@ -101,6 +116,10 @@ export const profileUpdateSchema = z
       .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use o formato HH:MM.')
       .nullable(),
     timezone: z.string().refine(isValidTimeZone, 'Fuso horário desconhecido.'),
+    studyTracks: z
+      .array(trackSchema)
+      .max(TRACKS.length)
+      .transform((tracks) => TRACKS.filter((track) => tracks.includes(track))),
   })
   .partial();
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;

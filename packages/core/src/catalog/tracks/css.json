@@ -1,8 +1,5 @@
 {
   "id": "css",
-  "title": "CSS",
-  "description": "Estilizar e montar layouts com CSS moderno: cascata, box model, flexbox, grid e responsividade.",
-  "icon": "Paintbrush",
   "chapters": [
     {
       "id": "how-css-works",

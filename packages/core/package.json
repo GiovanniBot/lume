@@ -7,7 +7,7 @@
   "description": "Pure TypeScript shared by the Lume web app and MCP server.",
   "exports": {
     ".": "./src/index.ts",
-    "./catalog.json": "./src/catalog/concepts.json"
+    "./catalog": "./src/catalog.ts"
   },
   "scripts": {
     "test": "vitest run",

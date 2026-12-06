@@ -99,16 +99,22 @@ describe('questionPackSchema', () => {
 });
 
 describe('conceptInputSchema', () => {
-  const concept = { slug: 'closures-na-cozinha', area: 'js', title: 'Closures na cozinha', summary: 'Uma analogia.' };
+  const concept = { slug: 'closures-na-cozinha', track: 'js', title: 'Closures na cozinha', summary: 'Uma analogia.' };
 
   it('accepts a personal concept', () => {
     expect(conceptInputSchema.parse(concept).prerequisites).toEqual([]);
   });
 
-  it('validates slug, area and lengths', () => {
+  it('reads the legacy area of older packs as the track', () => {
+    const { track: _track, ...legacy } = concept;
+    expect(conceptInputSchema.parse({ ...legacy, area: 'craft' })).toMatchObject({ track: 'craft' });
+    expect(conceptInputSchema.parse({ ...legacy, area: 'web' })).not.toHaveProperty('area');
+  });
+
+  it('validates slug, track and lengths', () => {
     expect(conceptInputSchema.safeParse({ ...concept, slug: 'Com Espaço' }).success).toBe(false);
     expect(conceptInputSchema.safeParse({ ...concept, slug: 'com.ponto' }).success).toBe(false);
-    expect(conceptInputSchema.safeParse({ ...concept, area: 'python' }).success).toBe(false);
+    expect(conceptInputSchema.safeParse({ ...concept, track: 'python' }).success).toBe(false);
     expect(conceptInputSchema.safeParse({ ...concept, title: repeat(TEXT_LIMITS.conceptTitle + 1) }).success).toBe(false);
     const prerequisites = Array.from({ length: COUNT_LIMITS.prerequisitesMax + 1 }, (_, i) => `p${i}`);
     expect(conceptInputSchema.safeParse({ ...concept, prerequisites }).success).toBe(false);
@@ -158,6 +164,12 @@ describe('profileUpdateSchema', () => {
     const interests = Array.from({ length: COUNT_LIMITS.interestsMax + 1 }, (_, i) => `tema ${i}`);
     expect(profileUpdateSchema.safeParse({ interests }).success).toBe(false);
     expect(profileUpdateSchema.safeParse({ interests: [repeat(TEXT_LIMITS.interest + 1)] }).success).toBe(false);
+  });
+
+  it('keeps known study tracks once each, in map order', () => {
+    expect(profileUpdateSchema.parse({ studyTracks: ['react', 'web', 'react'] })).toEqual({ studyTracks: ['web', 'react'] });
+    expect(profileUpdateSchema.parse({ studyTracks: [] })).toEqual({ studyTracks: [] });
+    expect(profileUpdateSchema.safeParse({ studyTracks: ['python'] }).success).toBe(false);
   });
 
   it('limits the learning profile', () => {

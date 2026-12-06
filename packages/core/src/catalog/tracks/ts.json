@@ -1,8 +1,5 @@
 {
   "id": "ts",
-  "title": "TypeScript",
-  "description": "Escrever JavaScript com tipos: modelar dados, pegar erros cedo e usar TypeScript no dia a dia com React.",
-  "icon": "FileCode2",
   "chapters": [
     {
       "id": "why",

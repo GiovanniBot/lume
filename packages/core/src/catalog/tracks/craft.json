@@ -1,8 +1,5 @@
 {
   "id": "craft",
-  "title": "Ofício",
-  "description": "Os hábitos do dia a dia de quem programa: ler, nomear, depurar, revisar, planejar e seguir aprendendo.",
-  "icon": "Hammer",
   "chapters": [
     {
       "id": "reading-code",

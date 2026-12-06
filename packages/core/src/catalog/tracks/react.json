@@ -1,8 +1,5 @@
 {
   "id": "react",
-  "title": "React",
-  "description": "Como construir interfaces com React 19: componentes, state, hooks, dados, rotas e testes.",
-  "icon": "Atom",
   "chapters": [
     {
       "id": "why",

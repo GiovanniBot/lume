@@ -1,8 +1,5 @@
 {
   "id": "testing",
-  "title": "Testes",
-  "description": "Escrever testes automatizados com Vitest, Testing Library e Playwright para mudar o código sem medo.",
-  "icon": "FlaskConical",
   "chapters": [
     {
       "id": "why",

@@ -1,8 +1,5 @@
 {
   "id": "js",
-  "title": "JavaScript",
-  "description": "Do primeiro console.log a promises, módulos e closures: a linguagem por trás de toda a web.",
-  "icon": "Braces",
   "chapters": [
     {
       "id": "first-steps",
