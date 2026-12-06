@@ -1,4 +1,13 @@
-import { TEXT_LIMITS, exerciseRunSchema, localDay, profileUpdateSchema, type ExerciseRun, type ProfileUpdate } from '@lume/core';
+import {
+  TEXT_LIMITS,
+  exerciseRunSchema,
+  journalEntryInputSchema,
+  localDay,
+  profileUpdateSchema,
+  type ExerciseRun,
+  type JournalEntryInput,
+  type ProfileUpdate,
+} from '@lume/core';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database';
 import {
@@ -279,6 +288,31 @@ export class SupabaseStore implements CloudDataStore {
       .select('*')
       .single();
     return toExercise(unwrap(row));
+  }
+
+  // --- study diary -----------------------------------------------------------
+
+  async addJournalEntries(entries: readonly JournalEntryInput[]) {
+    const parsed = entries.map((entry) => journalEntryInputSchema.safeParse(entry));
+    const invalid = parsed.find((result) => !result.success);
+    if (invalid && !invalid.success) throw new UserFacingError(invalid.error.issues[0]?.message ?? 'Confira as anotações.');
+    const rows = parsed.flatMap((result) =>
+      result.success
+        ? [{ concept_id: result.data.conceptId, kind: result.data.kind, text: result.data.text, learner_words: result.data.learnerWords }]
+        : [],
+    );
+    if (rows.length === 0) return;
+    // One statement: the triggers check the concept and the daily count, and all the rows go in or none does.
+    const { error } = await this.client.from('journal').insert(rows);
+    if (error) throw dataError(error);
+  }
+
+  async listJournal(options: { conceptId?: string; limit?: number } = {}) {
+    let query = this.client.from('journal').select('*');
+    if (options.conceptId !== undefined) query = query.eq('concept_id', options.conceptId);
+    query = query.order('created_at', { ascending: false });
+    if (options.limit !== undefined) query = query.limit(options.limit);
+    return unwrap(await query).map(toJournalEntry);
   }
 
   // --- agent tokens --------------------------------------------------------

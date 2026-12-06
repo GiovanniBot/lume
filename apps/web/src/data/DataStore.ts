@@ -5,6 +5,7 @@ import type {
   Exercise,
   ExerciseRun,
   JournalEntry,
+  JournalEntryInput,
   Mastery,
   Profile,
   ProfileUpdate,
@@ -88,6 +89,14 @@ interface BaseStore {
   saveExerciseCode(id: string, code: string): Promise<void>;
   /** Saves a run of the tests (and the code that ran) and returns the updated exercise. */
   recordExerciseRun(run: ExerciseRun): Promise<Exercise>;
+
+  /**
+   * Adds notes to the study diary (the ones the learner approved after "Guardar o que aprendi"), all or none.
+   * Same rules as the agent's `anotar_no_diario`: the diary's text limit and its daily count.
+   */
+  addJournalEntries(entries: readonly JournalEntryInput[]): Promise<void>;
+  /** The study diary, newest first; with `conceptId`, only that concept's notes. */
+  listJournal(options?: { conceptId?: string; limit?: number }): Promise<JournalEntry[]>;
 
   exportMyData(): Promise<MyDataExport>;
   deleteMyData(): Promise<void>;

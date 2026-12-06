@@ -46,7 +46,7 @@ import { planToday, type StudyData, type TodayPlan } from '../../lib/today';
 import { useDelayedFlag } from '../../lib/useDelayedFlag';
 import { useIsDesktop } from '../../lib/useMediaQuery';
 import { TutorChat } from '../exercise/TutorChat';
-import { useTutorChat, type TutorProfile } from '../exercise/useTutorChat';
+import { useTutorChat, type TutorContextBuilder } from '../exercise/useTutorChat';
 import { OptionButton } from './OptionButton';
 import { optionState } from './optionState';
 import { resultAnnouncement } from './resultAnnouncement';
@@ -238,8 +238,8 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
   const [tutorFocus, setTutorFocus] = useState(0);
   const tutorTarget = useMemo(() => tutorTargetOf(state, peek, history, setup.questions), [state, peek, history, setup.questions]);
   const shownQuestionId = peek === null ? currentItem(state)?.questionId : history[peek]?.question.id;
-  const buildTutorContext = useCallback(
-    (profile: TutorProfile | null) => {
+  const buildTutorContext = useCallback<TutorContextBuilder>(
+    (profile, journal) => {
       if (!tutorTarget) return '';
       const concept = data.concepts.find((c) => c.id === tutorTarget.conceptId);
       return buildReviewTutorContext({
@@ -249,11 +249,15 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
         options: tutorTarget.options,
         chosen: tutorTarget.chosen,
         profile,
+        journal,
       });
     },
     [tutorTarget, data.concepts],
   );
-  const tutor = useTutorChat(`question:${shownQuestionId ?? ''}`, buildTutorContext, TUTOR_REVIEW_SYSTEM_PROMPT, 'estado_da_pergunta');
+  const tutor = useTutorChat(`question:${shownQuestionId ?? ''}`, buildTutorContext, TUTOR_REVIEW_SYSTEM_PROMPT, {
+    tag: 'estado_da_pergunta',
+    conceptId: tutorTarget?.conceptId ?? null,
+  });
   const tutorHandoff = useCallback(() => agentReviewHandoffText(buildTutorContext(tutor.profile)), [buildTutorContext, tutor.profile]);
   const openTutor = useCallback(() => {
     setTutorOpen(true);

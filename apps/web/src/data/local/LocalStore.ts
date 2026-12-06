@@ -5,11 +5,14 @@ import {
   TEXT_LIMITS,
   conceptSlug,
   exerciseRunSchema,
+  journalEntryInputSchema,
   localDay,
   profileUpdateSchema,
   type Concept,
   type Exercise,
   type ExerciseRun,
+  type JournalEntry,
+  type JournalEntryInput,
   type Profile,
   type ProfileUpdate,
   type QuestionPack,
@@ -216,6 +219,46 @@ export class LocalStore implements LocalDataStore {
     await tx.store.put(updated);
     await tx.done;
     return updated;
+  }
+
+  // --- study diary -----------------------------------------------------------
+
+  async addJournalEntries(entries: readonly JournalEntryInput[]): Promise<void> {
+    const parsed = entries.map((entry) => journalEntryInputSchema.safeParse(entry));
+    const invalid = parsed.find((result) => !result.success);
+    if (invalid && !invalid.success) throw new UserFacingError(invalid.error.issues[0]?.message ?? 'Confira as anotações.');
+    const valid = parsed.flatMap((result) => (result.success ? [result.data] : []));
+    if (valid.length === 0) return;
+
+    // Same rules as the database: a known concept, the daily count, and only the newest entries kept.
+    const known = new Set((await this.listConcepts()).map((concept) => concept.id));
+    if (valid.some((entry) => entry.conceptId !== null && !known.has(entry.conceptId))) {
+      throw new UserFacingError('Esse conceito não existe mais.');
+    }
+    const now = this.now();
+    const { timezone } = await this.getProfile();
+    const today = localDay(now, timezone);
+    const tx = (await this.db).transaction('journal', 'readwrite');
+    const todayCount = (await tx.store.getAll()).filter((entry) => localDay(new Date(entry.createdAt), timezone) === today).length;
+    if (todayCount + valid.length > LIMITS.journalEntriesPerDay) {
+      throw new UserFacingError(`Você já guardou ${LIMITS.journalEntriesPerDay} anotações no diário hoje. Guarde o resto amanhã.`);
+    }
+    for (const entry of valid) {
+      await tx.store.add({ id: crypto.randomUUID(), userId: LOCAL_USER.id, ...entry, createdAt: now.toISOString() });
+    }
+    let excess = (await tx.store.count()) - LIMITS.journalEntriesKept;
+    let cursor = excess > 0 ? await tx.store.index('byTime').openCursor() : null;
+    while (cursor && excess-- > 0) {
+      await cursor.delete();
+      cursor = await cursor.continue();
+    }
+    await tx.done;
+  }
+
+  async listJournal(options: { conceptId?: string; limit?: number } = {}): Promise<JournalEntry[]> {
+    const all = await (await this.db).getAllFromIndex('journal', 'byTime');
+    const entries = all.reverse().filter((entry) => options.conceptId === undefined || entry.conceptId === options.conceptId);
+    return options.limit === undefined ? entries : entries.slice(0, options.limit);
   }
 
   // --- question packs ------------------------------------------------------

@@ -6,12 +6,18 @@ import {
   agentReviewHandoffText,
   buildReviewTutorContext,
   buildTutorContext,
+  buildSummaryTurns,
   buildTutorTurns,
   contextualMessage,
+  parseSummaryNotes,
+  SummaryParseError,
   TUTOR_CONTEXT_LIMITS,
   TUTOR_HISTORY_SENT,
   TUTOR_REVIEW_SYSTEM_PROMPT,
+  TUTOR_SUMMARY_LIMITS,
+  TUTOR_SUMMARY_SYSTEM_PROMPT,
   TUTOR_SYSTEM_PROMPT,
+  type TutorJournalNote,
   type ReviewTutorContextInput,
   type TutorContextInput,
   type TutorTurn,
@@ -231,5 +237,161 @@ describe('review tutor prompt', () => {
     const text = agentReviewHandoffText('CTX');
     expect(text).toMatch(/^Estou revisando uma pergunta no Lume/);
     expect(text).toMatch(/por que errei\/acertei\.\n\nCTX$/);
+  });
+});
+
+describe('diary notes in the tutor context', () => {
+  const journal: TutorJournalNote[] = [
+    { kind: 'analogy', text: 'A fila do caixa explicou bem o `shift()`.', learnerWords: false },
+    { kind: 'insight', text: '"o map devolve uma lista nova"', learnerWords: true },
+    { kind: 'difficulty', text: '  ', learnerWords: false },
+  ];
+  const review: ReviewTutorContextInput = {
+    question: { prompt: 'P?', code: null, correctAnswer: 'a', explanation: 'E.' },
+    conceptTitle: 'Arrays',
+    trackTitle: 'JavaScript',
+    options: ['a', 'b'],
+    chosen: 0,
+  };
+
+  it('adds what is known about how the person learns, last, marking their own words', () => {
+    const context = buildTutorContext({ exercise, hintsShown: 0, code: '', result: null, journal });
+    expect(context).toMatch(
+      /\n\n## O que já se sabe sobre como a pessoa aprende isto\n- Analogia que funcionou: A fila do caixa explicou bem o `shift\(\)`\.\n- Entendeu: "o map devolve uma lista nova" \(palavras da pessoa\)$/,
+    );
+    expect(context).not.toContain('Dificuldade');
+    const reviewContext = buildReviewTutorContext({ ...review, journal });
+    expect(reviewContext.endsWith(context.slice(context.indexOf('\n\n## O que já se sabe')))).toBe(true);
+  });
+
+  it('keeps the context byte for byte without notes', () => {
+    const base = { exercise, hintsShown: 1, code: 'x', result };
+    expect(buildTutorContext({ ...base, journal: [] })).toBe(buildTutorContext(base));
+    expect(buildReviewTutorContext({ ...review, journal: [] })).toBe(buildReviewTutorContext(review));
+    expect(buildTutorContext(base)).not.toContain('O que já se sabe');
+  });
+
+  it('sends only the newest notes, each cut', () => {
+    const many = Array.from({ length: 9 }, (_, index) => ({ kind: 'insight' as const, text: `nota ${index} ${'n'.repeat(1000)}`, learnerWords: false }));
+    const context = buildTutorContext({ exercise, hintsShown: 0, code: '', result: null, journal: many });
+    expect(context).toContain('nota 0');
+    expect(context).toContain(`nota ${TUTOR_CONTEXT_LIMITS.journalEntries - 1}`);
+    expect(context).not.toContain(`nota ${TUTOR_CONTEXT_LIMITS.journalEntries}`);
+    expect(context).not.toContain('n'.repeat(TUTOR_CONTEXT_LIMITS.journalEntry));
+  });
+
+  it('tells both tutors to use the notes', () => {
+    for (const prompt of [TUTOR_SYSTEM_PROMPT, TUTOR_REVIEW_SYSTEM_PROMPT]) {
+      expect(prompt).toContain('O que já se sabe sobre como a pessoa aprende isto');
+      expect(prompt).toContain('reaproveite as analogias que funcionaram');
+    }
+  });
+});
+
+describe('summary prompt', () => {
+  it('asks for at most 3 short notes as JSON, without sensitive data, and stays stable', () => {
+    expect(TUTOR_SUMMARY_SYSTEM_PROMPT).toContain('no máximo 3 anotações');
+    expect(TUTOR_SUMMARY_SYSTEM_PROMPT).toContain('280 caracteres');
+    expect(TUTOR_SUMMARY_SYSTEM_PROMPT).toContain('Nunca inclua dados sensíveis');
+    expect(TUTOR_SUMMARY_SYSTEM_PROMPT).toContain('{"notes":[');
+    expect(TUTOR_SUMMARY_SYSTEM_PROMPT).not.toMatch(/\$\{|Date|\d{4}-\d{2}-\d{2}/);
+  });
+});
+
+describe('buildSummaryTurns', () => {
+  it('sends one user turn with the context and the labelled conversation', () => {
+    const turns = buildSummaryTurns(
+      [
+        { role: 'user', text: 'Não entendi o reduce' },
+        { role: 'assistant', text: 'Pense num cofrinho.' },
+        { role: 'assistant', text: '  ' },
+      ],
+      'CONTEXTO',
+    );
+    expect(turns).toHaveLength(1);
+    expect(turns[0]!.role).toBe('user');
+    expect(turns[0]!.text).toContain('<contexto>\nCONTEXTO\n</contexto>');
+    expect(turns[0]!.text).toContain('<conversa>\nPessoa: Não entendi o reduce\n\nTutor: Pense num cofrinho.\n</conversa>');
+    expect(turns[0]!.text).toMatch(/\{"notes":\[…\]\}\.$/);
+  });
+
+  it('reads only the newest messages, each cut', () => {
+    const history = Array.from({ length: 50 }, (_, index) => ({
+      role: index % 2 === 0 ? ('user' as const) : ('assistant' as const),
+      text: `m${index} ${'z'.repeat(3000)}`,
+    }));
+    const [turn] = buildSummaryTurns(history, 'C');
+    expect(turn!.text).toContain('m49');
+    expect(turn!.text).toContain(`m${50 - TUTOR_SUMMARY_LIMITS.messages}`);
+    expect(turn!.text).not.toContain(`m${49 - TUTOR_SUMMARY_LIMITS.messages} `);
+    expect(turn!.text).not.toContain('z'.repeat(TUTOR_SUMMARY_LIMITS.message));
+  });
+});
+
+describe('parseSummaryNotes', () => {
+  it('reads the notes', () => {
+    expect(
+      parseSummaryNotes(
+        '{"notes":[{"kind":"insight","text":"o map devolve uma lista nova","learnerWords":true},{"kind":"analogy","text":"A fila do caixa.","learnerWords":false}]}',
+      ),
+    ).toEqual([
+      { kind: 'insight', text: 'o map devolve uma lista nova', learnerWords: true },
+      { kind: 'analogy', text: 'A fila do caixa.', learnerWords: false },
+    ]);
+  });
+
+  it('reads an empty list as nothing to keep', () => {
+    expect(parseSummaryNotes('{"notes":[]}')).toEqual([]);
+    expect(parseSummaryNotes('[]')).toEqual([]);
+  });
+
+  it('tolerates a fence, prose around the JSON and a bare list', () => {
+    const note = { kind: 'difficulty', text: 'Confundiu `=` com `===`.', learnerWords: false };
+    expect(parseSummaryNotes('```json\n{"notes":[' + JSON.stringify(note) + ']}\n```')).toEqual([note]);
+    expect(parseSummaryNotes('Aqui estão as anotações:\n{"notes":[' + JSON.stringify(note) + ']}\nEspero que ajude.')).toEqual([note]);
+    expect(parseSummaryNotes('[' + JSON.stringify(note) + ']')).toEqual([note]);
+    expect(parseSummaryNotes('```\n[' + JSON.stringify(note) + ']\n```')).toEqual([note]);
+  });
+
+  it('drops unknown kinds, missing or empty text and anything that is not a note', () => {
+    const notes = parseSummaryNotes(
+      JSON.stringify({
+        notes: [
+          { kind: 'session', text: 'Sessão longa.' },
+          { kind: 'humor', text: 'Estava cansada.' },
+          { kind: 'insight', text: '   ' },
+          { kind: 'insight' },
+          'texto solto',
+          null,
+          { kind: 'analogy', text: '  Pense num cofrinho.  ', learnerWords: 'sim' },
+        ],
+      }),
+    );
+    expect(notes).toEqual([{ kind: 'analogy', text: 'Pense num cofrinho.', learnerWords: false }]);
+  });
+
+  it('keeps at most 3 notes, each cut to the limit, and unwraps quotes around the whole note', () => {
+    const long = 'a'.repeat(TUTOR_SUMMARY_LIMITS.noteText * 2);
+    const notes = parseSummaryNotes(
+      JSON.stringify({
+        notes: [
+          { kind: 'insight', text: '“é uma lista nova”', learnerWords: true },
+          { kind: 'insight', text: 'Leu "a" e "b" em voz alta.', learnerWords: false },
+          { kind: 'difficulty', text: long },
+          { kind: 'analogy', text: 'A quarta.' },
+        ],
+      }),
+    );
+    expect(notes).toHaveLength(TUTOR_SUMMARY_LIMITS.notes);
+    expect(notes[0]!.text).toBe('é uma lista nova');
+    expect(notes[1]!.text).toBe('Leu "a" e "b" em voz alta.');
+    expect(notes[2]!.text).toHaveLength(TUTOR_SUMMARY_LIMITS.noteText);
+    expect(notes[2]!.text.endsWith('…')).toBe(true);
+  });
+
+  it('throws a SummaryParseError on garbage', () => {
+    for (const garbage of ['', 'Não encontrei nada para anotar.', '{"notes": [', '{"notas":[]}', '"texto"', '{"notes":"nada"}']) {
+      expect(() => parseSummaryNotes(garbage)).toThrow(SummaryParseError);
+    }
   });
 });

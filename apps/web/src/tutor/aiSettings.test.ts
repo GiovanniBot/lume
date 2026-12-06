@@ -40,12 +40,26 @@ describe('aiSettings', () => {
     const many = Array.from({ length: TUTOR_HISTORY_KEPT + 10 }, (_, index) => turn(`m${index}`, index % 2 ? 'assistant' : 'user'));
     await saveChat('e1', many);
     await saveChat('e2', [turn('outro')]);
-    const kept = await loadChat('e1');
+    const { turns: kept } = await loadChat('e1');
     expect(kept).toHaveLength(TUTOR_HISTORY_KEPT);
     expect(kept.at(-1)!.text).toBe(`m${TUTOR_HISTORY_KEPT + 9}`);
     await clearChat('e1');
-    expect(await loadChat('e1')).toEqual([]);
-    expect(await loadChat('e2')).toEqual([turn('outro')]);
+    expect(await loadChat('e1')).toEqual({ turns: [], summarizedTurns: 0 });
+    expect(await loadChat('e2')).toEqual({ turns: [turn('outro')], summarizedTurns: 0 });
+  });
+
+  it('remembers how far the conversation was summarized, until it is cleared', async () => {
+    await saveChat('e1', [turn('a'), turn('b', 'assistant'), turn('c')], 2);
+    expect(await loadChat('e1')).toMatchObject({ summarizedTurns: 2 });
+    await clearChat('e1');
+    expect((await loadChat('e1')).summarizedTurns).toBe(0);
+
+    // Messages dropped from the start take their share of the count with them.
+    const many = Array.from({ length: TUTOR_HISTORY_KEPT + 10 }, (_, index) => turn(`m${index}`, index % 2 ? 'assistant' : 'user'));
+    await saveChat('e2', many, 30);
+    expect((await loadChat('e2')).summarizedTurns).toBe(20);
+    await saveChat('e2', many, 5);
+    expect((await loadChat('e2')).summarizedTurns).toBe(0);
   });
 
   it('sign out and delete my data wipe the key and every conversation', async () => {
@@ -53,7 +67,7 @@ describe('aiSettings', () => {
     await saveChat('e1', [turn('oi')]);
     await clearTutorDeviceData();
     expect(await loadAiSettings()).toBeNull();
-    expect(await loadChat('e1')).toEqual([]);
+    expect((await loadChat('e1')).turns).toEqual([]);
   });
 
   it('keeps its own database, so signing out leaves the device reminder alone', async () => {

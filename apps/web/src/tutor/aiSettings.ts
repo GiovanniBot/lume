@@ -25,7 +25,16 @@ interface DeviceDB extends DBSchema {
    * One conversation per exercise or review question. The key field keeps its first name (`exerciseId`, the
    * keyPath since version 1), but holds a chat id: an exercise's id, or `question:<id>` for a review question.
    */
-  chats: { key: string; value: { exerciseId: string; turns: StoredTurn[]; updatedAt: string } };
+  chats: { key: string; value: { exerciseId: string; turns: StoredTurn[]; updatedAt: string; summarizedTurns?: number } };
+}
+
+/**
+ * A conversation on the device. `summarizedTurns`: how many of its first turns "Guardar o que aprendi" already
+ * read (0 when never), so the button comes back only when there is something new.
+ */
+export interface StoredChat {
+  turns: StoredTurn[];
+  summarizedTurns: number;
 }
 
 /** Not `lume-device`: that one holds the reminder, which signing out must not delete. */
@@ -87,14 +96,25 @@ export async function removeAiSettings(): Promise<void> {
 }
 
 /** `chatId`: an exercise's id, or `question:<id>` for a review question. */
-export async function loadChat(chatId: string): Promise<StoredTurn[]> {
+export async function loadChat(chatId: string): Promise<StoredChat> {
   const record = await (await db()).get('chats', chatId);
-  return record?.turns ?? [];
+  const turns = record?.turns ?? [];
+  const summarized = record?.summarizedTurns;
+  return { turns, summarizedTurns: typeof summarized === 'number' ? Math.min(Math.max(0, Math.floor(summarized)), turns.length) : 0 };
 }
 
-/** Saves the conversation, keeping the newest `TUTOR_HISTORY_KEPT` messages. */
-export async function saveChat(chatId: string, turns: readonly StoredTurn[]): Promise<void> {
-  await (await db()).put('chats', { exerciseId: chatId, turns: turns.slice(-TUTOR_HISTORY_KEPT), updatedAt: new Date().toISOString() });
+/**
+ * Saves the conversation, keeping the newest `TUTOR_HISTORY_KEPT` messages; `summarizedTurns` counts the turns
+ * already summarized, and shrinks with the messages dropped from the start.
+ */
+export async function saveChat(chatId: string, turns: readonly StoredTurn[], summarizedTurns = 0): Promise<void> {
+  const kept = turns.slice(-TUTOR_HISTORY_KEPT);
+  await (await db()).put('chats', {
+    exerciseId: chatId,
+    turns: kept,
+    updatedAt: new Date().toISOString(),
+    summarizedTurns: Math.max(0, summarizedTurns - (turns.length - kept.length)),
+  });
 }
 
 export async function clearChat(chatId: string): Promise<void> {

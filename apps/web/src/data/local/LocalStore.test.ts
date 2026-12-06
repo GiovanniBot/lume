@@ -247,6 +247,59 @@ describe('recordReview', () => {
   }, 20_000);
 });
 
+describe('study diary', () => {
+  const note = (text: string, conceptId: string | null = 'js-closures') => ({ conceptId, kind: 'insight' as const, text, learnerWords: false });
+
+  it('adds notes and lists them newest first, by concept and up to a limit', async () => {
+    await store.addJournalEntries([note('primeira'), { ...note('analogia', 'js-functions'), kind: 'analogy', learnerWords: true }]);
+    now = new Date('2026-05-10T16:00:00Z');
+    await store.addJournalEntries([note('  segunda  '), note('sem conceito', null)]);
+
+    const all = await store.listJournal();
+    expect(all.map((entry) => entry.text).slice(0, 2).sort()).toEqual(['segunda', 'sem conceito']);
+    expect(all.map((entry) => entry.text).slice(2).sort()).toEqual(['analogia', 'primeira']);
+    expect((await store.listJournal({ conceptId: 'js-closures' })).map((entry) => entry.text)).toEqual(['segunda', 'primeira']);
+    expect(await store.listJournal({ conceptId: 'js-closures', limit: 1 })).toEqual([
+      { id: expect.any(String), userId: 'local', conceptId: 'js-closures', kind: 'insight', text: 'segunda', learnerWords: false, createdAt: '2026-05-10T16:00:00.000Z' },
+    ]);
+    expect(await store.listJournal({ conceptId: 'js-functions' })).toEqual([expect.objectContaining({ kind: 'analogy', learnerWords: true })]);
+    expect((await store.exportMyData()).journal).toHaveLength(4);
+  });
+
+  it('refuses invalid notes and unknown concepts, adding none', async () => {
+    await expect(store.addJournalEntries([note('boa'), note('   ')])).rejects.toThrow('Precisa de pelo menos 1 caractere(s).');
+    await expect(store.addJournalEntries([note('x'.repeat(TEXT_LIMITS.journalText + 1))])).rejects.toThrow(`Use no máximo ${TEXT_LIMITS.journalText} caracteres.`);
+    await expect(store.addJournalEntries([note('boa'), note('outra', 'nao-existe')])).rejects.toThrow('Esse conceito não existe mais.');
+    await store.addJournalEntries([]);
+    expect(await store.listJournal()).toEqual([]);
+  });
+
+  it(`allows at most ${LIMITS.journalEntriesPerDay} notes a day, all or none`, async () => {
+    await store.addJournalEntries(Array.from({ length: LIMITS.journalEntriesPerDay - 1 }, (_, index) => note(`n${index}`)));
+    await expect(store.addJournalEntries([note('a'), note('b')])).rejects.toThrow(`${LIMITS.journalEntriesPerDay} anotações no diário hoje`);
+    expect(await store.listJournal()).toHaveLength(LIMITS.journalEntriesPerDay - 1);
+    await store.addJournalEntries([note('a')]);
+    now = new Date('2026-05-11T15:00:00Z');
+    await store.addJournalEntries([note('amanhã')]);
+    expect(await store.listJournal()).toHaveLength(LIMITS.journalEntriesPerDay + 1);
+  });
+
+  it(`keeps only the newest ${LIMITS.journalEntriesKept} notes`, async () => {
+    const perDay = LIMITS.journalEntriesPerDay;
+    const days = Math.ceil((LIMITS.journalEntriesKept + 2) / perDay);
+    for (let day = 0; day < days; day++) {
+      now = new Date(Date.parse('2026-05-10T15:00:00Z') + day * 86_400_000);
+      await store.addJournalEntries(Array.from({ length: perDay }, (_, index) => note(`d${day}-${index}`)));
+    }
+    const kept = await store.listJournal();
+    expect(kept).toHaveLength(LIMITS.journalEntriesKept);
+    expect(kept[0]!.createdAt > kept.at(-1)!.createdAt).toBe(true);
+    expect(kept.some((entry) => entry.text.startsWith(`d${days - 1}-`))).toBe(true);
+    // The oldest day lost exactly what went past the limit.
+    expect(kept.filter((entry) => entry.text.startsWith('d0-'))).toHaveLength(LIMITS.journalEntriesKept - perDay * (days - 1));
+  }, 20_000);
+});
+
 describe('my data', () => {
   it('exports everything and deletes it all, keeping the session', async () => {
     await store.startLocalSession();

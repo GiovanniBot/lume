@@ -1,5 +1,5 @@
 import type { RunResult } from './exercise-protocol';
-import type { Exercise, Profile, Question } from './types';
+import type { Exercise, JournalKind, Profile, Question } from './types';
 
 /**
  * The tutor chat on the exercise screen, and on a review question once it is answered. It runs on the learner's own API key, straight from the browser to the
@@ -26,6 +26,9 @@ export const TUTOR_CONTEXT_LIMITS = {
   questionPrompt: 1000,
   option: 500,
   explanation: 2000,
+  /** Diary notes about the concept sent with each message (the newest ones), and the length of each. */
+  journalEntries: 5,
+  journalEntry: 300,
 } as const;
 
 /** In pt-BR, like the app. Shares the tone of docs/teaching-instructions.md; the no-solution rule is stricter here. */
@@ -41,6 +44,7 @@ Regras que nunca mudam:
 - Respostas curtas: poucas frases. Uma ideia por vez.
 - Tom de amigo que sabe: franco e acolhedor. Aponte o erro sem humilhar e nunca trate uma dúvida como boba. Quando ela acertar algo, diga especificamente o quê.
 - Se ela perguntar algo fora do exercício, responda em uma ou duas frases e traga de volta para o exercício.
+- Se a mensagem trouxer "O que já se sabe sobre como a pessoa aprende isto", use essas anotações do diário dela: reaproveite as analogias que funcionaram e não repita uma explicação que já não funcionou.
 - Use crases para \`código\` no meio do texto e blocos com três crases para exemplos. Não use HTML, negrito, itálico, títulos nem tabelas: o app mostra só parágrafos, crases e blocos de código.`;
 
 /**
@@ -62,6 +66,7 @@ Como explicar:
 - Quando couber, termine com uma pequena pergunta de checagem, para ela responder sem olhar a explicação.
 - Tom de amigo que sabe: franco e acolhedor. Nunca trate uma dúvida como boba.
 - Se ela perguntar algo fora da pergunta, responda em uma ou duas frases e traga de volta para a pergunta.
+- Se a mensagem trouxer "O que já se sabe sobre como a pessoa aprende isto", use essas anotações do diário dela: reaproveite as analogias que funcionaram e não repita uma explicação que já não funcionou.
 - Use crases para \`código\` no meio do texto e blocos com três crases para exemplos. Não use HTML, negrito, itálico, títulos nem tabelas: o app mostra só parágrafos, crases e blocos de código.`;
 
 export interface TutorTurn {
@@ -76,12 +81,30 @@ export interface TutorContextInput {
   code: string;
   result: RunResult | null;
   profile?: Pick<Profile, 'displayName' | 'learningProfile' | 'interests'> | null;
+  /** The learner's diary notes about this concept, newest first. */
+  journal?: readonly TutorJournalNote[];
 }
+
+/** A diary note the tutor reads (from the `journal` table). */
+export interface TutorJournalNote {
+  kind: JournalKind;
+  text: string;
+  /** The learner's own words. */
+  learnerWords: boolean;
+}
+
+/** How each kind of diary note is named, to the tutor and on screen. */
+export const JOURNAL_KIND_LABELS: Record<JournalKind, string> = {
+  insight: 'Entendeu',
+  difficulty: 'Dificuldade',
+  analogy: 'Analogia que funcionou',
+  session: 'Sessão de estudo',
+};
 
 const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 
 /** The exercise as it stands right now, as plain text for the latest user turn. */
-export function buildTutorContext({ exercise, hintsShown, code, result, profile }: TutorContextInput): string {
+export function buildTutorContext({ exercise, hintsShown, code, result, profile, journal }: TutorContextInput): string {
   const limits = TUTOR_CONTEXT_LIMITS;
   const out: string[] = [];
   out.push(`# Exercício: ${exercise.title}`, '', exercise.prompt.trim(), '');
@@ -120,6 +143,7 @@ export function buildTutorContext({ exercise, hintsShown, code, result, profile 
   }
 
   out.push(...aboutThePerson(profile));
+  out.push(...whatIsKnown(journal));
 
   return out.join('\n');
 }
@@ -136,6 +160,21 @@ function aboutThePerson(profile: TutorProfileInput): string[] {
   return about.length > 0 ? ['', '## Sobre a pessoa', ...about] : [];
 }
 
+/** "O que já se sabe…": the newest diary notes about this concept (lines to append; none without notes). */
+function whatIsKnown(journal: readonly TutorJournalNote[] | undefined): string[] {
+  const limits = TUTOR_CONTEXT_LIMITS;
+  const notes = (journal ?? []).filter((note) => note.text.trim() !== '').slice(0, limits.journalEntries);
+  if (notes.length === 0) return [];
+  return [
+    '',
+    '## O que já se sabe sobre como a pessoa aprende isto',
+    ...notes.map((note) => {
+      const text = cut(unquote(note.text.trim().replace(/\s+/g, ' ')), limits.journalEntry);
+      return `- ${JOURNAL_KIND_LABELS[note.kind]}: ${note.learnerWords ? `"${text}" (palavras da pessoa)` : text}`;
+    }),
+  ];
+}
+
 export interface ReviewTutorContextInput {
   question: Pick<Question, 'prompt' | 'code' | 'correctAnswer' | 'explanation'>;
   conceptTitle: string;
@@ -145,10 +184,12 @@ export interface ReviewTutorContextInput {
   /** Index (in `options`) of the one the person chose. */
   chosen: number;
   profile?: TutorProfileInput;
+  /** The learner's diary notes about this concept, newest first. */
+  journal?: readonly TutorJournalNote[];
 }
 
 /** An answered review question, as plain text for the latest user turn. */
-export function buildReviewTutorContext({ question, conceptTitle, trackTitle, options, chosen, profile }: ReviewTutorContextInput): string {
+export function buildReviewTutorContext({ question, conceptTitle, trackTitle, options, chosen, profile, journal }: ReviewTutorContextInput): string {
   const limits = TUTOR_CONTEXT_LIMITS;
   const out: string[] = [];
   out.push(`# Pergunta de revisão (${trackTitle} · ${conceptTitle})`, '', cut(question.prompt.trim(), limits.questionPrompt), '');
@@ -166,6 +207,7 @@ export function buildReviewTutorContext({ question, conceptTitle, trackTitle, op
 
   out.push('## Explicação do app', cut(question.explanation.trim(), limits.explanation));
   out.push(...aboutThePerson(profile));
+  out.push(...whatIsKnown(journal));
 
   return out.join('\n');
 }
@@ -199,6 +241,123 @@ export function buildTutorTurns(
     else turns.push({ ...turn });
   }
   return turns;
+}
+
+/*
+ * "Guardar o que aprendi": the tutor reads the conversation and proposes a few short notes for the study diary; the
+ * learner reviews, edits and approves them, and only those notes leave the device. The conversation never does.
+ */
+
+/** The kinds of note a summary may propose (a study session is the agent's to log). */
+export const SUMMARY_NOTE_KINDS = ['insight', 'difficulty', 'analogy'] as const satisfies readonly JournalKind[];
+export type SummaryNoteKind = (typeof SUMMARY_NOTE_KINDS)[number];
+
+/** A note proposed for the diary. */
+export interface SummaryNote {
+  kind: SummaryNoteKind;
+  text: string;
+  /** The text quotes the learner's own words. */
+  learnerWords: boolean;
+}
+
+export const TUTOR_SUMMARY_LIMITS = {
+  /** Notes proposed per conversation. */
+  notes: 3,
+  /** Length of each note (well under the diary's own limit). */
+  noteText: 280,
+  /** Messages of the conversation read (the newest ones), and the length of each. */
+  messages: 30,
+  message: 1500,
+} as const;
+
+/** In pt-BR, like the app. Kept stable, like the tutor's prompts. */
+export const TUTOR_SUMMARY_SYSTEM_PROMPT = `Você lê uma conversa de estudo entre uma pessoa que está aprendendo a programar e o tutor do Lume, sobre uma pergunta de revisão ou um exercício de código. Sua tarefa é escrever no máximo 3 anotações curtas para o diário de estudo dessa pessoa. As anotações servem para um tutor, no futuro, ensinar melhor essa pessoa.
+
+O que vale anotar (só o que a conversa mostrar de fato):
+- insight: o que ela entendeu. Prefira citar as palavras dela, como ela escreveu; nesse caso marque learnerWords como true.
+- difficulty: uma dificuldade observada: o que a confundiu e por quê.
+- analogy: uma analogia ou um jeito de explicar que funcionou com ela.
+
+Regras:
+- Cada anotação com no máximo 280 caracteres, concreta e em português do Brasil. Código, nomes de variáveis e de funções ficam em inglês.
+- Nunca inclua dados sensíveis: saúde, família, dinheiro, problemas pessoais ou de trabalho, nomes de pessoas ou de empresas.
+- Nunca copie código dos projetos da própria pessoa, nem nada que pareça uma senha, chave ou token.
+- Nada de julgamento sobre o nível da pessoa: descreva o que aconteceu, não quem ela é.
+- Não repita o que já está em "O que já se sabe sobre como a pessoa aprende isto".
+- Se não houver nada que valha guardar, devolva a lista vazia.
+
+Responda só com JSON, sem texto antes ou depois, neste formato:
+{"notes":[{"kind":"insight","text":"…","learnerWords":true}]}
+O campo kind é "insight", "difficulty" ou "analogy".`;
+
+/**
+ * What the summary reads: one user turn with the question or exercise (`context`, as the screen builds it) and the
+ * newest messages of the conversation, each labelled and cut.
+ */
+export function buildSummaryTurns(history: readonly TutorTurn[], context: string): TutorTurn[] {
+  const limits = TUTOR_SUMMARY_LIMITS;
+  const transcript = history
+    .filter((turn) => turn.text.trim() !== '')
+    .slice(-limits.messages)
+    .map((turn) => `${turn.role === 'user' ? 'Pessoa' : 'Tutor'}: ${cut(turn.text.trim(), limits.message)}`);
+  const text = [
+    '<contexto>',
+    context,
+    '</contexto>',
+    '',
+    '<conversa>',
+    transcript.join('\n\n'),
+    '</conversa>',
+    '',
+    'Escreva as anotações para o diário dessa pessoa. Responda só com o JSON {"notes":[…]}.',
+  ].join('\n');
+  return [{ role: 'user', text }];
+}
+
+/** The summary's reply could not be read as notes. */
+export class SummaryParseError extends Error {
+  override name = 'SummaryParseError';
+}
+
+/** `"texto"` → `texto`, when the quotes wrap the whole note (the screen puts the learner's words in quotes itself). */
+function unquote(text: string): string {
+  const match = /^["“«]([^"“”«»]*)["”»]$/.exec(text);
+  return match ? match[1]!.trim() : text;
+}
+
+/**
+ * The notes in the summary's reply. Tolerant of what models do around JSON (a ```json fence, a sentence before it,
+ * a bare list); strict about what goes to the diary: known kinds only, trimmed, cut to the limit, at most
+ * `TUTOR_SUMMARY_LIMITS.notes`, empty ones dropped. Throws `SummaryParseError` when there is no JSON to read.
+ */
+export function parseSummaryNotes(text: string): SummaryNote[] {
+  const limits = TUTOR_SUMMARY_LIMITS;
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
+  const body = (fenced ? fenced[1]! : text).trim();
+  const start = body.search(/[[{]/);
+  const end = Math.max(body.lastIndexOf('}'), body.lastIndexOf(']'));
+  if (start < 0 || end < start) throw new SummaryParseError('No JSON in the summary');
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body.slice(start, end + 1));
+  } catch {
+    throw new SummaryParseError('Invalid JSON in the summary');
+  }
+  const list = Array.isArray(parsed) ? parsed : parsed && typeof parsed === 'object' ? (parsed as { notes?: unknown }).notes : undefined;
+  if (!Array.isArray(list)) throw new SummaryParseError('No notes in the summary');
+
+  const notes: SummaryNote[] = [];
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    const { kind, text: raw, learnerWords } = item as Record<string, unknown>;
+    if (typeof kind !== 'string' || !(SUMMARY_NOTE_KINDS as readonly string[]).includes(kind) || typeof raw !== 'string') continue;
+    const clean = unquote(raw.trim());
+    if (!clean) continue;
+    notes.push({ kind: kind as SummaryNoteKind, text: cut(clean, limits.noteText), learnerWords: learnerWords === true });
+    if (notes.length === limits.notes) break;
+  }
+  return notes;
 }
 
 /** The text to paste into the learner's own agent (Claude, ChatGPT…) when the app has no key. */

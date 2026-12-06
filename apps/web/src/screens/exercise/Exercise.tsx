@@ -30,7 +30,7 @@ import { ConsoleOutput, TestResults } from './TestResults';
 import { TutorChat } from './TutorChat';
 import { revealPassed } from './reveal';
 import { useTestReveal } from './useTestReveal';
-import { useTutorChat, type TutorProfile } from './useTutorChat';
+import { useTutorChat, type TutorContextBuilder } from './useTutorChat';
 
 /** Phones show one of these at a time; desktop shows the editor beside the other three. */
 type ExerciseTab = 'enunciado' | 'codigo' | 'console' | 'tutor';
@@ -196,11 +196,11 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   );
 
   // The tutor gets the exercise as it is at each message: the code in the editor, the hints opened, the last run.
-  const buildContext = useCallback(
-    (profile: TutorProfile | null) => buildTutorContext({ exercise, hintsShown, code: latest.current, result, profile }),
+  const buildContext = useCallback<TutorContextBuilder>(
+    (profile, journal) => buildTutorContext({ exercise, hintsShown, code: latest.current, result, profile, journal }),
     [exercise, hintsShown, result],
   );
-  const tutor = useTutorChat(exercise.id, buildContext, TUTOR_SYSTEM_PROMPT);
+  const tutor = useTutorChat(exercise.id, buildContext, TUTOR_SYSTEM_PROMPT, { conceptId: exercise.conceptId });
   const chatVisible = activeTab === 'tutor';
 
   // A reply that lands while the chat is hidden lights a dot on "Tutor" until it is seen.

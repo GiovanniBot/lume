@@ -37,6 +37,9 @@ export function dataError(error: MaybeError): UserFacingError {
   if (error.message.includes('active agent tokens')) {
     return new UserFacingError(`Você já tem ${LIMITS.activeAgentTokens} chaves ativas. Revogue uma que não usa mais antes de criar outra.`);
   }
+  if (error.message.includes('journal entries per day')) {
+    return new UserFacingError(`Você já guardou ${LIMITS.journalEntriesPerDay} anotações no diário hoje. Guarde o resto amanhã.`);
+  }
   if (error.message.startsWith('limit reached')) {
     return new UserFacingError('Você chegou a um limite do Lume. Libere espaço e tente de novo.');
   }

@@ -1,17 +1,18 @@
-import { TUTOR_MESSAGE_MAX } from '@lume/core';
-import { ArrowDown, ArrowUp, KeyRound, MoreHorizontal, RotateCcw, Settings2, Square, Trash2, X } from 'lucide-react';
+import { JOURNAL_KIND_LABELS, TUTOR_MESSAGE_MAX, TUTOR_SUMMARY_LIMITS, type SummaryNote } from '@lume/core';
+import { ArrowDown, ArrowUp, KeyRound, MoreHorizontal, NotebookPen, RotateCcw, Settings2, Square, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react';
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { CopyButton } from '../../components/CopyButton';
+import { Notice } from '../../components/Status';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { PROVIDERS } from '../../tutor/providers';
 import { ExercisePrompt } from './ExercisePrompt';
-import type { TutorChat as TutorChatState } from './useTutorChat';
+import type { TutorChat as TutorChatState, TutorSummary } from './useTutorChat';
 
 /** How close to the end (px) still counts as "at the bottom" for following new messages. */
 const NEAR_BOTTOM = 64;
@@ -49,7 +50,8 @@ interface TutorChatProps {
  */
 export function TutorChat({ chat, greeting, chips, subtitle, agentSees, onClose, handoffText, draft, onDraftChange, focusKey, className }: TutorChatProps) {
   const connected = Boolean(chat.settings);
-  const busy = chat.streaming !== null;
+  // A reply arriving or the summary being written: the composer waits, and its stop button stops either.
+  const busy = chat.streaming !== null || chat.summary?.status === 'working';
   const composer = useRef<HTMLTextAreaElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const following = useRef(true);
@@ -65,7 +67,7 @@ export function TutorChat({ chat, greeting, chips, subtitle, agentSees, onClose,
   useLayoutEffect(() => {
     const element = scroller.current;
     if (element && following.current) element.scrollTop = element.scrollHeight;
-  }, [chat.turns, chat.streaming, chat.error, chat.note, chat.settings]);
+  }, [chat.turns, chat.streaming, chat.error, chat.note, chat.settings, chat.summary]);
 
   // The panel shrinking (the on-screen keyboard opening) keeps the latest message in view.
   useEffect(() => {
@@ -101,6 +103,12 @@ export function TutorChat({ chat, greeting, chips, subtitle, agentSees, onClose,
     onDraftChange('');
   }
 
+  function summarize() {
+    if (!chat.canSummarize) return;
+    following.current = true;
+    void chat.summarize();
+  }
+
   const title = <h2 className="text-base leading-[1.3] font-bold">Tutor</h2>;
 
   return (
@@ -111,7 +119,7 @@ export function TutorChat({ chat, greeting, chips, subtitle, agentSees, onClose,
           {title}
           <p className="truncate text-sm text-muted-foreground">{subtitle}</p>
         </div>
-        <TutorMenu chat={chat} />
+        <TutorMenu chat={chat} onSummarize={summarize} />
         {onClose && (
           <Button variant="ghost" size="icon" className="-mr-2 flex-none rounded-full text-muted-foreground" aria-label="Fechar o tutor" onClick={onClose}>
             <X size={20} />
@@ -129,7 +137,15 @@ export function TutorChat({ chat, greeting, chips, subtitle, agentSees, onClose,
             aria-label="Conversa com o tutor"
             className="flex min-h-full flex-col justify-end py-4"
           >
-            <Messages chat={chat} greeting={greeting} chips={chips} agentSees={agentSees} handoffText={handoffText} onQuickReply={send} />
+            <Messages
+              chat={chat}
+              greeting={greeting}
+              chips={chips}
+              agentSees={agentSees}
+              handoffText={handoffText}
+              onQuickReply={send}
+              onSummarize={summarize}
+            />
           </ol>
         </div>
         <AnimatePresence>
@@ -167,7 +183,7 @@ function TutorAvatar({ size = 'sm' }: { size?: 'sm' | 'md' }) {
   return <LumeMascot state="oi" motion="off" size={size === 'md' ? 44 : 32} />;
 }
 
-function TutorMenu({ chat }: { chat: TutorChatState }) {
+function TutorMenu({ chat, onSummarize }: { chat: TutorChatState; onSummarize: () => void }) {
   const navigate = useNavigate();
   const model = chat.settings ? `${PROVIDERS[chat.settings.provider].label} · ${chat.settings.model}` : 'nenhuma chave conectada';
   return (
@@ -178,6 +194,10 @@ function TutorMenu({ chat }: { chat: TutorChatState }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
+        <DropdownMenuItem disabled={!chat.canSummarize} onSelect={onSummarize}>
+          <NotebookPen size={16} aria-hidden />
+          Guardar o que aprendi
+        </DropdownMenuItem>
         <DropdownMenuItem disabled={chat.turns.length === 0} onSelect={chat.clear}>
           <Trash2 size={16} aria-hidden />
           Limpar conversa
@@ -204,7 +224,9 @@ type Item =
   | { kind: 'tutor'; key: string; contentKey?: string; body: ReactNode; label?: string; tone?: 'error'; hidden?: boolean }
   | { kind: 'learner'; key: string; text: string }
   | { kind: 'chips'; key: string; chips: readonly string[] }
-  | { kind: 'note'; key: string; text: string };
+  | { kind: 'note'; key: string; text: string }
+  /** Under the tutor's messages, without a bubble: "Guardar o que aprendi" and its review card. */
+  | { kind: 'aside'; key: string; body: ReactNode };
 
 interface MessagesProps {
   chat: TutorChatState;
@@ -213,9 +235,10 @@ interface MessagesProps {
   agentSees: string;
   handoffText: () => string;
   onQuickReply: (text: string) => void;
+  onSummarize: () => void;
 }
 
-function Messages({ chat, greeting, chips, agentSees, handoffText, onQuickReply }: MessagesProps) {
+function Messages({ chat, greeting, chips, agentSees, handoffText, onQuickReply, onSummarize }: MessagesProps) {
   if (chat.settings === undefined) return null;
 
   const items: Item[] = [];
@@ -286,6 +309,7 @@ function Messages({ chat, greeting, chips, agentSees, handoffText, onQuickReply 
     });
   }
   if (chat.note) items.push({ kind: 'note', key: 'note', text: chat.note });
+  items.push(...summaryItems(chat, onSummarize));
 
   // Mounted with the loaded conversation, so the history does not animate in; what comes after does.
   return (
@@ -302,7 +326,158 @@ function Messages({ chat, greeting, chips, agentSees, handoffText, onQuickReply 
 }
 
 const side = (item: Item) => (item.kind === 'learner' || item.kind === 'chips' ? 'right' : 'left');
-const sameSide = (a: Item, b: Item) => side(a) === side(b) && a.kind !== 'note' && b.kind !== 'note' && b.kind !== 'chips';
+/** Notes and asides stand apart from the bubbles around them. */
+const apart = (item: Item) => item.kind === 'note' || item.kind === 'aside';
+const sameSide = (a: Item, b: Item) => side(a) === side(b) && !apart(a) && !apart(b) && b.kind !== 'chips';
+
+/** "Guardar o que aprendi": the button after the last message, then the summary as it goes. */
+function summaryItems(chat: TutorChatState, onSummarize: () => void): Item[] {
+  const summary = chat.summary;
+  const items: Item[] = [];
+  if (summary?.status === 'working') {
+    items.push({
+      kind: 'tutor',
+      key: 'summary-working',
+      body: (
+        <div className="flex flex-col gap-3">
+          <p role="status">Resumindo a conversa…</p>
+          <Button variant="secondary" size="sm" className="self-start" icon={<Square size={14} fill="currentColor" aria-hidden />} onClick={chat.stop}>
+            Parar
+          </Button>
+        </div>
+      ),
+    });
+  } else if (summary?.status === 'review') {
+    items.push({ kind: 'aside', key: 'summary-review', body: <SummaryReview chat={chat} summary={summary} /> });
+  } else if (summary?.status === 'empty') {
+    items.push({ kind: 'note', key: 'summary-empty', text: 'Nada novo para guardar desta vez.' });
+  } else if (summary?.status === 'saved') {
+    items.push({ kind: 'note', key: 'summary-saved', text: 'Guardado no seu diário. O seu agente vai usar isso nas próximas perguntas e exercícios.' });
+  }
+  if (chat.offerSummary && !chat.error) {
+    items.push({
+      kind: 'aside',
+      key: 'summary-offer',
+      body: (
+        <Button variant="ghost" size="sm" className="-ml-3 text-sm" icon={<NotebookPen size={16} aria-hidden />} onClick={onSummarize}>
+          Guardar o que aprendi
+        </Button>
+      ),
+    });
+  }
+  return items;
+}
+
+/**
+ * The notes the tutor proposes, for the learner to edit, remove and approve. Only what they save goes to the
+ * diary; the conversation stays on the device. Takes the focus when it appears, so a keyboard or a screen reader
+ * lands on it.
+ */
+function SummaryReview({ chat, summary }: { chat: TutorChatState; summary: Extract<TutorSummary, { status: 'review' }> }) {
+  const id = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const { notes, saving, error } = summary;
+  const canSave = notes.some((note) => note.text.trim() !== '');
+
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+
+  function update(index: number, text: string) {
+    chat.editNotes(notes.map((note, at) => (at === index ? { ...note, text } : note)));
+  }
+
+  function remove(index: number) {
+    chat.editNotes(notes.filter((_, at) => at !== index));
+    // The removed note's button is gone: the focus goes back to the top of the card.
+    heading.current?.focus();
+  }
+
+  return (
+    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-3 rounded-2xl border border-border bg-raised p-4">
+      <div className="flex flex-col gap-1">
+        <h3 ref={heading} id={`${id}-title`} tabIndex={-1} className="text-base leading-[1.3] font-bold focus-visible:outline-none">
+          Guardar no seu diário
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          Confira o que o tutor anotou desta conversa. Só o que você salvar vai para o diário; a conversa fica neste aparelho.
+        </p>
+      </div>
+      {notes.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Você tirou todas as anotações.</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {notes.map((note, index) => (
+            <NoteField key={index} id={`${id}-note-${index}`} note={note} index={index} disabled={saving} onChange={update} onRemove={remove} />
+          ))}
+        </ul>
+      )}
+      {error && <Notice tone="error">{error}</Notice>}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" loading={saving} disabled={!canSave} onClick={() => void chat.saveNotes(notes)}>
+          Salvar no diário
+        </Button>
+        <Button variant="ghost" size="sm" disabled={saving} onClick={chat.dismissSummary}>
+          Descartar
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+interface NoteFieldProps {
+  id: string;
+  note: SummaryNote;
+  index: number;
+  disabled: boolean;
+  onChange: (index: number, text: string) => void;
+  onRemove: (index: number) => void;
+}
+
+function NoteField({ id, note, index, disabled, onChange, onRemove }: NoteFieldProps) {
+  const label = JOURNAL_KIND_LABELS[note.kind];
+  return (
+    <li className="flex flex-col gap-1">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-bold text-muted-foreground">
+          {label}
+          {note.learnerWords && <span className="font-normal">, nas suas palavras</span>}
+        </label>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="-mr-2 rounded-full text-muted-foreground"
+          aria-label={`Tirar a anotação ${index + 1} (${label})`}
+          disabled={disabled}
+          onClick={() => onRemove(index)}
+        >
+          <X size={18} />
+        </Button>
+      </div>
+      <div className="flex gap-1">
+        {note.learnerWords && (
+          <span className="pt-2 text-lg leading-6 text-muted-foreground" aria-hidden>
+            “
+          </span>
+        )}
+        <textarea
+          id={id}
+          rows={3}
+          maxLength={TUTOR_SUMMARY_LIMITS.noteText}
+          value={note.text}
+          disabled={disabled}
+          onChange={(event) => onChange(index, event.target.value)}
+          className="min-h-11 flex-1 resize-y rounded-lg border border-input bg-background px-3 py-2 text-[0.9375rem] leading-6 transition-[border-color,box-shadow] duration-200 ease-lume focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_var(--accent)] focus-visible:outline-none disabled:opacity-55"
+        />
+        {note.learnerWords && (
+          <span className="self-end pb-2 text-lg leading-6 text-muted-foreground" aria-hidden>
+            ”
+          </span>
+        )}
+      </div>
+    </li>
+  );
+}
 
 /** How a message arrives: a fade and a small rise; the learner's own from the right, where it was sent. */
 function entrance(item: Item): HTMLMotionProps<'li'> {
@@ -347,6 +522,13 @@ function Row({ item, className, firstOfGroup, onQuickReply }: { item: Item; clas
     return (
       <motion.li {...entrance(item)} className={cn('pl-9 text-sm text-muted-foreground', className)}>
         {item.text}
+      </motion.li>
+    );
+  }
+  if (item.kind === 'aside') {
+    return (
+      <motion.li {...entrance(item)} className={cn('pl-9', className)}>
+        {item.body}
       </motion.li>
     );
   }

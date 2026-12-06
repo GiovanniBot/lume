@@ -188,6 +188,11 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
 - **Context**, rebuilt for every message by `buildTutorContext` and put in the newest user turn: title, prompt,
   tests, the hints already opened (never the others), the code now, the last run (truncated) and a short note on
   the learner (name, learning profile, interests). The last 20 messages go with it (`buildTutorTurns`).
+- **The diary as context.** On opening, `useTutorChat` reads the newest 5 diary notes of the exercise's concept
+  (`listJournal({ conceptId, limit: 5 })`, errors ignored); they go last in the context as "O que já se sabe sobre
+  como a pessoa aprende isto" (kind label and text, the learner's own words in quotes, each cut to 300 characters).
+  Without notes the context is unchanged. Both tutor prompts say to reuse the analogies that worked and not to
+  repeat an explanation that did not.
 - **History** per exercise in `lume-ai` (newest 60 kept, never synced); "Limpar conversa" deletes it.
 - **Without a key** the chat still shows, with its composer disabled: one tutor bubble points to Perfil → "IA no
   app", a second offers the learner's own agent with "Copiar pedido para o agente". Cloud mode copies a short
@@ -197,6 +202,19 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
   copies the whole context (`agentHandoffText`).
 - **From a failing test**, "Perguntar ao tutor" opens the chat and asks "Por que o teste '<name>' falha?" (without
   a key it leaves the question in the composer).
+- **"Guardar o que aprendi"** (both tutors): learning from each conversation without the conversation leaving the
+  device. Offered under the last message (and always in the "⋯" menu) when there is a key, nothing arriving, at
+  least 2 learner messages and a tutor reply, and turns the last summary did not read. The same provider, key and
+  model get `TUTOR_SUMMARY_SYSTEM_PROMPT` and one user turn (`buildSummaryTurns`: the screen's context and the
+  newest 30 messages labelled "Pessoa:" / "Tutor:", each cut), and answer with JSON: at most 3 notes (`insight`,
+  `difficulty`, `analogy`; ≤ 280 characters; no sensitive data, no code from the learner's projects, no judgement
+  of their level; an empty list when nothing is worth keeping). `parseSummaryNotes` tolerates fences and prose
+  around the JSON, drops unknown kinds and empty notes, and fails with `SummaryParseError` on anything else (shown
+  as a chat error). The learner reviews each note (edit, remove), then "Salvar no diário" sends only those to
+  `addJournalEntries` under the concept (same rules as `anotar_no_diario`: 1000 characters, 40 a day, all or
+  none) or "Descartar". The chat record on the device keeps `summarizedTurns` (how far the last summary read;
+  saving, discarding or an empty result move it; "Limpar conversa" resets it), so the button comes back only with
+  new messages.
 
 #### Tutor on a review question
 
@@ -214,7 +232,7 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
   own words, and ends with a small check question when it fits. Same formatting rules as the exercise tutor.
 - **Context** (`buildReviewTutorContext`, wrapped in `<estado_da_pergunta>`): track · concept, the prompt, the
   code, the options as shown (numbered), the pick and whether it was right, the right answer, the explanation and
-  the same note on the learner.
+  the same note on the learner, and the diary notes of the question's concept.
 - **History** per question in `lume-ai`, under `question:<id>` (the store's key field is still `exerciseId`).
   Quick replies: "Lê esse código em português pra mim", "Por que a minha resposta está errada?" (or "Por que essa é
   a certa?" when right) and "Me dá outro exemplo". Without a key, "Copiar pedido para o agente" copies the whole
