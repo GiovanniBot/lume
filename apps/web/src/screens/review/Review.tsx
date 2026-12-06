@@ -7,6 +7,7 @@ import {
   isFinished,
   selectOption,
   startReview,
+  TRACK_META,
   type Box,
   type ReviewState,
 } from '@lume/core';
@@ -221,7 +222,7 @@ function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => vo
           transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
         >
           <div className="flex flex-wrap gap-2">
-            {concept && <Badge variant="outline">{concept.title}</Badge>}
+            {concept && <Badge variant="outline">{`${TRACK_META[concept.track].title} · ${concept.title}`}</Badge>}
             {item.isRepeat && <Badge>De novo, para fixar</Badge>}
           </div>
           <h1 className="text-[1.375rem] leading-[1.3] lg:text-[1.625rem]">{question.prompt}</h1>
