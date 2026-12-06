@@ -8,7 +8,9 @@ UI language: **Brazilian Portuguese**. Code, identifiers, commits and docs: **En
 
 ## Principles
 
-1. **The AI is the learner's, not ours.** The agent runs on the learner's own ChatGPT, Claude or other agent. Lume never calls an AI API.
+1. **The AI is the learner's, not ours.** The agent runs on the learner's own ChatGPT, Claude or other agent. Lume's
+   servers never call an AI API. The only AI call in the app is the optional exercise tutor, made from the learner's
+   browser with the learner's own key (see "Tutor on the exercise screen").
 2. **Questions are created ahead of time**, stored per learner, and reviewed without AI.
 3. **No memorising positions:** each question has 1 correct answer and up to 12 wrong ones; a review shows 5 options
    (the correct one + 4 wrong ones picked at random), shuffled.
@@ -153,6 +155,32 @@ to 3 hints. The learner solves them in an editor in the app; the tests run in th
 - **Local mode.** Exercises come in the pack file (`exercises` in the pack, next to `questions`) and live in
   IndexedDB (database version 2). The sample pack has two.
 
+### Tutor on the exercise screen ("IA no app", optional)
+
+A small chat about the open exercise, on the learner's own AI key. Nothing goes through Lume.
+
+- **Bring your own key, this device only.** Perfil → "IA no app" takes a provider (Anthropic, OpenAI, Google
+  Gemini), a key and a model. Key and settings live in a separate IndexedDB database, `lume-device`
+  (`apps/web/src/tutor/aiSettings.ts`), never in Supabase nor in the local-mode study database, so they are not
+  in "Exportar meus dados". "Sair" and "Apagar meus dados" delete that database (key and conversations).
+- **Calls go from the browser straight to the provider** (all three allow CORS): Anthropic through
+  `@anthropic-ai/sdk` with `dangerouslyAllowBrowser` (it sends the direct-browser-access header), OpenAI
+  `/v1/chat/completions` and Gemini `streamGenerateContent?alt=sse` with `fetch`. Replies stream; "Parar"
+  aborts the request. `max_tokens` 4096 as a cost cap. Errors (bad key, no credit, rate limit, overloaded,
+  model gone, offline) are shown in plain pt-BR (`TUTOR_ERROR_TEXT`).
+- **Models** come from each provider's models endpoint. Default: Anthropic `claude-haiku-5-5`; OpenAI the newest
+  `gpt-*-nano`, then `-mini`; Gemini the newest stable `flash-lite`, then `flash` (rules in the provider files,
+  never a hard-coded name). "Testar" sends one short message.
+- **Prompt.** `TUTOR_SYSTEM_PROMPT` (`packages/core/src/tutor.ts`) is fixed, so the provider can cache it: never
+  the full solution, even when asked again (and why, kindly); questions and small steps; point at the failing test;
+  snippets of at most ~3 lines with other names and data; short answers; never humiliate; code in English.
+- **Context**, rebuilt for every message by `buildTutorContext` and put in the newest user turn: title, prompt,
+  tests, the hints already opened (never the others), the code now, the last run (truncated) and a short note on
+  the learner (name, learning profile, interests). The last 20 messages go with it (`buildTutorTurns`).
+- **History** per exercise in `lume-device` (newest 60 kept, never synced); "Limpar conversa" deletes it.
+- **Without a key**, the panel points to Perfil → "IA no app" and offers "Copiar texto para o agente": the same
+  context as ready text to paste in the learner's own agent.
+
 ## Screens (mobile first, bottom tab bar: Hoje · Mapa · Agente · Perfil)
 
 1. **Entrar / Criar conta** — e-mail and password, "Continuar com Google". In local mode: "Experimentar sem conta".
@@ -173,12 +201,14 @@ to 3 hints. The learner solves them in an editor in the app; the tests run in th
    the repository folder) and the pack card (import, export, sample questions; `#pacote`).
 6. **Consentimento** (`/oauth/consentir`, full screen) — "<app> quer acessar o seu Lume", what it will and won't be
    able to do, Permitir / Recusar. Signed out, the learner signs in first and comes back here.
-7. **Perfil** — name, daily goal, reminder time, sign out, export my data, delete my data.
+7. **Perfil** — name, daily goal, reminder time, "IA no app" (the tutor's key, `#ia`), sign out, export my data,
+   delete my data.
 8. **Exercício** (`/exercicio/:id`, full screen, loaded on demand with the CodeMirror editor) — prompt on the left
    and editor + tests on the right from 1024 px; stacked below that, with a button to hide the prompt. "Rodar
    testes" (also Ctrl/Cmd+Enter), "Dica" (one hint at a time), "Recomeçar" (back to the starter code, after a
    confirmation). Each test passing or failing with why, and the console. All passing: confetti (none under reduced
-   motion), "Exercício resolvido!" and "Voltar ao conceito"; the result is announced to screen readers.
+   motion), "Exercício resolvido!" and "Voltar ao conceito"; the result is announced to screen readers. "Ajuda do
+   tutor" under the hints on desktop; "Pedir ajuda" in the header opens it in a sheet below 1024 px.
 
 ## Visual direction
 
@@ -197,5 +227,5 @@ Lume = a small warm light. Dark, warm, calm; one glowing accent. Everything anim
 
 ## Out of scope for v1
 
-Tutor chat inside the exercise editor, languages other than JavaScript in exercises, real push notifications (need the hosted Supabase project), sync between local mode
+Languages other than JavaScript in exercises, real push notifications (need the hosted Supabase project), sync between local mode
 and an account, ranking or social features, payments.

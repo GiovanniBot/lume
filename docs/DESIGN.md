@@ -499,6 +499,8 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
 | `CodeEditor` (`screens/exercise/`) | CodeMirror 6 themed with the Lume tokens: page background, JetBrains Mono 14 px at 1.6, line numbers in the placeholder colour, amber caret and 22 % amber selection, the same syntax colours as `CodeBlock`, two-space indents, bracket closing and completion. Tab indents (Escape, then Tab, leaves); Ctrl/Cmd+Enter runs. Loaded only with the exercise screen. No library editor component fits the kit. |
 | `TestResults`, `ConsoleOutput` (`screens/exercise/`) | The exercise's tests as rows: before a run a grey circle; after, a green check with a `mastery-green/30` border and 6 % tint, or a red cross with the failure message in mono below; the run's error (syntax, load, timeout) above in a red-tinted mono box. The console as a mono `pre` (errors red, warnings yellow). |
 | `ExercisePrompt` (`screens/exercise/`) | The agent's prompt as paragraphs, `inline code` and fenced blocks (`CodeBlock`); never HTML. |
+| `TutorChat` (`screens/exercise/`) | "Ajuda do tutor": a provider · model line with a ghost "Limpar conversa"; the messages as a `role="log"` list that follows the reply (the learner's in an amber-tint bubble on the right, the tutor's in a bordered card rendered by `ExercisePrompt`, "Pensando…" until the first words, "(resposta interrompida)" when stopped); notes and a `Notice` for errors; three quick-question chips (pill buttons, 44 px); a 2-row textarea (1000 characters, counter in the last 100; Enter sends, Shift+Enter breaks the line) with an icon send button that becomes a secondary "Parar" square while a reply streams. Without a key: one line pointing to Perfil → IA no app, a secondary "Abrir IA no app" and a `CopyButton` "Copiar texto para o agente". No chat kit matches the Lume look and the reply must never be HTML. |
+| `AiSettingsCard` (`screens/tabs/`) | "IA no app" in Perfil (`#ia`, scrolls into view when linked): the privacy copy, then either the connect form (provider as three `aria-pressed` toggle cards, a password `TextField` with a link to the provider's key page, a secondary "Conectar" that checks the key by listing models) or the connected view (provider and the masked key `••••abcd` in a small `dl`, a native `select` of models, "Testar" and a destructive "Remover chave" through `ConfirmDialog`). |
 | Confetti (`celebrate`, `screens/exercise/`) | `canvas-confetti`, one small burst (80 pieces) in amber, light amber, green and text colours from the bottom of the screen when every test passes; nothing under reduced motion. |
 | `Screen`, `AuthLayout` | Layout shells. |
 | `Loading`, `TabSkeleton`, `LoadError`, `Notice` | State patterns below. |
@@ -572,6 +574,10 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
   code; asks with `ConfirmDialog`). Hints are a ghost "Dica (1 de 3)" that reveals one card at a time (lightbulb
   icon). All tests passing: confetti, then a glow card with the icon disc, "Exercício resolvido!" and "Voltar ao
   conceito" as its primary button. A polite live region reads each run's outcome.
+- **Tutor on the exercise.** From 1024 px, a `Disclosure` "Ajuda do tutor" ("Converse sobre o exercício sem sair
+  daqui.") at the end of the prompt column, closed by default. Below that, a ghost "Pedir ajuda" (message icon) in
+  the header opens a `Drawer` titled "Ajuda do tutor" with the same `TutorChat` (list capped at 42 dvh). The
+  conversation lives in the screen, so closing the sheet does not stop a reply.
 - **Exercises on Hoje.** A card under the review card: "Exercícios de código" with "N em aberto", up to three
   `ExerciseRow`s with the concept as the quiet line, and, when they are running out, a line with a sparkle icon:
   "Seus exercícios estão acabando. **Peça mais ao seu agente.**" (the second sentence links to Agente). Hidden for
