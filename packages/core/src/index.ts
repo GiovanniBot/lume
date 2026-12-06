@@ -18,3 +18,4 @@ export * from './exercise';
 export * from './exercise-protocol';
 export * from './exercise-runtime';
 export * from './exercise-sandbox';
+export * from './tutor';
