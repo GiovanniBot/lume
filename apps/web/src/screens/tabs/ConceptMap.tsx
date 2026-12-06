@@ -46,7 +46,7 @@ export function ConceptMap() {
   const selected = selectedId ? infos.get(selectedId) : undefined;
 
   return (
-    <Screen title="Mapa" subtitle="Tudo o que dá para aprender aqui, do básico para cima.">
+    <Screen title="Mapa" subtitle="Tudo o que dá para aprender aqui, do básico para cima." className="lg:max-w-[1120px]">
       <Card>
         <div className="flex items-baseline justify-between font-semibold">
           <span>
@@ -66,36 +66,43 @@ export function ConceptMap() {
         </ul>
       </Card>
 
-      {AREAS.map((area) => {
-        const inArea = concepts.filter((concept) => concept.area === area).sort((a, b) => a.position - b.position);
-        if (inArea.length === 0) return null;
-        return (
-          <section key={area} className="mt-2 flex flex-col gap-3" aria-labelledby={`area-${area}`}>
-            <h2 id={`area-${area}`} className="flex items-baseline gap-2 text-base leading-[1.3] tracking-[0.08em] uppercase">
-              {AREA_LABELS[area]}
-              <span className="text-sm leading-[1.3] tracking-normal text-muted-foreground">{inArea.length}</span>
-            </h2>
-            <ul className="flex flex-wrap gap-2">
-              {inArea.map((concept) => {
-                const color = infos.get(concept.id)!.color;
-                return (
-                  <li key={concept.id}>
-                    <button
-                      type="button"
-                      className={chipClass(color)}
-                      onClick={() => setSelectedId(concept.id)}
-                      aria-label={`${concept.title}: ${MASTERY_LABELS[color]}`}
-                    >
-                      <MasteryDot color={color} />
-                      {concept.title}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
+      {/* Tablets and wider: the areas flow in columns, each one a card. */}
+      <div className="flex flex-col gap-4 md:block md:columns-2 md:gap-4 lg:columns-3">
+        {AREAS.map((area) => {
+          const inArea = concepts.filter((concept) => concept.area === area).sort((a, b) => a.position - b.position);
+          if (inArea.length === 0) return null;
+          return (
+            <section
+              key={area}
+              className="mt-2 flex flex-col gap-3 md:mt-0 md:mb-4 md:break-inside-avoid md:rounded-xl md:border md:border-border md:bg-card md:p-5"
+              aria-labelledby={`area-${area}`}
+            >
+              <h2 id={`area-${area}`} className="flex items-baseline gap-2 text-base leading-[1.3] tracking-[0.08em] uppercase">
+                {AREA_LABELS[area]}
+                <span className="text-sm leading-[1.3] tracking-normal text-muted-foreground">{inArea.length}</span>
+              </h2>
+              <ul className="flex flex-wrap gap-2">
+                {inArea.map((concept) => {
+                  const color = infos.get(concept.id)!.color;
+                  return (
+                    <li key={concept.id}>
+                      <button
+                        type="button"
+                        className={chipClass(color)}
+                        onClick={() => setSelectedId(concept.id)}
+                        aria-label={`${concept.title}: ${MASTERY_LABELS[color]}`}
+                      >
+                        <MasteryDot color={color} />
+                        {concept.title}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
 
       <DetailSheet open={selected !== undefined} title={selected?.concept.title ?? ''} onClose={close}>
         {selected && <ConceptDetails info={selected} infos={infos} today={today} onSelect={setSelectedId} />}
