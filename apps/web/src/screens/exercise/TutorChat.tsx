@@ -131,13 +131,14 @@ function Conversation({ chat, listClassName }: { chat: TutorChatState; listClass
       {chat.error && <Notice tone="error">{chat.error}</Notice>}
 
       {!busy && (
-        <ul className="flex flex-wrap gap-2" aria-label="Perguntas rápidas">
+        // One row that scrolls sideways on phones, so the chips do not push the message box out of the sheet.
+        <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible" aria-label="Perguntas rápidas">
           {TUTOR_CHIPS.map((chip) => (
             <li key={chip}>
               <button
                 type="button"
                 onClick={() => submit(chip)}
-                className="min-h-11 rounded-full border border-border bg-card px-3 py-2 text-left text-sm font-semibold text-foreground transition-[border-color] duration-200 ease-lume hover:border-muted-foreground"
+                className="min-h-11 rounded-full border border-border bg-card px-3 py-2 text-left text-sm font-semibold whitespace-nowrap text-foreground transition-[border-color] duration-200 ease-lume hover:border-muted-foreground"
               >
                 {chip}
               </button>

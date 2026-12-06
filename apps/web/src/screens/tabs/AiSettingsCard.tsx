@@ -216,7 +216,7 @@ function Connected({ settings, onChange }: { settings: AiSettings; onChange: (se
         </select>
         {listError && <p className="text-sm text-destructive">{listError}</p>}
       </div>
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2">
         <Button variant="secondary" className="flex-1" icon={<Zap size={18} />} loading={testing.busy} disabled={!settings.model} onClick={test}>
           Testar
         </Button>

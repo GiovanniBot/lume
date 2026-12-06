@@ -38,7 +38,7 @@ Regras que nunca mudam:
 - Respostas curtas: poucas frases. Uma ideia por vez.
 - Tom de amigo que sabe: franco e acolhedor. Aponte o erro sem humilhar e nunca trate uma dúvida como boba. Quando ela acertar algo, diga especificamente o quê.
 - Se ela perguntar algo fora do exercício, responda em uma ou duas frases e traga de volta para o exercício.
-- Use crases para \`código\` no meio do texto e blocos com três crases para exemplos. Não use HTML.`;
+- Use crases para \`código\` no meio do texto e blocos com três crases para exemplos. Não use HTML, negrito, itálico, títulos nem tabelas: o app mostra só parágrafos, crases e blocos de código.`;
 
 export interface TutorTurn {
   role: 'user' | 'assistant';
