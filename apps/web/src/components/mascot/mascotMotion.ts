@@ -1,7 +1,7 @@
 import { createContext, useContext, useSyncExternalStore } from 'react';
 
 /**
- * "Animações do mascote" in Perfil: on by default, kept on this device only. Reduced motion on the device turns
+ * "Animações do mascote" in Configurações: on by default, kept on this device only. Reduced motion on the device turns
  * them off whatever this says (LumeMascot checks both).
  */
 export const MASCOT_MOTION_KEY = 'lume:mascot-motion';

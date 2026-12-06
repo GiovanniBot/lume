@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-/** "Aparência" in Perfil: follow the system, or always light, or always dark. Kept on this device only. */
+/** "Aparência" in Configurações: follow the system, or always light, or always dark. Kept on this device only. */
 export type Appearance = 'system' | 'light' | 'dark';
 export type Theme = 'light' | 'dark';
 

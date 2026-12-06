@@ -1,30 +1,23 @@
 import { COUNT_LIMITS, TEXT_LIMITS, TRACK_META, type Profile as ProfileData, type Track } from '@lume/core';
-import { Download, ListChecks, LogOut, Trash2 } from 'lucide-react';
+import { ChevronRight, ListChecks, NotebookPen, Settings as SettingsIcon } from 'lucide-react';
 import { useCallback, useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Screen } from '../../components/Screen';
 import { LoadError, Notice, TabSkeleton } from '../../components/Status';
 import { Stepper } from '../../components/Stepper';
 import { StudyTracksSheet } from '../../components/StudyTracksSheet';
 import { TextField } from '../../components/TextField';
-import { TimePicker } from '../../components/TimePicker';
-import { useSession, useStore } from '../../data/storeContext';
+import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
-import { datedFilename, downloadJson } from '../../lib/download';
+import { useNotesCount } from '../../data/useNotesCount';
 import { plural } from '../../lib/format';
 import { TRACK_ICONS } from '../../lib/trackIcons';
 import { useSubmit } from '../../lib/useSubmit';
-import { syncReminder } from '../../reminder/notifications';
-import { clearNewsDeviceData } from '../../news/seenStore';
-import { clearEvolutionDeviceData } from '../../lib/evolutionStore';
-import { clearTutorDeviceData } from '../../tutor/aiSettings';
-import { AiSettingsCard } from './AiSettingsCard';
-import { DeviceCard } from './DeviceCard';
 import { FlameCard } from './FlameCard';
-import { ReminderToggle } from './ReminderToggle';
 
+/** Perfil: who the learner is as a student (the flame, name, what to study, daily goal, notes). Settings live in Configurações. */
 export function Profile() {
   const store = useStore();
   const profile = useLoad(useCallback(() => store.getProfile(), [store]));
@@ -32,23 +25,23 @@ export function Profile() {
   if (profile.status === 'error') return <LoadError onRetry={profile.reload} />;
 
   return (
-    <Screen title="Perfil">
-      {/* Wide screens: the settings on the left, data and account on the right. */}
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-        <div className="flex flex-col gap-4 lg:gap-6">
-          <FlameCard />
-          <StudyTracksCard initial={profile.data.studyTracks} />
-          <ProfileForm initial={profile.data} />
-          <DeviceCard />
-        </div>
-        <div className="flex flex-col gap-4 lg:gap-6">
-          {/* Reloading remounts the form, so it shows the cleared profile. */}
-          <AiSettingsCard />
-          <DataCard onDeleted={profile.reload} />
-          <AccountCard />
-        </div>
-      </div>
+    <Screen title="Perfil" aside={<SettingsLink />} className="lg:max-w-[640px]">
+      <FlameCard />
+      <ProfileForm initial={profile.data} />
+      <StudyTracksCard initial={profile.data.studyTracks} />
+      <NotesRow />
     </Screen>
+  );
+}
+
+/** The gear beside the title: Configurações. */
+function SettingsLink() {
+  return (
+    <Button asChild variant="ghost" size="icon" className="-mr-3 -mt-1 flex-none rounded-full text-muted-foreground hover:text-foreground">
+      <Link to="/configuracoes" aria-label="Configurações" title="Configurações">
+        <SettingsIcon size={22} aria-hidden />
+      </Link>
+    </Button>
   );
 }
 
@@ -93,7 +86,6 @@ function ProfileForm({ initial }: { initial: ProfileData }) {
   const store = useStore();
   const [displayName, setDisplayName] = useState(initial.displayName);
   const [dailyGoal, setDailyGoal] = useState(initial.dailyGoal);
-  const [reminderTime, setReminderTime] = useState(initial.reminderTime ?? '');
   const [saved, setSaved] = useState(false);
   const { busy, error, run } = useSubmit();
 
@@ -101,8 +93,7 @@ function ProfileForm({ initial }: { initial: ProfileData }) {
     event.preventDefault();
     setSaved(false);
     void run(async () => {
-      await store.updateProfile({ displayName, dailyGoal, reminderTime: reminderTime || null });
-      await syncReminder(store);
+      await store.updateProfile({ displayName, dailyGoal });
       setSaved(true);
     });
   }
@@ -133,19 +124,6 @@ function ProfileForm({ initial }: { initial: ProfileData }) {
           />
           <p className="text-sm text-muted-foreground">Quantos conceitos revisar por dia, no máximo.</p>
         </div>
-        <TimePicker
-          label="Lembrete"
-          value={reminderTime}
-          onChange={(time) => {
-            setReminderTime(time);
-            setSaved(false);
-          }}
-          hint="O horário em que você prefere revisar."
-        />
-        <ReminderToggle
-          reminderTime={reminderTime}
-          saveTime={() => store.updateProfile({ reminderTime: reminderTime || null }).then(() => undefined)}
-        />
         {error && <Notice tone="error">{error}</Notice>}
         {saved && <Notice tone="success">Pronto, salvo.</Notice>}
         <Button type="submit" className="w-full" loading={busy}>
@@ -156,84 +134,23 @@ function ProfileForm({ initial }: { initial: ProfileData }) {
   );
 }
 
-function DataCard({ onDeleted }: { onDeleted: () => void }) {
-  const store = useStore();
-  const [confirming, setConfirming] = useState(false);
-  const exporting = useSubmit();
-  const deleting = useSubmit();
-
-  async function remove() {
-    const ok = await deleting.run(async () => {
-      await store.deleteMyData();
-      // The tutor's key and conversations, and what was seen of the news, live on the device, apart from the study data.
-      clearEvolutionDeviceData();
-      await Promise.all([clearTutorDeviceData(), clearNewsDeviceData()]);
-    });
-    setConfirming(false);
-    if (ok) onDeleted();
-  }
-
+/** "Anotações": the passages kept from the bases, as one row with the count. */
+function NotesRow() {
+  const count = useNotesCount();
   return (
-    <Card>
-      <h2>Seus dados</h2>
-      <p className="text-muted-foreground">
-        {store.mode === 'local'
-          ? 'Tudo fica guardado só neste aparelho. Baixe uma cópia para guardar ou levar para outro lugar.'
-          : 'Baixe uma cópia de tudo o que o Lume guarda sobre você, num arquivo JSON.'}
-      </p>
-      <Button
-        variant="secondary"
-        className="w-full"
-        icon={<Download size={18} />}
-        loading={exporting.busy}
-        onClick={() => exporting.run(async () => downloadJson(datedFilename('lume-meus-dados'), await store.exportMyData()))}
-      >
-        Exportar meus dados
-      </Button>
-      {exporting.error && <Notice tone="error">{exporting.error}</Notice>}
-      <Button variant="destructive" className="w-full" icon={<Trash2 size={18} />} onClick={() => setConfirming(true)}>
-        Apagar meus dados
-      </Button>
-      {deleting.error && <Notice tone="error">{deleting.error}</Notice>}
-      <ConfirmDialog
-        open={confirming}
-        title="Apagar todos os seus dados?"
-        description={
-          store.mode === 'local'
-            ? 'Perguntas, progresso, sequência, anotações, perfil e as conversas com o tutor vão sumir deste aparelho. Não dá para desfazer.'
-            : 'Perguntas, progresso, sequência, diário, anotações, chaves do agente e as conversas com o tutor vão sumir. Sua conta continua existindo. Não dá para desfazer.'
-        }
-        confirmLabel="Apagar tudo"
-        busy={deleting.busy}
-        onConfirm={remove}
-        onCancel={() => setConfirming(false)}
-      />
-    </Card>
-  );
-}
-
-function AccountCard() {
-  const store = useStore();
-  const session = useSession();
-  const email = session.status === 'signedIn' ? session.user.email : null;
-  const { busy, run } = useSubmit();
-
-  return (
-    <Card tone="raised">
-      <p className="text-muted-foreground">
-        {store.mode === 'local' ? 'Modo local, sem conta. Ao sair, seus dados continuam aqui para a próxima vez; só a chave de IA e as conversas com o tutor são apagadas.' : `Conectado como ${email ?? 'você'}.`}
-      </p>
-      <Button variant="secondary" className="w-full" icon={<LogOut size={18} />} loading={busy} onClick={() =>
-          run(async () => {
-            // The AI key is a credential: it never outlives the session on this device. What was seen of the
-            // news goes too, so the next one to sign in here starts fresh.
-            clearEvolutionDeviceData();
-            await Promise.all([clearTutorDeviceData(), clearNewsDeviceData()]);
-            await store.signOut();
-          })
-        }>
-        Sair
-      </Button>
-    </Card>
+    <Link to="/anotacoes" className="group block rounded-xl text-foreground no-underline">
+      <span className="flex min-h-16 items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-[translate,border-color,box-shadow] duration-200 ease-lume group-hover:-translate-y-0.5 group-hover:border-muted-foreground group-hover:shadow-float md:px-6">
+        <span className="grid size-10 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
+          <NotebookPen size={20} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="font-bold">Anotações</span>
+          <span className="text-sm text-muted-foreground">
+            {count > 0 ? `${plural(count, 'trecho guardado', 'trechos guardados')} das bases` : 'Os trechos que você guardar das bases.'}
+          </span>
+        </span>
+        <ChevronRight size={20} className="flex-none text-muted-foreground" aria-hidden />
+      </span>
+    </Link>
   );
 }

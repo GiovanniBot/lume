@@ -58,6 +58,8 @@ export const router = createBrowserRouter([
           { path: '/anotacoes', lazy: async () => ({ Component: (await import('../screens/notes/Notes')).Notes }) },
           { path: '/agente', lazy: async () => ({ Component: (await import('../screens/tabs/Agent')).Agent }) },
           { path: '/perfil', lazy: async () => ({ Component: (await import('../screens/tabs/Profile')).Profile }) },
+          // An inner screen of Perfil (its tab stays highlighted): the reminder, appearance, AI, data and account.
+          { path: '/configuracoes', lazy: async () => ({ Component: (await import('../screens/tabs/Settings')).Settings }) },
         ],
       },
       // Full screen, without the tab bar: "O que você quer estudar?", asked once after entering.

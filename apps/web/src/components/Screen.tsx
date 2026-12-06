@@ -1,4 +1,7 @@
+import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 interface ScreenProps {
@@ -9,14 +12,24 @@ interface ScreenProps {
   /** Something on the left of the title, like Hoje's mascot. */
   leading?: ReactNode;
   children: ReactNode;
+  /** An inner screen's way back, a ghost "‹ Perfil" above the title. */
+  back?: { to: string; label: string };
   /** Width on wide screens, e.g. `lg:max-w-[1040px]` (default 880 px). */
   className?: string;
 }
 
 /** Layout of a tab screen: a heading and a column of content. */
-export function Screen({ title, subtitle, aside, leading, children, className }: ScreenProps) {
+export function Screen({ title, subtitle, aside, leading, back, children, className }: ScreenProps) {
   return (
-    <div className={cn('flex flex-col gap-4 px-4 pt-8 pb-6 lg:mx-auto lg:max-w-[880px] lg:px-10 lg:pt-12', className)}>
+    <div className={cn('flex flex-col gap-4 px-4 pt-8 pb-6 lg:mx-auto lg:max-w-[880px] lg:px-10 lg:pt-12', back && 'pt-6 lg:pt-10', className)}>
+      {back && (
+        <Button asChild variant="ghost" className="-ml-3 self-start">
+          <Link to={back.to} className="no-underline">
+            <ChevronLeft size={20} aria-hidden />
+            {back.label}
+          </Link>
+        </Button>
+      )}
       <header className="mb-2 flex items-start justify-between gap-4">
         {leading}
         <div className="flex min-w-0 flex-1 flex-col gap-1">

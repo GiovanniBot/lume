@@ -51,13 +51,13 @@ export class TutorError extends Error {
 }
 
 export const TUTOR_ERROR_TEXT: Record<TutorErrorKind, string> = {
-  auth: 'A chave não foi aceita pelo provedor. Confira se copiou a chave inteira em Perfil → IA no app.',
+  auth: 'A chave não foi aceita pelo provedor. Confira se copiou a chave inteira em Configurações → IA no app.',
   credit: 'A conta do provedor está sem crédito ou sem cota. Confira o saldo e a cobrança no site do provedor.',
   rate: 'Muitas mensagens em pouco tempo para essa chave. Espere um minuto e tente de novo.',
-  model: 'Esse modelo não está disponível para essa chave. Escolha outro em Perfil → IA no app.',
+  model: 'Esse modelo não está disponível para essa chave. Escolha outro em Configurações → IA no app.',
   overloaded: 'O provedor está sobrecarregado agora. Tente de novo daqui a pouco.',
   network: 'Não conseguimos falar com o provedor. Confira a internet e tente de novo.',
-  other: 'O provedor recusou o pedido. Tente de novo; se continuar, teste a chave em Perfil → IA no app.',
+  other: 'O provedor recusou o pedido. Tente de novo; se continuar, teste a chave em Configurações → IA no app.',
 };
 
 export const tutorError = (kind: TutorErrorKind) => new TutorError(kind, TUTOR_ERROR_TEXT[kind]);

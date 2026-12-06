@@ -13,15 +13,15 @@ const APPEARANCES: { id: Appearance; label: string; icon: ReactNode }[] = [
   { id: 'dark', label: 'Escuro', icon: <Moon size={18} aria-hidden /> },
 ];
 
-/** "Neste aparelho": settings kept only on this device (not in the account), applied at once. */
+/** "Aparência" in Configurações: the theme and the mascot's animations, kept only on this device, applied at once. */
 export function DeviceCard() {
   const appearance = useAppearance();
   return (
     <Card>
-      <h2>Neste aparelho</h2>
+      <h2>Aparência</h2>
       <div className="flex flex-col gap-2" role="group" aria-labelledby="appearance-label">
         <span id="appearance-label" className="text-sm font-bold">
-          Aparência
+          Tema
         </span>
         <div className="grid grid-cols-3 gap-2">
           {APPEARANCES.map(({ id, label, icon }) => (

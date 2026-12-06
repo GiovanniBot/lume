@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useLocation, useOutlet } from 'react-router';
 import { Sidebar } from '../components/Sidebar';
 import { TabBar } from '../components/TabBar';
-import { TABS } from '../components/tabs';
+import { isTabActive, TABS } from '../components/tabs';
 import { StudyDataProvider } from '../data/StudyDataProvider';
 import { useIsDesktop } from '../lib/useMediaQuery';
 import { useReminderCheck } from '../reminder/useReminderCheck';
@@ -28,7 +28,7 @@ export function AppShell() {
   useReminderCheck();
   // Keep the outgoing page's content while it animates out.
   const outlet = useOutlet();
-  const index = TABS.findIndex((tab) => location.pathname.startsWith(tab.path));
+  const index = TABS.findIndex((tab) => isTabActive(tab, location.pathname));
 
   // Remember the previous tab to know which way to slide (React's "derive state from props" pattern).
   const [previousIndex, setPreviousIndex] = useState(index);

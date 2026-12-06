@@ -212,7 +212,7 @@ to 3 hints. The learner solves them in an editor in the app; the tests run in th
 
 A small chat about the open exercise, on the learner's own AI key. Nothing goes through Lume.
 
-- **Bring your own key, this device only.** Perfil → "IA no app" takes a provider (Anthropic, OpenAI, Google
+- **Bring your own key, this device only.** Configurações → "IA no app" takes a provider (Anthropic, OpenAI, Google
   Gemini), a key and a model. Key and settings live in a separate IndexedDB database, `lume-ai`
   (`apps/web/src/tutor/aiSettings.ts`), never in Supabase nor in the local-mode study database, so they are not
   in "Exportar meus dados". "Sair" and "Apagar meus dados" delete that database (key and conversations).
@@ -236,7 +236,7 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
   Without notes the context is unchanged. Both tutor prompts say to reuse the analogies that worked and not to
   repeat an explanation that did not.
 - **History** per exercise in `lume-ai` (newest 60 kept, never synced); "Limpar conversa" deletes it.
-- **Without a key** the chat still shows, with its composer disabled: one tutor bubble points to Perfil → "IA no
+- **Without a key** the chat still shows, with its composer disabled: one tutor bubble points to Configurações → "IA no
   app", a second offers the learner's own agent with "Copiar pedido para o agente". Cloud mode copies a short
   request with the title (`agentAskText`): the agent reads the exercise, the latest saved code and the last run
   through `listar_exercicios`, which points at the unsolved exercise run most recently (or, if none ran, the newest
@@ -397,9 +397,14 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
    the repository folder) and the pack card (import, export, sample questions; `#pacote`).
 6. **Consentimento** (`/oauth/consentir`, full screen) — "<app> quer acessar o seu Lume", what it will and won't be
    able to do, Permitir / Recusar. Signed out, the learner signs in first and comes back here.
-7. **Perfil** — "Sua chama" (the evolution stage, `#chama`), name, daily goal, reminder time, "Neste aparelho"
-   (Aparência and Animações do mascote), "IA no app" (the tutor's key, `#ia`), sign out, export my data, delete my
-   data.
+7. **Perfil** — who the learner is as a student, one centred column (640 px): "Sua chama" (the evolution stage,
+   `#chama`), the form with name and daily goal ("Salvar", "Pronto, salvo."), "O que estudar" (the chosen tracks)
+   and an **Anotações** row with the count, to `/anotacoes`. A gear button "Configurações" beside the title.
+7b. **Configurações** (`/configuracoes`, loaded on demand) — an inner screen of the Perfil tab (the tab stays
+   highlighted) with "‹ Perfil" above the title; cards, two columns from 1024 px: **Lembrete** (the time and "Avisar
+   neste aparelho", with its own "Salvar lembrete"), **Aparência** (Tema: Sistema / Claro / Escuro, and Animações do
+   mascote), **IA no app** (the tutor's key, `#ia`), **Seus dados** (export, delete), **Conta** (who is signed in,
+   or the local-mode line, and "Sair") and **Sobre** (Privacidade, Termos de uso).
 8. **Exercício** (`/exercicio/:id`, full screen, loaded on demand with the CodeMirror editor) — from 1024 px the
    editor fills the right column with "Rodar testes" (also Ctrl/Cmd+Enter), "Recomeçar" (back to the starter code,
    after a confirmation) and a run summary under it; the left column has the tabs "Enunciado" (prompt, "Dica" one
@@ -482,7 +487,7 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
 - **Where.** Hoje's header (links to Perfil → "Sua chama"), "Sua chama" on Perfil (the
   six stages, what the next one needs: "12 de 15 conceitos · 2 de 3 exercícios", a bar at the smaller fraction).
 
-## Settings on this device ("Neste aparelho", Perfil)
+## Settings on this device ("Aparência", Configurações)
 
 - **Aparência**: Sistema (default, follows the device's light or dark mode, live), Claro, Escuro. Stored in
   `localStorage` (`lume:appearance`), applied before the first paint by an inline script in `index.html`.

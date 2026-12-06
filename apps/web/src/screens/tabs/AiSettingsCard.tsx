@@ -21,7 +21,7 @@ const errorText = (error: unknown) =>
   error instanceof TutorError ? error.message : 'Não conseguimos falar com o provedor. Confira a chave e a internet e tente de novo.';
 
 /**
- * "IA no app" (Perfil): the learner's own provider key for the tutor on the exercise screen. It is kept only in
+ * "IA no app" (Configurações): the learner's own provider key for the tutor on the exercise screen. It is kept only in
  * this browser and every message goes straight from here to the provider.
  */
 export function AiSettingsCard() {
@@ -33,7 +33,7 @@ export function AiSettingsCard() {
     loadAiSettings().then(setSettings, () => setSettings(null));
   }, []);
 
-  // The exercise screen links here (`/perfil#ia`): bring the card into view once it has its content.
+  // The exercise screen links here (`/configuracoes#ia`): bring the card into view once it has its content.
   useEffect(() => {
     if (hash === '#ia' && settings !== undefined) document.getElementById('ia')?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
   }, [hash, settings]);

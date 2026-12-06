@@ -206,7 +206,7 @@ function TutorMenu({ chat, onSummarize }: { chat: TutorChatState; onSummarize: (
         <DropdownMenuItem disabled className="min-h-9">
           <span className="truncate">Modelo: {model}</span>
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void navigate('/perfil#ia')}>
+        <DropdownMenuItem onSelect={() => void navigate('/configuracoes#ia')}>
           <Settings2 size={16} aria-hidden />
           Trocar chave ou modelo
         </DropdownMenuItem>
@@ -262,10 +262,10 @@ function Messages({ chat, greeting, chips, agentSees, handoffText, onQuickReply,
       body: (
         <div className="flex flex-col gap-3">
           <p>
-            Ou converse comigo aqui: conecte uma chave de IA em <strong>Perfil → IA no app</strong>. Ela fica só neste aparelho.
+            Ou converse comigo aqui: conecte uma chave de IA em <strong>Configurações → IA no app</strong>. Ela fica só neste aparelho.
           </p>
           <Button asChild variant="secondary" size="sm" className="self-start">
-            <Link to="/perfil#ia" className="no-underline">
+            <Link to="/configuracoes#ia" className="no-underline">
               <KeyRound size={16} aria-hidden />
               Abrir IA no app
             </Link>
