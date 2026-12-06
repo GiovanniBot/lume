@@ -118,20 +118,20 @@ export function Today() {
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
         <div className="flex flex-col gap-4">
           {/*
-            What the agent sent (until it is answered or opened), else a quiet "Quer mais?". Either rises in with
-            the others; news arriving later takes the slot with its own entrance.
+            What the agent sent (until it is answered or opened) leads the screen; news arriving later rises in
+            with its own entrance. Without news, a quiet "Quer mais?" follows the day's cards instead.
           */}
           <AnimatePresence initial={stagger}>
-            {(showNews || plan.hasQuestions) && (
+            {showNews && (
               <motion.div
-                key={showNews ? 'novidades' : 'quer-mais'}
+                key="novidades"
                 initial={stagger ? { opacity: 0, y: 10 } : { opacity: 0, y: -8, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, height: 0, marginBottom: -16, transition: { duration: 0.22, ease: EASE_LUME } }}
                 transition={{ duration: 0.3, ease: EASE_LUME }}
                 className="overflow-hidden rounded-xl"
               >
-                {showNews ? <NewsCard news={news} concepts={concepts} /> : <WantMoreCard next={next} />}
+                <NewsCard news={news} concepts={concepts} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -149,6 +149,12 @@ export function Today() {
           </motion.div>
 
           <ExercisesCard exercises={exercises} concepts={concepts} next={next} enter={enter(2)} />
+
+          {!showNews && plan.hasQuestions && (
+            <motion.div {...enter(3)}>
+              <WantMoreCard next={next} />
+            </motion.div>
+          )}
 
           {plan.hasQuestions && (
             <motion.div {...enter(3)}>
