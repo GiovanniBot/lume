@@ -120,17 +120,97 @@ de volta para o app. Ele só aceita endereços cadastrados.
    - o endereço publicado com `/**` no fim, por exemplo `https://lume.seudominio.com/**`
 4. Salve.
 
-O app usa `/hoje` depois de entrar e `/nova-senha` no link de recuperar senha; o `/**` cobre os dois.
+O app usa `/hoje` depois de entrar, `/nova-senha` no link de recuperar senha e `/oauth/consentir` quando um
+agente pede acesso; o `/**` cobre todos.
 
-## 7. Testar
+## 7. Publicar o servidor MCP (o endereço que o ChatGPT e o Claude usam)
+
+O ChatGPT e o Claude só conversam com servidores MCP **remotos**: um endereço público, com login por OAuth.
+No Lume esse servidor é a Edge Function `mcp`, e o login é o próprio Supabase fazendo papel de servidor
+OAuth 2.1. O endereço fica assim:
+
+```
+https://abcdefghijkl.supabase.co/functions/v1/mcp
+```
+
+### 7.1 Chaves de assinatura assimétricas (JWT signing keys)
+
+O servidor confere cada token com as chaves públicas do projeto (JWKS). Isso só funciona com chaves
+assimétricas.
+
+1. Abra **Project Settings → JWT Keys** (em alguns painéis, **Authentication → Signing Keys**).
+2. Se o projeto ainda usa o *Legacy JWT secret*, clique em **Migrate JWT secret** e depois em **Rotate keys**
+   para passar a assinar com a chave nova (ECC ou RSA). Sessões abertas continuam valendo até expirar.
+
+### 7.2 Ligar o servidor OAuth do Supabase
+
+1. Abra **Authentication → OAuth Server** e ligue **Enable the Supabase OAuth Server**.
+2. **Site URL** é a do passo 6. Em **Authorization Path**, coloque `/oauth/consentir`: é a tela do Lume
+   onde a pessoa vê quem pediu acesso e toca em **Permitir** ou **Recusar**.
+3. Salve.
+
+O arquivo `supabase/config.toml` traz a mesma configuração para quem usa a linha de comando
+(`[auth.oauth_server]`).
+
+### 7.3 Registro dinâmico de clientes (uma decisão sua)
+
+Para o ChatGPT e o Claude se cadastrarem sozinhos como clientes do Lume, o Supabase precisa aceitar
+**registro dinâmico de clientes** (*Allow Dynamic OAuth Apps* na mesma tela). Sem isso, eles não conseguem
+conectar pelo endereço.
+
+- **O risco:** com o registro dinâmico ligado, qualquer pessoa pode registrar um "app" no seu projeto.
+  Registrar não dá acesso a nada: cada pessoa ainda precisa entrar na própria conta e tocar em **Permitir**
+  na tela de consentimento, e o app só age como aquela pessoa, dentro dos limites do banco.
+- **O cuidado:** de vez em quando, confira a lista em **Authentication → OAuth Apps** e apague o que não
+  reconhecer.
+- **Hoje está desligado** (`allow_dynamic_registration = false` no `config.toml`) até você decidir. Enquanto
+  estiver desligado, dá para cadastrar um cliente à mão em **Authentication → OAuth Apps**, ou usar o
+  caminho de chave do agente (abaixo).
+
+### 7.4 Publicar a função
+
+1. Instale a CLI do Supabase: `npm i -g supabase` (ou `scoop install supabase`, ou
+   `winget install Supabase.CLI`, no Windows).
+2. Na raiz do projeto:
+
+   ```sh
+   supabase login
+   supabase link --project-ref SEU_REF
+   supabase functions deploy mcp --no-verify-jwt
+   ```
+
+   O `--no-verify-jwt` (também em `[functions.mcp]` no `config.toml`) é necessário: a própria função confere
+   os tokens, e a descoberta do OAuth e o primeiro "401, faça login" precisam chegar até ela sem token.
+3. Não há segredos para cadastrar: o Supabase já entrega `SUPABASE_URL` e `SUPABASE_ANON_KEY` para a função.
+   Opcionais, em **Edge Functions → Secrets**: `MCP_RESOURCE_URL` (se o endereço público for outro, por
+   exemplo um domínio próprio) e `MCP_AUTH_ISSUER` (se o emissor do OAuth não for `…/auth/v1`).
+
+O código da função é gerado a partir de `packages/mcp`: depois de mudar algo em `packages/mcp/src`, rode
+`npm run build:edge -w @lume/mcp` antes de publicar (um teste avisa quando o arquivo gerado está velho).
+
+### 7.5 Conferir
+
+- Abra `https://SEU_REF.supabase.co/functions/v1/mcp/.well-known/oauth-protected-resource` no navegador:
+  deve aparecer um JSON com `"resource_name": "Lume"`.
+- Em **Agente**, o endereço aparece no topo, com o passo a passo para cada agente.
+
+### Agentes sem OAuth: chave do agente
+
+Agentes que aceitam MCP remoto mas não fazem OAuth usam o mesmo endereço com uma **chave do agente**
+(criada em **Agente → Outros**) no cabeçalho `Authorization: Bearer lume_…`. A chave vale só para o
+agente, aparece uma vez e pode ser revogada a qualquer momento.
+
+## 8. Testar
 
 1. `npm run dev` e abra `http://localhost:5180`.
 2. Crie uma conta com e-mail, confirme pelo e-mail e entre. Teste também o Google, se ativou.
-3. Em **Agente**, crie uma chave do agente, informe a pasta do Lume e copie a configuração: ela já vem
-   com a URL, a chave pública e a chave do agente preenchidas.
-4. Rode `npm run build -w @lume/mcp` (uma vez), cole o comando no terminal e peça ao Claude:
-   "me ensina closures do jeito que eu aprendo".
+3. Em **Agente**, copie o endereço do Lume e siga os passos do seu agente (ChatGPT, Claude ou Claude
+   Code). Ao conectar, ele abre a tela de consentimento do Lume: entre e toque em **Permitir**.
+4. Peça ao agente: "me ensina closures do jeito que eu aprendo".
 5. Quando ele criar perguntas, elas aparecem em **Hoje** na hora.
+
+Para usar o servidor no seu computador em vez do endereço, abra **Agente → Modo avançado**, crie uma chave
+em **Outros**, rode `npm run build -w @lume/mcp` (uma vez) e cole o comando no terminal.
 
 ## Se algo der errado
 
@@ -138,6 +218,10 @@ O app usa `/hoje` depois de entrar e `/nova-senha` no link de recuperar senha; o
 - **Google volta para uma página de erro:** o Callback URL no Google tem que ser exatamente o do
   Supabase, e o endereço do app tem que estar nas Redirect URLs do passo 6.
 - **O agente diz que a chave não foi aceita:** ela foi revogada ou copiada pela metade. Crie outra em
-  **Agente** e atualize a configuração.
+  **Agente → Outros** e atualize a configuração.
+- **O ChatGPT ou o Claude não conseguem conectar pelo endereço:** confira o passo 7 inteiro, em especial o
+  registro dinâmico de clientes (7.3) e se a função foi publicada com `--no-verify-jwt`.
+- **"Esse pedido expirou ou já foi usado":** o pedido de acesso vale por pouco tempo. Volte ao agente e
+  conecte de novo.
 - **Projeto pausado:** no plano gratuito, projetos sem uso por uma semana são pausados. Abra o painel e
   clique em **Restore project**; os dados continuam lá.

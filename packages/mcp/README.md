@@ -1,8 +1,18 @@
 # @lume/mcp
 
-The MCP server (`lume`) that turns the learner's own Claude into their tutor. It speaks stdio,
-exposes Portuguese tools, and writes to Lume either through the `agent_*` Postgres RPCs (cloud)
-or to a question-pack file the learner imports in the app (local).
+The MCP server (`lume`) that turns the learner's own agent (ChatGPT, Claude, …) into their tutor. It
+exposes Portuguese tools and writes to Lume either through the `agent_*` Postgres RPCs (cloud) or to a
+question-pack file the learner imports in the app (local).
+
+Two transports, same tools:
+
+- **Remote** (`src/remote.ts`): `createRemoteHandler(config)` turns a Web `Request` into a `Response`
+  (stateless Streamable HTTP, JSON responses, OAuth 2.1 per the MCP authorization spec). It runs as the
+  Supabase Edge Function `supabase/functions/mcp`, which imports a committed bundle built with
+  `npm run build:edge -w @lume/mcp` (a test fails while the bundle is stale). An OAuth access token (the
+  learner's Supabase JWT) runs the RPCs as that learner with `token => null`; a `lume_…` agent key goes
+  through the anon key as before.
+- **stdio** (`src/index.ts`), for the server on the learner's computer:
 
 ```sh
 npm run build -w @lume/mcp      # → packages/mcp/dist/index.js (one self-contained file)
@@ -38,8 +48,11 @@ every failure (including database limits) comes back as Portuguese text that say
 - `src/backend.ts`: the `Backend` interface; `SupabaseBackend` (RPCs) and `FileBackend` (pack file).
 - `src/tools.ts`: tool definitions and validation; `src/format.ts`: what the agent reads.
 - `src/errors.ts`: database messages → Portuguese with a next step.
-- `scripts/build.ts`: esbuild bundle with the teaching text inlined.
+- `src/remote.ts`: the remote handler (discovery metadata, 401 challenges, per-request server).
+- `scripts/build.ts`: esbuild bundles with the teaching text inlined (`dist/index.js` for stdio,
+  `--edge` for the Edge Function).
 
 Tests: handlers against a fake backend, `FileBackend` in a temp dir, RPC request shapes against a
-mocked client, the tools wired to the real SQL running in PGlite, and a stdio smoke test of the
-built file.
+mocked client, the tools wired to the real SQL running in PGlite, a stdio smoke test of the
+built file, the remote handler end to end (an MCP client over a fake fetch, PostgREST simulated on PGlite
+as the signed-in learner or as anon), and the Edge bundle freshness check.

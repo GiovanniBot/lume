@@ -1,14 +1,14 @@
 # Lume — product spec (v1)
 
 Lume is a study app for people learning to program (JavaScript / TypeScript first).
-Every learner gets questions written **for them** by their own AI agent (Claude, through an MCP server),
+Every learner gets questions written **for them** by their own AI agent (ChatGPT, Claude or another, through an MCP server),
 and reviews them daily with spaced repetition on the phone. The daily review needs no AI and works offline.
 
 UI language: **Brazilian Portuguese**. Code, identifiers, commits and docs: **English**.
 
 ## Principles
 
-1. **The AI is the learner's, not ours.** The agent runs on the learner's own Claude. Lume never calls an AI API.
+1. **The AI is the learner's, not ours.** The agent runs on the learner's own ChatGPT, Claude or other agent. Lume never calls an AI API.
 2. **Questions are created ahead of time**, stored per learner, and reviewed without AI.
 3. **No memorising positions:** each question has 1 correct answer and up to 12 wrong ones; a review shows 5 options
    (the correct one + 4 wrong ones picked at random), shuffled.
@@ -25,12 +25,29 @@ UI language: **Brazilian Portuguese**. Code, identifiers, commits and docs: **En
 apps/web        React 19 + TypeScript + Vite, installable PWA (vite-plugin-pwa)
 packages/core   Pure TypeScript shared by web and mcp: types, zod schemas, limits,
                 spaced repetition, option sampling, streak. Fully unit-tested (vitest).
-packages/mcp    MCP server (stdio, @modelcontextprotocol/sdk) the learner adds to Claude.
-supabase/       SQL migrations (schema, RLS, limits, agent RPCs) + tests that run them in PGlite.
+packages/mcp    MCP server (@modelcontextprotocol/sdk): the same tools over stdio (local / advanced) and
+                remotely (stateless Streamable HTTP, bundled into a Supabase Edge Function).
+supabase/       SQL migrations (schema, RLS, limits, agent RPCs), the `mcp` Edge Function, and tests that
+                run the migrations in PGlite.
 ```
 
 npm workspaces. No backend server of our own: the web app talks to Supabase (Auth + Postgres with RLS);
-the MCP server calls Postgres RPC functions with a personal agent token.
+the MCP server calls Postgres RPC functions as the learner.
+
+### Remote MCP server and OAuth
+
+- Address: `https://<ref>.supabase.co/functions/v1/mcp` (Edge Function `mcp`, deployed with `verify_jwt = false`
+  because it checks tokens itself). ChatGPT, Claude and Claude Code add it as a remote connector.
+- Authorization follows the MCP spec (OAuth 2.1): the function serves RFC 9728 protected-resource metadata at
+  `<address>/.well-known/oauth-protected-resource`, pointing at Supabase Auth's OAuth 2.1 server
+  (`https://<ref>.supabase.co/auth/v1`); requests without a valid token get `401` with
+  `WWW-Authenticate: Bearer resource_metadata="…"`. Tokens only in the `Authorization` header.
+- The learner signs in and consents on the web app's `/oauth/consentir` screen. The access token is the learner's
+  own Supabase JWT (verified with the project's JWKS); the function forwards it to PostgREST, so every RPC runs as
+  that learner under RLS and is called with `token => null`.
+- Fallback for agents without OAuth: a personal agent key (`Authorization: Bearer lume_…`), sent to the same RPCs
+  with the anon key.
+- Stateless: a fresh MCP server per request, JSON responses, no sessions (GET/DELETE → 405).
 
 ### Two data modes in the web app
 
@@ -66,7 +83,11 @@ All tables have RLS: a user reads and writes only rows where `user_id = auth.uid
 - 5 active agent tokens per learner.
 - Text lengths as in the table above.
 
-### Agent RPCs (SECURITY DEFINER, callable with the anon key, first argument is the token)
+### Agent RPCs (SECURITY DEFINER, first argument is the token)
+
+Callable two ways: with the anon key and a personal token, or with the learner's own JWT (`authenticated` role)
+and `token => null`, in which case the learner is `auth.uid()`. Same validation and limits on both paths.
+
 
 - `agent_get_context(token)` → profile (with the chosen study tracks), interests, concepts (track, chapter, depth) with mastery and question counts, the last 30 wrong
   answers (prompt, correct answer, the wrong option chosen), the last 30 journal entries, and the limits.
@@ -77,7 +98,8 @@ All tables have RLS: a user reads and writes only rows where `user_id = auth.uid
 - `agent_add_journal(token, entry jsonb)`
 - `agent_update_profile(token, learning_profile, interests, study_tracks)` (null leaves a field unchanged)
 
-An invalid or revoked token raises a generic error. Tokens are 32 random bytes, shown once, stored hashed.
+An invalid or revoked token, or a null token from an anonymous caller, raises one generic error. Tokens are 32
+random bytes, shown once, stored hashed.
 
 ## Spaced repetition (in `packages/core`)
 
@@ -101,9 +123,14 @@ An invalid or revoked token raises a generic error. Tokens are 32 random bytes, 
 4. **Mapa** — the list of tracks (chosen ones first); a track opens its map: chapters in order, concepts coloured by
    mastery, with a legend and progress. Tapping a concept
    opens a sheet: summary, colour, right/wrong counts, next review, number of questions.
-5. **Agente** — step-by-step to connect Claude: create a token (shown once), copy the MCP config. List and revoke
-   tokens. In local mode: import / export pack.
-6. **Perfil** — name, daily goal, reminder time, sign out, export my data, delete my data.
+5. **Agente** — the address of the remote MCP server with a copy button, then steps per agent (ChatGPT, Claude,
+   Claude Code, Outros). "Outros" also creates (shown once), lists and revokes agent keys for agents without
+   OAuth. A collapsed "Modo avançado" keeps the local stdio configuration. In local mode: one line saying that
+   connecting by address needs an account, and the advanced section open (stdio configuration, import / export
+   pack).
+6. **Consentimento** (`/oauth/consentir`, full screen) — "<app> quer acessar o seu Lume", what it will and won't be
+   able to do, Permitir / Recusar. Signed out, the learner signs in first and comes back here.
+7. **Perfil** — name, daily goal, reminder time, sign out, export my data, delete my data.
 
 ## Visual direction
 

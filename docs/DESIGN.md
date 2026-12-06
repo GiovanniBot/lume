@@ -345,9 +345,10 @@ Desktop layouts — use the space, never stretch a phone column:
   column; `Confirmar`/`Continuar` inline right under the options (not fixed to the bottom), next to the
   visible shortcuts ("1–5 para escolher · Enter para confirmar · Esc para sair"); the explanation follows. Prompt 26 px.
   Code blocks fit normal snippets (≤ ~75 columns) without horizontal scroll.
-- **Agente / Perfil** (max 880): two columns where it helps (how it works or the key on the left, the
-  configuration on the right; settings on the left, data and account on the right); wide cards span both.
-- **Entry screens**: the centred card with the logo and its halo, 480 px.
+- **Agente / Perfil** (max 880): two columns where it helps (on Agente, the address card on the left and
+  "Como conectar" on the right; on Perfil, settings on the left, data and account on the right); wide cards and
+  the "Modo avançado" disclosure span both.
+- **Entry screens** (and the OAuth consent screen): the centred card with the logo and its halo, 480 px.
 
 Desktop behaviour:
 
@@ -465,7 +466,7 @@ mastery tiles).
 | `Drawer` (vaul) | `DetailSheet` on phones: concept details | raised, 24 px top corners, grab handle, drag down to close. |
 | `Sheet` | `DetailSheet` on desktop (side panel) | raised, right side, 420 px, slides in 48 px with a fade. |
 | `Switch` | "Avisar neste aparelho" | 52×32 track, amber when on, knob slides with a slight overshoot. |
-| `Tabs` | segmented control (Claude Code / JSON) | sunken track, raised active segment; 44 px triggers. |
+| `Tabs` | segmented control (Claude Code / JSON; ChatGPT / Claude / Claude Code / Outros) | sunken track, raised active segment; 44 px triggers. Four options go two by two where they don't fit in one row (phones, the desktop column). |
 | `Progress` | review progress, today's progress | amber gradient fill growing in width; `glow` for the review. |
 | `Badge` | question concept, "De novo, para fixar" | uppercase pills; `default` (amber tint) and `outline`. |
 | `Tooltip` | icon-only buttons on pointer devices | raised, 14 px semibold; each tooltip carries its provider. |
@@ -491,6 +492,7 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
 | Glow burst (`ReviewEnd`) | One-off celebratory light. |
 | `Logo` | Inline SVG mark, also the PWA icon. |
 | `Stepper` | Built from two icon `Button`s; no shadcn stepper exists. |
+| `Disclosure` | A section that opens and closes ("Modo avançado"): a card-like heading button with `aria-expanded`, 56 px tall, an optional quiet description line and a chevron that turns; the content below is `hidden` while closed. Radix has no accordion in the kit and one section needs no more. |
 | `Screen`, `AuthLayout` | Layout shells. |
 | `Loading`, `TabSkeleton`, `LoadError`, `Notice` | State patterns below. |
 | `InstallHint`, `UpdateBanner` | PWA install/update prompts. |
@@ -533,6 +535,19 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
   highlights the chapter in view and scrolls smoothly to the one clicked; below `lg` the same list opens from a
   secondary "Capítulos" button next to "Estudar esta trilha", in a `DetailSheet`, and picking a chapter closes
   it and scrolls there.
+- **Connecting an agent (Agente, cloud).** One glowing card with the address of the Lume MCP server in a large
+  dashed mono field and the screen's primary button, "Copiar endereço". Beside it, "Como conectar": `Tabs` per
+  agent (ChatGPT, Claude, Claude Code, Outros), each 2–4 numbered steps (number in a 28 px raised disc), a quiet
+  note where the plan or menu varies, and commands in a `Snippet`. "Outros" holds the agent keys (create as a
+  secondary button, the new key shown once in its highlighted box, list with "Revogar"). The local stdio
+  configuration sits in a collapsed `Disclosure` ("Modo avançado"). Local mode: one muted line saying that
+  connecting by address needs an account, and the disclosure open ("Modo avançado / sem conta") with the
+  how-it-works card, the configuration and the pack card (`#pacote`).
+- **Consent (`/oauth/consentir`).** `AuthLayout` with "<app> quer acessar o seu Lume" as the title; one card:
+  "Com o seu acesso, ele vai poder:" and a check list (24 px amber-tint discs), a hairline, a shield line in
+  muted text for what it can't do, a small muted "Você volta para <host> depois.", then "Permitir" (primary)
+  and "Recusar" (secondary), full width, stacked; both show their spinner until the page leaves. The footer
+  names the signed-in account. Errors (expired or used request) replace the card with a `Notice`.
 - **Choosing what to study.** Asked once, full screen, after entering (`/comecar`; Hoje sends the learner there
   while the choice is `null`): `TrackPicker`, a raised suggestion card ("Usar sugestão": web, CSS, JavaScript),
   "Continuar" (disabled until one is picked) and "Pular por agora" (saves an empty choice). Changed later from
