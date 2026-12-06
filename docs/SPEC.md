@@ -191,9 +191,38 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
 ## Screens (mobile first, bottom tab bar: Hoje · Mapa · Agente · Perfil)
 
 1. **Entrar / Criar conta** — e-mail and password, "Continuar com Google". In local mode: "Experimentar sem conta".
-2. **Hoje** — streak flame, "N conceitos para revisar hoje", **Começar**. Nothing due: "Tudo em dia" and when the
-   next review is. No questions at all: explains how to connect the agent (in local mode: load the sample questions or import a pack).
-   A card lists the unsolved coding exercises, with the low-stock notice when they are running out.
+2. **Hoje** — a greeting by time of day in the learner's timezone ("Bom dia" 5–11 h, "Boa tarde" 12–17 h, "Boa
+   noite"), with the first name when the profile has one; streak flame, "N conceitos para revisar hoje" with a ring
+   for today's goal ("3 de 10"), **Começar**. Goal met: "Revisar mais". Nothing due: "Tudo em dia" (or "Revisão de
+   hoje feita") and when the next review is. Each of these states ends with a nudge that names the next concept of
+   the chosen tracks (as on the track maps), linked to its sheet: "Peça ao seu agente perguntas sobre o próximo
+   conceito: <title>" (with no chosen tracks or nothing left there: "Veja no Mapa o que vem a seguir"). No questions
+   at all: explains how to connect the agent (in local mode: load the sample questions or import a pack), with the
+   same nudge. A card lists the unsolved coding exercises, with the low-stock notice when they are running out.
+   - **Novidades.** At the top, a card announces what the learner's agent sent that the learner has not seen on
+     this device: "Seu agente preparou 13 perguntas novas", "… e 2 exercícios de código", or "2 exercícios de
+     código novos" (singular "1 pergunta nova", "1 exercício de código novo"). Below the title, the concepts of the
+     new questions as chips (at most 4, then "+N"), and the new exercises as rows with a "Novo" chip (up to 3, then
+     "E mais N…"). **Revisar agora** (only when something is due) opens the review with the new questions first:
+     due concepts that got a new question come before the others and are asked with one of the new questions
+     (`buildSession`'s `prefer`); concepts that are not due are never pulled in, and when none are due the card
+     says the questions enter the review when their concepts' turn comes. **Abrir exercício** appears when there
+     is exactly one new exercise. An X ("Marcar como visto") dismisses it.
+   - **What counts as new.** Active questions and unretired, untouched exercises (no saved code, no runs) created
+     after the "seen up to" mark, minus the ones seen one by one. With no mark yet (first visit on this device),
+     whatever was created in the last 3 days. The mark lives per user in the device-only IndexedDB database
+     `lume-news` (`news/seenStore.ts`), never synced; "Sair" and "Apagar meus dados" delete it. The dismiss button
+     moves the mark to the newest item (or now, whichever is later); opening a new exercise marks that exercise
+     and finishing a review marks the new questions one by one. Showing the card marks nothing. Loading the sample
+     questions marks everything as seen (the learner loaded them, not the agent).
+   - **Live arrival.** Hoje, Mapa and the sidebar share one copy of the study data (`StudyDataProvider`), refetched
+     without a loading state on window focus, on `visibilitychange` and on every navigation between tabs. In cloud
+     mode the app also listens to Supabase Realtime (`postgres_changes`, INSERT on `questions` and `exercises`
+     filtered by `user_id`; migration `20261206000002_realtime.sql` publishes both tables, RLS decides which rows a
+     learner receives) and merges each new row in place. The card then rises in, or its numbers roll up; the
+     Hoje item of the tab bar and the sidebar shows a small amber dot while there is news and the learner is on
+     another tab; on a track map, a concept with news gets a small amber dot on its tile; and the installed app's
+     icon shows the count (`navigator.setAppBadge`, cleared when everything is seen, where supported).
 3. **Revisão** — progress bar; card with the prompt and an optional code block; 5 options; immediate animated
    feedback; explanation; **Continuar**. End: summary (acertos, sequência, concepts that moved up or down).
 4. **Mapa** — the list of tracks (chosen ones first); a track opens its map: chapters in order, concepts coloured by

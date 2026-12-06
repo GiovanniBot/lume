@@ -219,10 +219,19 @@ colours, no new global CSS unless it is a token, a base element rule or a named 
   and a reply keeps its bubble from the typing dots to the finished text. The typing dots wave; unread dots and
   badges pop in; the quick-reply chips stagger in and fade out when one is chosen; the "↓" button scales in and
   out. Hints open their room and fade in; "Recomeçar" fades the starting code in. On Hoje the exercises card rises
-  in, then its rows and the "acabando" nudge one after another; the concept sheet's exercise rows stagger in; an
+  in with the other cards, then its rows and the "acabando" nudge one after another; the concept sheet's exercise rows stagger in; an
   `ExerciseRow`'s state pill crossfades when it changes, and on hover the row's surface (not the link) lifts 2 px.
-- Nothing loops forever except spinners, the typing dots and the caret. What the learner is reading or typing
-  does not move.
+- **Hoje is alive, calmly.** The first time Hoje opens in a session its cards rise in one after another (10 px,
+  300 ms, 60 ms apart); later visits and re-renders do not replay it. Key numbers count up from 0 when they appear
+  and roll to a new value when it changes (`CountUp`, 600 ms like a progress fill): the due count, the goal ring's
+  centre, the week's study days, the "dominados" count, the news card's numbers. The goal ring fills from empty
+  (600 ms). The icon of a state card (no questions, "Tudo em dia", the news sparkle) springs in once. The lit
+  streak flame flickers once every ~5 s (stretches up from its base and sways a few degrees, 0.9 s). No confetti.
+- **News arriving.** The news card rises in on its own when the agent's first item lands while Hoje is open; when it
+  is already there its numbers roll up and new chips pop in. Dismissing it fades it and closes its room (220 ms).
+  The nav dot and a tile's dot pop in with the spring and shrink away.
+- Nothing loops forever except spinners, the typing dots, the caret and the lit flame's flicker (which stops under
+  reduced motion). What the learner is reading or typing does not move.
 - On desktop, page transitions are a fade with an 8 px rise (180 ms) instead of sliding the whole page
   sideways under the sidebar. Questions in the review still slide.
 - `motion` (Framer Motion) for choreography and anything interruptible; CSS transitions / `tw-animate-css`
@@ -232,7 +241,7 @@ colours, no new global CSS unless it is a token, a base element rule or a named 
   understood. Under reduced motion a test run shows all its results together with a quick fade (no reveal, no
   shake, no confetti), and tab changes are instant.
 
-**The Quick Light Rule.** Every state change lands in 150–250 ms; only progress fills (600 ms), the
+**The Quick Light Rule.** Every state change lands in 150–250 ms; only progress fills and counting numbers (600 ms), the
 end-of-session glow burst (1.2 s) and the test run's reveal (about 1.4 s, skippable) take longer, and `prefers-reduced-motion` is honoured everywhere.
 
 ## Colors
@@ -353,7 +362,7 @@ In code, `useIsDesktop()` (`lib/useMediaQuery.ts`) mirrors `lg` for the few plac
 
 Desktop layouts — use the space, never stretch a phone column:
 
-- **Hoje** (max 1040): two columns — today's card and week strip on the left; a 360 px column on the right
+- **Hoje** (max 1040): two columns — the news card (when there is news), today's card and week strip on the left; a 360 px column on the right
   with "Suas trilhas" (one row per chosen track: icon, thin bar, "12/225", linking to its map) or, with no
   chosen tracks, the overall map summary (colour bar, counts), then "Ver o mapa" and the next reviews. With
   no questions yet, the right column explains how Lume works. The streak moves from the header to the sidebar.
@@ -410,7 +419,9 @@ light comes from **amber glow**.
 
 ### Named Rules
 
-**The One Glowing Card Rule.** One glowing card per screen at most.
+**The One Glowing Card Rule.** One glowing card per screen at most. On Hoje, while the news card glows (with its
+"Revisar agora" as the screen's primary button), today's review card steps down to the `default` tone and its
+"Começar"/"Continuar" becomes secondary.
 
 **The Light, Not Shadow Rule.** Depth is a surface step; emphasis is amber light. Dark shadows only lift
 things that float over the page (sheet, banner, tooltip).
@@ -509,7 +520,7 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 | `WeekStrip` | Seven lit/unlit dots; no generic equivalent. |
 | `MasteryBar`, `MasteryDot` | Mastery colours are a Lume concept. `MasteryBar` takes `className="h-1.5"` for the thin bars on track cards and rows. |
 | `TrackCard` | A track in the Mapa list: a link styled like a `Card` with the track's icon tile, title, two-line description, thin mastery bar and counts; "Estudando" badge on chosen tracks. |
-| `ConceptTile` | A concept on a track map: a dense tile tinted by mastery, with its depth label; the recommended one is lit. |
+| `ConceptTile` | A concept on a track map: a dense tile tinted by mastery, with its depth label; the recommended one is lit. `fresh`: a 10 px amber dot with a page-coloured ring on the top-right corner (outside the mastery dot) when the agent sent it something new; "novo do seu agente" in its label. |
 | `TrackPicker` | Controlled multi-select of tracks as toggle cards (`aria-pressed`), with a count ("N de 12 escolhidas", polite live region) and a ghost "Selecionar tudo" button that becomes "Limpar seleção" once every track is on; used by the onboarding and `StudyTracksSheet`. |
 | `StudyTracksSheet` | "O que estudar": `TrackPicker` in a `DetailSheet` with "Salvar"/"Cancelar"; opened from Perfil and the Mapa. |
 | `CodeBlock`, `Snippet` | Small token highlighter in the Lume palette; snippets add copy and select-all. |
@@ -519,6 +530,10 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 | `Stepper` | Built from two icon `Button`s; no shadcn stepper exists. |
 | `TimePicker` | The "Lembrete" field, in place of `<input type="time">` (whose popup is the system's, light blue on Windows). A field like `Input` with a clock icon and the muted placeholder "Escolher horário"; opens a `Popover` from 640 px and a `Drawer` below it, with chips for 07:00, 12:00, 19:00 and 21:00, an hours listbox (00–23) and a minutes listbox (every 5, plus a saved off-grid minute). 44 px options, chosen one in amber tint; arrows/Home/End move, Tab changes column, Enter or Escape closes; picking a minute or a chip closes too. "Remover horário" clears it. Value `HH:MM` or `''`. shadcn has no time picker. |
 | `Disclosure` | A section that opens and closes: a card-like heading button with `aria-expanded`, 56 px tall, an optional quiet description line and a chevron that turns; the content below is `hidden` while closed. Radix has no accordion in the kit and one section needs no more. |
+| `NewsCard` (`screens/tabs/`) | "Novidades" on Hoje: a glow card with a 40 px sparkle disc, the title with rolling numbers (`h2`, 20 px) and a ghost round X ("Marcar como visto", tooltip); the new questions' concepts as amber `Badge` chips (max 4, then an outline "+N"); new exercises as `ExerciseRow`s with `fresh`; "Revisar agora" (primary) and, with exactly one new exercise, "Abrir exercício" (secondary beside it, primary when alone), stacked on phones, side by side from 640 px. |
+| `GoalRing` | Today's goal: a 72 px ring (6 px raised track, amber arc with round caps, fills from empty), the done count (`CountUp`) over "de 10" in the middle; `role="img"` with "Meta de hoje: 3 de 10". On Hoje's today card, right of the big number or title. |
+| `CountUp` | A number that counts up on mount and rolls when it changes (tabular figures); screen readers get only the final value. Instant under reduced motion. |
+| `NewsDot` | The 8 px amber dot (with `shadow-glow-dot`) on the Hoje icon of the tab bar and sidebar while there is unseen news and another tab is open; adds ", novidades" to the link's name. |
 | `ExerciseRow` | A coding exercise as a link row (used on Hoje and the concept sheet): 32 px amber-tint icon tile, title and a quiet line (tests and last run, or the concept), the state as a `Badge` ("Novo" outline, "Em andamento" amber, "Resolvido" green tint `bg-mastery-green/12 text-mastery-green`) and a chevron. |
 | `CodeEditor` (`screens/exercise/`) | CodeMirror 6 themed with the Lume tokens: page background, JetBrains Mono 14 px at 1.6, line numbers in the placeholder colour, amber caret and 22 % amber selection, the same syntax colours as `CodeBlock`, two-space indents, bracket closing and completion. Tab indents (Escape, then Tab, leaves); Ctrl/Cmd+Enter runs. Loaded only with the exercise screen. No library editor component fits the kit. |
 | `TestResults`, `ConsoleOutput` (`screens/exercise/`) | The exercise's tests as rows: before a run a grey circle; after, a green check with a `mastery-green/30` border and 6 % tint, or a red cross with the failure message in mono below; the run's error (syntax, load, timeout) above in a red-tinted mono box. The console as a mono `pre` of fixed height (34dvh, at least 11rem, scrolls, the learner can drag it taller) above the tests, so filling it never moves the rows (errors red, warnings yellow). |
@@ -616,6 +631,14 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
     Hints are a ghost "Dica (1 de 3)" that reveals one card at a time (lightbulb icon).
 - **Tutor on the exercise.** The Tutor tab is `TutorChat`: header, messages scrolling on their own, composer
   pinned at the bottom. The conversation lives in the screen, so switching tabs does not stop a reply.
+- **Novidades on Hoje.** The news card (`NewsCard`) sits first, above today's card, whenever the agent sent
+  something unseen (see the spec for what counts). Copy: "Seu agente preparou 13 perguntas novas e 2 exercícios
+  de código"; exercises alone: "2 exercícios de código novos". Hoje's title greets by time of day ("Bom dia, Ana").
+  Today's card carries the `GoalRing` on the right; the state cards end with a nudge line (sparkle icon, like the
+  exercises' "acabando" line) naming the next concept of the chosen tracks as a link to its sheet: "Quer ir além?
+  Peça ao seu agente perguntas sobre o próximo conceito: **Closures**." (goal met), "Sobrou tempo? …" (review
+  done), "Um bom momento para aprender algo novo. …" (nothing due), "Para começar, peça ao seu agente perguntas
+  sobre **…**." (no questions).
 - **Exercises on Hoje.** A card under the review card: "Exercícios de código" with "N em aberto", up to three
   `ExerciseRow`s with the concept as the quiet line, and, when they are running out, a line with a sparkle icon:
   "Seus exercícios estão acabando. **Peça mais ao seu agente.**" (the second sentence links to Agente). Hidden for
