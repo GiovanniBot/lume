@@ -72,6 +72,14 @@ export const router = createBrowserRouter([
           return { element: <RequireSession><Review /></RequireSession> };
         },
       },
+      // Full screen, without the tab bar: the editor needs the room. CodeMirror loads only here.
+      {
+        path: '/exercicio/:id',
+        lazy: async () => {
+          const { Exercise } = await import('../screens/exercise/Exercise');
+          return { element: <RequireSession><Exercise /></RequireSession> };
+        },
+      },
       { path: '*', element: <Navigate to="/hoje" replace /> },
     ],
   },
