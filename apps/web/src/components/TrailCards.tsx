@@ -94,20 +94,21 @@ export function TrailCard({ trail, concepts, pill, lit = false, children }: Trai
     <Card
       as="article"
       aria-labelledby={titleId}
-      className={cn('h-full border-[1.5px] transition-[border-color,background-color,box-shadow] duration-200 ease-lume', lit && 'border-primary shadow-glow-select')}
+      className={cn('relative h-full border-[1.5px] transition-[border-color,background-color,box-shadow] duration-200 ease-lume', lit && 'border-primary shadow-glow-select')}
     >
       <div className="flex items-start gap-3">
         <span className="grid size-10 flex-none place-items-center rounded-full bg-accent text-primary" aria-hidden>
           <Icon size={20} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <h3 id={titleId} className="text-base leading-[1.3]">
+          {/* The pill sits in the corner, out of the flow: only the title leaves it room, the description runs wide. */}
+          <h3 id={titleId} className={cn('text-base leading-[1.3]', pill && 'pr-20')}>
             {trail.title}
           </h3>
           <p className="text-sm text-muted-foreground">{trail.description}</p>
         </div>
-        {pill && <div className={cn('flex-none transition-opacity duration-200 ease-lume', !lit && 'invisible opacity-0')}>{pill}</div>}
       </div>
+      {pill && <div className={cn('absolute top-4 right-4 transition-opacity duration-200 ease-lume', !lit && 'invisible opacity-0')}>{pill}</div>}
       <p className="text-sm font-semibold text-muted-foreground tabular-nums">
         {count} {count === 1 ? 'módulo' : 'módulos'}
         {concepts !== undefined && ` · ${concepts} conceitos`}

@@ -250,7 +250,7 @@ function StudyToggle({ track, studyTracks, onSaved }: ChoiceProps) {
         icon={<Check size={18} />}
         onClick={remove}
       >
-        Estudando
+        Na sua trilha
       </Button>
       {error && <Notice tone="error">{error}</Notice>}
     </div>
