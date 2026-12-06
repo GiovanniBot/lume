@@ -39,8 +39,16 @@ export function TestResults({ tests, result, running, shown, revealing, reducedM
   const total = tests.length;
   const firstFailing = done && result.status === 'done' ? result.tests.findIndex((test) => !test.passed) : -1;
 
-  // At the end of a run with failures, the first one asks for a look: it comes into view and pulses once.
   const rows = useRef<(HTMLLIElement | null)[]>([]);
+
+  // While the run plays, the screen follows it: the test being resolved stays in view (on a phone the console
+  // above can push the rows below the fold). "nearest" leaves a row that is already visible where it is.
+  useEffect(() => {
+    if (!revealing || total === 0) return;
+    rows.current[Math.min(shown, total - 1)]?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, [revealing, shown, total, reducedMotion]);
+
+  // At the end of a run with failures, the first one asks for a look: it comes into view and pulses once.
   useEffect(() => {
     if (!done || firstFailing < 0) return;
     const row = rows.current[firstFailing];
@@ -163,7 +171,7 @@ function TestRow({ ref, name, state, message, reducedMotion, onAskTutor }: TestR
         ref(node);
       }}
       className={cn(
-        'flex items-start gap-3 rounded-lg border px-4 py-3 transition-[background-color,border-color] duration-200 ease-lume',
+        'flex scroll-my-24 items-start gap-3 rounded-lg border px-4 py-3 transition-[background-color,border-color] duration-200 ease-lume',
         (state === 'pending' || state === 'current') && 'border-border bg-card',
         state === 'current' && 'border-primary/40',
         state === 'pass' && 'border-mastery-green/30 bg-mastery-green/6',

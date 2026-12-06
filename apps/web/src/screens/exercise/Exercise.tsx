@@ -244,8 +244,11 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   const announcement = finished ? runAnnouncement(finished) : '';
   useEffect(() => {
     if (!finished || !allPassed(finished)) return;
-    // After the card has laid out (it springs in from just above its place).
-    const frame = window.requestAnimationFrame(() => void celebrate(originOf(solvedCardRef.current) ?? undefined));
+    // The card springs in at the top of the Console: bring it into view (a phone may have followed the tests
+    // down), then fire the confetti from where it landed.
+    const card = solvedCardRef.current;
+    card?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+    const frame = window.setTimeout(() => void celebrate(originOf(solvedCardRef.current) ?? undefined), reducedMotion ? 0 : 320);
     editorFrame.current?.animate(
       [
         { boxShadow: '0 0 0 0 rgb(111 207 151 / 0)' },
@@ -254,8 +257,8 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
       ],
       { duration: 1100, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
     );
-    return () => window.cancelAnimationFrame(frame);
-  }, [finished]);
+    return () => window.clearTimeout(frame);
+  }, [finished, reducedMotion]);
 
   // The panel coming in slides a little from the side of its tab (from the right when the tab is to the right).
   const shownTab = useRef(activeTab);
