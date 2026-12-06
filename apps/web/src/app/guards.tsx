@@ -2,13 +2,17 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { Loading } from '../components/Status';
 import { useSession, useStore } from '../data/storeContext';
+import { afterSignIn, returnPath } from './returnTo';
 
-/** The app's tabs: only with a session (an account, or "Experimentar sem conta" in local mode). */
+/**
+ * The app's tabs: only with a session (an account, or "Experimentar sem conta" in local mode).
+ * Signed out, the visitor signs in and comes back to the same address, query string included.
+ */
 export function RequireSession({ children }: { children: ReactNode }) {
   const session = useSession();
   const location = useLocation();
   if (session.status === 'loading') return <Loading />;
-  if (session.status === 'signedOut') return <Navigate to="/entrar" replace state={{ from: location.pathname }} />;
+  if (session.status === 'signedOut') return <Navigate to="/entrar" replace state={{ from: returnPath(location) }} />;
   return children;
 }
 
@@ -18,8 +22,7 @@ export function RedirectIfSignedIn({ children }: { children: ReactNode }) {
   const location = useLocation();
   if (session.status === 'loading') return <Loading />;
   if (session.status === 'signedIn') {
-    const from = (location.state as { from?: string } | null)?.from;
-    return <Navigate to={from ?? '/hoje'} replace />;
+    return <Navigate to={afterSignIn(location.state)} replace />;
   }
   return children;
 }

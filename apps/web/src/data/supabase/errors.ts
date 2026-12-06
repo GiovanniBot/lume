@@ -27,6 +27,11 @@ export function authError(error: MaybeError): UserFacingError {
   return new UserFacingError('Não deu certo agora. Confira sua conexão e tente de novo.');
 }
 
+/** The consent screen's request is gone (expired, already used) or could not be read. */
+export function oauthError(): UserFacingError {
+  return new UserFacingError('Esse pedido expirou ou já foi usado. Volte ao app que pediu acesso e tente de novo.');
+}
+
 /** Database errors: limit messages are raised by our triggers; everything else is generic. */
 export function dataError(error: MaybeError): UserFacingError {
   if (error.message.includes('active agent tokens')) {

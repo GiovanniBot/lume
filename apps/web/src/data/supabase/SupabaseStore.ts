@@ -4,6 +4,7 @@ import type { Database } from './database';
 import {
   UserFacingError,
   type CloudAuth,
+  type CloudOAuth,
   type CloudDataStore,
   type MyDataExport,
   type ReviewInput,
@@ -11,7 +12,7 @@ import {
 } from '../DataStore';
 import { loadCatalog } from '../catalog';
 import { deviceTimeZone, nextMastery } from '../review';
-import { authError, dataError, unwrap } from './errors';
+import { authError, dataError, oauthError, unwrap } from './errors';
 import {
   fromMastery,
   fromProfileUpdate,
@@ -96,6 +97,37 @@ export class SupabaseStore implements CloudDataStore {
     updatePassword: async (password) => {
       const { error } = await this.client.auth.updateUser({ password });
       if (error) throw authError(error);
+    },
+  };
+
+  // --- OAuth consent (ChatGPT, Claude, … connecting by URL) -----------------
+
+  readonly oauth: CloudOAuth = {
+    getAuthorization: async (authorizationId) => {
+      const { data, error } = await this.client.auth.oauth.getAuthorizationDetails(authorizationId);
+      if (error || !data) throw oauthError();
+      // Already allowed before: Supabase answers with where to go instead of the details.
+      if (!('authorization_id' in data)) return { kind: 'redirect', url: data.redirect_url };
+      return {
+        kind: 'consent',
+        request: {
+          authorizationId: data.authorization_id,
+          clientName: data.client.name,
+          redirectUri: data.redirect_uri,
+          scope: data.scope,
+        },
+      };
+    },
+    approve: async (authorizationId) => {
+      // skipBrowserRedirect: the screen redirects itself, after showing that it is leaving.
+      const { data, error } = await this.client.auth.oauth.approveAuthorization(authorizationId, { skipBrowserRedirect: true });
+      if (error || !data) throw oauthError();
+      return data.redirect_url;
+    },
+    deny: async (authorizationId) => {
+      const { data, error } = await this.client.auth.oauth.denyAuthorization(authorizationId, { skipBrowserRedirect: true });
+      if (error || !data) throw oauthError();
+      return data.redirect_url;
     },
   };
 

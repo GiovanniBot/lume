@@ -37,6 +37,15 @@ export const router = createBrowserRouter([
           return { element: <CloudOnly><NewPassword /></CloudOnly> };
         },
       },
+      // Full screen, like the entry screens: ChatGPT, Claude, … ask to connect (Supabase's OAuth server
+      // sends the learner here). Signed out, the learner signs in first and comes back with the same query.
+      {
+        path: '/oauth/consentir',
+        lazy: async () => {
+          const { OAuthConsent } = await import('../screens/oauth/OAuthConsent');
+          return { element: <CloudOnly><RequireSession><OAuthConsent /></RequireSession></CloudOnly> };
+        },
+      },
       {
         element: <RequireSession><AppShell /></RequireSession>,
         children: [

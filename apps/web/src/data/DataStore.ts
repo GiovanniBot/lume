@@ -89,10 +89,31 @@ export interface CloudAuth {
   updatePassword(password: string): Promise<void>;
 }
 
+/** An app (ChatGPT, Claude, …) asking to act on the learner's Lume, from Supabase's OAuth server. */
+export interface OAuthRequest {
+  authorizationId: string;
+  /** As the app registered itself; may be empty. */
+  clientName: string;
+  /** Where the learner goes back after deciding. */
+  redirectUri: string;
+  scope: string;
+}
+
+/** A pending request to show on the consent screen, or the address to go to when it was already allowed. */
+export type OAuthAuthorization = { kind: 'consent'; request: OAuthRequest } | { kind: 'redirect'; url: string };
+
+/** The consent screen's side of the OAuth flow (`/oauth/consentir`). Each method returns where to go next. */
+export interface CloudOAuth {
+  getAuthorization(authorizationId: string): Promise<OAuthAuthorization>;
+  approve(authorizationId: string): Promise<string>;
+  deny(authorizationId: string): Promise<string>;
+}
+
 /** Supabase: Auth + Postgres with row level security. */
 export interface CloudDataStore extends BaseStore {
   mode: 'cloud';
   auth: CloudAuth;
+  oauth: CloudOAuth;
   /** The project's public URL and anon key, for the agent's configuration (both are public). */
   readonly project: { url: string; anonKey: string };
   listAgentTokens(): Promise<AgentToken[]>;
