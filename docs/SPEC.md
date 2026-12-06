@@ -69,7 +69,7 @@ All tables have RLS: a user reads and writes only rows where `user_id = auth.uid
 
 | table | purpose | main columns |
 |---|---|---|
-| `concepts` | catalog. `owner_id null` = global (read-only, seeded); non-null = personal concept | `id` (slug), `owner_id`, `track` (one of the 12 tracks in `docs/CURRICULUM.md`), `chapter` (chapter id inside the track; `personal` for personal concepts), `depth` (`foundation`,`essential`,`deep`; null for personal), `title`, `summary`, `position` (order inside the track), `prerequisites text[]` |
+| `concepts` | catalog. `owner_id null` = global (read-only, seeded); non-null = personal concept | `id` (slug), `owner_id`, `track` (one of the 13 tracks in `docs/CURRICULUM.md`), `chapter` (chapter id inside the track; `personal` for personal concepts), `depth` (`foundation`,`essential`,`deep`; null for personal), `title`, `summary`, `position` (order inside the track), `prerequisites text[]` |
 | `profiles` | one per user | `display_name`, `learning_profile` (text ≤ 4000: how this person learns), `interests text[]` (≤ 12 items, ≤ 60 chars), `daily_goal` (default 10, 3–20), `reminder_time`, `timezone`, `study_tracks text[]` (tracks the learner chose; null until asked) |
 | `questions` | per learner | `concept_id`, `prompt` (≤ 600), `code` (≤ 1200, optional), `correct_answer` (≤ 300), `wrong_answers text[]` (4–12, each ≤ 300, distinct, none equal to the correct one), `explanation` (≤ 2000), `source` (`agent`,`import`), `retired_at` |
 | `mastery` | per learner + concept | `box` (0–5), `due_on` (date), `correct_count`, `wrong_count`, `last_question_id`, `last_reviewed_at` |
@@ -78,6 +78,14 @@ All tables have RLS: a user reads and writes only rows where `user_id = auth.uid
 | `study_days` | streak | `day` (date, in the learner's timezone), `reviews` |
 | `agent_tokens` | personal tokens for the MCP | `name`, `token_hash` (sha256), `last_used_at`, `revoked_at` |
 | `exercises` | coding exercises, per learner | content written by the agent and never changed: `concept_id`, `language` (`javascript`), `title` (≤ 120), `prompt` (≤ 4000), `starter_code` (≤ 4000), `tests jsonb` (1–20 of `{name ≤ 160, code ≤ 2000}`), `hints text[]` (≤ 3, each ≤ 300), `retired_at`. **No solution field anywhere.** Learner progress, writable only by the learner: `code` (≤ 20000, autosaved), `attempts`, `passed_at` (first time every test passed; kept), `last_run_at`, `last_passed`, `last_total` |
+
+**Seeding the catalog.** `npm run generate:seed -w @lume/db` writes the whole catalog
+(`packages/core/src/catalog/tracks/*.json`) as an idempotent upsert (`on conflict (id) do update`) into the migration
+`SEED_PATH` names in `supabase/scripts/seed-sql.ts`; a test fails while they drift apart. A seed that already shipped
+is frozen history (`20261205000006_seed_concepts.sql`); a catalog change goes into a new seed migration
+(`20261207000002_seed_concepts.sql` today, after `20261207000001_devops_track.sql` widened the track checks and
+the RPCs that order by track). The catalog has 13 tracks; `backend` includes a Redis chapter and `devops` covers
+Linux, VPS deploy, AWS, monitoring, deploy with GitHub Actions, Ansible and Terraform.
 
 ### Limits (enforced by CHECK constraints and triggers; same numbers exported from `packages/core/limits.ts`)
 
@@ -215,6 +223,12 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
 ## Screens (mobile first, bottom tab bar: Hoje · Mapa · Código · Agente · Perfil)
 
 1. **Entrar / Criar conta** — e-mail and password, "Continuar com Google". In local mode: "Experimentar sem conta".
+1b. **O que estudar** (`/comecar`, once, skippable) — "O que você quer estudar?": "Caminhos prontos" (presets in
+   `apps/web/src/lib/trackPresets.ts`: "Começando do zero" = `web`, `css`, `js`; "Full-stack" = `web`, `css`, `js`,
+   `browser`, `ts`, `react`, `git`, `tools`, `backend`, `devops`), side by side from tablets up, then the 13 tracks
+   as toggle cards. A preset **replaces** the choice (in map order); the one whose tracks equal the choice shows
+   "Selecionado" with a check (`aria-pressed`). The "O que estudar" sheet (Perfil, Mapa) shows the same presets,
+   stacked.
 2. **Hoje** — a greeting by time of day in the learner's timezone ("Bom dia" 5–11 h, "Boa tarde" 12–17 h, "Boa
    noite"), with the first name when the profile has one, beside the mascot at the learner's evolution stage (a link to
    "Sua chama"; "Que bom ter você de volta!" after 3 days or more away); the streak, "N conceitos para revisar hoje" with a ring
@@ -303,7 +317,7 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
   Chama (5 concepts mastered), Labareda (15 mastered and 3 exercises solved), Chama azul (40 and 10), Estrela (100
   and 25). Mastered = green on the Mapa; a study day has at least one review; a solved exercise is non-retired with
   all tests passed once. Stages are reached in order. The milestones are Lume's own, not the designer's handoff
-  ("one track mastered", "three tracks"): a track has 61 to 225 concepts, so those would take months or years, and
+  ("one track mastered", "three tracks"): a track has 56 to 225 concepts, so those would take months or years, and
   coding exercises count as much as review. The copy lives in `apps/web/src/lib/evolution.ts`; `tokens.json`
   keeps the designer's original.
 - **No level loss, celebrated once.** The highest stage reached is kept per user on the device

@@ -4,6 +4,7 @@ import {
   Atom,
   Braces,
   Briefcase,
+  Cloud,
   FileCode2,
   FlaskConical,
   GitBranch,
@@ -27,6 +28,7 @@ export const TRACK_ICONS: Record<Track, LucideIcon> = {
   tools: Wrench,
   testing: FlaskConical,
   backend: Server,
+  devops: Cloud,
   craft: Hammer,
   career: Briefcase,
 };

@@ -1096,6 +1096,80 @@
       ]
     },
     {
+      "id": "redis",
+      "title": "Redis",
+      "description": "Um banco em memória para cache, sessões, limites de uso e mensagens rápidas entre partes do sistema.",
+      "concepts": [
+        {
+          "id": "backend-redis-what",
+          "title": "O que é o Redis",
+          "summary": "Um banco chave-valor que guarda tudo na memória: rapidíssimo para dados temporários, mas não substitui o banco principal.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-relational-db"
+          ]
+        },
+        {
+          "id": "backend-redis-data-types",
+          "title": "Tipos de dados do Redis",
+          "summary": "Strings, hashes, lists, sets e sorted sets: escolher o tipo certo deixa cada operação simples e rápida.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-redis-what"
+          ]
+        },
+        {
+          "id": "backend-redis-ttl",
+          "title": "Expiração com TTL",
+          "summary": "Dar um prazo de validade à chave com EXPIRE ou SET com EX, para o Redis apagar sozinho o que ficou velho.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-redis-data-types"
+          ]
+        },
+        {
+          "id": "backend-redis-cache",
+          "title": "Cache com Redis (cache-aside)",
+          "summary": "Procurar no Redis primeiro, ir ao banco só quando falta e guardar o resultado com TTL para a próxima vez.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-redis-ttl",
+            "backend-app-cache",
+            "backend-cache-invalidation"
+          ]
+        },
+        {
+          "id": "backend-redis-sessions",
+          "title": "Sessões no Redis",
+          "summary": "Guardar as sessões no Redis para que vários servidores reconheçam o mesmo login e elas expirem sozinhas.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-redis-ttl",
+            "backend-sessions"
+          ]
+        },
+        {
+          "id": "backend-redis-rate-limiting",
+          "title": "Rate limiting com Redis",
+          "summary": "Contar as requisições de cada pessoa com INCR e EXPIRE, num limite que vale para todos os servidores da API.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-redis-ttl",
+            "backend-rate-limiting"
+          ]
+        },
+        {
+          "id": "backend-redis-pubsub-queues",
+          "title": "Pub/Sub e filas simples no Redis",
+          "summary": "Publicar mensagens para quem está ouvindo e usar listas como fila de tarefas, sabendo o que se perde se algo cair.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-redis-data-types"
+          ]
+        }
+      ]
+    },
+    {
       "id": "webhooks-queues",
       "title": "Webhooks e filas",
       "description": "Trabalho que acontece fora da requisição: avisos entre sistemas e tarefas em fila.",

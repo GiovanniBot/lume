@@ -36,8 +36,8 @@ track, what they have consolidated and what comes next.
   daily with no AI, offline.
 - **Questions made from this person's own confusions.** The agent sees which wrong option was chosen and writes
   the next questions around it; a generic flashcard deck cannot do that.
-- **A whole curriculum, shown as maps.** Twelve tracks (`web`, `css`, `js`, `browser`, `ts`, `react`, `git`,
-  `tools`, `testing`, `backend`, `craft`, `career`), each with its own map of ordered chapters and concepts
+- **A whole curriculum, shown as maps.** Thirteen tracks (`web`, `css`, `js`, `browser`, `ts`, `react`, `git`,
+  `tools`, `testing`, `backend`, `devops`, `craft`, `career`), each with its own map of ordered chapters and concepts
   ([docs/CURRICULUM.md](docs/CURRICULUM.md)). Colours on the map show only what this person has consolidated.
 
 ## Operating Context
@@ -91,7 +91,7 @@ track, what they have consolidated and what comes next.
 
 ## Evidence on Hand
 
-- The curriculum: 12 tracks with their chapters and minimum sizes ([docs/CURRICULUM.md](docs/CURRICULUM.md)),
+- The curriculum: 13 tracks with their chapters and minimum sizes ([docs/CURRICULUM.md](docs/CURRICULUM.md)),
   seeded as the global concept catalog.
 - A sample question pack ("Carregar perguntas de exemplo"); every snippet in it runs in Node and prints the
   stated answer.

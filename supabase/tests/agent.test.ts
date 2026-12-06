@@ -224,6 +224,13 @@ describe('agent_add_journal / agent_update_profile / agent_get_context', () => {
     expect(context.profile.studyTracks).toEqual([]);
   });
 
+  it('accepts every track, deduped and in map order', async () => {
+    const { token } = await learnerWithToken();
+    await rpc('agent_update_profile', [token, null, null, [...TRACKS].reverse().concat('devops')]);
+    const context = await rpc<{ profile: Record<string, unknown> }>('agent_get_context', [token]);
+    expect(context.profile.studyTracks).toEqual([...TRACKS]);
+  });
+
   it('shows no data from other learners', async () => {
     const { token } = await learnerWithToken();
     const context = await rpc<Record<string, unknown[]>>('agent_get_context', [token]);

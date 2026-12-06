@@ -2,7 +2,13 @@ import { fileURLToPath } from 'node:url';
 import type { Concept } from '@lume/core';
 import { CONCEPT_CATALOG } from '@lume/core/catalog';
 
-export const SEED_PATH = fileURLToPath(new URL('../migrations/20261205000006_seed_concepts.sql', import.meta.url));
+/*
+ * The seed migration that matches the catalog today. Applied migrations are history and never change:
+ * 20261205000006_seed_concepts.sql is frozen as it shipped. A catalog change goes into a NEW seed migration
+ * (dated after any migration it depends on, such as one that allows a new track): bump SEED_PATH to it and run
+ * `npm run generate:seed -w @lume/db`. Every seed upserts the whole catalog, so it also updates older rows.
+ */
+export const SEED_PATH = fileURLToPath(new URL('../migrations/20261207000002_seed_concepts.sql', import.meta.url));
 
 function literal(value: string): string {
   return `'${value.replaceAll("'", "''")}'`;

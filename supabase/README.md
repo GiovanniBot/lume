@@ -9,14 +9,25 @@
 | `…03_access.sql` | grants (column-level) and row level security: each learner sees only their rows |
 | `…04_agent_rpc.sql` | agent tokens (sha256-hashed) and the `agent_*` RPCs the MCP server calls |
 | `…05_signup.sql` | a profile for every new account |
-| `…06_seed_concepts.sql` | **generated** global concept catalog |
+| `…06_seed_concepts.sql` | **generated** global concept catalog, frozen as it shipped |
+| `20261206000001_exercises.sql` | coding exercises, their limits and RPCs |
+| `20261206000002_realtime.sql` | Realtime publication of questions and exercises |
+| `20261206000003_explanation_limit.sql` | room for longer explanations (2000 chars) |
+| `20261207000001_devops_track.sql` | the `devops` track in the track checks and the RPCs that order by track |
+| `20261207000002_seed_concepts.sql` | **generated** global concept catalog (current) |
 
 The limits mirror `packages/core/src/limits.ts`. The catalog's single source is
-`packages/core/src/catalog/concepts.json`; after editing it, run:
+`packages/core/src/catalog/tracks/*.json`; after editing it, run:
 
 ```sh
 npm run generate:seed -w @lume/db
 ```
+
+It rewrites the seed migration `SEED_PATH` points to (`scripts/seed-sql.ts`), and a test fails while that file and
+the catalog drift apart. Applied migrations never change: a seed that already shipped stays frozen, so a catalog
+change that has to reach production goes into a **new** seed migration. Point `SEED_PATH` at the new file, dated
+after any migration it depends on (a new track needs its checks widened first), and generate. Every seed upserts
+the whole catalog, so it updates the rows the older seeds created.
 
 ## Tests
 

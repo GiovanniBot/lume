@@ -16,6 +16,7 @@ export const TRACKS = [
   'tools',
   'testing',
   'backend',
+  'devops',
   'craft',
   'career',
 ] as const;

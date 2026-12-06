@@ -5,7 +5,7 @@ import { masteryCounts } from './mastery';
 /**
  * The mascot's evolution: six stages the learner's flame goes through, derived only from data Lume already has.
  *
- * The milestones are Lume's own, not the handoff's ("one track mastered", "three tracks"): a track has 61 to 225
+ * The milestones are Lume's own, not the handoff's ("one track mastered", "three tracks"): a track has 56 to 225
  * concepts, so those would take months and years. These fit the catalogue's size and count the coding exercises
  * too, since writing code matters as much as reviewing. "Mastered" is green on the Mapa; a study day is a day with
  * at least one review; a solved exercise is a non-retired one whose tests all passed once.

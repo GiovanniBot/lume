@@ -676,7 +676,7 @@ Before the first answer the learner is at "Comecinho" (level 0, the `oi` mascot)
   celebration.
 
 **Why these rules differ from the handoff.** The designer's `tokens.json` keeps the original copy ("Primeira
-revisão", "Primeiro tópico dominado", "Uma trilha dominada", "Três trilhas dominadas"). Lume's tracks have 61 to 225
+revisão", "Primeiro tópico dominado", "Uma trilha dominada", "Três trilhas dominadas"). Lume's tracks have 56 to 225
 concepts each, so "one track" or "three tracks" would take months or years and the top stages would stay out of
 reach; the milestones above fit the catalogue's size. And writing code matters as much as reviewing, so the upper
 stages also need solved coding exercises. The copy lives in `lib/evolution.ts`, not in `tokens.json`.

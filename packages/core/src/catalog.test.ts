@@ -18,6 +18,7 @@ const MINIMUM: Record<Track, number> = {
   tools: 30,
   testing: 25,
   backend: 50,
+  devops: 50,
   craft: 40,
   career: 30,
 };

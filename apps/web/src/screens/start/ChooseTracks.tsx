@@ -1,19 +1,15 @@
-import { TRACKS, type Track } from '@lume/core';
-import { Sparkles } from 'lucide-react';
+import type { Track } from '@lume/core';
 import { motion } from 'motion/react';
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
 import { Loading, LoadError, Notice } from '../../components/Status';
 import { TrackPicker } from '../../components/TrackPicker';
+import { TrackPresets } from '../../components/TrackPresets';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
 import { useSubmit } from '../../lib/useSubmit';
-
-/** A gentle first path for someone starting from zero. */
-const SUGGESTION: readonly Track[] = ['web', 'css', 'js'];
 
 /** `/comecar`: "O que você quer estudar?", asked once (Hoje sends the learner here until they answer or skip). */
 export function ChooseTracks() {
@@ -40,11 +36,6 @@ function ChooseTracksForm({ initial }: { initial: Track[] }) {
     });
   }
 
-  function applySuggestion() {
-    const next = new Set([...value, ...SUGGESTION]);
-    setValue(TRACKS.filter((track) => next.has(track)));
-  }
-
   return (
     <motion.div
       className="mx-auto flex min-h-dvh w-full max-w-content flex-col gap-6 px-4 pt-8 md:max-w-[640px] lg:max-w-[880px] lg:pt-12"
@@ -64,17 +55,7 @@ function ChooseTracksForm({ initial }: { initial: Track[] }) {
         </p>
       </div>
 
-      <Card tone="raised" className="md:flex-row md:items-center">
-        <div className="flex flex-1 items-start gap-3">
-          <span className="grid size-10 flex-none place-items-center rounded-full bg-accent text-primary" aria-hidden>
-            <Sparkles size={20} />
-          </span>
-          <p className="self-center">Começando do zero? Fundamentos da web, CSS e JavaScript são um bom primeiro caminho.</p>
-        </div>
-        <Button variant="secondary" size="sm" className="self-start md:self-auto" onClick={applySuggestion}>
-          Usar sugestão
-        </Button>
-      </Card>
+      <TrackPresets value={value} onChange={setValue} />
 
       <TrackPicker value={value} onChange={setValue} />
 

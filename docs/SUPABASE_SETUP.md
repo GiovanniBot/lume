@@ -41,11 +41,11 @@ regras de segurança, limites e as funções que o agente usa. A ordem importa.
 2. Clique em **New query**.
 3. Abra no seu editor o primeiro arquivo, `supabase/migrations/20261205000001_schema.sql`, copie **todo** o
    conteúdo, cole no SQL Editor e clique em **Run**. Deve aparecer *Success. No rows returned*.
-4. Repita, **na ordem do nome**, com os outros cinco arquivos:
-   `…02_limits.sql`, `…03_access.sql`, `…04_agent_rpc.sql`, `…05_signup.sql`, `…06_seed_concepts.sql`.
-   Use uma query nova (ou apague a anterior) para cada um.
+4. Repita, **na ordem do nome**, com todos os outros arquivos da pasta:
+   `…02_limits.sql`, `…03_access.sql`, `…04_agent_rpc.sql`, `…05_signup.sql`, `…06_seed_concepts.sql` e os
+   seguintes (`20261206…`, `20261207…`). Use uma query nova (ou apague a anterior) para cada um.
 5. Confira: em **Table Editor** devem aparecer as tabelas `profiles`, `concepts`, `questions`, `mastery`,
-   `answers`, `journal`, `study_days` e `agent_tokens`. A tabela `concepts` já vem com 76 conceitos.
+   `answers`, `journal`, `study_days` e `agent_tokens`. A tabela `concepts` já vem com o catálogo inteiro (mais de mil conceitos).
 
 Se algum arquivo der erro, não rode os seguintes: leia a mensagem, confira se colou o arquivo inteiro e
 se os anteriores rodaram. Num projeto novo dá para começar de novo em **Project Settings → General →

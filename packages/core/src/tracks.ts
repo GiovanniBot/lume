@@ -66,6 +66,12 @@ export const TRACK_META: Record<Track, TrackMeta> = {
     description: 'Como construir o lado do servidor: HTTP, APIs, Node, SQL, autenticação, segurança e dados.',
     icon: 'Server',
   },
+  devops: {
+    title: 'DevOps e infraestrutura',
+    description:
+      'Colocar a aplicação no ar e mantê-la de pé: Linux, servidores, AWS, monitoramento, CI/CD e infraestrutura como código.',
+    icon: 'Cloud',
+  },
   craft: {
     title: 'Ofício',
     description:

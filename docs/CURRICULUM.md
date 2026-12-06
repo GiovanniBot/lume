@@ -20,8 +20,10 @@ Lume never ranks or labels the learner (no "junior", no scores against other peo
   The map shows it subtly; the agent uses it to choose what to teach next.
 - **The learner chooses what to study.** On first use (after sign-up / "Experimentar sem conta") a short,
   skippable onboarding step asks "O que você quer estudar?" with the tracks as selectable cards (none
-  preselected except a gentle suggestion of `web`, `css` and `js` for someone starting from zero). The choice can
-  be changed any time (Perfil → "O que estudar", and from the Mapa track list). Selected tracks come first in the
+  preselected) and, above them, "Caminhos prontos": ready-made presets that replace the choice in one tap —
+  "Começando do zero" (`web`, `css`, `js`) and "Full-stack" (`web`, `css`, `js`, `browser`, `ts`, `react`, `git`,
+  `tools`, `backend`, `devops`, after the roadmap.sh Full Stack roadmap). The choice can be changed any time
+  (Perfil → "O que estudar", and from the Mapa track list), with the same presets. Selected tracks come first in the
   Mapa and are what the agent focuses on; unselected tracks stay visible and explorable, never hidden or locked.
   Stored in `profiles.study_tracks text[]` (and in LocalStore), exposed to the agent in `ler_contexto`.
 - Personal concepts (created by the learner's agent) belong to a track and appear in a last chapter
@@ -97,16 +99,25 @@ Cliente e servidor · HTTP a fundo (métodos, status, headers) · APIs REST · N
 Um servidor com Express/Fastify · Rotas, middlewares e validação · Bancos relacionais e SQL ·
 SELECT, filtros e ordenação · JOINs · Modelagem de dados · INSERT, UPDATE, DELETE e transações ·
 ORMs (Prisma) · Autenticação e sessões · Autorização · Segurança (OWASP básico) · CORS ·
-Multi-tenant e isolamento de dados · Cache e desempenho · Webhooks e filas (visão geral)
+Multi-tenant e isolamento de dados · Cache e desempenho · Redis (tipos, TTL, cache, sessões, rate limiting,
+Pub/Sub) · Webhooks e filas (visão geral)
 
-### 11. `craft` — Ofício (≥ 40)
+### 11. `devops` — DevOps e infraestrutura (≥ 50)
+Linux para servidores · Deploy em um servidor (VPS) · AWS básico (IAM, EC2, Security Groups, VPC, S3,
+Route 53, SES, custos) · Monitoramento (logs, métricas, health check, uptime, Monit) ·
+CI/CD de deploy com GitHub Actions · Automação com Ansible · Infraestrutura como código com Terraform
+
+With `devops`, the map covers the roadmap.sh Full Stack roadmap; its "checkpoint" nodes are projects, not
+concepts, so they are not in the catalog.
+
+### 12. `craft` — Ofício (≥ 40)
 Ler código dos outros · Dar bons nomes · Funções pequenas e puras · Separação de responsabilidades ·
 Ler mensagens de erro · Depurar com método · Refatorar com segurança · Code review · Documentar ·
 Pedir ajuda bem · Estimar e quebrar tarefas · Trabalhar em equipe (ágil, kanban) ·
 Explicar escolhas técnicas · Estruturas de dados essenciais · Complexidade (Big O) na prática ·
 Aprender a aprender (documentação, prática deliberada)
 
-### 12. `career` — Carreira (≥ 30)
+### 13. `career` — Carreira (≥ 30)
 Como funciona um processo seletivo · Currículo de dev · Portfólio e projetos próprios · GitHub como vitrine ·
 LinkedIn e rede de contatos · Entrevista comportamental · Entrevista técnica (como pensar em voz alta) ·
 Perguntas clássicas de JavaScript · Perguntas clássicas de React · Desafios de código ao vivo ·

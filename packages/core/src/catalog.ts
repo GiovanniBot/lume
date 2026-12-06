@@ -3,6 +3,7 @@ import browser from './catalog/tracks/browser.json' with { type: 'json' };
 import career from './catalog/tracks/career.json' with { type: 'json' };
 import craft from './catalog/tracks/craft.json' with { type: 'json' };
 import css from './catalog/tracks/css.json' with { type: 'json' };
+import devops from './catalog/tracks/devops.json' with { type: 'json' };
 import git from './catalog/tracks/git.json' with { type: 'json' };
 import js from './catalog/tracks/js.json' with { type: 'json' };
 import react from './catalog/tracks/react.json' with { type: 'json' };
@@ -16,7 +17,7 @@ import { PERSONAL_CHAPTER, PERSONAL_CHAPTER_TITLE, TRACKS, type Concept, type De
 /*
  * The curriculum. `catalog/tracks/<track>.json` is the single source: the web app's local mode reads it from
  * here, the MCP server lists it, and `supabase/scripts/generate-seed.ts` turns it into the seed migration.
- * It is ~1 100 concepts, so it lives behind its own entry point (`@lume/core/catalog`) and the web app loads
+ * It is ~1 200 concepts, so it lives behind its own entry point (`@lume/core/catalog`) and the web app loads
  * it on demand.
  */
 
@@ -50,7 +51,21 @@ export interface TrackInfo {
   chapters: ChapterInfo[];
 }
 
-const SOURCES: Record<Track, SourceTrack> = { web, css, js, browser, ts, react, git, tools, testing, backend, craft, career };
+const SOURCES: Record<Track, SourceTrack> = {
+  web,
+  css,
+  js,
+  browser,
+  ts,
+  react,
+  git,
+  tools,
+  testing,
+  backend,
+  devops,
+  craft,
+  career,
+};
 
 /** Every track with its chapters, in map order. */
 export const TRACK_CATALOG: readonly TrackInfo[] = TRACKS.map((id) => ({

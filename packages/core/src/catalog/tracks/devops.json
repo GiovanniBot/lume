@@ -1,0 +1,601 @@
+{
+  "id": "devops",
+  "chapters": [
+    {
+      "id": "linux",
+      "title": "Linux para servidores",
+      "description": "Usar um servidor Linux pelo terminal: pastas, usuários, permissões, processos, serviços e logs.",
+      "concepts": [
+        {
+          "id": "devops-linux-server",
+          "title": "Servidor Linux e distribuições",
+          "summary": "Quase todo servidor roda Linux; distribuições como Ubuntu e Debian mudam detalhes, mas a base é a mesma.",
+          "depth": "foundation",
+          "prerequisites": [
+            "tools-terminal-basics",
+            "backend-client-server"
+          ]
+        },
+        {
+          "id": "devops-linux-ssh",
+          "title": "SSH e chaves",
+          "summary": "Entrar no servidor pelo terminal com um par de chaves em vez de senha, sabendo o que é a chave pública e a privada.",
+          "depth": "foundation",
+          "prerequisites": [
+            "devops-linux-server",
+            "git-ssh-auth"
+          ]
+        },
+        {
+          "id": "devops-linux-filesystem",
+          "title": "Estrutura de pastas do Linux",
+          "summary": "Saber o que mora em /etc, /var, /home, /usr e /tmp ajuda a achar configurações, logs e programas.",
+          "depth": "foundation",
+          "prerequisites": [
+            "devops-linux-server",
+            "tools-paths"
+          ]
+        },
+        {
+          "id": "devops-linux-users-sudo",
+          "title": "Usuários, grupos e sudo",
+          "summary": "Cada pessoa e cada serviço têm seu usuário; o sudo dá poder de administrador só no comando que precisa.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-linux-filesystem"
+          ]
+        },
+        {
+          "id": "devops-linux-permissions",
+          "title": "Permissões com chmod e chown",
+          "summary": "Ler o rwx de um arquivo e ajustar dono e permissões para que cada usuário acesse só o que deve.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-linux-users-sudo",
+            "tools-file-commands"
+          ]
+        },
+        {
+          "id": "devops-linux-processes",
+          "title": "Processos: ps, top e kill",
+          "summary": "Ver o que está rodando, quanto consome de CPU e memória, e encerrar um processo travado.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-linux-server"
+          ]
+        },
+        {
+          "id": "devops-linux-disk-memory",
+          "title": "Disco e memória: df, du e free",
+          "summary": "Descobrir o que está enchendo o disco e quanta memória sobra antes que o servidor pare de responder.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-linux-processes"
+          ]
+        },
+        {
+          "id": "devops-linux-packages",
+          "title": "Gerenciador de pacotes (apt)",
+          "summary": "Instalar, atualizar e remover programas com apt, mantendo o servidor com as correções de segurança em dia.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-linux-users-sudo"
+          ]
+        },
+        {
+          "id": "devops-linux-systemd",
+          "title": "Serviços com systemd",
+          "summary": "Iniciar, parar e ativar serviços com systemctl para que o programa suba sozinho quando o servidor reinicia.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-linux-processes",
+            "devops-linux-users-sudo"
+          ]
+        },
+        {
+          "id": "devops-linux-logs",
+          "title": "Logs do sistema",
+          "summary": "Ler o que o sistema e os serviços registraram, com journalctl e nos arquivos de /var/log, para entender um problema.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-linux-systemd"
+          ]
+        },
+        {
+          "id": "devops-linux-scp-rsync",
+          "title": "Copiar arquivos com scp e rsync",
+          "summary": "Mandar arquivos para o servidor e sincronizar pastas, copiando só o que mudou com o rsync.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-linux-ssh"
+          ]
+        },
+        {
+          "id": "devops-linux-cron",
+          "title": "Tarefas agendadas com cron",
+          "summary": "Rodar um script de tempos em tempos, como um backup toda madrugada, lendo e escrevendo a sintaxe do crontab.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-linux-processes"
+          ]
+        },
+        {
+          "id": "devops-linux-firewall",
+          "title": "Firewall com ufw",
+          "summary": "Fechar todas as portas e abrir só as necessárias, como 22, 80 e 443, para reduzir o que fica exposto.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-linux-ssh",
+            "devops-linux-users-sudo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vps-deploy",
+      "title": "Deploy em um servidor (VPS)",
+      "description": "Publicar uma aplicação Node num servidor próprio, com Nginx, HTTPS e atualizações sem susto.",
+      "concepts": [
+        {
+          "id": "devops-vps-what",
+          "title": "O que é uma VPS",
+          "summary": "Uma máquina virtual alugada, com Linux e acesso total: mais controle que uma hospedagem pronta, e mais responsabilidade.",
+          "depth": "foundation",
+          "prerequisites": [
+            "devops-linux-server",
+            "tools-server-hosting"
+          ]
+        },
+        {
+          "id": "devops-vps-first-setup",
+          "title": "Primeiros passos num servidor novo",
+          "summary": "Atualizar os pacotes, criar um usuário com sudo, desligar o login do root por senha e ligar o firewall.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-vps-what",
+            "devops-linux-packages",
+            "devops-linux-firewall"
+          ]
+        },
+        {
+          "id": "devops-nginx",
+          "title": "Nginx como servidor web",
+          "summary": "Um servidor web rápido que recebe as conexões nas portas 80 e 443 e entrega arquivos estáticos.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-vps-first-setup",
+            "devops-linux-systemd"
+          ]
+        },
+        {
+          "id": "devops-reverse-proxy",
+          "title": "Proxy reverso",
+          "summary": "O Nginx recebe a requisição, repassa para o Node numa porta interna e devolve a resposta ao navegador.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-nginx",
+            "backend-node-http-module"
+          ]
+        },
+        {
+          "id": "devops-lets-encrypt",
+          "title": "HTTPS com Let's Encrypt",
+          "summary": "Gerar e renovar certificados gratuitos com o certbot para servir o site com HTTPS no seu domínio.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-nginx",
+            "web-https",
+            "tools-domain-dns"
+          ]
+        },
+        {
+          "id": "devops-keep-node-running",
+          "title": "Manter o Node rodando",
+          "summary": "Usar o systemd ou o PM2 para o app reiniciar sozinho quando cair e voltar quando o servidor reiniciar.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-linux-systemd",
+            "backend-node-runtime"
+          ]
+        },
+        {
+          "id": "devops-server-env-secrets",
+          "title": "Variáveis e segredos no servidor",
+          "summary": "Guardar a configuração fora do repositório, num arquivo protegido só para o usuário do app, sem segredos no Git.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-keep-node-running",
+            "devops-linux-permissions",
+            "backend-env-config",
+            "backend-secrets"
+          ]
+        },
+        {
+          "id": "devops-deploy-rollback",
+          "title": "Atualizar sem derrubar e voltar atrás",
+          "summary": "Publicar uma versão nova com pouca ou nenhuma queda e ter um caminho rápido de volta para a anterior.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-keep-node-running",
+            "devops-reverse-proxy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aws",
+      "title": "AWS básico",
+      "description": "Os serviços da AWS que mais aparecem no dia a dia: contas, servidores, rede, arquivos, DNS e e-mail.",
+      "concepts": [
+        {
+          "id": "devops-cloud-regions",
+          "title": "Nuvem, regiões e zonas",
+          "summary": "Alugar infraestrutura sob demanda e escolher em qual região e zona de disponibilidade cada recurso fica.",
+          "depth": "foundation",
+          "prerequisites": [
+            "devops-vps-what"
+          ]
+        },
+        {
+          "id": "devops-aws-iam",
+          "title": "IAM: usuários, papéis e permissões",
+          "summary": "Controlar quem pode fazer o quê na conta, com papéis e o menor privilégio possível, sem usar a conta raiz no dia a dia.",
+          "depth": "foundation",
+          "prerequisites": [
+            "devops-cloud-regions",
+            "backend-least-privilege"
+          ]
+        },
+        {
+          "id": "devops-aws-ec2",
+          "title": "EC2: servidores na AWS",
+          "summary": "Criar uma instância, escolher o tipo e a imagem e acessar por SSH: a VPS da AWS.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-aws-iam",
+            "devops-linux-ssh"
+          ]
+        },
+        {
+          "id": "devops-aws-security-groups",
+          "title": "Security Groups",
+          "summary": "O firewall da instância na AWS: regras que dizem quais portas aceitam tráfego e vindo de onde.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-aws-ec2",
+            "devops-linux-firewall"
+          ]
+        },
+        {
+          "id": "devops-aws-vpc",
+          "title": "VPC e sub-redes",
+          "summary": "A rede privada da conta, com sub-redes públicas, que falam com a internet, e privadas, para bancos e serviços internos.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-aws-security-groups"
+          ]
+        },
+        {
+          "id": "devops-aws-s3",
+          "title": "S3: guardar arquivos",
+          "summary": "Guardar imagens, uploads e backups em buckets, privados por padrão, com links temporários quando precisar.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-aws-iam"
+          ]
+        },
+        {
+          "id": "devops-aws-route53",
+          "title": "Route 53: DNS na AWS",
+          "summary": "Gerenciar o domínio e apontar registros DNS para instâncias, balanceadores ou buckets da AWS.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-aws-ec2",
+            "web-dns"
+          ]
+        },
+        {
+          "id": "devops-aws-ses",
+          "title": "SES: enviar e-mails",
+          "summary": "Mandar e-mails da aplicação, como a confirmação de cadastro, com o domínio verificado para não cair no spam.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-aws-iam",
+            "devops-aws-route53"
+          ]
+        },
+        {
+          "id": "devops-aws-costs",
+          "title": "Custos, free tier e alertas",
+          "summary": "Entender o que é cobrado, o que o free tier cobre e criar alertas de cobrança antes que a fatura surpreenda.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-cloud-regions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "monitoring",
+      "title": "Monitoramento",
+      "description": "Saber que a aplicação caiu antes de alguém reclamar e descobrir o porquê com logs, métricas e alertas.",
+      "concepts": [
+        {
+          "id": "devops-why-monitor",
+          "title": "Por que monitorar",
+          "summary": "Sem monitoramento quem avisa da queda é o usuário; com ele você descobre cedo e já sabe por onde começar.",
+          "depth": "foundation",
+          "prerequisites": [
+            "devops-keep-node-running"
+          ]
+        },
+        {
+          "id": "devops-logs-metrics-alerts",
+          "title": "Logs, métricas e alertas",
+          "summary": "Logs contam o que aconteceu, métricas mostram tendências como CPU e latência, e alertas chamam alguém quando algo passa do limite.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-why-monitor",
+            "devops-linux-logs",
+            "backend-request-logging"
+          ]
+        },
+        {
+          "id": "devops-health-check",
+          "title": "Endpoint de health check",
+          "summary": "Uma rota como /health que responde rápido se a aplicação e o que ela usa, como o banco, estão de pé.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-why-monitor",
+            "backend-route-handlers"
+          ]
+        },
+        {
+          "id": "devops-uptime-check",
+          "title": "Checagem de disponibilidade",
+          "summary": "Um serviço de fora chama o site de minuto em minuto e avisa quando ele para de responder.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-health-check"
+          ]
+        },
+        {
+          "id": "devops-monit",
+          "title": "Monit: vigiar e reiniciar processos",
+          "summary": "Configurar o Monit para checar processos, disco e memória no servidor e reiniciar o que travou.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-health-check",
+            "devops-linux-systemd",
+            "devops-linux-disk-memory"
+          ]
+        },
+        {
+          "id": "devops-incident-first-look",
+          "title": "Ler um incidente",
+          "summary": "Quando algo cai, olhar primeiro o que mudou por último, os logs e as métricas, antes de sair mexendo.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-logs-metrics-alerts",
+            "craft-debugging"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cd-actions",
+      "title": "CI/CD de deploy com GitHub Actions",
+      "description": "Publicar automaticamente a cada mudança aprovada, com testes antes e um jeito fácil de voltar atrás.",
+      "concepts": [
+        {
+          "id": "devops-actions-triggers",
+          "title": "Gatilhos de workflow",
+          "summary": "Escolher quando o workflow roda: a cada push, em pull requests, num horário ou à mão com workflow_dispatch.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-ci-workflow-file",
+            "git-actions"
+          ]
+        },
+        {
+          "id": "devops-actions-jobs-steps",
+          "title": "Jobs, steps e actions",
+          "summary": "Jobs rodam em máquinas separadas, steps são os comandos de cada job e actions são passos prontos para reaproveitar.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-actions-triggers"
+          ]
+        },
+        {
+          "id": "devops-actions-secrets-environments",
+          "title": "Segredos e environments",
+          "summary": "Guardar chaves de deploy como secrets e separar staging e produção em environments, com aprovação quando precisar.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-actions-jobs-steps",
+            "tools-ci-secrets"
+          ]
+        },
+        {
+          "id": "devops-actions-tests-before-deploy",
+          "title": "Testes antes do deploy",
+          "summary": "Fazer o job de deploy depender do job de testes, para que nada quebrado chegue à produção.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-actions-jobs-steps",
+            "tools-ci-pipeline"
+          ]
+        },
+        {
+          "id": "devops-actions-ssh-deploy",
+          "title": "Deploy automático via SSH",
+          "summary": "O workflow entra no servidor com uma chave guardada em secret, baixa a versão nova e reinicia o app.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-actions-secrets-environments",
+            "devops-linux-ssh",
+            "devops-keep-node-running"
+          ]
+        },
+        {
+          "id": "devops-actions-rollback",
+          "title": "Desfazer um deploy ruim",
+          "summary": "Voltar rápido para a versão anterior, com um revert no Git ou rodando de novo o deploy de um commit bom.",
+          "depth": "deep",
+          "prerequisites": [
+            "devops-actions-ssh-deploy",
+            "devops-deploy-rollback",
+            "git-revert"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ansible",
+      "title": "Automação com Ansible",
+      "description": "Configurar servidores com arquivos versionados em vez de comandos digitados à mão.",
+      "concepts": [
+        {
+          "id": "devops-config-management",
+          "title": "Gerência de configuração",
+          "summary": "Descrever num arquivo como o servidor deve ficar, para repetir a configuração sem depender da memória de ninguém.",
+          "depth": "foundation",
+          "prerequisites": [
+            "devops-linux-packages",
+            "devops-linux-ssh"
+          ]
+        },
+        {
+          "id": "devops-ansible-inventory",
+          "title": "Inventário do Ansible",
+          "summary": "A lista de servidores que o Ansible gerencia por SSH, agrupados por papel, como web e banco.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-config-management"
+          ]
+        },
+        {
+          "id": "devops-ansible-playbooks",
+          "title": "Playbooks e tasks",
+          "summary": "Um playbook em YAML diz em quais servidores rodar e quais tasks executar, uma depois da outra.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-ansible-inventory"
+          ]
+        },
+        {
+          "id": "devops-ansible-idempotency",
+          "title": "Módulos e idempotência",
+          "summary": "Módulos como apt, copy e service descrevem o estado desejado, então rodar o playbook de novo não muda o que já está certo.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-ansible-playbooks",
+            "backend-safe-idempotent"
+          ]
+        },
+        {
+          "id": "devops-ansible-roles",
+          "title": "Roles do Ansible",
+          "summary": "Agrupar tasks, arquivos e variáveis de uma parte da configuração, como o Nginx, para reaproveitar em outros playbooks.",
+          "depth": "deep",
+          "prerequisites": [
+            "devops-ansible-idempotency"
+          ]
+        },
+        {
+          "id": "devops-ansible-vault",
+          "title": "Ansible Vault",
+          "summary": "Cifrar senhas e chaves usadas nos playbooks para guardá-las no repositório sem expô-las.",
+          "depth": "deep",
+          "prerequisites": [
+            "devops-ansible-playbooks",
+            "backend-secrets"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "terraform",
+      "title": "Infraestrutura como código com Terraform",
+      "description": "Criar e mudar servidores, redes e serviços da nuvem a partir de arquivos revisados como código.",
+      "concepts": [
+        {
+          "id": "devops-iac",
+          "title": "O que é infraestrutura como código",
+          "summary": "Descrever servidores, redes e permissões em arquivos versionados em vez de clicar no painel, para repetir e revisar.",
+          "depth": "foundation",
+          "prerequisites": [
+            "devops-cloud-regions",
+            "devops-config-management"
+          ]
+        },
+        {
+          "id": "devops-terraform-providers-resources",
+          "title": "Providers e resources",
+          "summary": "O provider liga o Terraform a um serviço como a AWS, e cada resource descreve uma peça, como uma instância EC2.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-iac",
+            "devops-aws-ec2"
+          ]
+        },
+        {
+          "id": "devops-terraform-plan-apply",
+          "title": "terraform plan e apply",
+          "summary": "O plan mostra o que vai ser criado, alterado ou destruído; o apply executa só depois de você conferir.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-terraform-providers-resources"
+          ]
+        },
+        {
+          "id": "devops-terraform-variables-outputs",
+          "title": "Variáveis e outputs",
+          "summary": "Variáveis deixam o mesmo código servir a ambientes diferentes, e outputs mostram valores como o IP criado.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-terraform-plan-apply"
+          ]
+        },
+        {
+          "id": "devops-terraform-state",
+          "title": "O state do Terraform",
+          "summary": "O arquivo de state guarda o que o Terraform criou, e é com ele que o plan compara o código com a nuvem real.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-terraform-plan-apply"
+          ]
+        },
+        {
+          "id": "devops-terraform-remote-state",
+          "title": "State remoto e trava",
+          "summary": "Guardar o state num lugar compartilhado, como o S3, com trava, para ninguém do time sobrescrever o trabalho do outro.",
+          "depth": "deep",
+          "prerequisites": [
+            "devops-terraform-state",
+            "devops-aws-s3"
+          ]
+        },
+        {
+          "id": "devops-terraform-modules",
+          "title": "Módulos do Terraform",
+          "summary": "Empacotar um conjunto de resources, como uma rede completa, para reaproveitar com variáveis diferentes.",
+          "depth": "deep",
+          "prerequisites": [
+            "devops-terraform-variables-outputs"
+          ]
+        },
+        {
+          "id": "devops-terraform-vs-ansible",
+          "title": "Terraform x Ansible",
+          "summary": "O Terraform cria a infraestrutura e o Ansible configura o que roda dentro dela; muitos times usam os dois juntos.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-terraform-plan-apply",
+            "devops-ansible-playbooks"
+          ]
+        }
+      ]
+    }
+  ]
+}

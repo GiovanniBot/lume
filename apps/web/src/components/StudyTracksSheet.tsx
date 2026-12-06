@@ -6,6 +6,7 @@ import { useSubmit } from '../lib/useSubmit';
 import { DetailSheet } from './DetailSheet';
 import { Notice } from './Status';
 import { TrackPicker } from './TrackPicker';
+import { TrackPresets } from './TrackPresets';
 
 interface StudyTracksSheetProps {
   open: boolean;
@@ -40,6 +41,7 @@ export function StudyTracksSheet({ open, initial, onClose, onSaved }: StudyTrack
   return (
     <DetailSheet open={open} title="O que estudar" onClose={onClose}>
       <p className="text-muted-foreground">Essas trilhas aparecem primeiro no mapa e guiam o seu agente.</p>
+      <TrackPresets value={value} onChange={setValue} layout="list" heading="h3" />
       <TrackPicker value={value} onChange={setValue} layout="list" />
       {error && <Notice tone="error">{error}</Notice>}
       {/* Stays in reach while the list scrolls; the fade keeps the card under it from being cut by a hard line. */}
