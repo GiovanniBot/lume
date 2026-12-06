@@ -17,6 +17,8 @@ import { plural } from '../../lib/format';
 import { TRACK_ICONS } from '../../lib/trackIcons';
 import { useSubmit } from '../../lib/useSubmit';
 import { syncReminder } from '../../reminder/notifications';
+import { clearTutorDeviceData } from '../../tutor/aiSettings';
+import { AiSettingsCard } from './AiSettingsCard';
 import { ReminderToggle } from './ReminderToggle';
 
 export function Profile() {
@@ -35,6 +37,7 @@ export function Profile() {
         </div>
         <div className="flex flex-col gap-4 lg:gap-6">
           {/* Reloading remounts the form, so it shows the cleared profile. */}
+          <AiSettingsCard />
           <DataCard onDeleted={profile.reload} />
           <AccountCard />
         </div>
@@ -154,7 +157,11 @@ function DataCard({ onDeleted }: { onDeleted: () => void }) {
   const deleting = useSubmit();
 
   async function remove() {
-    const ok = await deleting.run(() => store.deleteMyData());
+    const ok = await deleting.run(async () => {
+      await store.deleteMyData();
+      // The tutor's key and conversations live on the device, apart from the study data.
+      await clearTutorDeviceData();
+    });
     setConfirming(false);
     if (ok) onDeleted();
   }
@@ -186,8 +193,8 @@ function DataCard({ onDeleted }: { onDeleted: () => void }) {
         title="Apagar todos os seus dados?"
         description={
           store.mode === 'local'
-            ? 'Perguntas, progresso, sequência e perfil vão sumir deste aparelho. Não dá para desfazer.'
-            : 'Perguntas, progresso, sequência, diário e chaves do agente vão sumir. Sua conta continua existindo. Não dá para desfazer.'
+            ? 'Perguntas, progresso, sequência, perfil e as conversas com o tutor vão sumir deste aparelho. Não dá para desfazer.'
+            : 'Perguntas, progresso, sequência, diário, chaves do agente e as conversas com o tutor vão sumir. Sua conta continua existindo. Não dá para desfazer.'
         }
         confirmLabel="Apagar tudo"
         busy={deleting.busy}
@@ -207,9 +214,15 @@ function AccountCard() {
   return (
     <Card tone="raised">
       <p className="text-muted-foreground">
-        {store.mode === 'local' ? 'Modo local, sem conta. Ao sair, seus dados continuam aqui para a próxima vez.' : `Conectado como ${email ?? 'você'}.`}
+        {store.mode === 'local' ? 'Modo local, sem conta. Ao sair, seus dados continuam aqui para a próxima vez; só a chave de IA e as conversas com o tutor são apagadas.' : `Conectado como ${email ?? 'você'}.`}
       </p>
-      <Button variant="secondary" className="w-full" icon={<LogOut size={18} />} loading={busy} onClick={() => run(() => store.signOut())}>
+      <Button variant="secondary" className="w-full" icon={<LogOut size={18} />} loading={busy} onClick={() =>
+          run(async () => {
+            // The AI key is a credential: it never outlives the session on this device.
+            await clearTutorDeviceData();
+            await store.signOut();
+          })
+        }>
         Sair
       </Button>
     </Card>
