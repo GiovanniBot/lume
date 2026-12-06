@@ -201,16 +201,39 @@ colours, no new global CSS unless it is a token, a base element rule or a named 
   right one pulses when revealed; the flame springs when the streak changes; the active-tab highlight
   glides (shared layout); progress bars fill from empty; the logo breathes while a full screen loads;
   buttons press to 97 % (options 98 %).
+- **The test run (the exercise's one authored moment).** Results are computed at once; the Console plays them
+  like a little game, one test at a time, `clamp(1400 / n, 180, 380)` ms each (`screens/exercise/reveal.ts`). The
+  rows go back to a grey ring (old messages collapse), a header reads "Rodando testes… k/n" over a thin bar that
+  fills with a spring (green while all resolved tests pass, red while all fail, amber when mixed). The running
+  test shows a spinner, then resolves: a pass draws its check (SVG `pathLength`) on a green disc that pops from
+  0.6 with a spring and a soft green flash on the row; a fail pops a red disc with a cross, shakes the row (4 px,
+  two cycles, 250 ms) and opens the message and "Perguntar ao tutor" with an animated height. The run summary's
+  dots fill in step with a tiny pop; the console output fades in after the last test. At the end: all passing
+  springs the success card down from above its place, fires the confetti from the card and pulses a green glow
+  around the editor; otherwise the first failing test scrolls into view and pulses once. The Console tab's badge
+  pops in. A click or tap in the Console skips to the end; "Rodar testes" during the reveal skips it and starts
+  a new run (the button keeps its width: both labels share one grid cell). The live region speaks once, at the end.
+- On the exercise screen the tab highlight is one pill that slides between tabs (`layoutId`), and the incoming
+  panel slides 14 px from the side of its tab with a fade (240 ms). The tutor's bubbles enter with a fade and an
+  8 px rise (the learner's from the right, 16 px) on a soft spring; the history already there does not animate,
+  and a reply keeps its bubble from the typing dots to the finished text. The typing dots wave; unread dots and
+  badges pop in; the quick-reply chips stagger in and fade out when one is chosen; the "↓" button scales in and
+  out. Hints open their room and fade in; "Recomeçar" fades the starting code in. On Hoje the exercises card rises
+  in, then its rows and the "acabando" nudge one after another; the concept sheet's exercise rows stagger in; an
+  `ExerciseRow`'s state pill crossfades when it changes, and on hover the row's surface (not the link) lifts 2 px.
+- Nothing loops forever except spinners, the typing dots and the caret. What the learner is reading or typing
+  does not move.
 - On desktop, page transitions are a fade with an 8 px rise (180 ms) instead of sliding the whole page
   sideways under the sidebar. Questions in the review still slide.
 - `motion` (Framer Motion) for choreography and anything interruptible; CSS transitions / `tw-animate-css`
   for component states (dialog, sheet, tooltip, switch, hover).
 - **Reduced motion**: `MotionConfig reducedMotion="user"` turns off transforms in motion components, and a
   global rule shortens CSS animations and transitions to 1 ms. Nothing may depend on an animation to be
-  understood.
+  understood. Under reduced motion a test run shows all its results together with a quick fade (no reveal, no
+  shake, no confetti), and tab changes are instant.
 
-**The Quick Light Rule.** Every state change lands in 150–250 ms; only progress fills (600 ms) and the
-end-of-session glow burst (1.2 s) take longer, and `prefers-reduced-motion` is honoured everywhere.
+**The Quick Light Rule.** Every state change lands in 150–250 ms; only progress fills (600 ms), the
+end-of-session glow burst (1.2 s) and the test run's reveal (about 1.4 s, skippable) take longer, and `prefers-reduced-motion` is honoured everywhere.
 
 ## Colors
 
@@ -502,7 +525,7 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
 | `ExercisePrompt` (`screens/exercise/`) | The agent's prompt as paragraphs, `inline code` and fenced blocks (`CodeBlock`); never HTML. |
 | `TutorChat` (`screens/exercise/`) | A chat panel. Header: 40 px round avatar (amber tint, the Lume flame), "Tutor" and the muted "Vê seu código e os testes", a "⋯" `DropdownMenu` ("Limpar conversa", the model as a disabled line, "Trocar chave ou modelo" → `/perfil#ia`). Messages in a `role="log"` list that starts at the bottom when short: the learner's on the right in a `bg-primary/15` bubble (`rounded-2xl`, smaller bottom-right corner, 80 % max), the tutor's on the left on the raised surface with no border (smaller bottom-left corner), a 28 px avatar by the first of each group; 4 px inside a group, 16 px between groups. Code blocks take the bubble's width and scroll sideways. Typing: three pulsing dots before the first word, then a thin amber caret while it streams (both still under reduced motion). "Resposta interrompida" as a small muted label under the bubble; errors as a red-bordered tutor bubble with "Tentar de novo". It follows new content only when already at the bottom, else a round "↓" button shows above the composer. Empty with a key: a greeting bubble and the three quick questions as outline amber pills stacked on the right. Without a key: two tutor bubbles ("Abrir IA no app", "Copiar pedido para o agente") and a disabled composer. Composer: one `rounded-3xl` raised pill with an auto-growing textarea (1 to 6 lines) and a round 44 px amber send button that becomes a round light stop button; Enter sends with a fine pointer, only the button on touch. Rendered by `ExercisePrompt`, never HTML. |
 | `AiSettingsCard` (`screens/tabs/`) | "IA no app" in Perfil (`#ia`, scrolls into view when linked): the privacy copy, then either the connect form (provider as three `aria-pressed` toggle cards, a password `TextField` with a link to the provider's key page, a secondary "Conectar" that checks the key by listing models) or the connected view (provider and the masked key `••••abcd` in a small `dl`, a native `select` of models, "Testar" and a destructive "Remover chave" through `ConfirmDialog`). |
-| Confetti (`celebrate`, `screens/exercise/`) | `canvas-confetti`, one small burst (80 pieces) in amber, light amber, green and text colours from the bottom of the screen when every test passes; nothing under reduced motion. |
+| Confetti (`celebrate`, `screens/exercise/`) | `canvas-confetti`, one small burst (80 pieces) in amber, light amber, green and text colours from the success card (the bottom of the screen when the card is hidden) when every test passes; nothing under reduced motion. |
 | `Screen`, `AuthLayout` | Layout shells. |
 | `Loading`, `TabSkeleton`, `LoadError`, `Notice` | State patterns below. |
 | `InstallHint`, `UpdateBanner` | PWA install/update prompts. |
@@ -572,8 +595,9 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
     Enunciado scrolls the prompt (concept badge, title, prompt, hints); Console and Tutor are bordered cards (16 px
     radius, card surface) from under the tabs to the bottom of the viewport, each scrolling on its own. All three
     stay mounted. Right: only the editor, filling the column, and under it the pinned action bar: the screen's one
-    primary button "Rodar testes" (spinner while running), a secondary "Recomeçar" (disabled while the code is the
-    starter code; asks with `ConfirmDialog`) and, on the right, the run summary.
+    primary button "Rodar testes" ("Rodando…" with a spinner while a run plays, still pressable), a secondary
+    "Recomeçar" (disabled while the code is the starter code; asks with `ConfirmDialog`) on the right, and the run
+    summary on the left.
   - **Below 1024 px** the whole screen follows `visualViewport` (so the tutor's composer stays above the on-screen
     keyboard) and the tabs sit under the header: "Enunciado" | "Código" | "Console" | "Tutor", labels only at 14 px.
     It opens on Código when the learner has saved code, on Enunciado the first time. Código is the editor filling
@@ -581,8 +605,8 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
     "Tudo passou", "Não rodou") and "Recomeçar" as a 48 px icon button. Console and Tutor fill the screen.
   - **Run summary** (`RunSummary`): a dot per test (grey before a run, green, red; a thin bar past 12 tests) and
     "3 de 4 testes passando" / "Todos os testes passaram" (green) / "Ainda não rodou"; it opens Console.
-  - **Console tab**: a pill badge with the result after the first run ("3/4" red tint, "4/4" green tint). After a
-    run the screen switches to Console, unless the Tutor tab is open with a reply streaming: then Console gets the
+  - **Console tab**: a pill badge with the result after the first run ("3/4" red tint, "4/4" green tint). When a
+    run starts the screen switches to Console (to play the run; see Overview → Motion), unless the Tutor tab is open with a reply streaming: then Console gets the
     8 px amber dot instead (the Tutor tab gets the same dot for a reply that lands while it is hidden).
   - **Console content**: all passing first shows the glow card (icon disc, "Exercício resolvido!", "Voltar ao
     conceito" as its primary button), then `TestResults` (each failing test has "Perguntar ao tutor", which opens

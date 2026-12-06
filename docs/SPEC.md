@@ -216,9 +216,11 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
    after a confirmation) and a run summary under it; the left column has the tabs "Enunciado" (prompt, "Dica" one
    hint at a time), "Console" (each test passing or failing with why, then the console output) and "Tutor". Below
    1024 px the tabs are "Enunciado", "Código", "Console" and "Tutor", opening on Código once there is saved code.
-   After a run the screen shows Console (unless a tutor reply is streaming in front of the learner: then a dot on
-   Console). All passing: confetti (none under reduced motion) and "Exercício resolvido!" with "Voltar ao conceito"
-   at the top of Console; the result is announced to screen readers.
+   A run brings Console to the front (unless a tutor reply is streaming in front of the learner: then a dot on
+   Console) and plays the results one test at a time, about 1.4 s in all (a tap in Console or another "Rodar
+   testes" skips to the end; all at once under reduced motion). All passing: "Exercício resolvido!" with "Voltar ao
+   conceito" at the top of Console and confetti from it (none under reduced motion); the result is announced to
+   screen readers once it all shows.
 
 ## Visual direction
 
