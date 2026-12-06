@@ -496,7 +496,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
             </div>
             {/* All stay mounted: the prompt keeps its scroll and a reply keeps streaming in another tab. */}
             <TabsContent data-exercise-panel="enunciado" value="enunciado" forceMount className="relative min-h-0 flex-1 overflow-y-auto px-8 pt-2 pb-8 data-[state=inactive]:hidden">
-              <div className="mx-auto flex max-w-[640px] flex-col gap-6">{promptSection}</div>
+              <div className="mx-auto flex w-full max-w-[640px] flex-col gap-6">{promptSection}</div>
             </TabsContent>
             <TabsContent data-exercise-panel="console" value="console" forceMount className="min-h-0 flex-1 px-6 pb-6 data-[state=inactive]:hidden">
               <div className="relative h-full overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-5">{consolePanel}</div>
@@ -540,7 +540,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
       {header}
       <Tabs value={activeTab} onValueChange={(value) => showTab(value as ExerciseTab)} className="min-h-0 flex-1 gap-0">
         <div className="flex-none border-b border-border px-3 py-2">
-          <TabsList aria-label="Exercício" className="mx-auto max-w-[640px]">
+          <TabsList aria-label="Exercício" className="mx-auto w-full max-w-[640px]">
             {tabTrigger('mobile-tab', 'enunciado', 'Enunciado', 'px-1 text-sm')}
             {tabTrigger('mobile-tab', 'codigo', 'Código', 'px-1 text-sm')}
             {tabTrigger('mobile-tab', 'console', consoleLabel, 'px-1 text-sm [&>span:last-child]:gap-1')}
@@ -548,7 +548,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
           </TabsList>
         </div>
         <TabsContent data-exercise-panel="enunciado" value="enunciado" forceMount className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
-          <div className="mx-auto flex max-w-[640px] flex-col gap-6">{promptSection}</div>
+          <div className="mx-auto flex w-full max-w-[640px] flex-col gap-6">{promptSection}</div>
         </TabsContent>
         <TabsContent data-exercise-panel="codigo" value="codigo" forceMount className="min-h-0 flex-1 gap-3 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
           {editorBox}
@@ -569,10 +569,10 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
           </div>
         </TabsContent>
         <TabsContent data-exercise-panel="console" value="console" forceMount className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
-          <div className="mx-auto max-w-[640px]">{consolePanel}</div>
+          <div className="mx-auto w-full max-w-[640px]">{consolePanel}</div>
         </TabsContent>
         <TabsContent data-exercise-panel="tutor" value="tutor" forceMount className="min-h-0 flex-1 pb-[env(safe-area-inset-bottom)] data-[state=inactive]:hidden">
-          {tutorChat('mx-auto max-w-[640px]')}
+          {tutorChat('mx-auto w-full max-w-[640px]')}
         </TabsContent>
       </Tabs>
       {dialogs}
