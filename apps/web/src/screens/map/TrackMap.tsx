@@ -9,7 +9,7 @@ import {
   type Track,
 } from '@lume/core';
 import { TRACK_CATALOG, chapterTitle } from '@lume/core/catalog';
-import { Check, ChevronLeft, Plus } from 'lucide-react';
+import { Check, ChevronLeft, ListOrdered, Plus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -23,9 +23,11 @@ import { useStore } from '../../data/storeContext';
 import { useStudyData } from '../../data/useStudyData';
 import type { StudyData } from '../../lib/today';
 import { DEPTH_LABELS, MASTERY_LABELS } from '../../lib/format';
+import { scrollBehavior } from '../../lib/motion';
 import { emptyCounts, masteryColorOf } from '../../lib/mastery';
 import { TRACK_ICONS } from '../../lib/trackIcons';
 import { nextConcept } from '../../lib/tracks';
+import { useIsDesktop } from '../../lib/useMediaQuery';
 import { useSubmit } from '../../lib/useSubmit';
 import { ConceptDetails, type ConceptInfo } from './ConceptDetails';
 import { ConceptTile } from './ConceptTile';
@@ -135,7 +137,11 @@ function TrackMapScreen({ track }: { track: Track }) {
             <p className="text-muted-foreground">{description}</p>
           </div>
         </div>
-        <StudyToggle track={track} initial={ready.profile.studyTracks} />
+        <div className="flex flex-wrap items-start gap-2 md:justify-end">
+          <StudyToggle track={track} initial={ready.profile.studyTracks} />
+          {/* Phones and tablets have no chapter index beside the map: the same list opens in a sheet. */}
+          <ChaptersButton chapters={map.chapters} />
+        </div>
       </header>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -218,11 +224,13 @@ function StudyToggle({ track, initial }: { track: Track; initial: readonly Track
 function NextStep({ concept, onOpen }: { concept: Concept | undefined; onOpen: (conceptId: string) => void }) {
   return (
     <Card tone="glow">
-      <p className="text-sm font-extrabold tracking-[0.08em] text-primary uppercase">Próximo passo</p>
       {concept ? (
         <>
           <div className="flex flex-col gap-1">
-            <h2>{concept.title}</h2>
+            <h2>
+              <NextStepLabel />
+              {concept.title}
+            </h2>
             <p className="text-sm text-muted-foreground">
               {chapterTitle(concept.track, concept.chapter)}
               {concept.depth && ` · ${DEPTH_LABELS[concept.depth]}`}
@@ -233,9 +241,23 @@ function NextStep({ concept, onOpen }: { concept: Concept | undefined; onOpen: (
           </Button>
         </>
       ) : (
-        <p className="text-muted-foreground">Você já começou tudo por aqui.</p>
+        <>
+          <h2 className="text-base leading-[1.3]">
+            <NextStepLabel spaced={false} />
+          </h2>
+          <p className="text-muted-foreground">Você já começou tudo por aqui.</p>
+        </>
       )}
     </Card>
+  );
+}
+
+/** The small amber label, inside the heading so it is part of its name ("Próximo passo: Closures"). */
+function NextStepLabel({ spaced = true }: { spaced?: boolean }) {
+  return (
+    <span className={cn('block text-sm leading-[1.5] font-extrabold tracking-[0.08em] text-primary uppercase', spaced && 'mb-3')}>
+      Próximo passo<span className="sr-only">:</span>
+    </span>
   );
 }
 
@@ -307,13 +329,8 @@ function ChapterIndex({ chapters }: { chapters: readonly Chapter[] }) {
     navRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [active]);
 
-  function jump(event: MouseEvent<HTMLAnchorElement>, id: string) {
-    event.preventDefault();
-    const section = document.getElementById(`chapter-${id}`);
-    if (!section) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    section.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    document.getElementById(`chapter-${id}-title`)?.focus({ preventScroll: true });
+  function jump(id: string) {
+    jumpToChapter(id);
     setActive(id);
   }
 
@@ -323,29 +340,82 @@ function ChapterIndex({ chapters }: { chapters: readonly Chapter[] }) {
       aria-label="Capítulos"
       className="sticky top-12 hidden max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain lg:block"
     >
-      <ol className="flex flex-col gap-0.5">
-        {chapters.map((chapter) => {
-          const current = chapter.id === active;
-          return (
-            <li key={chapter.id}>
-              <a
-                href={`#chapter-${chapter.id}`}
-                onClick={(event) => jump(event, chapter.id)}
-                aria-current={current ? 'true' : undefined}
-                className={cn(
-                  'flex min-h-9 items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-muted-foreground no-underline transition-colors duration-200 ease-lume hover:bg-card hover:text-foreground',
-                  current && 'bg-accent text-primary hover:bg-accent hover:text-primary',
-                )}
-              >
-                <span className="min-w-0 truncate">{chapter.title}</span>
-                <span className="flex-none text-xs tabular-nums opacity-80">
-                  {chapter.green}/{chapter.concepts.length}
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ol>
+      <ChapterList chapters={chapters} active={active} onJump={jump} />
     </nav>
+  );
+}
+
+/** Scrolls to a chapter and moves focus to its heading. */
+function jumpToChapter(id: string) {
+  const section = document.getElementById(`chapter-${id}`);
+  if (!section) return;
+  section.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+  document.getElementById(`chapter-${id}-title`)?.focus({ preventScroll: true });
+}
+
+/** Below `lg`: "Capítulos" opens the chapter list in a sheet; picking one closes it and scrolls there. */
+function ChaptersButton({ chapters }: { chapters: readonly Chapter[] }) {
+  const isDesktop = useIsDesktop();
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  if (isDesktop) return null;
+
+  function jump(id: string) {
+    setOpen(false);
+    // Once the sheet has closed and released the page's scroll.
+    window.setTimeout(() => jumpToChapter(id), 350);
+  }
+
+  return (
+    <>
+      <Button variant="secondary" size="sm" icon={<ListOrdered size={18} />} onClick={() => setOpen(true)}>
+        Capítulos
+      </Button>
+      <DetailSheet open={open} title="Capítulos" onClose={close} restoreFocus={false}>
+        <ChapterList chapters={chapters} onJump={jump} />
+      </DetailSheet>
+    </>
+  );
+}
+
+interface ChapterListProps {
+  chapters: readonly Chapter[];
+  /** The chapter in view (desktop index); none in the sheet. */
+  active?: string;
+  onJump: (id: string) => void;
+}
+
+function ChapterList({ chapters, active, onJump }: ChapterListProps) {
+  function onClick(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    event.preventDefault();
+    onJump(id);
+  }
+
+  return (
+    <ol className="flex flex-col gap-0.5">
+      {chapters.map((chapter) => {
+        const current = chapter.id === active;
+        return (
+          <li key={chapter.id}>
+            <a
+              href={`#chapter-${chapter.id}`}
+              onClick={(event) => onClick(event, chapter.id)}
+              aria-current={current ? 'true' : undefined}
+              className={cn(
+                'flex min-h-9 items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-muted-foreground no-underline transition-colors duration-200 ease-lume hover:bg-card hover:text-foreground',
+                // In the sheet the rows are touch targets.
+                active === undefined && 'min-h-11',
+                current && 'bg-accent text-primary hover:bg-accent hover:text-primary',
+              )}
+            >
+              <span className="min-w-0 truncate">{chapter.title}</span>
+              <span className="flex-none text-xs tabular-nums opacity-80">
+                {chapter.green}/{chapter.concepts.length}
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

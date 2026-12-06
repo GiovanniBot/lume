@@ -10,17 +10,20 @@ interface DetailSheetProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** `false` when closing moves the reader elsewhere (e.g. to a chapter), so focus is not sent back to the trigger. */
+  restoreFocus?: boolean;
 }
 
-const CLOSE = '-mt-1.5 -mr-2.5 rounded-full text-muted-foreground hover:not-disabled:bg-card hover:text-foreground';
+const CLOSE = '-mt-2 -mr-3 size-11 rounded-full text-muted-foreground hover:not-disabled:bg-card hover:text-foreground';
 
 /**
  * Details of one thing (a concept) over the screen. Phones and tablets: a bottom sheet (drag down, tap
  * outside, Escape or the X). Wide screens: a panel on the right.
  */
-export function DetailSheet({ open, title, onClose, children }: DetailSheetProps) {
+export function DetailSheet({ open, title, onClose, children, restoreFocus = true }: DetailSheetProps) {
   const desktop = useIsDesktop();
   const onOpenChange = (next: boolean) => !next && onClose();
+  const onCloseAutoFocus = restoreFocus ? undefined : (event: Event) => event.preventDefault();
   const body = <div className="flex flex-col gap-4 overflow-y-auto overscroll-contain">{children}</div>;
   const closeButton = (
     <Button variant="ghost" size="icon-sm" className={CLOSE} aria-label="Fechar">
@@ -31,7 +34,7 @@ export function DetailSheet({ open, title, onClose, children }: DetailSheetProps
   if (desktop) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right">
+        <SheetContent side="right" onCloseAutoFocus={onCloseAutoFocus}>
           <SheetHeader>
             <SheetTitle>{title}</SheetTitle>
             <SheetClose asChild>{closeButton}</SheetClose>
@@ -45,7 +48,7 @@ export function DetailSheet({ open, title, onClose, children }: DetailSheetProps
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent>
+      <DrawerContent onCloseAutoFocus={onCloseAutoFocus}>
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
           <DrawerClose asChild>{closeButton}</DrawerClose>
