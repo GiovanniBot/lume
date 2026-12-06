@@ -1,6 +1,7 @@
 import {
   countDue,
   currentStreak,
+  daysBetween,
   localDay,
   nextReviewDay,
   reviewedToday,
@@ -68,3 +69,16 @@ export function planToday({ profile, concepts, questions, mastery, studyDays }: 
     nextReview: nextReviewDay(questions, mastery, today),
   };
 }
+
+/**
+ * Days since the learner last reviewed: 0 when they reviewed today, 1 for yesterday; `null` when they never
+ * reviewed. Hoje welcomes someone back ("retorno") after 3 days or more.
+ */
+export function daysAway(studyDays: readonly StudyDay[], today: Day): number | null {
+  let last: Day | null = null;
+  for (const { day, reviews } of studyDays) if (reviews > 0 && day <= today && (last === null || day > last)) last = day;
+  return last === null ? null : daysBetween(last, today);
+}
+
+/** Days away after which Hoje's mascot says "Que bom ter você de volta!" (once that day). */
+export const WELCOME_BACK_AFTER_DAYS = 3;

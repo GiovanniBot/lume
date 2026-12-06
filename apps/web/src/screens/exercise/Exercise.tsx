@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { LumeMascot } from '../../components/mascot/LumeMascot';
+import type { MascotState } from '../../components/mascot/mascotStates';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LoadError, Loading, Notice } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
@@ -17,6 +19,7 @@ import { tokenColor } from '../../lib/motion';
 import { useIsDesktop } from '../../lib/useMediaQuery';
 import { useVisualViewport } from '../../lib/useVisualViewport';
 import { markSeenIfNew } from '../../news/markSeen';
+import { TUTOR_ERROR_TEXT } from '../../tutor/providers/types';
 import { openedFromExercises } from '../tabs/exercisesList';
 import { celebrate, originOf } from './celebrate';
 import { CodeEditor } from './CodeEditor';
@@ -122,6 +125,10 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   const [focusKey, setFocusKey] = useState(0);
   // Counts the runs, so each one's badge pops anew.
   const [runCount, setRunCount] = useState(0);
+  // What the mascot last reacted to (a run's result, a hint or the tutor, typing), and how many hints/tutor
+  // openings so far, so each one replays "dica".
+  const [cue, setCue] = useState<'focado' | 'result' | 'dica'>('focado');
+  const [hintCues, setHintCues] = useState(0);
   const location = useLocation();
   const back = backLink(concept, openedFromExercises(location.state));
   // The results are known at once; the Console reveals them one test at a time.
@@ -177,6 +184,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
     (next: string) => {
       latest.current = next;
       setCode(next);
+      setCue('focado');
       window.clearTimeout(saveTimer.current);
       saveTimer.current = window.setTimeout(saveNow, AUTOSAVE_MS);
     },
@@ -202,7 +210,11 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   function showTab(next: ExerciseTab) {
     setTab(next);
     if (next === 'console') setConsoleUnread(false);
-    if (next === 'tutor') setFocusKey((value) => value + 1);
+    if (next === 'tutor') {
+      setFocusKey((value) => value + 1);
+      setCue('dica');
+      setHintCues((value) => value + 1);
+    }
   }
 
   // After a run the results come to the front, unless the learner is reading a reply as it streams.
@@ -235,6 +247,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
     setRunning(true);
     setResult(null);
     setRunCount((value) => value + 1);
+    setCue('result');
     // The Console comes to the front to play the run, unless the learner is reading a reply as it streams.
     if (watchingReply.current) setConsoleUnread(true);
     else {
@@ -310,6 +323,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
     setCode(exercise.starterCode);
     setEditorKey((value) => value + 1);
     setResult(null);
+    setCue('focado');
     setConfirmReset(false);
     saveNow();
   }
@@ -331,10 +345,32 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
       )}
       <ExercisePrompt text={exercise.prompt} />
       {hints.length > 0 && (
-        <Hints hints={hints} shown={hintsShown} onShowNext={() => setHintsShown((value) => Math.min(value + 1, hints.length))} />
+        <Hints
+          hints={hints}
+          shown={hintsShown}
+          onShowNext={() => {
+            setHintsShown((value) => Math.min(value + 1, hints.length));
+            setCue('dica');
+            setHintCues((value) => value + 1);
+          }}
+        />
       )}
     </section>
   );
+
+  // The mascot by the run bar, by priority: no connection (the tutor, or saving), a run playing, the last thing that
+  // happened (the result, a hint or the tutor), else focused on the code.
+  const offline = tutor.error === TUTOR_ERROR_TEXT.network || error !== null;
+  const mascot: { state: MascotState; key: string } = offline
+    ? { state: 'sem-rede', key: `erro-${tutor.error ?? error}` }
+    : busy
+      ? { state: 'pensando', key: `rodando-${runCount}` }
+      : cue === 'result' && result
+        ? { state: allPassed(result) ? 'acerto' : 'revisar', key: `resultado-${runCount}` }
+        : cue === 'dica'
+          ? { state: 'dica', key: `dica-${hintCues}` }
+          : { state: 'focado', key: 'codigo' };
+  const mascotImage = (size: number) => <LumeMascot state={mascot.state} eventKey={mascot.key} size={size} preload={['pensando', 'acerto', 'revisar']} />;
 
   const passed = result ? passedCount(result) : 0;
   const pillTransition = reducedMotion ? { duration: 0 } : ({ type: 'spring', stiffness: 420, damping: 34 } as const);
@@ -533,7 +569,10 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
             {editorBox}
             {errorNotice}
             <div className="flex flex-none items-center gap-2">
-              <div className="mr-auto min-w-0">{summary()}</div>
+              <div className="mr-auto flex min-w-0 items-center gap-2">
+                {mascotImage(56)}
+                {summary()}
+              </div>
               <Button
                 variant="secondary"
                 onClick={() => setConfirmReset(true)}
@@ -578,6 +617,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
           {/* The run bar, pinned above the safe area. */}
           <div className="flex flex-none items-center gap-2">
             {runButton('px-4')}
+            {mascotImage(40)}
             <div className="min-w-0 flex-1">{summary(true)}</div>
             <Button
               variant="secondary"

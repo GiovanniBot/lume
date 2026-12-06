@@ -15,7 +15,7 @@ import {
   type ReviewState,
   type SessionItem,
 } from '@lume/core';
-import { CalendarCheck, ChevronLeft, X } from 'lucide-react';
+import { ChevronLeft, X } from 'lucide-react';
 import { AnimatePresence, motion, type Variants } from 'motion/react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -26,6 +26,7 @@ import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { CodeBlock } from '../../components/CodeBlock';
+import { LumeMascot } from '../../components/mascot/LumeMascot';
 import { NoQuestions } from '../../components/NoQuestions';
 import { LoadError, Loading, Notice } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
@@ -37,19 +38,21 @@ import { findNews } from '../../news/news';
 import { readSeen } from '../../news/seenStore';
 import { scrollBehavior } from '../../lib/motion';
 import { planToday, type StudyData, type TodayPlan } from '../../lib/today';
+import { useDelayedFlag } from '../../lib/useDelayedFlag';
 import { useIsDesktop } from '../../lib/useMediaQuery';
 import { OptionButton } from './OptionButton';
 import { optionState } from './optionState';
 import { resultAnnouncement } from './resultAnnouncement';
 import { canPeekBack, peekBack, peekForward, type Peek } from './reviewHistory';
 import { reviewKeyAction } from './reviewKeys';
+import { RETURN_AFTER_MS, reviewMascot } from './reviewMascot';
 import { ReviewEnd } from './ReviewEnd';
 
 export function Review() {
   const data = useLoadStudyData();
   const [searchParams] = useSearchParams();
   const newIds = useNewQuestionIds(searchParams.has('novas'), data.status === 'ready' ? data.data : null);
-  if (data.status === 'loading' || newIds === undefined) return <Loading />;
+  if (data.status === 'loading' || newIds === undefined) return <Loading label="Preparando a revisão…" />;
   if (data.status === 'error') return <LoadError onRetry={data.reload} />;
   return <ReviewSession data={data.data} onReload={data.reload} newIds={newIds} />;
 }
@@ -92,6 +95,9 @@ function useSessionSetup(data: StudyData, extraRound: boolean, newIds: readonly 
       questions: new Map(data.questions.map((question) => [question.id, question])),
       boxesBefore: new Map<string, Box>(data.mastery.map((row) => [row.conceptId, row.box])),
       streakBefore: plan.streak,
+      doneBefore: plan.done,
+      // Names this session for its one-time celebration at the end.
+      sessionId: `revisao-${Date.now()}`,
     };
   });
   return setup;
@@ -125,6 +131,11 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
   const userId = session.status === 'signedIn' ? session.user.id : null;
   const [state, setState] = useState<ReviewState>(() => startReview(setup.items, setup.questions));
   const [saveError, setSaveError] = useState<string | null>(null);
+  // For the mascot only: answers still being saved, failed saves so far, and a return to the tab after a while.
+  const [pendingSaves, setPendingSaves] = useState(0);
+  const [saveFailures, setSaveFailures] = useState(0);
+  const [returned, setReturned] = useState<number | null>(null);
+  const slowSave = useDelayedFlag(pendingSaves > 0, 400);
 
   // Answers are saved one after another (each one reads what the previous wrote); the end screen waits for them.
   const saving = useRef<Promise<void>>(Promise.resolve());
@@ -133,13 +144,18 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
     shownAt.current = performance.now();
   }, [state.position]);
 
-  const select = useCallback((index: number) => setState((current) => selectOption(current, index)), []);
+  const select = useCallback((index: number) => {
+    setReturned(null);
+    setState((current) => selectOption(current, index));
+  }, []);
 
   // The answer is recorded on "Confirmar"; the time counts until then.
   const confirm = useCallback(() => {
     const { state: next, result } = confirmSelection(state);
     if (!result) return;
     setState(next);
+    setReturned(null);
+    setPendingSaves((count) => count + 1);
     const durationMs = performance.now() - shownAt.current;
     const question = setup.questions.get(result.questionId);
     saving.current = saving.current
@@ -150,7 +166,9 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
       })
       .catch((error: unknown) => {
         setSaveError(error instanceof UserFacingError ? error.message : 'Não conseguimos salvar uma resposta.');
-      });
+        setSaveFailures((count) => count + 1);
+      })
+      .finally(() => setPendingSaves((count) => count - 1));
   }, [state, store, setup.questions, userId]);
 
   // After answering, bring the explanation into view (it may sit below the fold on small phones).
@@ -186,8 +204,24 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
       setHistory((current) => [...current, snapshot]);
     }
     setDirection('forward');
+    setReturned(null);
     setState((current) => advance(current, setup.questions));
   }, [state, setup.questions]);
+
+  // Back to the tab after more than two minutes away, mid-review: the mascot says "retorno" once (until the
+  // learner acts). Only the mascot changes; nothing in the review waits on it.
+  useEffect(() => {
+    let hiddenAt: number | null = null;
+    function onVisibility() {
+      if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+      else if (hiddenAt !== null && Date.now() - hiddenAt > RETURN_AFTER_MS) {
+        hiddenAt = null;
+        setReturned(Date.now());
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
   // Keyboard: 1–5 select an option, Enter confirms, Enter again continues, Escape leaves (answers are saved);
   // ← looks back at the answered questions, → or Enter moves forward again.
@@ -228,6 +262,8 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
         results={state.results}
         boxesBefore={setup.boxesBefore}
         streakBefore={setup.streakBefore}
+        doneBefore={setup.doneBefore}
+        sessionId={setup.sessionId}
         waitForSaves={waitForSaves}
         concepts={data.concepts}
       />
@@ -250,6 +286,24 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
   const shownRight = shown.chosen === shown.options.correctIndex;
   const concept = data.concepts.find((c) => c.id === shown.item.conceptId);
   const hasLater = peek !== null && peek < history.length - 1;
+  const mascot = reviewMascot({
+    position: shown.position,
+    selected: state.selected !== null,
+    right: state.chosen === null ? null : right,
+    saving: slowSave,
+    saveFailed: saveFailures,
+    returned,
+    peek: snapshot ? shownRight : null,
+  });
+  const mascotImage = (size: number) => (
+    <LumeMascot
+      state={mascot.state}
+      eventKey={mascot.eventKey}
+      motion={mascot.still ? 'off' : 'auto'}
+      size={size}
+      preload={['focado', 'acerto', 'revisar']}
+    />
+  );
 
   const action = snapshot ? (
     <Button key={hasLater ? 'peek-next' : 'peek-return'} className="w-full lg:w-auto lg:min-w-48" onClick={goForward}>
@@ -266,7 +320,7 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
   );
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-content flex-col md:max-w-[640px] lg:max-w-[720px]">
+    <div className="mx-auto flex min-h-dvh w-full max-w-content flex-col md:max-w-[640px] lg:max-w-[840px]">
       {/* Always in the DOM, so screen readers announce the result when it is filled in after "Confirmar".
           It follows only the live question, so looking back announces nothing. */}
       <p className="sr-only" aria-live="polite">
@@ -311,85 +365,91 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
         <span className="min-w-[3ch] text-right text-sm font-bold text-muted-foreground tabular-nums">
           {shown.position + 1}/{total}
         </span>
+        {/* Phones and tablets: the mascot sits small in the header, so the question stays above the fold. */}
+        {!desktop && <span className="-my-1 flex-none">{mascotImage(56)}</span>}
       </header>
 
-      <AnimatePresence mode="wait" initial={false} custom={direction}>
-        <motion.main
-          key={peek === null ? `live-${state.position}` : `peek-${peek}`}
-          className="flex flex-1 flex-col gap-4 px-4 pt-3 pb-6 lg:flex-none lg:pt-6 lg:pb-16"
-          custom={direction}
-          variants={SLIDE}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-        >
-          {snapshot && <p className="text-sm text-muted-foreground">Revendo uma pergunta que você já respondeu.</p>}
-          <div className="flex flex-wrap gap-2">
-            {concept && <Badge variant="outline">{`${TRACK_META[concept.track].title} · ${concept.title}`}</Badge>}
-            {shown.item.isRepeat && <Badge>De novo, para fixar</Badge>}
-          </div>
-          <h1 className="text-[1.375rem] leading-[1.3] lg:text-[1.625rem]">{shown.question.prompt}</h1>
-          {shown.question.code && <CodeBlock code={shown.question.code} />}
-
-          <ol className="mt-1 flex flex-col gap-2" aria-label="Alternativas">
-            {shown.options.options.map((text, index) => (
-              <li key={`${shown.position}-${index}`}>
-                <OptionButton
-                  index={index}
-                  text={text}
-                  state={optionState(index, shownSelected, shown.chosen, shown.options.correctIndex)}
-                  onSelect={snapshot ? () => {} : () => select(index)}
-                />
-              </li>
-            ))}
-          </ol>
-
-          {/* Wide screens: the button sits right under the options, with the keyboard shortcuts. */}
-          {desktop && (
-            <div className="flex items-center gap-4">
-              {action}
-              <p className="text-sm text-muted-foreground">
-                {snapshot ? (
-                  <>
-                    <Kbd>←</Kbd> anterior · <Kbd>→</Kbd> ou <Kbd>Enter</Kbd> próxima
-                  </>
-                ) : state.chosen === null ? (
-                  <>
-                    <Kbd>1</Kbd>–<Kbd>{options.options.length}</Kbd> para escolher · <Kbd>Enter</Kbd> para confirmar
-                  </>
-                ) : (
-                  <>
-                    <Kbd>Enter</Kbd> para continuar
-                  </>
-                )}{' '}
-                · <Kbd>Esc</Kbd> para sair
-              </p>
+      {/* Wide screens: the mascot beside the question, outside the sliding page so it never remounts. */}
+      <div className="flex flex-1 flex-col lg:flex-row lg:items-start lg:gap-2 lg:px-4">
+        {desktop && <div className="sticky top-24 flex-none pt-6">{mascotImage(96)}</div>}
+        <AnimatePresence mode="wait" initial={false} custom={direction}>
+          <motion.main
+            key={peek === null ? `live-${state.position}` : `peek-${peek}`}
+            className="flex flex-1 flex-col gap-4 px-4 pt-3 pb-6 lg:min-w-0 lg:pt-6 lg:pb-16"
+            custom={direction}
+            variants={SLIDE}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+          >
+            {snapshot && <p className="text-sm text-muted-foreground">Revendo uma pergunta que você já respondeu.</p>}
+            <div className="flex flex-wrap gap-2">
+              {concept && <Badge variant="outline">{`${TRACK_META[concept.track].title} · ${concept.title}`}</Badge>}
+              {shown.item.isRepeat && <Badge>De novo, para fixar</Badge>}
             </div>
-          )}
+            <h1 className="text-[1.375rem] leading-[1.3] lg:text-[1.625rem]">{shown.question.prompt}</h1>
+            {shown.question.code && <CodeBlock code={shown.question.code} />}
 
-          <AnimatePresence>
-            {shown.chosen !== null && (
-              <motion.section
-                ref={snapshot ? undefined : feedbackRef}
-                className={cn(
-                  // scroll-margin: room for the sticky button when scrolled into view.
-                  'flex scroll-mb-24 flex-col gap-2 rounded-xl border p-4',
-                  shownRight ? 'border-mastery-green/35 bg-mastery-green/6' : 'border-mastery-red/35 bg-mastery-red/6',
-                )}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22, delay: 0.12 }}
-              >
-                <h2 className="text-base leading-[1.3]">{shownRight ? 'Isso mesmo!' : 'Quase. A certa está marcada em verde.'}</h2>
-                <p>{shown.question.explanation}</p>
-                {!snapshot && comesBack && <p className="text-sm text-muted-foreground">Ela volta no fim da revisão, para fixar.</p>}
-              </motion.section>
+            <ol className="mt-1 flex flex-col gap-2" aria-label="Alternativas">
+              {shown.options.options.map((text, index) => (
+                <li key={`${shown.position}-${index}`}>
+                  <OptionButton
+                    index={index}
+                    text={text}
+                    state={optionState(index, shownSelected, shown.chosen, shown.options.correctIndex)}
+                    onSelect={snapshot ? () => {} : () => select(index)}
+                  />
+                </li>
+              ))}
+            </ol>
+
+            {/* Wide screens: the button sits right under the options, with the keyboard shortcuts. */}
+            {desktop && (
+              <div className="flex items-center gap-4">
+                {action}
+                <p className="text-sm text-muted-foreground">
+                  {snapshot ? (
+                    <>
+                      <Kbd>←</Kbd> anterior · <Kbd>→</Kbd> ou <Kbd>Enter</Kbd> próxima
+                    </>
+                  ) : state.chosen === null ? (
+                    <>
+                      <Kbd>1</Kbd>–<Kbd>{options.options.length}</Kbd> para escolher · <Kbd>Enter</Kbd> para confirmar
+                    </>
+                  ) : (
+                    <>
+                      <Kbd>Enter</Kbd> para continuar
+                    </>
+                  )}{' '}
+                  · <Kbd>Esc</Kbd> para sair
+                </p>
+              </div>
             )}
-          </AnimatePresence>
-          {saveError && <Notice tone="error">{saveError}</Notice>}
-        </motion.main>
-      </AnimatePresence>
+
+            <AnimatePresence>
+              {shown.chosen !== null && (
+                <motion.section
+                  ref={snapshot ? undefined : feedbackRef}
+                  className={cn(
+                    // scroll-margin: room for the sticky button when scrolled into view.
+                    'flex scroll-mb-24 flex-col gap-2 rounded-xl border p-4',
+                    shownRight ? 'border-mastery-green/35 bg-mastery-green/6' : 'border-mastery-red/35 bg-mastery-red/6',
+                  )}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, delay: 0.12 }}
+                >
+                  <h2 className="text-base leading-[1.3]">{shownRight ? 'Isso mesmo!' : 'Quase. A certa está marcada em verde.'}</h2>
+                  <p>{shown.question.explanation}</p>
+                  {!snapshot && comesBack && <p className="text-sm text-muted-foreground">Ela volta no fim da revisão, para fixar.</p>}
+                </motion.section>
+              )}
+            </AnimatePresence>
+            {saveError && <Notice tone="error">{saveError}</Notice>}
+          </motion.main>
+        </AnimatePresence>
+      </div>
 
       {/* Phones and tablets: always in the same place, within thumb reach, so the layout does not jump
           between select, confirm and continue. */}
@@ -410,9 +470,7 @@ function NothingToReview({ plan, onReload }: { plan: TodayPlan; onReload: () => 
     <div className="mx-auto flex min-h-dvh w-full max-w-content flex-col justify-center gap-4 px-4 py-8 md:max-w-[640px]">
       {plan.hasQuestions ? (
         <Card tone="highlight">
-          <span className="grid size-[52px] place-items-center rounded-full bg-accent text-primary" aria-hidden>
-            <CalendarCheck size={28} />
-          </span>
+          <LumeMascot state="oi" size={80} />
           <h1 className="text-lg leading-[1.3]">Nada para revisar agora</h1>
           <p className="text-muted-foreground">
             {plan.done > 0

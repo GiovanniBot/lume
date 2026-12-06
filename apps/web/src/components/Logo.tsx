@@ -1,39 +1,30 @@
-import { useId } from 'react';
+import { cn } from '@/lib/utils';
+import { LumeMascot } from './mascot/LumeMascot';
+import type { MascotState } from './mascot/mascotStates';
 
 interface LogoProps {
+  /** The mascot's size in px (32 at least: the smallest the mascot is drawn). */
   size?: number;
-  /** Shows "Lume" next to the mark. */
+  /** Shows the wordmark "lume" next to the mascot. */
   withName?: boolean;
+  /** The mascot to show: the learner's current evolution stage where it is known, else "oi". */
+  state?: MascotState;
   className?: string;
 }
 
-/** The Lume mark: a small warm flame. Same drawing as public/favicon.svg. */
-export function Logo({ size = 40, withName = false, className }: LogoProps) {
-  // Unique gradient id, so several logos on one page don't share (and break) the same <defs>.
-  const gradientId = useId();
-  const mark = (
-    <svg width={size} height={size} viewBox="6 4 52 54" aria-hidden={withName ? true : undefined} role={withName ? undefined : 'img'}>
-      {!withName && <title>Lume</title>}
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffd08a" />
-          <stop offset="0.55" stopColor="#ffb347" />
-          <stop offset="1" stopColor="#ff8a3d" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M32 6c3 10 15 17 15 31 0 10-7 18-15 18s-15-8-15-18c0-8 5-13 8-18 1 6 3 9 7 10-2-7-2-15 0-23z"
-        fill={`url(#${gradientId})`}
-      />
-      <path d="M32 35c3 5 6 8 6 12 0 4-3 6-6 6s-6-2-6-6c0-4 3-7 6-12z" fill="#fff4e0" />
-    </svg>
-  );
-
-  if (!withName) return <span className={className}>{mark}</span>;
+/**
+ * The Lume brand: the mascot, still, and the wordmark "lume" (always lowercase, Fredoka 700, tracking −0.055em).
+ * Without the name it is the mascot alone, labelled "Lume" for screen readers.
+ */
+export function Logo({ size = 40, withName = false, state = 'oi', className }: LogoProps) {
+  const mark = <LumeMascot state={state} size={Math.max(32, size)} motion="off" alt={withName ? '' : 'Lume'} />;
+  if (!withName) return <span className={cn('inline-flex', className)}>{mark}</span>;
   return (
-    <span className={className} style={{ display: 'inline-flex', alignItems: 'center', gap: size * 0.3 }}>
+    <span className={cn('inline-flex items-center', className)} style={{ gap: size * 0.25 }}>
       {mark}
-      <span style={{ fontSize: size * 0.75, fontWeight: 800, letterSpacing: '-0.02em' }}>Lume</span>
+      <span className="font-brand leading-none" style={{ fontSize: size * 0.85 }}>
+        lume
+      </span>
     </span>
   );
 }

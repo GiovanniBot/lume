@@ -5,7 +5,7 @@ import { streakText } from '../lib/format';
 import { planToday } from '../lib/today';
 import { InstallHint } from './InstallHint';
 import { Logo } from './Logo';
-import { StreakFlame } from './StreakFlame';
+import { StreakPill } from './StreakPill';
 import { NewsDot } from './NewsDot';
 import { TABS } from './tabs';
 
@@ -17,7 +17,7 @@ export function Sidebar() {
   return (
     <aside className="fixed inset-y-0 left-0 z-10 hidden w-64 flex-col border-r border-border bg-background px-4 pt-7 pb-5 lg:flex">
       <NavLink to="/hoje" className="mb-8 self-start rounded-lg px-3 py-1 text-foreground no-underline" aria-label="Lume, ir para Hoje">
-        <Logo size={30} withName />
+        <Logo size={32} withName />
       </NavLink>
       <nav className="flex flex-col gap-1" aria-label="Navegação principal">
         {TABS.map(({ path, label, icon: Icon }) => (
@@ -59,7 +59,7 @@ function SidebarStreak() {
   const { streak, hasQuestions } = planToday(data.data, new Date());
   return (
     <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-      <StreakFlame days={streak} />
+      <StreakPill days={streak} />
       <p className="text-sm leading-tight text-muted-foreground">
         {streakText(streak, hasQuestions)}
       </p>

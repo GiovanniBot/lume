@@ -5,11 +5,13 @@ import { useCallback, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { LumeMascot } from '../../components/mascot/LumeMascot';
 import { MasteryDot } from '../../components/MasteryDot';
 import { LoadError, Loading } from '../../components/Status';
-import { StreakFlame } from '../../components/StreakFlame';
+import { StreakPill } from '../../components/StreakPill';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
+import { useFirstCelebration } from '../../lib/celebrated';
 import { plural, relativeDay } from '../../lib/format';
 import { planToday } from '../../lib/today';
 import { changeLabel } from './changeLabel';
@@ -18,14 +20,19 @@ interface ReviewEndProps {
   results: readonly ReviewResult[];
   boxesBefore: ReadonlyMap<string, Box>;
   streakBefore: number;
+  /** Concepts already reviewed today when the session started. */
+  doneBefore: number;
+  /** Names the session: its celebration plays once, even across a rerender or a reload. */
+  sessionId: string;
   concepts: readonly Concept[];
   /** Resolves when every answer of the session has been saved. */
   waitForSaves: () => Promise<void>;
 }
 
-export function ReviewEnd({ results, boxesBefore, streakBefore, concepts, waitForSaves }: ReviewEndProps) {
+export function ReviewEnd({ results, boxesBefore, streakBefore, doneBefore, sessionId, concepts, waitForSaves }: ReviewEndProps) {
   const store = useStore();
   const navigate = useNavigate();
+  const firstCelebration = useFirstCelebration(sessionId);
   const after = useLoad(
     useCallback(async () => {
       await waitForSaves();
@@ -35,20 +42,23 @@ export function ReviewEnd({ results, boxesBefore, streakBefore, concepts, waitFo
         store.listMastery(),
         store.listStudyDays(),
       ]);
-      return { mastery, plan: planToday({ profile, concepts: [...concepts], questions, mastery, studyDays }, new Date()) };
+      return { mastery, dailyGoal: profile.dailyGoal, plan: planToday({ profile, concepts: [...concepts], questions, mastery, studyDays }, new Date()) };
     }, [store, concepts, waitForSaves]),
   );
 
   if (after.status === 'loading') return <Loading label="Guardando suas respostas…" />;
   if (after.status === 'error') return <LoadError onRetry={after.reload} />;
 
-  const { mastery, plan } = after.data;
+  const { mastery, plan, dailyGoal } = after.data;
   const boxesAfter = new Map<string, Box>(mastery.map((row) => [row.conceptId, row.box]));
   const summary = summarizeReview(results, boxesBefore, boxesAfter);
   const streakGrew = plan.streak > streakBefore;
   const titleOf = (id: string) => concepts.find((concept) => concept.id === id)?.title ?? id;
   const dueOnOf = (id: string) => mastery.find((row) => row.conceptId === id)?.dueOn;
   const listProps = { titleOf, dueOnOf, today: plan.today };
+  // The mascot: "conquista" when this session met the daily goal, else "acerto" for a good round, "oi" otherwise.
+  const goalMet = doneBefore < dailyGoal && plan.done >= dailyGoal;
+  const mascot = goalMet ? 'conquista' : summary.total > 0 && summary.correct * 2 >= summary.total ? 'acerto' : 'oi';
 
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-content flex-col justify-center overflow-hidden px-4 pt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
@@ -67,16 +77,19 @@ export function ReviewEnd({ results, boxesBefore, streakBefore, concepts, waitFo
         transition={{ duration: 0.3, delay: 0.15 }}
       >
         <div className="flex flex-col items-center gap-3 text-center">
-          <motion.div
-            animate={streakGrew ? { scale: [1, 1.25, 1] } : undefined}
-            transition={{ duration: 0.6, delay: 0.4, ease: 'easeInOut' }}
-          >
-            <StreakFlame days={plan.streak} />
-          </motion.div>
-          <h1>Revisão feita!</h1>
-          <p className="text-muted-foreground">
-            {streakGrew ? `Sua sequência subiu para ${plural(plan.streak, 'dia')}.` : `Sequência de ${plural(plan.streak, 'dia')}.`}
-          </p>
+          <LumeMascot state={mascot} size={goalMet ? 160 : 128} eventKey={sessionId} motion={firstCelebration ? 'auto' : 'off'} />
+          <h1>{goalMet ? 'Meta de hoje cumprida!' : 'Revisão feita!'}</h1>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+            <motion.div
+              animate={streakGrew && firstCelebration ? { scale: [1, 1.2, 1] } : undefined}
+              transition={{ duration: 0.6, delay: 0.4, ease: 'easeInOut' }}
+            >
+              <StreakPill days={plan.streak} />
+            </motion.div>
+            <p className="text-muted-foreground">
+              {streakGrew ? `Sua sequência subiu para ${plural(plan.streak, 'dia')}.` : `Sequência de ${plural(plan.streak, 'dia')}.`}
+            </p>
+          </div>
         </div>
 
         <Card>

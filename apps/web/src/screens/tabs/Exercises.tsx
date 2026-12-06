@@ -1,5 +1,5 @@
 import { exercisesRunningLow, TRACK_META, type Concept, type Exercise, type Track } from '@lume/core';
-import { CodeXml, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { motion, type HTMLMotionProps } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { ExerciseRow } from '../../components/ExerciseRow';
-import { IconDisc } from '../../components/IconDisc';
+import { LumeMascot } from '../../components/mascot/LumeMascot';
 import { Nudge } from '../../components/Nudge';
 import { Screen } from '../../components/Screen';
 import { LoadError, TabSkeleton } from '../../components/Status';
@@ -119,9 +119,7 @@ export function Exercises() {
 function EmptyState({ next }: { next: Concept | undefined }) {
   return (
     <Card tone="highlight">
-      <IconDisc>
-        <CodeXml size={28} />
-      </IconDisc>
+      <LumeMascot state="pensando" size={80} />
       <h2 className="text-lg leading-[1.3]">Nenhum exercício ainda</h2>
       <p className="text-muted-foreground">
         Seu agente prepara exercícios de código com testes que rodam aqui mesmo: você escreve, roda os testes e vê na hora o que passou.

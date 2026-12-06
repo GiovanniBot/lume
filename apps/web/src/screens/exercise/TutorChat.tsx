@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { CopyButton } from '../../components/CopyButton';
-import { Logo } from '../../components/Logo';
+import { LumeMascot } from '../../components/mascot/LumeMascot';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { PROVIDERS } from '../../tutor/providers';
 import { ExercisePrompt } from './ExercisePrompt';
@@ -152,15 +152,9 @@ export function TutorChat({ chat, handoffText, draft, onDraftChange, focusKey, c
   );
 }
 
+/** The tutor speaks as Lume: the mascot, still (32 px, the smallest it is drawn). */
 function TutorAvatar({ size = 'sm' }: { size?: 'sm' | 'md' }) {
-  return (
-    <span
-      className={cn('grid flex-none place-items-center rounded-full bg-accent', size === 'md' ? 'size-10' : 'size-7')}
-      aria-hidden
-    >
-      <Logo size={size === 'md' ? 22 : 16} />
-    </span>
-  );
+  return <LumeMascot state="oi" motion="off" size={size === 'md' ? 44 : 32} />;
 }
 
 function TutorMenu({ chat }: { chat: TutorChatState }) {
@@ -339,7 +333,7 @@ function Row({ item, className, firstOfGroup, onQuickReply }: { item: Item; clas
   }
   return (
     <motion.li {...entrance(item)} className={cn('flex items-start gap-2', className)} aria-hidden={item.hidden || undefined}>
-      {firstOfGroup ? <TutorAvatar /> : <span className="w-7 flex-none" aria-hidden />}
+      {firstOfGroup ? <TutorAvatar /> : <span className="w-8 flex-none" aria-hidden />}
       <div className="flex max-w-[calc(100%-2.25rem)] min-w-0 flex-col items-start gap-1">
         <div
           key={item.contentKey ?? item.key}

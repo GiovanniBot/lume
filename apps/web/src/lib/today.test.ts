@@ -1,7 +1,7 @@
 import type { Mastery, Question } from '@lume/core';
 import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import { describe, expect, it } from 'vitest';
-import { nextStudyConcept, planToday, type StudyData } from './today';
+import { daysAway, nextStudyConcept, planToday, type StudyData } from './today';
 
 const now = new Date('2026-05-10T15:00:00Z');
 const question = (id: string, conceptId: string): Question => ({
@@ -84,5 +84,20 @@ describe('nextStudyConcept', () => {
   it('is undefined with no chosen tracks', () => {
     const base = data({});
     expect(nextStudyConcept({ ...base, profile: { ...base.profile, studyTracks: [] } })).toBeUndefined();
+  });
+});
+
+describe('daysAway', () => {
+  const day = (d: string, reviews = 3) => ({ userId: 'u', day: d, reviews });
+
+  it('counts the days since the last review', () => {
+    expect(daysAway([day('2026-12-01'), day('2026-11-20')], '2026-12-04')).toBe(3);
+    expect(daysAway([day('2026-12-03')], '2026-12-04')).toBe(1);
+    expect(daysAway([day('2026-12-04')], '2026-12-04')).toBe(0);
+  });
+
+  it('is null without any review', () => {
+    expect(daysAway([], '2026-12-04')).toBeNull();
+    expect(daysAway([day('2026-12-01', 0)], '2026-12-04')).toBeNull();
   });
 });

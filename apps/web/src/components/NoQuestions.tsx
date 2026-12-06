@@ -1,9 +1,9 @@
-import { ArrowRight, Sparkles } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Card } from '@/components/ui/card';
 import type { DataStore, ImportResult } from '../data/DataStore';
+import { LumeMascot } from './mascot/LumeMascot';
 import { SamplePackButton } from './SamplePackButton';
 
 /** Where the questions come from, and the one action that brings the first ones (Hoje and an empty review). */
@@ -11,26 +11,18 @@ export function NoQuestions({
   store,
   onSampleLoaded,
   nudge,
+  mascot = true,
 }: {
   store: DataStore;
   onSampleLoaded: (result: ImportResult) => void;
   /** A line about what to ask the agent first (Hoje). */
   nudge?: ReactNode;
+  /** Off where the screen already has its mascot (Hoje): one flame per context. */
+  mascot?: boolean;
 }) {
-  const reduce = useReducedMotion();
   return (
     <Card tone="highlight">
-      <span className="grid size-[52px] place-items-center rounded-full bg-accent text-primary" aria-hidden>
-        {/* The spark lights up once. */}
-        <motion.span
-          className="grid"
-          initial={reduce ? false : { scale: 0.4, rotate: -60, opacity: 0 }}
-          animate={{ scale: 1, rotate: 0, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 320, damping: 13, delay: 0.15 }}
-        >
-          <Sparkles size={28} />
-        </motion.span>
-      </span>
+      {mascot && <LumeMascot state="oi" size={80} />}
       <h2>Ainda não há perguntas para você</h2>
       <p className="text-muted-foreground">
         {store.mode === 'cloud'

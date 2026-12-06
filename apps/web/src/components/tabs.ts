@@ -1,4 +1,4 @@
-import { CodeXml, Flame, Map as MapIcon, Sparkles, UserRound, type LucideIcon } from 'lucide-react';
+import { CalendarDays, CodeXml, Map as MapIcon, Sparkles, UserRound, type LucideIcon } from 'lucide-react';
 
 export interface Tab {
   path: string;
@@ -6,8 +6,9 @@ export interface Tab {
   icon: LucideIcon;
 }
 
+// Hoje is a calendar, not a flame: the mascot is the one flame on screen.
 export const TABS: readonly Tab[] = [
-  { path: '/hoje', label: 'Hoje', icon: Flame },
+  { path: '/hoje', label: 'Hoje', icon: CalendarDays },
   { path: '/mapa', label: 'Mapa', icon: MapIcon },
   { path: '/codigo', label: 'Código', icon: CodeXml },
   { path: '/agente', label: 'Agente', icon: Sparkles },

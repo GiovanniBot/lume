@@ -15,6 +15,7 @@ import { Link, Navigate, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CountUp } from '../../components/CountUp';
+import { LumeMascot } from '../../components/mascot/LumeMascot';
 import { ExerciseRow } from '../../components/ExerciseRow';
 import { GoalRing } from '../../components/GoalRing';
 import { IconDisc } from '../../components/IconDisc';
@@ -25,7 +26,7 @@ import { NoQuestions } from '../../components/NoQuestions';
 import { Nudge } from '../../components/Nudge';
 import { Screen } from '../../components/Screen';
 import { LoadError, Notice, TabSkeleton } from '../../components/Status';
-import { StreakFlame } from '../../components/StreakFlame';
+import { StreakPill } from '../../components/StreakPill';
 import { WeekStrip } from '../../components/WeekStrip';
 import type { ImportResult } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
@@ -33,7 +34,8 @@ import { useNews, useStudyData } from '../../data/studyDataContext';
 import { greeting, MASTERY_LABELS, plural, relativeDay, samplePackMessage, streakText } from '../../lib/format';
 import { masteryCounts, upcomingReviews, type MasteryCounts, type UpcomingReview } from '../../lib/mastery';
 import { EASE_LUME } from '../../lib/motion';
-import { nextStudyConcept, planToday, type TodayPlan } from '../../lib/today';
+import { daysAway, nextStudyConcept, planToday, WELCOME_BACK_AFTER_DAYS, type StudyData, type TodayPlan } from '../../lib/today';
+import { useIsDesktop } from '../../lib/useMediaQuery';
 import { TRACK_ICONS } from '../../lib/trackIcons';
 import { trackProgress, type TrackProgress } from '../../lib/tracks';
 import { NewsCard } from './NewsCard';
@@ -53,6 +55,8 @@ export function Today() {
   useEffect(() => {
     enteredThisSession = true;
   }, []);
+  const welcomeBack = useWelcomeBack(data.status === 'ready' ? data.data : null);
+  const desktop = useIsDesktop();
   if (data.status === 'loading') return <TabSkeleton className="lg:max-w-[1040px]" />;
   if (data.status === 'error') return <LoadError onRetry={data.reload} />;
 
@@ -81,9 +85,15 @@ export function Today() {
   return (
     <Screen
       title={greeting(now, profile.timezone, profile.displayName)}
-      subtitle={streakText(plan.streak, plan.hasQuestions) + (plan.streak === 1 ? ' Volte amanhã para manter a chama.' : '')}
+      subtitle={
+        (welcomeBack ? 'Que bom ter você de volta! ' : '') +
+        streakText(plan.streak, plan.hasQuestions) +
+        (plan.streak === 1 ? ' Volte amanhã para manter a chama.' : '')
+      }
+      // The one mascot of Hoje: "retorno" once on the first visit after 3 days away, else the learner's flame.
+      leading={<LumeMascot state={welcomeBack ? 'retorno' : 'oi'} eventKey={plan.today} size={desktop ? 72 : 60} className="-mt-1" />}
       // On wide screens the streak lives in the sidebar.
-      aside={<StreakFlame days={plan.streak} className="lg:hidden" />}
+      aside={<StreakPill days={plan.streak} className="lg:hidden" />}
       className="lg:max-w-[1040px]"
     >
       {message && <Notice tone="success">{message}</Notice>}
@@ -111,7 +121,7 @@ export function Today() {
 
           <motion.div {...enter(1)}>
             {!plan.hasQuestions ? (
-              <NoQuestions store={store} onSampleLoaded={onSampleLoaded} nudge={<Nudge concept={next} lead="Para começar, peça ao seu agente perguntas sobre" />} />
+              <NoQuestions store={store} onSampleLoaded={onSampleLoaded} mascot={false} nudge={<Nudge concept={next} lead="Para começar, peça ao seu agente perguntas sobre" />} />
             ) : plan.sessionSize > 0 ? (
               <DueCard plan={plan} dailyGoal={profile.dailyGoal} quiet={quiet} />
             ) : plan.due > 0 ? (
@@ -166,6 +176,36 @@ export function Today() {
       </div>
     </Screen>
   );
+}
+
+const WELCOMED_KEY = 'lume:welcomed-back';
+
+/**
+ * Whether Hoje welcomes the learner back: on the first visit of a day after 3 days or more without reviewing.
+ * Decided once per mount, when the data is there, and remembered on the device for the day so it shows once.
+ */
+function useWelcomeBack(data: StudyData | null): boolean {
+  const [welcome, setWelcome] = useState<boolean | null>(null);
+  const today = data ? planToday(data, new Date()).today : null;
+  if (welcome === null && data && today) {
+    const away = daysAway(data.studyDays, today);
+    let shownOn: string | null = null;
+    try {
+      shownOn = localStorage.getItem(WELCOMED_KEY);
+    } catch {
+      // No storage: welcome at most once per visit.
+    }
+    setWelcome(away !== null && away >= WELCOME_BACK_AFTER_DAYS && shownOn !== today);
+  }
+  useEffect(() => {
+    if (!welcome || !today) return;
+    try {
+      localStorage.setItem(WELCOMED_KEY, today);
+    } catch {
+      // Same as above.
+    }
+  }, [welcome, today]);
+  return welcome ?? false;
 }
 
 const LEGEND: MasteryColor[] = ['green', 'yellow', 'red', 'grey'];
