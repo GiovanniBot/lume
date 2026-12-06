@@ -19,6 +19,12 @@ export function plural(count: number, singular: string, pluralForm = `${singular
   return `${count} ${count === 1 ? singular : pluralForm}`;
 }
 
+/** The line beside the streak, in Hoje's header and the sidebar. */
+export function streakText(days: number, hasQuestions: boolean): string {
+  if (days === 0) return hasQuestions ? 'Revise hoje para acender sua sequência.' : 'Sua sequência começa na primeira revisão.';
+  return days === 1 ? '1 dia de estudo.' : `${days} dias seguidos estudando.`;
+}
+
 /** When the next review is, in words: "hoje", "amanhã", "em 3 dias", "em 12/01". */
 export function relativeDay(day: Day, today: Day): string {
   const days = daysBetween(today, day);

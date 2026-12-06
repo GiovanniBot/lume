@@ -15,7 +15,7 @@ import { StreakFlame } from '../../components/StreakFlame';
 import { WeekStrip } from '../../components/WeekStrip';
 import { useStore } from '../../data/storeContext';
 import { useStudyData } from '../../data/useStudyData';
-import { MASTERY_LABELS, plural, relativeDay, samplePackMessage } from '../../lib/format';
+import { MASTERY_LABELS, plural, relativeDay, samplePackMessage, streakText } from '../../lib/format';
 import { masteryCounts, upcomingReviews, type MasteryCounts, type UpcomingReview } from '../../lib/mastery';
 import { planToday, type TodayPlan } from '../../lib/today';
 import { TRACK_ICONS } from '../../lib/trackIcons';
@@ -25,7 +25,7 @@ export function Today() {
   const data = useStudyData();
   const store = useStore();
   const [message, setMessage] = useState<string | null>(null);
-  if (data.status === 'loading') return <TabSkeleton />;
+  if (data.status === 'loading') return <TabSkeleton className="lg:max-w-[1040px]" />;
   if (data.status === 'error') return <LoadError onRetry={data.reload} />;
 
   const { profile } = data.data;
@@ -44,7 +44,7 @@ export function Today() {
   return (
     <Screen
       title={greeting}
-      subtitle={streakText(plan.streak)}
+      subtitle={streakText(plan.streak, plan.hasQuestions) + (plan.streak === 1 ? ' Volte amanhã para manter a chama.' : '')}
       // On wide screens the streak lives in the sidebar.
       aside={<StreakFlame days={plan.streak} className="lg:hidden" />}
       className="lg:max-w-[1040px]"
@@ -66,7 +66,7 @@ export function Today() {
           {plan.hasQuestions && (
             <Card tone="raised">
               <div className="flex items-baseline justify-between gap-3 text-sm font-bold">
-                <h3>Últimos 7 dias</h3>
+                <h2 className="text-base leading-[1.5] font-bold">Últimos 7 dias</h2>
                 <span className="text-muted-foreground">{plural(plan.week.filter((day) => day.studied).length, 'dia')} com revisão</span>
               </div>
               <WeekStrip days={plan.week} />
@@ -88,7 +88,7 @@ export function Today() {
           </div>
         ) : (
           <Card tone="raised">
-            <h3>Como o Lume funciona</h3>
+            <h2 className="text-base leading-[1.5] font-bold">Como o Lume funciona</h2>
             <ol className="flex list-decimal flex-col gap-2 pl-6 text-muted-foreground marker:font-extrabold marker:text-primary">
               <li>Seu agente de IA conversa com você e cria perguntas sob medida.</li>
               <li>Todo dia você revisa alguns conceitos, mesmo sem internet.</li>
@@ -108,8 +108,8 @@ function MapSummary({ counts, total }: { counts: MasteryCounts; total: number })
   return (
     <Card>
       <div className="flex items-baseline justify-between gap-3">
-        <h3>Seu mapa</h3>
-        <Link to="/mapa" className="inline-flex items-center gap-1 text-sm font-bold no-underline hover:underline">
+        <h2 className="text-base leading-[1.5] font-bold">Seu mapa</h2>
+        <Link to="/mapa" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold no-underline hover:underline">
           Ver o mapa
           <ArrowRight size={16} aria-hidden />
         </Link>
@@ -135,7 +135,7 @@ function MapSummary({ counts, total }: { counts: MasteryCounts; total: number })
 function TracksSummary({ tracks, progress }: { tracks: readonly Track[]; progress: Record<Track, TrackProgress> }) {
   return (
     <Card>
-      <h3>Suas trilhas</h3>
+      <h2 className="text-base leading-[1.5] font-bold">Suas trilhas</h2>
       <ul className="-mx-2 flex flex-col">
         {tracks.map((track) => {
           const Icon = TRACK_ICONS[track];
@@ -162,7 +162,7 @@ function TracksSummary({ tracks, progress }: { tracks: readonly Track[]; progres
           );
         })}
       </ul>
-      <Link to="/mapa" className="inline-flex items-center gap-1 self-start text-sm font-bold no-underline hover:underline">
+      <Link to="/mapa" className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-bold no-underline hover:underline">
         Ver o mapa
         <ArrowRight size={16} aria-hidden />
       </Link>
@@ -173,7 +173,7 @@ function TracksSummary({ tracks, progress }: { tracks: readonly Track[]; progres
 function NextReviews({ items, today }: { items: UpcomingReview[]; today: Day }) {
   return (
     <Card tone="raised">
-      <h3>Próximas revisões</h3>
+      <h2 className="text-base leading-[1.5] font-bold">Próximas revisões</h2>
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nada marcado depois de hoje.</p>
       ) : (
@@ -191,17 +191,13 @@ function NextReviews({ items, today }: { items: UpcomingReview[]; today: Day }) 
   );
 }
 
-function streakText(days: number): string {
-  if (days === 0) return 'Revise hoje para acender sua sequência.';
-  return days === 1 ? '1 dia de estudo. Volte amanhã para manter a chama.' : `${days} dias seguidos estudando.`;
-}
-
 function DueCard({ plan, dailyGoal }: { plan: TodayPlan; dailyGoal: number }) {
   const navigate = useNavigate();
   const started = plan.done > 0;
   const total = plan.done + plan.sessionSize;
   return (
     <Card tone="glow">
+      <h2 className="sr-only">Revisão de hoje</h2>
       <p className="text-lg leading-[1.3] font-bold">
         <strong className="block text-[3rem] leading-none text-primary">{plan.sessionSize}</strong>
         {started

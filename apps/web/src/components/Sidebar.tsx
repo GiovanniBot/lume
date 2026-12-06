@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { NavLink } from 'react-router';
 import { useStudyData } from '../data/useStudyData';
+import { streakText } from '../lib/format';
 import { planToday } from '../lib/today';
 import { InstallHint } from './InstallHint';
 import { Logo } from './Logo';
@@ -48,12 +49,12 @@ export function Sidebar() {
 function SidebarStreak() {
   const data = useStudyData();
   if (data.status !== 'ready') return null;
-  const { streak } = planToday(data.data, new Date());
+  const { streak, hasQuestions } = planToday(data.data, new Date());
   return (
     <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
       <StreakFlame days={streak} />
       <p className="text-sm leading-tight text-muted-foreground">
-        {streak === 0 ? 'Revise hoje para acender a chama.' : streak === 1 ? '1 dia de estudo' : `${streak} dias seguidos`}
+        {streakText(streak, hasQuestions)}
       </p>
     </div>
   );
