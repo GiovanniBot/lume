@@ -25,6 +25,10 @@ export function LocalAgent({ store }: { store: LocalDataStore }) {
         Modo local: você roda o Lume pelo repositório, sem servidor. O Claude grava as perguntas num arquivo e você
         importa aqui.
       </p>
+      <p className="text-sm text-muted-foreground lg:col-span-2">
+        Neste modo o agente não vê o seu progresso, o código dos exercícios nem os testes. Para ter tudo no seu computador, veja
+        “Full experience on your own computer” no <code>README.md</code>.
+      </p>
       <Card>
         <h2>Como funciona</h2>
         <ol className="flex flex-col gap-4">

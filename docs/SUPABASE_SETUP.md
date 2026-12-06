@@ -10,6 +10,10 @@ Você vai precisar de:
 - uma conta Google, só se quiser o botão "Entrar com Google";
 - o projeto do Lume no seu computador, com `npm install` já rodado.
 
+> **Sem projeto hospedado?** Dá para rodar o Supabase no seu computador (precisa do Docker): veja
+> "Full experience on your own computer" no [`README.md`](../README.md#full-experience-on-your-own-computer).
+> Este guia é para o projeto hospedado.
+
 > **Duas chaves, cuidados diferentes.** A *anon key* (ou *publishable key*) é pública por natureza: vai no
 > app e na configuração do agente, e quem protege os dados é o próprio banco. Já a *service_role key*
 > (ou *secret key*) abre tudo: **nunca** copie ela para o Lume, para o `.env` nem para lugar nenhum.

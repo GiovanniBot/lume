@@ -21,6 +21,8 @@ describe('LocalAgent (self-hosted from the repository)', () => {
     expect(html).toContain('packages/mcp/dist/index.js');
     expect(html).toContain('Importar pacote');
     expect(html).toContain('Carregar perguntas de exemplo');
+    expect(html).toContain('o agente não vê o seu progresso');
+    expect(html).toContain('Full experience on your own computer');
   });
 
   it('does not send the developer to make an account', () => {

@@ -552,7 +552,7 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
   (`aria-expanded`), opens in place the agent keys (create as a secondary button, the new key shown once in its
   highlighted box, list with "Revogar"); closed, nothing loads. No "Modo avançado", no packs. Local mode (only
   for developers self-hosting from the repository): one muted line ("Modo local: você roda o Lume pelo
-  repositório…"), then the "Como funciona" card (3 icon steps) and "Configurar o Claude" side by side, and the
+  repositório…") and a smaller one saying the agent does not see progress or exercise code in this mode (pointing to the README), then the "Como funciona" card (3 icon steps) and "Configurar o Claude" side by side, and the
   pack card (`#pacote`, import / export / sample questions) spanning both columns. No account framing there.
 - **Consent (`/oauth/consentir`).** `AuthLayout` with "<app> quer acessar o seu Lume" as the title; one card:
   "Com o seu acesso, ele vai poder:" and a check list (24 px amber-tint discs), a hairline, a shield line in

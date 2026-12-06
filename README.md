@@ -6,7 +6,8 @@ The learner's **own AI agent** (ChatGPT, Claude or another, through an MCP serve
 conversation and writes multiple-choice review questions **for that person**, built from the
 confusions they actually showed. Lume keeps those questions and runs a few minutes of spaced
 repetition a day on the phone. The daily review needs no AI, works offline and installs as a PWA.
-Lume itself never calls an AI API and never sees the conversations. The UI is in Brazilian
+Lume's servers never call an AI API and never see the conversations (the only AI call is the optional exercise
+tutor, made from the learner's browser with the learner's own key). The UI is in Brazilian
 Portuguese.
 
 The product spec is [`docs/SPEC.md`](docs/SPEC.md); who Lume is for and its principles are in
@@ -77,6 +78,59 @@ for self-hosting: a developer who clones this repository and runs it without Sup
   and anon key. Accounts (e-mail or Google), sync between devices, and the agent writes straight
   into the learner's review. Setup, step by step (in Portuguese):
   [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
+
+What works in each mode:
+
+| | Local mode | Cloud mode |
+|---|---|---|
+| Account and sync between devices | No: one browser, data in its IndexedDB | Yes |
+| Agent reads progress, journal and exercise code live | **No.** The agent cannot see the browser: no review results, mistakes or colours, no saved exercise code, no test runs. It only sees its own pack file and the notes it wrote itself (profile, interests, journal, in a file next to the pack) | Yes (`ler_contexto`, `listar_exercicios`) |
+| Agent writes questions and exercises into the app | Through a pack file the learner imports (Agente → Importar pacote) | Straight into the app |
+| Exercises and tests in the editor | Yes (exercises come in the pack) | Yes |
+| "Pedir ajuda ao agente" on an exercise | Copies a text with the exercise, the code and the last run (failing tests), to paste in the agent | The agent finds the exercise and reads the saved code and last run itself |
+| Tutor chat with your own AI key | Yes (key and chats stay in the browser) | Yes (key and chats stay in the browser) |
+| Reminders | Yes, on this device only (notification when the app is open, or Chromium's periodic background sync) | Same: on this device only; no server push |
+
+### Full experience on your own computer
+
+To get everything cloud mode has (the agent seeing progress and exercise code included) without a hosted
+project, run Supabase on your computer. **Written from `supabase/config.toml` and the CLI's defaults, not
+tested here** (it needs Docker).
+
+1. With Docker running, at the repository root: `npx supabase start`. It creates the local stack and applies
+   every migration in `supabase/migrations`. `npx supabase status` prints the API URL
+   (`http://127.0.0.1:54321`) and the anon (publishable) key.
+2. Tell local Auth where the app is. `supabase/config.toml` does not set `site_url`, so the CLI default
+   (`http://127.0.0.1:3000`) applies and sign-in links and the consent screen would point there. Add, for local
+   use only (do not `supabase config push` it to a hosted project):
+
+   ```toml
+   [auth]
+   site_url = "http://localhost:5180"
+   additional_redirect_urls = ["http://localhost:5180/**"]
+   ```
+
+   then `npx supabase stop && npx supabase start`. E-mail sign-up works without a real mail server: the local
+   stack does not ask for confirmation by default, and any e-mail it sends shows up in Mailpit
+   (`http://127.0.0.1:54324`). **"Entrar com Google" does not work locally** unless you create your own Google
+   OAuth client and add `[auth.external.google]` with its id and secret.
+3. Point the app at it: `apps/web/.env.local` with `VITE_SUPABASE_URL=http://127.0.0.1:54321` and
+   `VITE_SUPABASE_ANON_KEY=<the key from supabase status>`, then `npm run dev` and create an account.
+4. Serve the MCP server: `npx supabase functions serve mcp --no-verify-jwt`. Its address is
+   `http://127.0.0.1:54321/functions/v1/mcp`. Only agents running on your computer can reach it (Claude Code,
+   for one); ChatGPT and claude.ai connect from their own servers and would need a public tunnel.
+5. Connect the agent. The simplest way locally is an agent key: in the app, Agente → "Seu agente não aceita
+   entrar com conta?" → create a key, then
+   `claude mcp add --transport http lume http://127.0.0.1:54321/functions/v1/mcp --header "Authorization: Bearer lume_…"`.
+   Signing in by OAuth instead needs more, all from the hosted setup: dynamic client registration on
+   (`allow_dynamic_registration = true` under `[auth.oauth_server]`, which is already enabled with the
+   `/oauth/consentir` path), asymmetric JWT signing keys (`npx supabase gen signing-key` and `signing_keys_path`
+   under `[auth]`), and, because inside Docker the function sees `SUPABASE_URL` as an internal address,
+   `MCP_RESOURCE_URL=http://127.0.0.1:54321/functions/v1/mcp` and `MCP_AUTH_ISSUER=http://127.0.0.1:54321/auth/v1`
+   passed with `functions serve --env-file`.
+
+Everything then works as in the hosted app, including the agent seeing the exercise code. The hosted
+project's dashboard steps are in [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 
 ## Connecting the agent
 

@@ -203,7 +203,8 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
    Claude Code). Below them, a quiet link "Seu agente não aceita entrar com conta?" opens the agent keys (create,
    shown once; list; revoke) for agents without OAuth. No pack import/export and no local stdio setup in the UI
    (developer docs: `docs/SUPABASE_SETUP.md`). In local mode (self-hosting): one muted line saying it is the
-   self-hosted mode, then "Como funciona" (3 steps), "Configurar o Claude" (the local stdio command / JSON with
+   self-hosted mode and a small one saying the agent does not see
+   progress or exercise code here (pointing to the README's "Full experience on your own computer"), then "Como funciona" (3 steps), "Configurar o Claude" (the local stdio command / JSON with
    the repository folder) and the pack card (import, export, sample questions; `#pacote`).
 6. **Consentimento** (`/oauth/consentir`, full screen) — "<app> quer acessar o seu Lume", what it will and won't be
    able to do, Permitir / Recusar. Signed out, the learner signs in first and comes back here.
