@@ -50,21 +50,25 @@ export function TrackPicker({ value, onChange, layout = 'grid', browse = false }
         {TRACKS.map((track) => {
           const on = selected.has(track);
           return (
-            <li key={track} className="flex gap-2">
-              <button
-                type="button"
-                aria-pressed={on}
-                onClick={() => toggle(track)}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-lg border-[1.5px] border-border bg-card p-3 text-left transition-[border-color,background-color,box-shadow,scale] duration-200 ease-lume hover:border-muted-foreground active:scale-[0.98] active:duration-150',
-                  on && 'border-primary bg-accent shadow-glow-select hover:border-primary',
-                )}
-              >
+            // One card: the whole surface toggles the module (the button's hit area is stretched over it), and
+            // "Ver o que tem" sits inside, above that area.
+            <li
+              key={track}
+              className={cn(
+                'relative flex flex-col gap-2 rounded-lg border-[1.5px] border-border bg-card p-3 transition-[border-color,background-color,box-shadow] duration-200 ease-lume hover:border-muted-foreground',
+                on && 'border-primary bg-accent shadow-glow-select hover:border-primary',
+              )}
+            >
+              <div className="flex items-center gap-3">
                 <ModuleIcon track={track} />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="font-bold">{TRACK_META[track].title}</span>
-                  <span className="text-sm text-muted-foreground">{TRACK_META[track].description}</span>
-                </span>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggle(track)}
+                  className="min-w-0 flex-1 text-left font-bold leading-snug after:absolute after:inset-0 after:rounded-lg"
+                >
+                  {TRACK_META[track].title}
+                </button>
                 <span
                   className={cn(
                     'grid size-6 flex-none place-items-center rounded-full border-2 transition-colors duration-200',
@@ -74,15 +78,16 @@ export function TrackPicker({ value, onChange, layout = 'grid', browse = false }
                 >
                   {on && <Check size={14} strokeWidth={3} />}
                 </span>
-              </button>
+              </div>
+              <p className="line-clamp-2 text-sm text-muted-foreground">{TRACK_META[track].description}</p>
               {browse && (
                 <Link
                   to={`/mapa/${track}`}
-                  className="grid w-11 flex-none place-items-center rounded-lg border border-border bg-card text-muted-foreground no-underline transition-colors duration-200 ease-lume hover:border-muted-foreground hover:text-foreground"
+                  className="relative z-10 mt-auto inline-flex min-h-8 items-center gap-1.5 self-start text-sm font-semibold text-muted-foreground no-underline transition-colors duration-200 ease-lume hover:text-foreground"
                   aria-label={`Ver o que tem em ${TRACK_META[track].title}`}
-                  title="Ver o que tem"
                 >
-                  <Eye size={18} aria-hidden />
+                  <Eye size={16} aria-hidden />
+                  Ver o que tem
                 </Link>
               )}
             </li>
