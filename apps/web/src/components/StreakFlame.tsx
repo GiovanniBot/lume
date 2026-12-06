@@ -2,13 +2,13 @@ import { Flame } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
 
-/** The streak: a flame that glows when there is one, grey when there isn't. */
+/** The streak: a flame that glows when there is one, quiet (outline, muted) when there isn't. */
 export function StreakFlame({ days, className }: { days: number; className?: string }) {
   const lit = days > 0;
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-2 font-extrabold text-mastery-grey',
+        'inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-2 font-extrabold text-muted-foreground',
         lit && 'border-primary/35 text-primary shadow-glow-soft',
         className,
       )}

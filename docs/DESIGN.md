@@ -10,11 +10,15 @@ colors:
   muted-foreground: "#a8a29e"
   primary: "#ffb347"
   primary-strong: "#ff9f2e"
+  primary-light: "#ffd08a"
   primary-foreground: "#1f1405"
   accent: "rgb(255 179 71 / 0.14)"
   accent-foreground: "#ffb347"
   destructive: "#eb5757"
+  destructive-foreground: "#2a0d0d"
   success: "#6fcf97"
+  success-foreground: "#0f2418"
+  placeholder: "#8a837d"
   mastery-green: "#6fcf97"
   mastery-yellow: "#f2c94c"
   mastery-red: "#eb5757"
@@ -22,7 +26,7 @@ colors:
   code-keyword: "#f0a868"
   code-string: "#a8d58a"
   code-number: "#c9a8ff"
-  code-comment: "#78716c"
+  code-comment: "#8f8780"
 typography:
   screen-title:
     fontFamily: "Nunito, system-ui, sans-serif"
@@ -219,6 +223,8 @@ Tailwind name of each token is in backticks.
 - **Lume Amber** (`primary`, #ffb347): the primary action, the flame, focus rings (`ring`), progress, the
   selected option.
 - **Deep Amber** (`primary-strong`, #ff9f2e): hover of the primary button; start of progress gradients.
+- **Ember Core** (`primary-light`, #ffd08a): the bright centre of lit dots (week strip) and the logo's top
+  gradient stop.
 - **Amber Ink** (`primary-foreground`, #1f1405): text and icons on amber.
 - **Amber Tint** (`accent`, amber at 14 %): soft amber tint: hover of ghost buttons, active tab highlight,
   icon discs, selected option. (shadcn calls hover tints "accent".)
@@ -232,24 +238,30 @@ Tailwind name of each token is in backticks.
   sheets, dialogs, secondary buttons, empty progress tracks.
 - **Warm Hairline** (`border`, also `input`; #37322e): every hairline. 1 px (options use 1.5 px).
 - **Candle White** (`foreground`, #f5efe6): text.
-- **Ash** (`muted-foreground`, #a8a29e): secondary text, hints, inactive icons.
+- **Ash** (`muted-foreground`, #a8a29e): secondary text, hints, inactive icons, the unlit streak.
+- **Smoke** (`placeholder`, #8a837d): placeholder text in inputs only, dimmer than typed text.
 
 ### Feedback and mastery
 
-- **Destructive** (`destructive`, #eb5757): destructive actions and error text.
-- **Success** (`success`, #6fcf97): success text.
+- **Destructive** (`destructive`, #eb5757): destructive actions and error text. `destructive-foreground`
+  (#2a0d0d) is the ink on a red fill (the wrong option's number key).
+- **Success** (`success`, #6fcf97): success text. `success-foreground` (#0f2418) is the ink on a green fill.
 - **Mastery** (`mastery-green` #6fcf97, `mastery-yellow` #f2c94c, `mastery-red` #eb5757, `mastery-grey`
   #57534e): mastery of a concept (see Components → Screen patterns).
 
 ### Code syntax
 
-- `code-keyword` #f0a868, `code-string` #a8d58a, `code-number` #c9a8ff, `code-comment` #78716c: syntax
-  colours, code block only.
+- `code-keyword` #f0a868, `code-string` #a8d58a, `code-number` #c9a8ff, `code-comment` #8f8780: syntax
+  colours, code block only. The comment is the quietest of them and still 5.37:1 on `background`.
 
 ### Contrast
 
-- Body text on all surfaces ≥ 13:1; `muted-foreground` ≥ 6:1 on every surface; amber on `background`
-  ≈ 10.7:1, ink on amber ≈ 10:1. `mastery-grey` (2.5:1) is for dots and decoration, not for text.
+- Body text on all surfaces ≥ 13:1; `muted-foreground` ≥ 6:1 on every surface (6.93:1 on `card`); amber
+  on `background` ≈ 10.7:1, ink on amber ≈ 10:1. `placeholder` 5.08:1 on the input fill (`background`);
+  `code-comment` 5.37:1 on `background`, 4.95:1 on `card`. `mastery-grey` (2.3–2.5:1) is for dots and
+  decoration, never for text.
+- Browser surfaces follow the palette (`@layer base`): text selection is amber at 30 % with `foreground`
+  text, the caret is amber, scrollbars are thin `border`-coloured thumbs on a transparent track.
 
 ### Named Rules
 
@@ -362,6 +374,11 @@ light comes from **amber glow**.
   card holding the main call to action (with `border-primary/35`).
 - **Soft glow** (`shadow-glow-soft`: `0 0 24px -6px rgb(255 179 71 / 0.6)`): lit things: the streak pill when
   the streak is alive, the next-step tile on a track map.
+- **Small halos** (`shadow-glow-select`: `0 0 20px -8px` amber at 55 %, a selected review option or track
+  card; `shadow-glow-dot`: `0 0 12px -2px` amber at 70 %, a lit day in the week strip; `shadow-glow-bar`:
+  `0 0 10px` amber at 60 %, the review's progress fill).
+- **Logo halo** (`bg-halo`: a radial amber wash at 28 %, breathing): behind the logo on entry screens and
+  `/comecar`.
 - **Green glow** (`shadow-glow-green`: `0 0 24px -6px rgb(111 207 151 / 0.6)`): the right answer the learner
   chose.
 - **Sheet** (`shadow-sheet`: `0 -12px 40px rgb(0 0 0 / 0.4)`) and **Float** (`shadow-float`:

@@ -33,7 +33,11 @@
   /* Lume extras */
   --raised: #262220;
   --primary-strong: #ff9f2e;
+  --primary-light: #ffd08a; /* the bright core of lit dots, and the logo's top gradient stop */
   --success: #6fcf97;
+  --success-foreground: #0f2418; /* ink on green */
+  --destructive-foreground: #2a0d0d; /* ink on red */
+  --placeholder: #8a837d; /* placeholder text on the sunken input fill (5.08:1) */
   --mastery-green: #6fcf97;
   --mastery-yellow: #f2c94c;
   --mastery-red: #eb5757;
@@ -50,6 +54,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-strong: var(--primary-strong);
+  --color-primary-light: var(--primary-light);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -57,12 +62,15 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-surface: var(--card);
   --color-raised: var(--raised);
   --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-placeholder: var(--placeholder);
   --color-mastery-green: var(--mastery-green);
   --color-mastery-yellow: var(--mastery-yellow);
   --color-mastery-red: var(--mastery-red);
@@ -71,7 +79,7 @@
   --color-code-keyword: #f0a868;
   --color-code-string: #a8d58a;
   --color-code-number: #c9a8ff;
-  --color-code-comment: #78716c;
+  --color-code-comment: #8f8780;
 
   /* 12 px on buttons and inputs, 16 px on cards, 24 px on the sheet's top corners. */
   --radius-sm: 8px;
@@ -102,6 +110,10 @@
   --shadow-glow: 0 0 0 1px rgb(255 179 71 / 0.25), 0 8px 32px -8px rgb(255 179 71 / 0.45);
   --shadow-glow-soft: 0 0 24px -6px rgb(255 179 71 / 0.6);
   --shadow-glow-green: 0 0 24px -6px rgb(111 207 151 / 0.6);
+  /* Smaller amber halos: a selected option or track card, a lit day, the review's progress fill. */
+  --shadow-glow-select: 0 0 20px -8px rgb(255 179 71 / 0.55);
+  --shadow-glow-dot: 0 0 12px -2px rgb(255 179 71 / 0.7);
+  --shadow-glow-bar: 0 0 10px rgb(255 179 71 / 0.6);
   --shadow-sheet: 0 -12px 40px rgb(0 0 0 / 0.4);
   --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
 
@@ -109,9 +121,6 @@
   --ease-lume: cubic-bezier(0.2, 0.8, 0.2, 1);
   --default-transition-duration: 200ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-
-
 
   --animate-breathe: breathe 4s ease-in-out infinite;
 
@@ -136,6 +145,18 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    /* Browser surfaces carry the palette too: thin warm scrollbars, amber selection and caret. */
+    scrollbar-color: var(--border) transparent;
+  }
+
+  ::selection {
+    background: rgb(255 179 71 / 0.3);
+    color: var(--foreground);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--primary);
   }
 
   body {
@@ -220,5 +241,10 @@
   background:
     radial-gradient(120% 80% at 50% 0%, rgb(255 179 71 / 0.16), transparent 70%),
     var(--card);
+}
+
+/* The soft amber halo that breathes behind the logo on entry screens. */
+@utility bg-halo {
+  background: radial-gradient(circle, rgb(255 179 71 / 0.28), transparent 65%);
 }
 
