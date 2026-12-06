@@ -9,6 +9,7 @@ import { LoadError, Notice, TabSkeleton } from '../../components/Status';
 import { Stepper } from '../../components/Stepper';
 import { StudyTracksSheet } from '../../components/StudyTracksSheet';
 import { TextField } from '../../components/TextField';
+import { TimePicker } from '../../components/TimePicker';
 import { useSession, useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
 import { datedFilename, downloadJson } from '../../lib/download';
@@ -123,11 +124,13 @@ function ProfileForm({ initial }: { initial: ProfileData }) {
           />
           <p className="text-sm text-muted-foreground">Quantos conceitos revisar por dia, no máximo.</p>
         </div>
-        <TextField
+        <TimePicker
           label="Lembrete"
-          type="time"
           value={reminderTime}
-          onChange={(e) => setReminderTime(e.target.value)}
+          onChange={(time) => {
+            setReminderTime(time);
+            setSaved(false);
+          }}
           hint="O horário em que você prefere revisar."
         />
         <ReminderToggle

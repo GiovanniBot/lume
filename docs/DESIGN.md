@@ -469,6 +469,7 @@ mastery tiles).
 | `Tabs` | segmented control (ChatGPT / Claude / Claude Code) | sunken track, raised active segment; 44 px triggers; three options fit in one row from 390 px. |
 | `Progress` | review progress, today's progress | amber gradient fill growing in width; `glow` for the review. |
 | `Badge` | question concept, "De novo, para fixar" | uppercase pills; `default` (amber tint) and `outline`. |
+| `Popover` | `TimePicker` from 640 px | raised panel under its trigger, 16 px radius, float shadow; fades and zooms in from 95 % in 200 ms. |
 | `Tooltip` | icon-only buttons on pointer devices | raised, 14 px semibold; each tooltip carries its provider. |
 | `Skeleton` | tab screens while data loads | raised blocks shaped like the screen, pulsing. |
 
@@ -492,6 +493,7 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
 | Glow burst (`ReviewEnd`) | One-off celebratory light. |
 | `Logo` | Inline SVG mark, also the PWA icon. |
 | `Stepper` | Built from two icon `Button`s; no shadcn stepper exists. |
+| `TimePicker` | The "Lembrete" field, in place of `<input type="time">` (whose popup is the system's, light blue on Windows). A field like `Input` with a clock icon and the muted placeholder "Escolher horário"; opens a `Popover` from 640 px and a `Drawer` below it, with chips for 07:00, 12:00, 19:00 and 21:00, an hours listbox (00–23) and a minutes listbox (every 5, plus a saved off-grid minute). 44 px options, chosen one in amber tint; arrows/Home/End move, Tab changes column, Enter or Escape closes; picking a minute or a chip closes too. "Remover horário" clears it. Value `HH:MM` or `''`. shadcn has no time picker. |
 | `Disclosure` | A section that opens and closes: a card-like heading button with `aria-expanded`, 56 px tall, an optional quiet description line and a chevron that turns; the content below is `hidden` while closed. Radix has no accordion in the kit and one section needs no more. |
 | `Screen`, `AuthLayout` | Layout shells. |
 | `Loading`, `TabSkeleton`, `LoadError`, `Notice` | State patterns below. |
