@@ -1,3 +1,4 @@
+import type { HTMLAttributes } from 'react';
 import { highlight, type TokenKind } from '../lib/highlight';
 import { cn } from '@/lib/utils';
 
@@ -9,9 +10,10 @@ const TOKEN: Record<Exclude<TokenKind, 'plain'>, string> = {
 };
 
 /** A code snippet in JetBrains Mono, lightly coloured, scrolling sideways instead of wrapping. */
-export function CodeBlock({ code, className }: { code: string; className?: string }) {
+export function CodeBlock({ code, className, ...props }: { code: string; className?: string } & Omit<HTMLAttributes<HTMLPreElement>, 'children'>) {
   return (
     <pre
+      {...props}
       className={cn(
         'm-0 overflow-x-auto rounded-lg border border-border bg-background p-4 font-mono text-sm leading-[1.6] [tab-size:2] whitespace-pre',
         className,

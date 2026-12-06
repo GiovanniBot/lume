@@ -1,6 +1,6 @@
 import type { Rng } from './random';
 import { sampleOptions, type ReviewOptions } from './sampling';
-import { requeueIfWrong, type SessionItem } from './session';
+import type { SessionItem } from './session';
 import type { Question } from './types';
 
 export type QuestionLookup = ReadonlyMap<string, Pick<Question, 'correctAnswer' | 'wrongAnswers'>>;
@@ -8,7 +8,6 @@ export type QuestionLookup = ReadonlyMap<string, Pick<Question, 'correctAnswer' 
 export interface ReviewResult {
   conceptId: string;
   questionId: string;
-  isRepeat: boolean;
   /** See `SessionItem.extra`: saved, but it doesn't move the box. */
   extra?: boolean;
   correct: boolean;
@@ -20,7 +19,7 @@ export interface ReviewResult {
  * functions below move it forward, so the flow is testable without React.
  */
 export interface ReviewState {
-  /** Grows when a first wrong answer is queued again at the end. */
+  /** The questions of the session, in order. A wrong answer is not asked again in it (it returns on a later day). */
   queue: readonly SessionItem[];
   /** Index of the question on screen; equals queue.length when finished. */
   position: number;
@@ -78,13 +77,12 @@ export function chooseOption(state: ReviewState, optionIndex: number): { state: 
   const result: ReviewResult = {
     conceptId: item.conceptId,
     questionId: item.questionId,
-    isRepeat: item.isRepeat,
     ...(item.extra ? { extra: true } : {}),
     correct,
     chosenAnswer,
   };
   return {
-    state: { ...state, selected: optionIndex, chosen: optionIndex, queue: requeueIfWrong(state.queue, item, correct), results: [...state.results, result] },
+    state: { ...state, selected: optionIndex, chosen: optionIndex, results: [...state.results, result] },
     result,
   };
 }

@@ -5,8 +5,6 @@ import type { Concept, Day, Mastery, Question } from './types';
 export interface SessionItem {
   conceptId: string;
   questionId: string;
-  /** A wrong answer brings the question back once at the end; that repeat never moves the box. */
-  isRepeat: boolean;
   /**
    * Another question on a concept already asked earlier in the same session (only in `buildQuestionSession`):
    * saved as an answer and counted on the end screen, but only the concept's first question moves its box.
@@ -48,13 +46,17 @@ export function pickQuestion(candidates: readonly Question[], lastQuestionId: st
 /**
  * Today's session: concepts due today or earlier that have at least one active question,
  * lowest box first (then the most overdue, then catalog order), up to `dailyGoal`, one question each.
+ * A wrong answer never comes back in the same session (the learner would memorise it): it lowers the concept's
+ * box, so the concept returns on a later day, with another question when it has one.
  */
 export function buildSession({ concepts, questions, mastery, today, dailyGoal, rng = Math.random, prefer }: SessionInput): SessionItem[] {
   const questionsByConcept = activeQuestionsByConcept(questions);
   const masteryByConcept = new Map(mastery.map((row) => [row.conceptId, row]));
   const preferredByConcept = new Map<string, Question[]>();
   for (const [conceptId, list] of questionsByConcept) {
-    const preferred = prefer ? list.filter((question) => prefer.has(question.id)) : [];
+    // The question answered last time is never preferred: it would come back right after it was answered.
+    const last = masteryByConcept.get(conceptId)?.lastQuestionId ?? null;
+    const preferred = prefer ? list.filter((question) => prefer.has(question.id) && question.id !== last) : [];
     if (preferred.length > 0) preferredByConcept.set(conceptId, preferred);
   }
   const rank = (conceptId: string) => (preferredByConcept.has(conceptId) ? 0 : 1);
@@ -77,7 +79,7 @@ export function buildSession({ concepts, questions, mastery, today, dailyGoal, r
     const last = masteryByConcept.get(concept.id)?.lastQuestionId ?? null;
     const candidates = preferredByConcept.get(concept.id) ?? questionsByConcept.get(concept.id) ?? [];
     const question = pickQuestion(candidates, last, rng);
-    return question ? [{ conceptId: concept.id, questionId: question.id, isRepeat: false }] : [];
+    return question ? [{ conceptId: concept.id, questionId: question.id }] : [];
   });
 }
 
@@ -96,15 +98,9 @@ export function buildQuestionSession(questions: readonly Question[], ids: readon
     if (!question) continue;
     const extra = asked.has(question.conceptId);
     asked.add(question.conceptId);
-    items.push({ conceptId: question.conceptId, questionId: question.id, isRepeat: false, ...(extra ? { extra: true } : {}) });
+    items.push({ conceptId: question.conceptId, questionId: question.id, ...(extra ? { extra: true } : {}) });
   }
   return items;
-}
-
-/** After answering `item`: a first wrong answer appends the same question once more at the end. */
-export function requeueIfWrong(queue: readonly SessionItem[], item: SessionItem, correct: boolean): SessionItem[] {
-  if (correct || item.isRepeat) return [...queue];
-  return [...queue, { ...item, isRepeat: true }];
 }
 
 /** Count of concepts due today (what "N conceitos para revisar hoje" shows). */

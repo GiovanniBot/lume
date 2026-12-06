@@ -2,20 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { reviewedToday, summarizeReview, weekStrip } from './progress';
 import type { Box } from './types';
 
-const result = (conceptId: string, correct: boolean, isRepeat = false) => ({
+const result = (conceptId: string, correct: boolean) => ({
   conceptId,
   questionId: `q-${conceptId}`,
-  isRepeat,
   correct,
   chosenAnswer: '',
 });
 
 describe('summarizeReview', () => {
-  it('counts first attempts and lists concepts that moved', () => {
+  it('counts the answers and lists concepts that moved', () => {
     const before = new Map<string, Box>([['a', 2], ['b', 3]]);
     const after = new Map<string, Box>([['a', 3], ['b', 1], ['c', 1], ['d', 1]]);
     const summary = summarizeReview(
-      [result('a', true), result('b', false), result('c', true), result('d', false), result('b', true, true)],
+      [result('a', true), result('b', false), result('c', true), result('d', false)],
       before,
       after,
     );

@@ -53,6 +53,7 @@ export const router = createBrowserRouter([
           { path: '/mapa', lazy: async () => ({ Component: (await import('../screens/map/TrackList')).TrackList }) },
           { path: '/mapa/:track', lazy: async () => ({ Component: (await import('../screens/map/TrackMap')).TrackMap }) },
           { path: '/codigo', lazy: async () => ({ Component: (await import('../screens/tabs/Exercises')).Exercises }) },
+          { path: '/caminho', lazy: async () => ({ Component: (await import('../screens/path/Path')).Path }) },
           { path: '/agente', lazy: async () => ({ Component: (await import('../screens/tabs/Agent')).Agent }) },
           { path: '/perfil', lazy: async () => ({ Component: (await import('../screens/tabs/Profile')).Profile }) },
         ],
@@ -71,6 +72,14 @@ export const router = createBrowserRouter([
         lazy: async () => {
           const { Review } = await import('../screens/review/Review');
           return { element: <RequireSession><Review /></RequireSession> };
+        },
+      },
+      // Full screen, without the tab bar: a calm page to read, with the path's Voltar / Continuar at the bottom.
+      {
+        path: '/licao/:id',
+        lazy: async () => {
+          const { Lesson } = await import('../screens/lesson/Lesson');
+          return { element: <RequireSession><Lesson /></RequireSession> };
         },
       },
       // Full screen, without the tab bar: the editor needs the room. CodeMirror loads only here.

@@ -1,19 +1,24 @@
 import {
   TRACK_META,
+  buildPath,
   exercisesRunningLow,
+  pathProgress,
+  stepHref,
   sortExercises,
   type Concept,
   type Day,
   type Exercise,
   type MasteryColor,
+  type PathStep,
   type Track,
 } from '@lume/core';
-import { ArrowRight, CalendarCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarCheck, Check, CodeXml, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
 import { CountUp } from '../../components/CountUp';
 import { EvolutionCelebration } from '../../components/mascot/EvolutionCelebration';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
@@ -36,6 +41,7 @@ import { greeting, MASTERY_LABELS, plural, relativeDay, samplePackMessage, strea
 import { masteryCounts, upcomingReviews, type MasteryCounts, type UpcomingReview } from '../../lib/mastery';
 import { stageMascot } from '../../lib/evolution';
 import { EASE_LUME } from '../../lib/motion';
+import { pathCardTarget, PATH_STATE, stepKindLabel, stepTitle } from '../../lib/path';
 import { daysAway, nextStudyConcept, planToday, WELCOME_BACK_AFTER_DAYS, type StudyData, type TodayPlan } from '../../lib/today';
 import { useLearnerEvolution } from '../../lib/useEvolution';
 import { useIsDesktop } from '../../lib/useMediaQuery';
@@ -76,7 +82,8 @@ export function Today() {
     data.reload();
   }
 
-  const { concepts, questions, mastery, exercises } = data.data;
+  const { concepts, questions, mastery, exercises, lessons } = data.data;
+  const path = buildPath({ lessons, exercises, concepts });
   const showNews = news !== null && news.count > 0;
   // One glowing card per screen: while the news card glows, today's card steps back.
   const quiet = showNews;
@@ -164,10 +171,13 @@ export function Today() {
             )}
           </motion.div>
 
-          <ExercisesCard exercises={exercises} concepts={concepts} next={next} enter={enter(2)} />
+          {/* The path's next step; its button is the screen's primary one only when nothing else asks for it. */}
+          <PathCard steps={path} concepts={concepts} primary={!showNews && plan.hasQuestions && plan.sessionSize === 0} enter={enter(2)} />
+
+          <ExercisesCard exercises={exercises} concepts={concepts} next={next} enter={enter(3)} />
 
           {!showNews && plan.hasQuestions && (
-            <motion.div {...enter(3)}>
+            <motion.div {...enter(4)}>
               <WantMoreCard next={next} />
             </motion.div>
           )}
@@ -246,6 +256,76 @@ function WantMoreCard({ next }: { next: Concept | undefined }) {
         <ArrowRight size={16} aria-hidden />
       </Link>
     </Card>
+  );
+}
+
+/**
+ * "Seu caminho": the next step of the path (an unread reinforcement lesson first), its progress, "Continuar" (in
+ * path mode) and a way to the whole path. Nothing with an empty path (the exercises card and "Quer mais?" already
+ * nudge); a quiet line once every step is done.
+ */
+function PathCard({ steps, concepts, primary, enter }: { steps: PathStep[]; concepts: Concept[]; primary: boolean; enter: Enter }) {
+  const target = pathCardTarget(steps);
+  if (target.kind === 'empty') return null;
+  if (target.kind === 'done') {
+    return (
+      <motion.div {...enter}>
+        <Card>
+          <p className="flex items-start gap-2 text-sm">
+            <Check size={18} className="mt-0.5 flex-none text-success" aria-hidden />
+            <span>
+              Você fez todos os passos do seu caminho.{' '}
+              <Link to="/caminho" className="font-bold">
+                Ver o caminho
+              </Link>
+            </span>
+          </p>
+        </Card>
+      </motion.div>
+    );
+  }
+  const { step } = target;
+  const concept = concepts.find((item) => item.id === step.conceptId);
+  const { done, total } = pathProgress(steps);
+  const Icon = step.kind === 'lesson' ? BookOpen : CodeXml;
+  return (
+    <motion.div {...enter}>
+      <Card>
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-base leading-[1.5] font-bold">Seu caminho</h2>
+          <span className="text-sm font-bold text-muted-foreground tabular-nums">
+            {done} de {total}
+          </span>
+        </div>
+        <div className="flex items-start gap-3">
+          <span className="grid size-8 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
+            <Icon size={16} />
+          </span>
+          <p className="flex min-w-0 flex-col">
+            <span className="font-semibold">
+              {target.kind === 'reinforcement' ? `Reforço: ${stepTitle(step)}` : `Próximo: ${stepKindLabel(step)} · ${stepTitle(step)}`}
+            </span>
+            <span className="text-sm text-muted-foreground">
+              {target.kind === 'reinforcement'
+                ? 'Seu agente preparou uma base sobre algo que você errou.'
+                : concept && `${TRACK_META[concept.track].title} · ${concept.title}`}
+            </span>
+          </p>
+        </div>
+        <Progress value={done} max={total} aria-label="Progresso do caminho" />
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+          <Button asChild variant={primary ? 'default' : 'secondary'} className="w-full sm:w-auto">
+            <Link to={stepHref(step)} state={PATH_STATE} className="no-underline">
+              Continuar
+            </Link>
+          </Button>
+          <Link to="/caminho" className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-bold no-underline hover:underline sm:self-center">
+            Ver o caminho
+            <ArrowRight size={16} aria-hidden />
+          </Link>
+        </div>
+      </Card>
+    </motion.div>
   );
 }
 

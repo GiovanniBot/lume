@@ -16,8 +16,8 @@ const questions = new Map([
   ['q2', { correctAnswer: 'c2', wrongAnswers: ['a', 'b', 'd', 'e', 'f', 'g'] }],
 ]);
 const items = [
-  { conceptId: 'x', questionId: 'q1', isRepeat: false },
-  { conceptId: 'y', questionId: 'q2', isRepeat: false },
+  { conceptId: 'x', questionId: 'q1' },
+  { conceptId: 'y', questionId: 'q2' },
 ];
 
 const pickCorrect = (state: ReturnType<typeof startReview>) => chooseOption(state, state.options!.correctIndex);
@@ -31,29 +31,22 @@ describe('review flow', () => {
     expect(state.options?.options[state.options.correctIndex]).toBe('c1');
   });
 
-  it('runs a session with a wrong answer coming back once at the end', () => {
+  it('runs a session where a wrong answer does not come back', () => {
     const rng = seededRng(2);
     let state = startReview(items, questions, rng);
 
     const first = pickWrong(state);
-    expect(first.result).toMatchObject({ questionId: 'q1', correct: false, isRepeat: false });
+    expect(first.result).toMatchObject({ questionId: 'q1', correct: false });
     state = advance(first.state, questions, rng);
-    expect(state.queue).toHaveLength(3);
+    expect(state.queue).toHaveLength(2);
     expect(answeredCount(state)).toBe(1);
 
     state = advance(pickCorrect(state).state, questions, rng);
-    expect(currentItem(state)).toEqual({ conceptId: 'x', questionId: 'q1', isRepeat: true });
-
-    // Wrong again on the repeat: it does not come back a second time.
-    const repeat = pickWrong(state);
-    expect(repeat.result?.isRepeat).toBe(true);
-    state = advance(repeat.state, questions, rng);
     expect(isFinished(state)).toBe(true);
     expect(state.options).toBeNull();
-    expect(state.results.map((r) => [r.questionId, r.correct, r.isRepeat])).toEqual([
-      ['q1', false, false],
-      ['q2', true, false],
-      ['q1', false, true],
+    expect(state.results.map((r) => [r.questionId, r.correct])).toEqual([
+      ['q1', false],
+      ['q2', true],
     ]);
   });
 
@@ -109,8 +102,8 @@ describe('review flow', () => {
   });
 
   it('carries an extra question into its result', () => {
-    const state = startReview([{ conceptId: 'x', questionId: 'q1', isRepeat: false, extra: true }], questions, seededRng(1));
-    expect(pickCorrect(state).result).toMatchObject({ questionId: 'q1', isRepeat: false, extra: true });
+    const state = startReview([{ conceptId: 'x', questionId: 'q1', extra: true }], questions, seededRng(1));
+    expect(pickCorrect(state).result).toMatchObject({ questionId: 'q1', extra: true });
     expect(pickCorrect(startReview(items, questions, seededRng(1))).result).not.toHaveProperty('extra');
   });
 

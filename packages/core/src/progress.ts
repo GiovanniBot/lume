@@ -9,7 +9,6 @@ export interface ConceptChange {
 }
 
 export interface ReviewSummary {
-  /** First attempts only; the end-of-session repeats are practice. */
   correct: number;
   total: number;
   movedUp: ConceptChange[];
@@ -25,19 +24,18 @@ export function summarizeReview(
   before: ReadonlyMap<string, Box>,
   after: ReadonlyMap<string, Box>,
 ): ReviewSummary {
-  const firstAttempts = results.filter((result) => !result.isRepeat);
   const movedUp: ConceptChange[] = [];
   const movedDown: ConceptChange[] = [];
   // A concept moves once per session: its extra questions (see `SessionItem.extra`) never move it.
-  for (const result of firstAttempts.filter((result) => !result.extra)) {
+  for (const result of results.filter((result) => !result.extra)) {
     const change = { conceptId: result.conceptId, from: before.get(result.conceptId) ?? 0, to: after.get(result.conceptId) ?? 0 };
     if (result.correct && change.to > change.from) movedUp.push(change);
     else if (change.to < change.from) movedDown.push(change);
   }
-  return { correct: firstAttempts.filter((result) => result.correct).length, total: firstAttempts.length, movedUp, movedDown };
+  return { correct: results.filter((result) => result.correct).length, total: results.length, movedUp, movedDown };
 }
 
-/** Concepts already reviewed today (first attempts move `lastReviewedAt`), to know how much of the goal is done. */
+/** Concepts already reviewed today (answers that move the box set `lastReviewedAt`), to know how much of the goal is done. */
 export function reviewedToday(mastery: readonly Pick<Mastery, 'lastReviewedAt'>[], today: Day, timeZone: string): number {
   return mastery.filter((row) => row.lastReviewedAt !== null && localDay(new Date(row.lastReviewedAt), timeZone) === today).length;
 }

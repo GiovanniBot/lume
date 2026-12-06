@@ -18,10 +18,10 @@ import {
   type ReviewState,
   type SessionItem,
 } from '@lume/core';
-import { ChevronLeft, MessageCircle, X } from 'lucide-react';
+import { BookOpen, ChevronLeft, MessageCircle, X } from 'lucide-react';
 import { AnimatePresence, motion, type Variants } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -38,6 +38,7 @@ import { UserFacingError } from '../../data/DataStore';
 import { useSession, useStore } from '../../data/storeContext';
 import { useLoadStudyData, type LoadedStudyData } from '../../data/useStudyData';
 import { relativeDay } from '../../lib/format';
+import { activeLessonOf, FROM_REVIEW } from '../../lib/path';
 import { markSeenIfNew, withoutAnswered } from '../../news/markSeen';
 import { findNews } from '../../news/news';
 import { readSeen } from '../../news/seenStore';
@@ -156,7 +157,7 @@ const SLIDE: Variants = {
   exit: (direction: Direction) => ({ opacity: 0, x: direction === 'back' ? 32 : -32 }),
 };
 
-function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: () => void; newIds: string[] | null }) {
+function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onReload: () => void; newIds: string[] | null }) {
   const store = useStore();
   const navigate = useNavigate();
   const desktop = useIsDesktop();
@@ -302,7 +303,8 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
       const action = reviewKeyAction({
         key: event.key,
         modifier: event.altKey || event.ctrlKey || event.metaKey,
-        onOwnControl: event.target instanceof Element && event.target.closest('header') !== null,
+        // The header's buttons and links (the feedback's "Rever a base") keep their own Enter.
+        onOwnControl: event.target instanceof Element && event.target.closest('header, a[href]') !== null,
         answered: state.chosen !== null,
         optionCount: state.options?.options.length ?? 0,
         peeking: peek !== null,
@@ -349,8 +351,6 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
   const total = state.queue.length;
   const options = state.options!;
   const right = state.chosen === options.correctIndex;
-  // A first wrong answer puts the question back at the end of the queue (the counter grows by one).
-  const comesBack = state.chosen !== null && !right && !item.isRepeat;
 
   // What is on screen: the live question, or an answered one being looked back at (read-only).
   const snapshot = peek === null ? null : history[peek];
@@ -358,6 +358,8 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
   const shownSelected = snapshot ? snapshot.chosen : state.selected;
   const shownRight = shown.chosen === shown.options.correctIndex;
   const concept = data.concepts.find((c) => c.id === shown.item.conceptId);
+  // A wrong answer does not come back in this session: the concept's base is the way to look at it again.
+  const lesson = activeLessonOf(data.lessons, shown.item.conceptId);
   const hasLater = peek !== null && peek < history.length - 1;
   const mascot = reviewMascot({
     position: shown.position,
@@ -397,7 +399,7 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
       {/* Always in the DOM, so screen readers announce the result when it is filled in after "Confirmar".
           It follows only the live question, so looking back announces nothing. */}
       <p className="sr-only" aria-live="polite">
-        {state.chosen !== null && resultAnnouncement({ right, correctText: options.options[options.correctIndex] ?? '', comesBack })}
+        {state.chosen !== null && resultAnnouncement({ right, correctText: options.options[options.correctIndex] ?? '' })}
       </p>
       {/* The fade under the header keeps scrolled content from being cut by a hard line. */}
       <header className="sticky top-0 z-5 flex items-center gap-3 bg-background px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:from-background after:to-transparent lg:pt-6">
@@ -459,7 +461,6 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
             {snapshot && <p className="text-sm text-muted-foreground">Revendo uma pergunta que você já respondeu.</p>}
             <div className="flex flex-wrap gap-2">
               {concept && <Badge variant="outline">{`${TRACK_META[concept.track].title} · ${concept.title}`}</Badge>}
-              {shown.item.isRepeat && <Badge>De novo, para fixar</Badge>}
             </div>
             <h1 className="text-[1.375rem] leading-[1.3] lg:text-[1.625rem]">{shown.question.prompt}</h1>
             {shown.question.code && <CodeBlock code={shown.question.code} />}
@@ -515,7 +516,20 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
                 >
                   <h2 className="text-base leading-[1.3]">{shownRight ? 'Isso mesmo!' : 'Quase. A certa está marcada em verde.'}</h2>
                   <p>{shown.question.explanation}</p>
-                  {!snapshot && comesBack && <p className="text-sm text-muted-foreground">Ela volta no fim da revisão, para fixar.</p>}
+                  {!shownRight &&
+                    (lesson ? (
+                      // Leaving loses the place in this review (the answers are saved); the base's back button returns here.
+                      <Link
+                        to={`/licao/${lesson.id}`}
+                        state={FROM_REVIEW}
+                        className="-my-1 inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold no-underline hover:underline"
+                      >
+                        <BookOpen size={16} aria-hidden />
+                        Rever a base deste conceito
+                      </Link>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">Peça ao seu agente uma base sobre este conceito.</p>
+                    ))}
                   <Button variant="secondary" size="sm" className="mt-1 self-start" icon={<MessageCircle size={16} aria-hidden />} onClick={openTutor}>
                     Conversar com o tutor
                   </Button>

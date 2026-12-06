@@ -1,6 +1,6 @@
-import { TRACK_META, type Concept, type Day, type Exercise, type Mastery, type MasteryColor } from '@lume/core';
+import { TRACK_META, type Concept, type Day, type Exercise, type Lesson, type Mastery, type MasteryColor } from '@lume/core';
 import { chapterTitle } from '@lume/core/catalog';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +17,8 @@ export interface ConceptInfo {
   mastery: Mastery | undefined;
   /** Active coding exercises, unsolved first. */
   exercises: Exercise[];
+  /** The concept's active base lesson, when the agent wrote one. */
+  lesson?: Lesson;
 }
 
 interface ConceptDetailsProps {
@@ -28,7 +30,7 @@ interface ConceptDetailsProps {
 
 /** The body of the concept sheet: where it lives, what it is, how it is going and what comes before. */
 export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsProps) {
-  const { concept, color, questions, mastery, exercises } = info;
+  const { concept, color, questions, mastery, exercises, lesson } = info;
   const store = useStore();
   const prerequisites = concept.prerequisites.map((id) => infos.get(id)).filter((item) => item !== undefined);
   const chapter = chapterTitle(concept.track, concept.chapter);
@@ -80,6 +82,30 @@ export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsP
             ? `Próxima revisão ${relativeDay(mastery.dueOn, today)}.`
             : 'Ainda não revisado: entra na próxima revisão.'}
       </p>
+
+      {lesson && (
+        <section className="flex flex-col gap-2" aria-labelledby="concept-lesson">
+          <h3 id="concept-lesson" className="text-sm tracking-[0.06em] text-muted-foreground uppercase">
+            Base do conceito
+          </h3>
+          {/* Read on its own, outside the path: its back button returns to this sheet. */}
+          <Link to={`/licao/${lesson.id}`} className="group block rounded-lg text-foreground no-underline">
+            <span className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 transition-[translate,border-color,box-shadow] duration-200 ease-lume group-hover:-translate-y-0.5 group-hover:border-muted-foreground group-hover:shadow-float">
+              <span className="grid size-8 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
+                <BookOpen size={16} />
+              </span>
+              <span className="line-clamp-2 min-w-0 flex-1 leading-snug font-semibold">
+                <span className="sr-only">Base do conceito: </span>
+                {lesson.title}
+              </span>
+              <span className="flex-none">
+                {lesson.readAt !== null ? <Badge variant="success">Lida</Badge> : <Badge variant="outline">Nova</Badge>}
+              </span>
+              <ChevronRight size={18} className="flex-none text-muted-foreground" aria-hidden />
+            </span>
+          </Link>
+        </section>
+      )}
 
       <section className="flex flex-col gap-2" aria-labelledby="concept-exercises">
         <h3 id="concept-exercises" className="text-sm tracking-[0.06em] text-muted-foreground uppercase">

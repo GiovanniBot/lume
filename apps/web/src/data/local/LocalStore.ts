@@ -154,7 +154,7 @@ export class LocalStore implements LocalDataStore {
     const mastery = nextMastery(await tx.objectStore('mastery').get(question.conceptId), question, review, today, now);
     if (mastery) await tx.objectStore('mastery').put(mastery);
 
-    // Every answer counts towards the streak, repeats included (same rule as the database).
+    // Every answer counts towards the streak, extra questions included (same rule as the database).
     const studyDay = await tx.objectStore('studyDays').get(today);
     await tx.objectStore('studyDays').put({ userId: LOCAL_USER.id, day: today, reviews: (studyDay?.reviews ?? 0) + 1 });
 

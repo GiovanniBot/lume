@@ -60,8 +60,9 @@ track, what they have consolidated and what comes next.
 
 ## Capabilities and Constraints
 
-- Spaced repetition with Leitner boxes 0–5 (intervals 0, 1, 3, 7, 15, 30 days); a wrong answer comes back once
-  at the end of the session; streak of consecutive study days in the learner's timezone.
+- Spaced repetition with Leitner boxes 0–5 (intervals 0, 1, 3, 7, 15, 30 days); a wrong answer never comes back
+  in the same session (it would be memorised): the concept returns the next day with another question; streak of
+  consecutive study days in the learner's timezone.
 - No memorising positions: each question has one correct answer and 4–12 wrong ones; a review shows five
   shuffled options. Several questions per concept, rotated.
 - The learner chooses which tracks to study (asked once, skippable, changeable any time).

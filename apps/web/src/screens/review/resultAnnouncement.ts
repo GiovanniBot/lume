@@ -1,6 +1,5 @@
-/** What screen readers hear after "Confirmar": the result, the right answer when it was missed, and the repeat. */
-export function resultAnnouncement({ right, correctText, comesBack }: { right: boolean; correctText: string; comesBack: boolean }): string {
+/** What screen readers hear after "Confirmar": the result, and the right answer when it was missed. */
+export function resultAnnouncement({ right, correctText }: { right: boolean; correctText: string }): string {
   if (right) return 'Isso mesmo!';
-  const answer = `Quase. A certa é: ${correctText.trim().replace(/[.!?]$/, '')}.`;
-  return comesBack ? `${answer} Ela volta no fim da revisão.` : answer;
+  return `Quase. A certa é: ${correctText.trim().replace(/[.!?]$/, '')}.`;
 }

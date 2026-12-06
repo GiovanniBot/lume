@@ -11,7 +11,7 @@ interface ReviewKeyInput {
   key: string;
   /** Alt, Ctrl or Meta held: leave the browser's shortcuts alone. */
   modifier: boolean;
-  /** Focus is on a control with its own keys (the header's buttons): Enter and Space work natively there. */
+  /** Focus is on a control with its own keys (the header's buttons, a link): Enter and Space work natively there. */
   onOwnControl: boolean;
   /** Whether the current answer was already confirmed. */
   answered: boolean;

@@ -1,5 +1,5 @@
-import { exercisesRunningLow, TRACK_META, type Concept, type Exercise, type Track } from '@lume/core';
-import { Sparkles } from 'lucide-react';
+import { buildPath, exercisesRunningLow, pathProgress, TRACK_META, type Concept, type Exercise, type Track } from '@lume/core';
+import { ChevronRight, Route, Sparkles } from 'lucide-react';
 import { motion, type HTMLMotionProps } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -37,7 +37,8 @@ export function Exercises() {
   if (data.status === 'loading') return <TabSkeleton />;
   if (data.status === 'error') return <LoadError onRetry={data.reload} />;
 
-  const { exercises, concepts } = data.data;
+  const { exercises, concepts, lessons } = data.data;
+  const path = pathProgress(buildPath({ lessons, exercises, concepts }));
   const byId = new Map(concepts.map((concept) => [concept.id, concept]));
   const groups = groupExercises(exercises);
   const open = groups.started.length + groups.fresh.length;
@@ -77,6 +78,11 @@ export function Exercises() {
 
   return (
     <Screen title="Exercícios de código" subtitle={exercisesSubtitle(groups)}>
+      {path.total > 0 && (
+        <motion.div {...enter()}>
+          <PathLink done={path.done} total={path.total} />
+        </motion.div>
+      )}
       {open + groups.solved.length === 0 ? (
         <motion.div {...enter()}>
           <EmptyState next={next} />
@@ -131,6 +137,26 @@ function EmptyState({ next }: { next: Concept | undefined }) {
         </Link>
       </Button>
     </Card>
+  );
+}
+
+/** The way to the path from the Código tab: the exercises in order, each after its concept's base. */
+function PathLink({ done, total }: { done: number; total: number }) {
+  return (
+    <Link to="/caminho" className="group block rounded-lg text-foreground no-underline">
+      <span className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 transition-[translate,border-color,box-shadow] duration-200 ease-lume group-hover:-translate-y-0.5 group-hover:border-muted-foreground group-hover:shadow-float">
+        <span className="grid size-8 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
+          <Route size={16} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="font-semibold leading-snug">Seguir o caminho</span>
+          <span className="truncate text-sm text-muted-foreground">
+            As bases e os exercícios na ordem · {done} de {total} {total === 1 ? 'passo feito' : 'passos feitos'}
+          </span>
+        </span>
+        <ChevronRight size={18} className="flex-none text-muted-foreground" aria-hidden />
+      </span>
+    </Link>
   );
 }
 

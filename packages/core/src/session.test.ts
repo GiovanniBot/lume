@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from './random';
-import { buildQuestionSession, buildSession, countDue, nextReviewDay, pickQuestion, requeueIfWrong } from './session';
+import { buildQuestionSession, buildSession, countDue, nextReviewDay, pickQuestion } from './session';
 import { concept, mastery, question } from './test-fixtures';
 
 const today = '2026-05-10';
@@ -14,7 +14,7 @@ describe('buildSession', () => {
       today,
       dailyGoal: 10,
     });
-    expect(items).toEqual([{ conceptId: 'a', questionId: 'qa', isRepeat: false }]);
+    expect(items).toEqual([{ conceptId: 'a', questionId: 'qa' }]);
   });
 
   it('treats a concept without mastery as box 0, due today', () => {
@@ -71,6 +71,22 @@ describe('buildSession', () => {
     }
   });
 
+  it('asks another question on the day after a wrong answer', () => {
+    // A wrong answer leaves its question as the concept's last one, due tomorrow.
+    const questions = ['q1', 'q2', 'q3'].map((id) => question(id, 'a'));
+    for (let seed = 0; seed < 30; seed++) {
+      const [item] = buildSession({
+        concepts: [concept('a')],
+        questions,
+        mastery: [mastery('a', { box: 1, wrongCount: 1, lastQuestionId: 'q2', dueOn: '2026-05-10' })],
+        today,
+        dailyGoal: 5,
+        rng: seededRng(seed),
+      });
+      expect(item?.questionId).not.toBe('q2');
+    }
+  });
+
   it('repeats the last question when it is the only one', () => {
     const [item] = buildSession({
       concepts: [concept('a')],
@@ -97,7 +113,7 @@ describe('buildSession with preferred questions', () => {
   it('puts the due concepts with a preferred question first and asks that question', () => {
     for (let seed = 1; seed <= 20; seed += 1) {
       const items = buildSession({ concepts, questions, mastery: [], today, dailyGoal: 2, prefer: new Set(['qb-new']), rng: seededRng(seed) });
-      expect(items[0]).toEqual({ conceptId: 'b', questionId: 'qb-new', isRepeat: false });
+      expect(items[0]).toEqual({ conceptId: 'b', questionId: 'qb-new' });
       expect(items).toHaveLength(2);
     }
   });
@@ -114,6 +130,21 @@ describe('buildSession with preferred questions', () => {
     expect(items.map((item) => item.conceptId)).toEqual(['a', 'c']);
   });
 
+  it('never prefers the question answered last time, so it does not come right back', () => {
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const items = buildSession({
+        concepts,
+        questions,
+        mastery: [mastery('b', { lastQuestionId: 'qb-new', dueOn: today })],
+        today,
+        dailyGoal: 10,
+        prefer: new Set(['qb-new']),
+        rng: seededRng(seed),
+      });
+      expect(items.find((item) => item.conceptId === 'b')?.questionId).toBe('qb-old');
+    }
+  });
+
   it('keeps the usual order without preferences', () => {
     const items = buildSession({ concepts, questions, mastery: [], today, dailyGoal: 10, prefer: new Set() });
     expect(items.map((item) => item.conceptId)).toEqual(['a', 'b', 'c']);
@@ -124,8 +155,8 @@ describe('buildQuestionSession', () => {
   it('asks exactly these questions in this order, due or not', () => {
     const questions = [question('q1', 'a'), question('q2', 'b'), question('q3', 'c')];
     expect(buildQuestionSession(questions, ['q3', 'q1'])).toEqual([
-      { conceptId: 'c', questionId: 'q3', isRepeat: false },
-      { conceptId: 'a', questionId: 'q1', isRepeat: false },
+      { conceptId: 'c', questionId: 'q3' },
+      { conceptId: 'a', questionId: 'q1' },
     ]);
   });
 
@@ -137,27 +168,10 @@ describe('buildQuestionSession', () => {
   it('marks the later questions of a concept as extra, so the concept moves once', () => {
     const questions = [question('q1', 'a'), question('q2', 'b'), question('q3', 'a')];
     expect(buildQuestionSession(questions, ['q1', 'q2', 'q3'])).toEqual([
-      { conceptId: 'a', questionId: 'q1', isRepeat: false },
-      { conceptId: 'b', questionId: 'q2', isRepeat: false },
-      { conceptId: 'a', questionId: 'q3', isRepeat: false, extra: true },
+      { conceptId: 'a', questionId: 'q1' },
+      { conceptId: 'b', questionId: 'q2' },
+      { conceptId: 'a', questionId: 'q3', extra: true },
     ]);
-  });
-});
-
-describe('requeueIfWrong', () => {
-  const item = { conceptId: 'a', questionId: 'q1', isRepeat: false };
-  const rest = [{ conceptId: 'b', questionId: 'q2', isRepeat: false }];
-
-  it('adds the question once more at the end when answered wrong', () => {
-    expect(requeueIfWrong(rest, item, false)).toEqual([...rest, { ...item, isRepeat: true }]);
-  });
-
-  it('does nothing when answered right', () => {
-    expect(requeueIfWrong(rest, item, true)).toEqual(rest);
-  });
-
-  it('does not bring a repeat back a second time', () => {
-    expect(requeueIfWrong(rest, { ...item, isRepeat: true }, false)).toEqual(rest);
   });
 });
 

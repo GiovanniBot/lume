@@ -26,9 +26,10 @@ export interface ReviewInput {
   correct: boolean;
   chosenAnswer: string;
   durationMs: number;
-  /** The end-of-session repeat of a wrong answer: logged, but it doesn't move the box. */
-  isRepeat: boolean;
-  /** Another question on a concept already answered in this session ("Responder as novas"): same as a repeat. */
+  /**
+   * Another question on a concept already answered in this session ("Responder as novas"): logged, but it doesn't
+   * move the box (it only becomes the concept's last question, so the next review asks a different one).
+   */
   extra?: boolean;
 }
 

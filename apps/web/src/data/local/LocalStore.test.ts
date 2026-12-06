@@ -201,8 +201,8 @@ describe('recordReview', () => {
   });
 
   const firstQuestionId = async () => (await store.listQuestions())[0]!.id;
-  const review = (questionId: string, correct: boolean, isRepeat = false) =>
-    store.recordReview({ questionId, correct, chosenAnswer: correct ? 'certa' : 'e1', durationMs: 4200, isRepeat });
+  const review = (questionId: string, correct: boolean) =>
+    store.recordReview({ questionId, correct, chosenAnswer: correct ? 'certa' : 'e1', durationMs: 4200 });
 
   it('moves the concept up a box on a right answer and counts the study day', async () => {
     const id = await firstQuestionId();
@@ -213,20 +213,21 @@ describe('recordReview', () => {
     expect(await store.listStudyDays()).toEqual([{ userId: 'local', day: '2026-05-10', reviews: 1 }]);
   });
 
-  it('does not move the box on the end-of-session repeat, but still counts it as study', async () => {
+  it('sends the concept back to box 1 on a wrong answer and keeps that question as the last one', async () => {
     const id = await firstQuestionId();
+    await review(id, true);
     await review(id, false);
-    await review(id, true, true);
     const [mastery] = await store.listMastery();
-    expect(mastery).toMatchObject({ box: 1, dueOn: '2026-05-11', correctCount: 0, wrongCount: 1 });
+    expect(mastery).toMatchObject({ box: 1, dueOn: '2026-05-11', correctCount: 1, wrongCount: 1, lastQuestionId: id });
     expect((await store.listStudyDays())[0]?.reviews).toBe(2);
   });
 
   it('does not move the box on an extra question of a concept already answered in the session', async () => {
     const [first, second] = (await store.listQuestions()).map((question) => question.id);
     await review(first!, true);
-    await store.recordReview({ questionId: second!, correct: true, chosenAnswer: 'certa', durationMs: 1, isRepeat: false, extra: true });
-    expect(await store.listMastery()).toEqual([expect.objectContaining({ box: 1, correctCount: 1, lastQuestionId: first })]);
+    await store.recordReview({ questionId: second!, correct: true, chosenAnswer: 'certa', durationMs: 1, extra: true });
+    // It becomes the last question, so the next session asks the other one.
+    expect(await store.listMastery()).toEqual([expect.objectContaining({ box: 1, correctCount: 1, lastQuestionId: second })]);
     expect((await store.listStudyDays())[0]?.reviews).toBe(2);
   });
 
@@ -240,7 +241,7 @@ describe('recordReview', () => {
     const [first, second] = (await store.listQuestions()).map((question) => question.id);
     expect(await store.answeredQuestionIds([first!, second!])).toEqual([]);
     await review(first!, false);
-    await review(first!, true, true);
+    await review(first!, true);
     expect(await store.answeredQuestionIds([first!, second!, 'unknown'])).toEqual([first]);
     expect(await store.answeredQuestionIds([])).toEqual([]);
   });
@@ -249,7 +250,7 @@ describe('recordReview', () => {
     const id = await firstQuestionId();
     for (let i = 0; i < LIMITS.answersKept + 2; i++) {
       now = new Date(Date.parse('2026-05-10T15:00:00Z') + i * 1000);
-      await review(id, true, true);
+      await review(id, true);
     }
     const data = await store.exportMyData();
     expect(data.answers).toHaveLength(LIMITS.answersKept);
@@ -316,7 +317,7 @@ describe('my data', () => {
     await store.updateProfile({ displayName: 'Ana' });
     await store.importPack(pack([question('Q1')], [], [exercise('Soma')], [lesson('Funções')]));
     await store.saveExerciseCode((await store.listExercises())[0]!.id, 'function soma() {}');
-    await store.recordReview({ questionId: (await store.listQuestions())[0]!.id, correct: true, chosenAnswer: 'certa', durationMs: 1, isRepeat: false });
+    await store.recordReview({ questionId: (await store.listQuestions())[0]!.id, correct: true, chosenAnswer: 'certa', durationMs: 1 });
 
     const data = await store.exportMyData();
     expect(data).toMatchObject({ format: 'lume-export', version: 1, profile: { displayName: 'Ana' } });

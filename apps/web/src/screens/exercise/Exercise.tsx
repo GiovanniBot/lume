@@ -10,11 +10,13 @@ import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
 import type { MascotState } from '../../components/mascot/mascotStates';
+import { PathBar } from '../../components/PathBar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LoadError, Loading, Notice } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
 import { useSession, useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
+import { openedInPath } from '../../lib/path';
 import { tokenColor } from '../../lib/motion';
 import { useIsDesktop } from '../../lib/useMediaQuery';
 import { useVisualViewport } from '../../lib/useVisualViewport';
@@ -81,9 +83,13 @@ interface BackLink {
   short: string;
 }
 
-/** Where "back" goes: the Código tab when the exercise was opened there, else the concept's sheet on its track map, or Hoje. */
-function backLink(concept: Concept | undefined, fromExercises: boolean): BackLink {
-  if (fromExercises) return { to: '/codigo', label: 'Voltar para os exercícios', short: 'Exercícios' };
+/**
+ * Where "back" goes: the path when the exercise was opened as a step of it, the Código tab when opened there, else
+ * the concept's sheet on its track map, or Hoje.
+ */
+function backLink(concept: Concept | undefined, state: unknown): BackLink {
+  if (openedInPath(state)) return { to: '/caminho', label: 'Voltar ao caminho', short: 'Caminho' };
+  if (openedFromExercises(state)) return { to: '/codigo', label: 'Voltar para os exercícios', short: 'Exercícios' };
   if (concept) return { to: `/mapa/${concept.track}?conceito=${encodeURIComponent(concept.id)}`, label: 'Voltar ao conceito', short: 'Conceito' };
   return { to: '/hoje', label: 'Voltar para Hoje', short: 'Hoje' };
 }
@@ -134,7 +140,10 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   const [cue, setCue] = useState<'focado' | 'result' | 'dica'>('focado');
   const [hintCues, setHintCues] = useState(0);
   const location = useLocation();
-  const back = backLink(concept, openedFromExercises(location.state));
+  const back = backLink(concept, location.state);
+  // Opened as a step of the path (the path bar, `/caminho`, Hoje): the path's Voltar / Continuar sit at the bottom.
+  // Opened from the Código tab or the map, the screen stays as it was.
+  const pathMode = openedInPath(location.state);
   // The results are known at once; the Console reveals them one test at a time.
   const reveal = useTestReveal(result);
   const busy = running || reveal.revealing;
@@ -334,6 +343,10 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
 
   const solvedNow = result !== null && reveal.done && allPassed(result);
   const hints = exercise.hints;
+  // The run that first solved it here: from then on the path's "Continuar" is open (and takes the focus once).
+  const [solvedRun, setSolvedRun] = useState<number | null>(null);
+  if (solvedNow && solvedRun === null) setSolvedRun(runCount);
+  const canContinue = solvedBefore || solvedRun !== null;
 
   const promptSection = (
     <section className="flex flex-col gap-4" aria-labelledby="exercise-title">
@@ -400,11 +413,14 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
                 ? 'Todos os testes passaram. Seu agente vê o resultado e pode preparar o próximo passo.'
                 : 'Todos os testes passaram. Conte ao seu agente como foi, para ele preparar o próximo passo.'}
             </p>
-            <Button asChild className="w-full sm:w-auto sm:self-start">
-              <Link to={back.to} className="no-underline">
-                {back.label}
-              </Link>
-            </Button>
+            {/* On the path, its "Continuar" at the bottom is the way on. */}
+            {!pathMode && (
+              <Button asChild className="w-full sm:w-auto sm:self-start">
+                <Link to={back.to} className="no-underline">
+                  {back.label}
+                </Link>
+              </Button>
+            )}
           </Card>
         </motion.div>
       )}
@@ -546,6 +562,16 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
     />
   );
 
+  const pathBar = (innerClassName?: string) => (
+    <PathBar
+      current={`exercise:${exercise.id}`}
+      canContinue={canContinue}
+      skippable={!canContinue}
+      attention={solvedBefore ? null : solvedRun}
+      innerClassName={innerClassName}
+    />
+  );
+
   // Read out after each run; always in the DOM so the change is announced.
   const liveRegion = (
     <p className="sr-only" aria-live="polite">
@@ -600,10 +626,16 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
             </div>
           </div>
         </div>
+        {pathMode && pathBar()}
         {dialogs}
       </div>
     );
   }
+
+  // The path bar sits under the panels, never over the run bar or the tutor's composer; while the on-screen keyboard
+  // is open it steps aside, so the editor and the composer keep the room.
+  const keyboardOpen = viewport !== null && viewport.bottom > 120;
+  const barShown = pathMode && !keyboardOpen;
 
   // Phones and tablets: the whole screen is the visible area (it shrinks with the on-screen keyboard, so the
   // tutor's composer stays above it), with one tab at a time under the header.
@@ -623,10 +655,10 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
             {tabTrigger('mobile-tab', 'tutor', tutorLabel, 'px-1 text-sm [&>span:last-child]:gap-1')}
           </TabsList>
         </div>
-        <TabsContent data-exercise-panel="enunciado" value="enunciado" forceMount className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
+        <TabsContent data-exercise-panel="enunciado" value="enunciado" forceMount className={cn('relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 data-[state=inactive]:hidden', barShown ? 'pb-8' : 'pb-[calc(2rem+env(safe-area-inset-bottom))]')}>
           <div className="mx-auto flex w-full max-w-[640px] flex-col gap-6">{promptSection}</div>
         </TabsContent>
-        <TabsContent data-exercise-panel="codigo" value="codigo" forceMount className="min-h-0 flex-1 gap-3 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
+        <TabsContent data-exercise-panel="codigo" value="codigo" forceMount className={cn('min-h-0 flex-1 gap-3 px-3 pt-3 data-[state=inactive]:hidden', barShown ? 'pb-3' : 'pb-[calc(0.75rem+env(safe-area-inset-bottom))]')}>
           {editorBox}
           {errorNotice}
           {/* The run bar, pinned above the safe area. */}
@@ -645,13 +677,15 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
             </Button>
           </div>
         </TabsContent>
-        <TabsContent data-exercise-panel="console" value="console" forceMount className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
+        <TabsContent data-exercise-panel="console" value="console" forceMount className={cn('relative min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] px-4 pt-4 data-[state=inactive]:hidden', barShown ? 'pb-8' : 'pb-[calc(2rem+env(safe-area-inset-bottom))]')}>
           <div className="mx-auto w-full max-w-[640px]">{consolePanel}</div>
         </TabsContent>
-        <TabsContent data-exercise-panel="tutor" value="tutor" forceMount className="min-h-0 flex-1 pb-[env(safe-area-inset-bottom)] data-[state=inactive]:hidden">
+        <TabsContent data-exercise-panel="tutor" value="tutor" forceMount className={cn('min-h-0 flex-1 data-[state=inactive]:hidden', !barShown && 'pb-[env(safe-area-inset-bottom)]')}>
           {tutorChat('mx-auto w-full max-w-[640px]')}
         </TabsContent>
       </Tabs>
+      {/* Hidden (not unmounted) while typing, so it keeps the path it loaded. */}
+      {pathMode && <div className={cn('flex-none', keyboardOpen && 'hidden')}>{pathBar('max-w-[640px]')}</div>}
       {dialogs}
     </div>
   );

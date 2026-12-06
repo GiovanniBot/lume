@@ -7,6 +7,7 @@ import {
   sortExercises,
   type Concept,
   type Exercise,
+  type Lesson,
   type MasteryColor,
   type Track,
 } from '@lume/core';
@@ -55,7 +56,7 @@ interface Chapter {
 }
 
 /** Everything the map shows, computed once per load. */
-function buildMap(data: StudyData & { exercises: Exercise[] }, track: Track) {
+function buildMap(data: StudyData & { exercises: Exercise[]; lessons: Lesson[] }, track: Track) {
   const colorOf = masteryColorOf(data.questions, data.mastery);
   const questionCount = new Map<string, number>();
   for (const question of data.questions) questionCount.set(question.conceptId, (questionCount.get(question.conceptId) ?? 0) + 1);
@@ -64,6 +65,8 @@ function buildMap(data: StudyData & { exercises: Exercise[] }, track: Track) {
   for (const exercise of sortExercises(data.exercises.filter((item) => item.retiredAt === null))) {
     exercisesById.set(exercise.conceptId, [...(exercisesById.get(exercise.conceptId) ?? []), exercise]);
   }
+
+  const lessonByConcept = new Map(data.lessons.filter((lesson) => lesson.retiredAt === null).map((lesson) => [lesson.conceptId, lesson]));
 
   const infos = new Map<string, ConceptInfo>();
   const colorById = new Map<string, MasteryColor>();
@@ -76,6 +79,7 @@ function buildMap(data: StudyData & { exercises: Exercise[] }, track: Track) {
       questions: questionCount.get(concept.id) ?? 0,
       mastery: masteryById.get(concept.id),
       exercises: exercisesById.get(concept.id) ?? [],
+      lesson: lessonByConcept.get(concept.id),
     });
   }
 
