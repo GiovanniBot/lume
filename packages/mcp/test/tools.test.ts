@@ -4,7 +4,8 @@ import { AgentError } from '../src/backend';
 import { runTool } from '../src/server';
 import { TEACHING_INSTRUCTIONS } from '../src/teaching';
 import { MAX_EXERCISES_PER_CALL, MAX_QUESTIONS_PER_CALL, createTools } from '../src/tools';
-import { concepts, context, fakeBackend, validExercise, validQuestion } from './fakeBackend';
+import { currentExercise } from '../src/format';
+import { concepts, context, fakeBackend, storedExercise, validExercise, validQuestion } from './fakeBackend';
 
 const tools = (backend: ReturnType<typeof fakeBackend>) => new Map(createTools(backend).map((tool) => [tool.name, tool]));
 
@@ -101,6 +102,7 @@ describe('ler_contexto', () => {
     const { text } = await call('ler_contexto');
     expect(text).toContain('Modo local');
     expect(text).toContain('Não disponível no modo local.');
+    expect(text).toContain('Copiar texto para o agente');
   });
 });
 
@@ -293,7 +295,8 @@ describe('exercises', () => {
     expect(backend.listExercises).toHaveBeenCalledWith('js-closures');
     expect(text).toContain('# 1 exercício ativo em js-closures');
     expect(text).toContain('## 1. Contador com closure · id ex-1');
-    expect(text).toContain('Situação: em andamento (2 execuções, última: 1/2 testes passando)');
+    expect(text).toContain('Situação: em andamento (2 execuções, última: 1/2 testes passando em 2026-12-04 10:00 UTC)');
+    expect(text).toContain('é este: **Contador com closure** (id ex-1)');
     expect(text).toContain('- a primeira chamada devolve 1: `const next = makeCounter(); expect(next()).toBe(1);`');
     expect(text).toContain('Último código da pessoa');
     expect(text).toContain('return () => n;');
@@ -305,6 +308,19 @@ describe('exercises', () => {
     const { text } = await call('listar_exercicios', {});
     expect(text).toContain('Modo local: os resultados ficam só no app');
     expect(text).not.toContain('Situação:');
+    expect(text).not.toContain('é este:');
+  });
+
+  it('currentExercise picks the unsolved exercise the learner touched last', () => {
+    const solved = { ...storedExercise, id: 'solved', passedAt: '2026-12-05T10:00:00Z', lastRunAt: '2026-12-05T10:00:00Z' };
+    const older = { ...storedExercise, id: 'older', lastRunAt: '2026-12-03T10:00:00Z' };
+    const newer = { ...storedExercise, id: 'newer', lastRunAt: '2026-12-04T12:00:00Z' };
+    expect(currentExercise([older, solved, newer])?.id).toBe('newer');
+    // Nothing run yet: the newest exercise with saved code.
+    const saved = (id: string, createdAt: string) => ({ ...storedExercise, id, createdAt, attempts: 0, lastRunAt: null, lastPassed: null, lastTotal: null });
+    const untouched = { ...saved('untouched', '2026-12-06T10:00:00Z'), code: null };
+    expect(currentExercise([saved('a', '2026-12-01T10:00:00Z'), saved('b', '2026-12-02T10:00:00Z'), untouched])?.id).toBe('b');
+    expect(currentExercise([solved, untouched])).toBeNull();
   });
 
   it('ler_contexto summarises exercises per concept, compactly', async () => {
@@ -314,6 +330,7 @@ describe('exercises', () => {
     expect(text).toMatch(/- js-closures · .+: 3 exercícios: 1 resolvido, 1 em andamento, 1 não começado; última execução 2\/4 testes/);
     expect(text).toContain('Exercícios ativos: 3 de 300 (no máximo 10 por conceito); criados por dia: no máximo 30');
     expect(text).toContain('Exercícios em aberto: 2 (meta: 3) — crie 1 com criar_exercicio');
+    expect(text).toContain('travou "no exercício que está fazendo", chame listar_exercicios');
   });
 
   it('ler_contexto still works with a server that predates exercises', async () => {

@@ -219,7 +219,8 @@ export function createTools(backend: Backend): ToolDefinition[] {
       description:
         'Os exercícios de código ativos (de um conceito, ou todos), completos e com id, e como a pessoa foi em cada um: resolvido, em andamento ' +
         '(quantas execuções, quantos testes passaram na última) ou não começado, mais o último código dela quando ainda não resolveu. ' +
-        'Use para adaptar o ensino, para não repetir exercícios e para escolher o que aposentar.',
+        'Use para adaptar o ensino, para não repetir exercícios e para escolher o que aposentar. ' +
+        'Quando a pessoa disser que travou "no exercício que está fazendo", é o não resolvido com a execução mais recente (ou, se nenhum rodou, o que tem código salvo); a lista aponta qual é.',
       inputShape: { conceito: z.string().optional().describe('Id do conceito, ex.: "js-functions". Sem conceito, lista todos.') },
       readOnly: true,
       run: async (args) => {

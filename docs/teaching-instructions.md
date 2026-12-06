@@ -113,6 +113,10 @@ acabou de ver na conversa e nos resultados dela. Se ela pedir mais, pode passar 
 - **Veja como foi** com `listar_exercicios`: quantas vezes rodou, quantos testes passaram na última vez e o último
   código dela. Se travou, ajude com perguntas a partir do código dela, sem reescrever por ela. Se resolveu fácil,
   suba um degrau; aposente com `aposentar_exercicio` o que já não ensina nada.
+- **"Me ajuda no exercício que estou fazendo"**: chame `listar_exercicios` e pegue o não resolvido com a execução
+  mais recente (ou, se nenhum rodou, o que tem código salvo); a lista aponta qual é. Ajude a partir do código e do
+  último resultado dela, como tutor: perguntas e passos pequenos, nunca a solução pronta. No modo local você não vê
+  o código: peça para ela colar o texto do botão "Copiar texto para o agente" do exercício.
 
 ## Revisão diária
 

@@ -151,6 +151,15 @@ export function formatContext(context: AgentContext, mode: 'cloud' | 'local'): s
     );
   }
   if (exercises.length === 0) out.push('Nenhum ainda. Crie com criar_exercicio quando a pessoa quiser praticar escrevendo código.');
+  else if (mode === 'cloud') {
+    out.push(
+      '- Se a pessoa disser que travou "no exercício que está fazendo", chame listar_exercicios: é o não resolvido com a execução mais recente (ou, se nenhum rodou, o que tem código salvo). Ajude a partir do código e do último resultado dela, sem entregar a solução.',
+    );
+  } else {
+    out.push(
+      '- Modo local: você não vê o código dela. Se ela pedir ajuda num exercício, peça para colar o texto do botão "Copiar texto para o agente", na Ajuda do tutor do exercício.',
+    );
+  }
   for (const summary of exercises) {
     const title = concepts.find((concept) => concept.id === summary.conceptId)?.title;
     out.push(`- ${summary.conceptId}${title ? ` · ${title}` : ''}: ${exerciseSummaryText(summary, mode)}`);
@@ -190,12 +199,27 @@ function exerciseSummaryText(summary: ExerciseSummary, mode: 'cloud' | 'local'):
 /** The learner's code can be long; the agent gets the start of it. */
 const MAX_CODE_SHOWN = 1500;
 
+/** `2026-12-06 14:32 UTC`: enough for the agent to tell which run is the latest. */
+const runTime = (iso: string) => `${iso.slice(0, 16).replace('T', ' ')} UTC`;
+
 function exerciseState(exercise: AgentExercise): string {
   const runs = plural(exercise.attempts, 'execução', 'execuções');
-  const last = exercise.lastTotal ? `, última: ${exercise.lastPassed}/${exercise.lastTotal} testes passando` : '';
+  const when = exercise.lastRunAt ? ` em ${runTime(exercise.lastRunAt)}` : '';
+  const last = exercise.lastTotal ? `, última: ${exercise.lastPassed}/${exercise.lastTotal} testes passando${when}` : '';
   if (exercise.passedAt) return `resolvido em ${exercise.passedAt.slice(0, 10)} (${runs}${last})`;
   if (exercise.attempts > 0 || exercise.code !== null) return `em andamento (${runs}${last})`;
   return 'ainda não começou';
+}
+
+/**
+ * The exercise the learner means by "the exercise I'm doing": the unsolved one run most recently, or, when none
+ * was run, the unsolved one with saved code (the newest of those). `null` when nothing is in progress.
+ */
+export function currentExercise(exercises: readonly AgentExercise[]): AgentExercise | null {
+  const unsolved = exercises.filter((exercise) => !exercise.passedAt);
+  const latest = (list: AgentExercise[], key: 'lastRunAt' | 'createdAt') =>
+    list.reduce<AgentExercise | null>((best, exercise) => (!best || (exercise[key] ?? '') > (best[key] ?? '') ? exercise : best), null);
+  return latest(unsolved.filter((exercise) => exercise.lastRunAt), 'lastRunAt') ?? latest(unsolved.filter((exercise) => exercise.code !== null), 'createdAt');
 }
 
 /** `listar_exercicios`: each exercise in full (so the agent does not repeat itself) and how the learner did. */
@@ -204,6 +228,13 @@ export function formatExercises(conceptId: string | undefined, exercises: readon
   if (exercises.length === 0) return `Nenhum exercício ativo${scope}.`;
   const out = [`# ${plural(exercises.length, 'exercício ativo', 'exercícios ativos')}${scope}`, ''];
   if (mode === 'local') out.push('> Modo local: os resultados ficam só no app, então aqui não aparece como a pessoa foi.', '');
+  const current = mode === 'cloud' ? currentExercise(exercises) : null;
+  if (current) {
+    out.push(
+      `> Se a pessoa disser que travou "no exercício que está fazendo", é este: **${current.title}** (id ${current.id}), o não resolvido que ela mexeu por último.`,
+      '',
+    );
+  }
   for (const [index, exercise] of exercises.entries()) {
     out.push(`## ${index + 1}. ${exercise.title} · id ${exercise.id}`);
     out.push(`Conceito: ${exercise.conceptId}`);
