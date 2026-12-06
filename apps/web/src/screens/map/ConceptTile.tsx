@@ -18,6 +18,11 @@ interface ConceptTileProps {
   onSelect: (conceptId: string) => void;
 }
 
+/** Lets long code names such as `Promise.withResolvers` wrap after a dot instead of overflowing. */
+function withBreakpoints(title: string) {
+  return title.split('.').flatMap((part, index) => (index === 0 ? [part] : [<wbr key={index} />, `.${part}`]));
+}
+
 /** A concept on a track map: a small tile tinted by mastery. */
 export function ConceptTile({ concept, color, next = false, onSelect }: ConceptTileProps) {
   const depth = concept.depth ? DEPTH_LABELS[concept.depth] : null;
@@ -39,8 +44,13 @@ export function ConceptTile({ concept, color, next = false, onSelect }: ConceptT
         </span>
       )}
       {next && <span className="text-xs leading-none font-bold text-primary">Próximo</span>}
-      <span className={cn('line-clamp-2 pr-3 text-sm font-semibold', color === 'grey' ? 'text-muted-foreground' : 'text-foreground')}>
-        {concept.title}
+      <span
+        className={cn(
+          'line-clamp-2 max-w-full pr-3 text-sm font-semibold [overflow-wrap:anywhere]',
+          color === 'grey' ? 'text-muted-foreground' : 'text-foreground',
+        )}
+      >
+        {withBreakpoints(concept.title)}
       </span>
       {depth && <span className="mt-auto text-xs text-muted-foreground">{depth}</span>}
     </button>
