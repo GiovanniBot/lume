@@ -149,7 +149,9 @@ to 3 hints. The learner solves them in an editor in the app; the tests run in th
 - **Progress.** The code autosaves (debounced, and at once when the page hides or the window loses focus, so an
   agent asked in another app reads the latest code) and each run records the code, tests passed and total;
   `passed_at` is set the first time every test passes and kept after that.
-- **Hoje** lists up to 3 unsolved exercises. **Low-stock notice:** when the learner has had at least one
+- **Código** (`/codigo`, a tab) lists every active exercise: in progress, new, solved. **Hoje** always has an
+  exercises card: up to 3 unsolved exercises and a link to Código, "you solved them all", or, for someone who
+  never had one, a nudge to ask the agent for one. **Low-stock notice:** when the learner has had at least one
   exercise (solved or retired ones count) and 1 or 0 unsolved remain, it says "Seus exercícios estão acabando.
   Peça mais ao seu agente." with a link to the Agente tab (`exercisesRunningLow` in `packages/core/exercise.ts`).
   Someone who never had an exercise does not see it.
@@ -188,7 +190,7 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
 - **From a failing test**, "Perguntar ao tutor" opens the chat and asks "Por que o teste '<name>' falha?" (without
   a key it leaves the question in the composer).
 
-## Screens (mobile first, bottom tab bar: Hoje · Mapa · Agente · Perfil)
+## Screens (mobile first, bottom tab bar: Hoje · Mapa · Código · Agente · Perfil)
 
 1. **Entrar / Criar conta** — e-mail and password, "Continuar com Google". In local mode: "Experimentar sem conta".
 2. **Hoje** — a greeting by time of day in the learner's timezone ("Bom dia" 5–11 h, "Boa tarde" 12–17 h, "Boa
@@ -198,7 +200,8 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
    the chosen tracks (as on the track maps), linked to its sheet: "Peça ao seu agente perguntas sobre o próximo
    conceito: <title>" (with no chosen tracks or nothing left there: "Veja no Mapa o que vem a seguir"). No questions
    at all: explains how to connect the agent (in local mode: load the sample questions or import a pack), with the
-   same nudge. A card lists the unsolved coding exercises, with the low-stock notice when they are running out.
+   same nudge. A card, always there, lists the unsolved coding exercises (up to 3, with "Ver todos" to Código), with the
+   low-stock notice when they are running out; all solved or none yet, it says so and points to the agent.
    - **Novidades.** At the top, a card announces what the learner's agent sent that the learner has not seen on
      this device: "Seu agente preparou 13 perguntas novas", "… e 2 exercícios de código", or "2 exercícios de
      código novos" (singular "1 pergunta nova", "1 exercício de código novo"). Below the title, the concepts of the
@@ -232,6 +235,11 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
    mastery, with a legend and progress. Tapping a concept
    opens a sheet: summary, colour, right/wrong counts, next review, number of questions, and the concept's coding
    exercises with their state (novo, em andamento, resolvido), or a line asking the agent for one.
+4b. **Código** (`/codigo`) — "Exercícios de código": the active exercises in "Em andamento", "Novos" and
+   "Resolvidos" (latest first), each with its track and concept; a track filter when the open ones span two
+   tracks or more; a line asking the agent for more when they run low or are all solved; an empty state with the
+   next-concept nudge when there were never any. The tab shows the amber dot while there are unseen new exercises.
+   An exercise opened here goes back here ("Voltar para os exercícios").
 5. **Agente** — the address of the remote MCP server with a copy button, then steps per agent (ChatGPT, Claude,
    Claude Code). Below them, a quiet link "Seu agente não aceita entrar com conta?" opens the agent keys (create,
    shown once; list; revoke) for agents without OAuth. No pack import/export and no local stdio setup in the UI
@@ -251,7 +259,7 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
    A run brings Console to the front (unless a tutor reply is streaming in front of the learner: then a dot on
    Console) and plays the results one test at a time, about 1.4 s in all (a tap in Console or another "Rodar
    testes" skips to the end; all at once under reduced motion). All passing: "Exercício resolvido!" with "Voltar ao
-   conceito" at the top of Console and confetti from it (none under reduced motion); the result is announced to
+   conceito" (or "Voltar para os exercícios" when opened from Código) at the top of Console and confetti from it (none under reduced motion); the result is announced to
    screen readers once it all shows.
 
 ## Visual direction

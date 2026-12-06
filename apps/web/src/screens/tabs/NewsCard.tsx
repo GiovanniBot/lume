@@ -1,7 +1,7 @@
 import type { Concept } from '@lume/core';
 import { Sparkles, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -105,7 +105,7 @@ export function NewsCard({ news, concepts, plan, onDismiss }: NewsCardProps) {
       )}
       {exercises.length > EXERCISES_SHOWN && (
         <p className="text-sm text-muted-foreground">
-          E mais {plural(exercises.length - EXERCISES_SHOWN, 'exercício', 'exercícios')}, no Mapa, em cada conceito.
+          E mais {plural(exercises.length - EXERCISES_SHOWN, 'exercício', 'exercícios')}, na aba <Link to="/codigo">Código</Link>.
         </p>
       )}
 

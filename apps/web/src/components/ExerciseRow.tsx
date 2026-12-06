@@ -14,18 +14,21 @@ export function ExerciseRow({
   exercise,
   detail,
   fresh = false,
+  state,
   className,
 }: {
   exercise: Exercise;
   detail?: string;
   /** Just sent by the agent (Hoje's news card): an amber "Novo" chip instead of the state. */
   fresh?: boolean;
+  /** Router state for the exercise screen, e.g. where its "back" goes. */
+  state?: unknown;
   className?: string;
 }) {
   const status = exerciseStatus(exercise);
   return (
     // The link stays still on hover and its surface lifts a little, so the pointer never slips off its edge.
-    <Link to={`/exercicio/${exercise.id}`} className={cn('group block rounded-lg text-foreground no-underline', className)}>
+    <Link to={`/exercicio/${exercise.id}`} state={state} className={cn('group block rounded-lg text-foreground no-underline', className)}>
       <span className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 transition-[translate,border-color,box-shadow] duration-200 ease-lume group-hover:-translate-y-0.5 group-hover:border-muted-foreground group-hover:shadow-float">
         <span className="grid size-8 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
           <CodeXml size={16} />

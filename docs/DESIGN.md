@@ -219,7 +219,9 @@ colours, no new global CSS unless it is a token, a base element rule or a named 
   and a reply keeps its bubble from the typing dots to the finished text. The typing dots wave; unread dots and
   badges pop in; the quick-reply chips stagger in and fade out when one is chosen; the "↓" button scales in and
   out. Hints open their room and fade in; "Recomeçar" fades the starting code in. On Hoje the exercises card rises
-  in with the other cards, then its rows and the "acabando" nudge one after another; the concept sheet's exercise rows stagger in; an
+  in with the other cards, then its rows, the "acabando" nudge and the "Ver todos" link one after another; the
+  Código tab's headings and rows rise in one after another (Hoje's pattern, first visit in a session only); the
+  concept sheet's exercise rows stagger in; an
   `ExerciseRow`'s state pill crossfades when it changes, and on hover the row's surface (not the link) lifts 2 px.
 - **Hoje is alive, calmly.** The first time Hoje opens in a session its cards rise in one after another (10 px,
   300 ms, 60 ms apart); later visits and re-renders do not replay it. Key numbers count up from 0 when they appear
@@ -358,7 +360,7 @@ In code, `useIsDesktop()` (`lib/useMediaQuery.ts`) mirrors `lg` for the few plac
 |---|---|---|
 | < 768 px (phones) | bottom tab bar | one column, max 480 px, safe-area insets respected |
 | 768–1023 px (tablets) | bottom tab bar (640 px wide) | one column, max 640 px; Mapa track cards in two columns, concept tiles in three; bottom sheets 640 px |
-| ≥ 1024 px (desktop) | fixed left `Sidebar` (256 px): logo, the four destinations with labels, active one in amber with a gliding tint, install hint and streak at the bottom; the update banner floats above them | page centred in the remaining width at its own max width |
+| ≥ 1024 px (desktop) | fixed left `Sidebar` (256 px): logo, the five destinations with labels, active one in amber with a gliding tint, install hint and streak at the bottom; the update banner floats above them | page centred in the remaining width at its own max width |
 
 Desktop layouts — use the space, never stretch a phone column:
 
@@ -383,6 +385,7 @@ Desktop layouts — use the space, never stretch a phone column:
   pergunta atual" (shortcuts "← anterior · → ou Enter próxima"); going back slides in from the left. The arrow is
   dimmed when there is nothing earlier, and the live question keeps its unconfirmed pick meanwhile.
   Code blocks fit normal snippets (≤ ~75 columns) without horizontal scroll.
+- **Código** (max 880): one column of `ExerciseRow`s under section headings; no second column.
 - **Agente / Perfil** (max 880): two columns where it helps (on Agente, the address card on the left and
   "Como conectar" on the right; on Perfil, settings on the left, data and account on the right); wide cards
   (the pack card in local mode) span both.
@@ -485,7 +488,7 @@ mastery tiles).
 
 ### Navigation
 
-- Bottom tab bar on phones and tablets (Hoje · Mapa · Agente · Perfil); fixed left `Sidebar` on desktop. The
+- Bottom tab bar on phones and tablets (Hoje · Mapa · Código · Agente · Perfil; five equal columns, which fit from 360 px); fixed left `Sidebar` on desktop. The
   active destination is amber with a gliding amber-tint highlight; inactive icons are `muted-foreground`.
 
 ### Review option (signature component)
@@ -539,8 +542,8 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 | `NewsCard` (`screens/tabs/`) | "Novidades" on Hoje: a glow card with a 40 px sparkle disc, the title with rolling numbers (`h2`, 20 px) and a ghost round X ("Marcar como visto", tooltip); the new questions' concepts as amber `Badge` chips (max 4, then an outline "+N"); new exercises as `ExerciseRow`s with `fresh`; "Revisar agora" (primary) and, with exactly one new exercise, "Abrir exercício" (secondary beside it, primary when alone), stacked on phones, side by side from 640 px. |
 | `GoalRing` | Today's goal: a 72 px ring (6 px raised track, amber arc with round caps, fills from empty), the done count (`CountUp`) over "de 10" in the middle; `role="img"` with "Meta de hoje: 3 de 10". On Hoje's today card, right of the big number or title. |
 | `CountUp` | A number that counts up on mount and rolls when it changes (tabular figures); screen readers get only the final value. Instant under reduced motion. |
-| `NewsDot` | The 8 px amber dot (with `shadow-glow-dot`) on the Hoje icon of the tab bar and sidebar while there is unseen news and another tab is open; adds ", novidades" to the link's name. |
-| `ExerciseRow` | A coding exercise as a link row (used on Hoje and the concept sheet): 32 px amber-tint icon tile, title and a quiet line (tests and last run, or the concept), the state as a `Badge` ("Novo" outline, "Em andamento" amber, "Resolvido" green tint `bg-mastery-green/12 text-mastery-green`) and a chevron. |
+| `NewsDot` | The 8 px amber dot (with `shadow-glow-dot`) on the Hoje icon of the tab bar and sidebar while there is unseen news and another tab is open, and on the Código icon while there are unseen new exercises; adds ", novidades" to the link's name. |
+| `ExerciseRow` | A coding exercise as a link row (used on Hoje, the Código tab and the concept sheet; `state` is passed to the link, so the Código tab's rows bring "back" there): 32 px amber-tint icon tile, title and a quiet line (tests and last run, or the concept), the state as a `Badge` ("Novo" outline, "Em andamento" amber, "Resolvido" green tint `bg-mastery-green/12 text-mastery-green`) and a chevron. |
 | `CodeEditor` (`screens/exercise/`) | CodeMirror 6 themed with the Lume tokens: page background, JetBrains Mono 14 px at 1.6, line numbers in the placeholder colour, amber caret and 22 % amber selection, the same syntax colours as `CodeBlock`, two-space indents, bracket closing and completion. Tab indents (Escape, then Tab, leaves); Ctrl/Cmd+Enter runs. Loaded only with the exercise screen. No library editor component fits the kit. |
 | `TestResults`, `ConsoleOutput` (`screens/exercise/`) | The exercise's tests as rows: before a run a grey circle; after, a green check with a `mastery-green/30` border and 6 % tint, or a red cross with the failure message in mono below; the run's error (syntax, load, timeout) above in a red-tinted mono box. The console as a mono `pre` of fixed height (34dvh, at least 11rem, scrolls, the learner can drag it taller) above the tests, so filling it never moves the rows (errors red, warnings yellow). |
 | `ExercisePrompt` (`screens/exercise/`) | The agent's prompt as paragraphs, `inline code` and fenced blocks (`CodeBlock`); never HTML. |
@@ -609,9 +612,17 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
   "Continuar" (disabled until one is picked) and "Pular por agora" (saves an empty choice). Changed later from
   Perfil ("O que estudar") or the Mapa ("Escolher trilhas"), and per track with "Estudar esta trilha".
 
+- **Exercises (Código, `/codigo`).** "Exercícios de código" with "3 em aberto · 5 resolvidos" under it. Sections
+  "Em andamento", "Novos" and "Resolvidos" (latest first), each an `h2` with its count and `ExerciseRow`s whose
+  quiet line is "<trilha> · <conceito>" (a "Novo" chip for unseen ones); empty sections are left out. When the
+  open exercises span two tracks or more, track chips ("Todas", then each track) filter the lists. A sparkle line
+  at the top asks for more when they are running out or all solved ("Você resolveu todos. Peça mais ao seu
+  agente."). Never had one: the glow empty state (code icon, what the exercises are, the next-concept nudge,
+  "Abrir o Agente"). Hoje's exercises card is always there: up to 3 open rows and "Ver todos os exercícios" (or
+  "Ver todos (7)"); all solved, a line and "Ver resolvidos"; never had one, a compact line and the nudge.
 - **Coding exercise (`/exercicio/:id`).** Full screen, no tab bar, no page scroll. A thin header with a ghost
-  "Conceito" back link (to `/mapa/<track>?conceito=<id>`, which opens that concept's sheet) and the muted label
-  "Exercício de código". Panels are Radix `Tabs` (arrow keys move between them).
+  "Conceito" back link (to `/mapa/<track>?conceito=<id>`, which opens that concept's sheet; "Exercícios" to
+  `/codigo` when it was opened from the Código tab) and the muted label "Exercício de código". Panels are Radix `Tabs` (arrow keys move between them).
   - **From 1024 px**, two columns. Left: the tabs "Enunciado" | "Console" | "Tutor" over one full-height panel.
     Enunciado scrolls the prompt (concept badge, title, prompt, hints); Console and Tutor are bordered cards (16 px
     radius, card surface) from under the tabs to the bottom of the viewport, each scrolling on its own. All three
@@ -630,7 +641,7 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
     run starts the screen switches to Console (to play the run; see Overview → Motion), unless the Tutor tab is open with a reply streaming: then Console gets the
     8 px amber dot instead (the Tutor tab gets the same dot for a reply that lands while it is hidden).
   - **Console content**: all passing first shows the glow card (icon disc, "Exercício resolvido!", "Voltar ao
-    conceito" as its primary button), then `ConsoleOutput` (fixed height), then `TestResults` (each failing test
+    conceito", or "Voltar para os exercícios" when opened from Código, as its primary button), then `ConsoleOutput` (fixed height), then `TestResults` (each failing test
     has "Perguntar ao tutor", which opens the Tutor tab and asks). Confetti as before. A polite live region reads each run's
     outcome.
   - The editor's box: bordered (16 px radius), a file-name bar (`seu-codigo.js`, the Ctrl + Enter hint from 768 px).

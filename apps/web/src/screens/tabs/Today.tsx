@@ -9,18 +9,20 @@ import {
   type Track,
 } from '@lume/core';
 import { ArrowRight, CalendarCheck, Sparkles } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion, type HTMLMotionProps } from 'motion/react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CountUp } from '../../components/CountUp';
 import { ExerciseRow } from '../../components/ExerciseRow';
 import { GoalRing } from '../../components/GoalRing';
+import { IconDisc } from '../../components/IconDisc';
 import { InstallHint } from '../../components/InstallHint';
 import { MasteryBar } from '../../components/MasteryBar';
 import { MasteryDot } from '../../components/MasteryDot';
 import { NoQuestions } from '../../components/NoQuestions';
+import { Nudge } from '../../components/Nudge';
 import { Screen } from '../../components/Screen';
 import { LoadError, Notice, TabSkeleton } from '../../components/Status';
 import { StreakFlame } from '../../components/StreakFlame';
@@ -116,7 +118,7 @@ export function Today() {
             )}
           </motion.div>
 
-          <ExercisesCard exercises={exercises} concepts={concepts} enter={enter(2)} />
+          <ExercisesCard exercises={exercises} concepts={concepts} next={next} enter={enter(2)} />
 
           {plan.hasQuestions && (
             <motion.div {...enter(3)}>
@@ -163,105 +165,98 @@ export function Today() {
   );
 }
 
-/**
- * What to do next, by state: ask the agent about the next concept of the chosen tracks (a link to its sheet
- * on the map), or, with nothing left there, choose what comes next on the Mapa.
- */
-function Nudge({ concept, lead }: { concept: Concept | undefined; lead: string }) {
-  return (
-    <p className="flex items-start gap-2 text-sm">
-      <Sparkles size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
-      {concept ? (
-        <span>
-          {lead}{' '}
-          <Link to={`/mapa/${concept.track}?conceito=${encodeURIComponent(concept.id)}`} className="font-bold">
-            {concept.title}
-          </Link>
-          .
-        </span>
-      ) : (
-        <span>
-          Veja no <Link to="/mapa" className="font-bold">Mapa</Link> o que vem a seguir.
-        </span>
-      )}
-    </p>
-  );
-}
-
-/** The icon of a state card: it springs in once (not under reduced motion). */
-function IconDisc({ children }: { children: ReactNode }) {
-  const reduce = useReducedMotion();
-  return (
-    <span className="grid size-[52px] flex-none place-items-center rounded-full bg-accent text-primary" aria-hidden>
-      <motion.span
-        className="grid"
-        initial={reduce ? false : { scale: 0.5, rotate: -25, opacity: 0 }}
-        animate={{ scale: 1, rotate: 0, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 360, damping: 14, delay: 0.15 }}
-      >
-        {children}
-      </motion.span>
-    </span>
-  );
-}
-
 const LEGEND: MasteryColor[] = ['green', 'yellow', 'red', 'grey'];
 
-/** How many unsolved exercises Hoje lists; the rest are on each concept's sheet. */
+/** How many unsolved exercises Hoje lists; the rest are on the Código tab. */
 const EXERCISES_SHOWN = 3;
 
 /**
- * The coding exercises waiting for the learner, unsolved first, and a nudge to ask the agent for more when
- * they are running out. Hidden for someone who never had an exercise (`exercises` includes retired ones).
+ * The coding exercises, always there: the unsolved ones first (up to 3) with a way to the Código tab, a nudge
+ * to ask the agent for more when they are running out, a line when every one is solved, or a compact empty state
+ * for someone who never had one. `exercises` includes retired ones.
  */
-function ExercisesCard({ exercises, concepts, enter }: { exercises: Exercise[]; concepts: Concept[]; enter: Enter }) {
-  const open = sortExercises(exercises.filter((exercise) => exercise.retiredAt === null && exercise.passedAt === null));
-  const low = exercisesRunningLow(exercises);
-  if (open.length === 0 && !low) return null;
+function ExercisesCard({ exercises, concepts, next, enter }: { exercises: Exercise[]; concepts: Concept[]; next: Concept | undefined; enter: Enter }) {
+  const active = exercises.filter((exercise) => exercise.retiredAt === null);
+  const open = sortExercises(active.filter((exercise) => exercise.passedAt === null));
+  const solved = active.length - open.length;
+  const low = open.length > 0 && exercisesRunningLow(exercises);
   const titles = new Map(concepts.map((concept) => [concept.id, concept.title]));
   const rows = open.slice(0, EXERCISES_SHOWN);
-  // The card rises in with the others, then its rows one after another, then the nudge.
+  // After the rows: the next things in the card rise in one after another.
+  const after = (step: number) => ({
+    initial: { opacity: 0, y: 6 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.25, ease: EASE_LUME, delay: 0.1 + (rows.length + step) * 0.06 },
+  });
+  // The card rises in with the others, then its rows one after another, then the nudge and the link.
   return (
     <motion.div {...enter}>
       <Card>
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-base leading-[1.5] font-bold">Exercícios de código</h2>
-          <span className="text-sm font-bold text-muted-foreground">{open.length === 1 ? '1 em aberto' : `${open.length} em aberto`}</span>
+          {active.length > 0 && (
+            <span className="text-sm font-bold text-muted-foreground">
+              {open.length > 0 ? `${open.length} em aberto` : plural(solved, 'resolvido')}
+            </span>
+          )}
         </div>
-        {open.length === 0 ? (
-          <p className="text-muted-foreground">Você resolveu todos os seus exercícios.</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {rows.map((exercise, index) => (
-              <motion.li
-                key={exercise.id}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, ease: EASE_LUME, delay: 0.1 + index * 0.06 }}
-              >
-                <ExerciseRow exercise={exercise} detail={titles.get(exercise.conceptId)} />
-              </motion.li>
-            ))}
-          </ul>
-        )}
-        {low && (
-          <motion.p
-            className="flex items-start gap-2 text-sm"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, ease: EASE_LUME, delay: 0.16 + rows.length * 0.06 }}
-          >
-            <Sparkles size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
-            <span>
-              Seus exercícios estão acabando.{' '}
+        {active.length === 0 ? (
+          <>
+            <p className="text-muted-foreground">Ainda não há exercícios de código.</p>
+            <Nudge concept={next} lead="Peça ao seu agente um exercício sobre" />
+          </>
+        ) : open.length === 0 ? (
+          <>
+            <p className="text-muted-foreground">
+              Você resolveu todos os seus exercícios.{' '}
               <Link to="/agente" className="font-bold">
                 Peça mais ao seu agente.
               </Link>
-            </span>
-          </motion.p>
+            </p>
+            <ExercisesLink label="Ver resolvidos" />
+          </>
+        ) : (
+          <>
+            <ul className="flex flex-col gap-2">
+              {rows.map((exercise, index) => (
+                <motion.li
+                  key={exercise.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, ease: EASE_LUME, delay: 0.1 + index * 0.06 }}
+                >
+                  <ExerciseRow exercise={exercise} detail={titles.get(exercise.conceptId)} />
+                </motion.li>
+              ))}
+            </ul>
+            {low && (
+              <motion.p className="flex items-start gap-2 text-sm" {...after(1)}>
+                <Sparkles size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
+                <span>
+                  Seus exercícios estão acabando.{' '}
+                  <Link to="/agente" className="font-bold">
+                    Peça mais ao seu agente.
+                  </Link>
+                </span>
+              </motion.p>
+            )}
+            <motion.div className="flex" {...after(low ? 2 : 1)}>
+              <ExercisesLink label={open.length > EXERCISES_SHOWN ? `Ver todos (${open.length})` : 'Ver todos os exercícios'} />
+            </motion.div>
+          </>
         )}
       </Card>
     </motion.div>
+  );
+}
+
+/** The way from Hoje's exercises card to the Código tab. */
+function ExercisesLink({ label }: { label: string }) {
+  return (
+    <Link to="/codigo" className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-bold no-underline hover:underline">
+      {label}
+      <ArrowRight size={16} aria-hidden />
+    </Link>
   );
 }
 

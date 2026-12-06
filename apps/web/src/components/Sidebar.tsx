@@ -9,9 +9,11 @@ import { StreakFlame } from './StreakFlame';
 import { NewsDot } from './NewsDot';
 import { TABS } from './tabs';
 
-/** The navigation on wide screens (≥ 1024 px): logo, the four destinations, the streak at the bottom. */
+/** The navigation on wide screens (≥ 1024 px): logo, the destinations, the streak at the bottom. */
 export function Sidebar() {
-  const unseen = (useNews().news?.count ?? 0) > 0;
+  const { news } = useNews();
+  const unseen = (news?.count ?? 0) > 0;
+  const newExercises = (news?.exercises.length ?? 0) > 0;
   return (
     <aside className="fixed inset-y-0 left-0 z-10 hidden w-64 flex-col border-r border-border bg-background px-4 pt-7 pb-5 lg:flex">
       <NavLink to="/hoje" className="mb-8 self-start rounded-lg px-3 py-1 text-foreground no-underline" aria-label="Lume, ir para Hoje">
@@ -35,7 +37,7 @@ export function Sidebar() {
                 )}
                 <span className="relative">
                   <Icon size={20} strokeWidth={isActive ? 2.4 : 2} aria-hidden />
-                  <NewsDot show={unseen && path === '/hoje' && !isActive} className="-top-0.5 -right-1" />
+                  <NewsDot show={!isActive && ((unseen && path === '/hoje') || (newExercises && path === '/codigo'))} className="-top-0.5 -right-1" />
                 </span>
                 <span className="relative">{label}</span>
               </>

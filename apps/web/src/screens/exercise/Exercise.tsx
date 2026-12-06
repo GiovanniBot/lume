@@ -2,7 +2,7 @@ import { agentAskText, agentHandoffText, allPassed, buildTutorContext, passedCou
 import { ChevronLeft, Lightbulb, Play, RotateCcw, Sparkles } from 'lucide-react';
 import { animate, AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -16,6 +16,7 @@ import { useLoad } from '../../data/useLoad';
 import { useIsDesktop } from '../../lib/useMediaQuery';
 import { useVisualViewport } from '../../lib/useVisualViewport';
 import { markSeenIfNew } from '../../news/markSeen';
+import { openedFromExercises } from '../tabs/exercisesList';
 import { celebrate, originOf } from './celebrate';
 import { CodeEditor } from './CodeEditor';
 import { ExercisePrompt } from './ExercisePrompt';
@@ -64,9 +65,19 @@ export function Exercise() {
   return <ExerciseWorkspace key={data.data.exercise.id} exercise={data.data.exercise} concept={data.data.concept} />;
 }
 
-/** Where "back" goes: the concept's sheet on its track map, or Hoje. */
-function conceptPath(concept: Concept | undefined): string {
-  return concept ? `/mapa/${concept.track}?conceito=${encodeURIComponent(concept.id)}` : '/hoje';
+interface BackLink {
+  to: string;
+  /** The success card's button. */
+  label: string;
+  /** The header's ghost link. */
+  short: string;
+}
+
+/** Where "back" goes: the Código tab when the exercise was opened there, else the concept's sheet on its track map, or Hoje. */
+function backLink(concept: Concept | undefined, fromExercises: boolean): BackLink {
+  if (fromExercises) return { to: '/codigo', label: 'Voltar para os exercícios', short: 'Exercícios' };
+  if (concept) return { to: `/mapa/${concept.track}?conceito=${encodeURIComponent(concept.id)}`, label: 'Voltar ao conceito', short: 'Conceito' };
+  return { to: '/hoje', label: 'Voltar para Hoje', short: 'Hoje' };
 }
 
 function NotFound() {
@@ -74,7 +85,7 @@ function NotFound() {
     <div className="mx-auto flex min-h-dvh w-full max-w-content flex-col justify-center gap-4 px-4 py-8 md:max-w-[640px]">
       <Card>
         <h1 className="text-lg leading-[1.3]">Exercício não encontrado</h1>
-        <p className="text-muted-foreground">Ele pode ter sido removido. Os exercícios que você tem aparecem em Hoje e no conceito, no Mapa.</p>
+        <p className="text-muted-foreground">Ele pode ter sido removido. Os exercícios que você tem aparecem na aba Código.</p>
         <Button asChild className="w-full">
           <Link to="/hoje" className="no-underline">
             Voltar para Hoje
@@ -110,7 +121,8 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   const [focusKey, setFocusKey] = useState(0);
   // Counts the runs, so each one's badge pops anew.
   const [runCount, setRunCount] = useState(0);
-  const backTo = conceptPath(concept);
+  const location = useLocation();
+  const back = backLink(concept, openedFromExercises(location.state));
   // The results are known at once; the Console reveals them one test at a time.
   const reveal = useTestReveal(result);
   const busy = running || reveal.revealing;
@@ -348,8 +360,8 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
                 : 'Todos os testes passaram. Conte ao seu agente como foi, para ele preparar o próximo passo.'}
             </p>
             <Button asChild className="w-full sm:w-auto sm:self-start">
-              <Link to={backTo} className="no-underline">
-                {concept ? 'Voltar ao conceito' : 'Voltar para Hoje'}
+              <Link to={back.to} className="no-underline">
+                {back.label}
               </Link>
             </Button>
           </Card>
@@ -458,9 +470,9 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   const header = (
     <header className="flex flex-none items-center gap-2 border-b border-border bg-background px-2 py-2 pt-[calc(0.5rem+env(safe-area-inset-top))] lg:px-6">
       <Button asChild variant="ghost">
-        <Link to={backTo} className="no-underline">
+        <Link to={back.to} className="no-underline">
           <ChevronLeft size={20} aria-hidden />
-          {concept ? 'Conceito' : 'Hoje'}
+          {back.short}
         </Link>
       </Button>
       <span className="min-w-0 flex-1 truncate text-sm font-bold text-muted-foreground">Exercício de código</span>
