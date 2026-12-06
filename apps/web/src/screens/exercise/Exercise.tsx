@@ -1,5 +1,5 @@
-import { allPassed, passedCount, type Concept, type Exercise as ExerciseData, type RunResult } from '@lume/core';
-import { ChevronDown, ChevronLeft, Lightbulb, Play, RotateCcw, Sparkles } from 'lucide-react';
+import { agentHandoffText, allPassed, buildTutorContext, passedCount, type Concept, type Exercise as ExerciseData, type RunResult } from '@lume/core';
+import { ChevronDown, ChevronLeft, Lightbulb, MessageCircle, Play, RotateCcw, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Disclosure } from '../../components/Disclosure';
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { LoadError, Loading, Notice } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
@@ -19,6 +21,8 @@ import { ExercisePrompt } from './ExercisePrompt';
 import { runAnnouncement } from './exerciseText';
 import { browserRunnerHost, ExerciseRunner } from './runner';
 import { ConsoleOutput, TestResults } from './TestResults';
+import { TutorChat } from './TutorChat';
+import { useTutorChat, type TutorProfile } from './useTutorChat';
 
 /** How long typing must pause before the code is saved. */
 const AUTOSAVE_MS = 800;
@@ -73,6 +77,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   const [error, setError] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [promptOpen, setPromptOpen] = useState(true);
+  const [helpOpen, setHelpOpen] = useState(false);
   const backTo = conceptPath(concept);
 
   // One sandboxed runner for this screen; it goes away with it.
@@ -120,6 +125,14 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
     },
     [saveNow],
   );
+
+  // The tutor gets the exercise as it is at each message: the code in the editor, the hints opened, the last run.
+  const buildContext = useCallback(
+    (profile: TutorProfile | null) => buildTutorContext({ exercise, hintsShown, code: latest.current, result, profile }),
+    [exercise, hintsShown, result],
+  );
+  const tutor = useTutorChat(exercise.id, buildContext);
+  const handoffText = useCallback(() => agentHandoffText(buildContext(tutor.profile)), [buildContext, tutor.profile]);
 
   const run = useCallback(async () => {
     const current = runner.current;
@@ -201,6 +214,12 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
       {hints.length > 0 && (
         <Hints hints={hints} shown={hintsShown} onShowNext={() => setHintsShown((value) => Math.min(value + 1, hints.length))} />
       )}
+      {/* Phones and tablets open the same chat from "Pedir ajuda" in the header. */}
+      {desktop && (
+        <Disclosure title="Ajuda do tutor" description="Converse sobre o exercício sem sair daqui." className="mt-2">
+          <TutorChat chat={tutor} handoffText={handoffText} />
+        </Disclosure>
+      )}
     </section>
   );
 
@@ -218,6 +237,11 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
           </Link>
         </Button>
         <span className="min-w-0 flex-1 truncate text-sm font-bold text-muted-foreground">Exercício de código</span>
+        {!desktop && (
+          <Button variant="ghost" onClick={() => setHelpOpen(true)} icon={<MessageCircle size={18} aria-hidden />}>
+            Pedir ajuda
+          </Button>
+        )}
       </header>
 
       <div className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-8 lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-0 lg:p-0">
@@ -282,6 +306,30 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
           {result && <ConsoleOutput result={result} />}
         </div>
       </div>
+
+      {!desktop && (
+        <Drawer open={helpOpen} onOpenChange={setHelpOpen}>
+          <DrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>Ajuda do tutor</DrawerTitle>
+              <DrawerClose asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="-mt-2 -mr-3 size-11 rounded-full text-muted-foreground hover:not-disabled:bg-card hover:text-foreground"
+                  aria-label="Fechar"
+                >
+                  <X size={20} />
+                </Button>
+              </DrawerClose>
+            </DrawerHeader>
+            <DrawerDescription className="sr-only">Converse com o tutor sobre este exercício.</DrawerDescription>
+            <div className="overflow-y-auto overscroll-contain">
+              <TutorChat chat={tutor} handoffText={handoffText} listClassName="max-h-[42dvh]" />
+            </div>
+          </DrawerContent>
+        </Drawer>
+      )}
 
       <ConfirmDialog
         open={confirmReset}
