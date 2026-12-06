@@ -484,8 +484,8 @@ code, `useIsDesktop()` (`lib/useMediaQuery.ts`) mirrors `lg` for the few places 
 Desktop layouts — use the space, never stretch a phone column:
 
 - **Hoje** (max 1040): the header carries the mascot (60 px on phones, 72 px on desktop) beside the greeting; two
-  columns — the news card when there is news, today's card, the exercises card, "Quer mais?" when there is no news,
-  and the week strip on the left; a 360 px column on the right
+  columns — the week strip first, right under the greeting, then the news card when there is news, today's card, the
+  exercises card and "Quer mais?" when there is no news on the left; a 360 px column on the right
   with "Suas trilhas" (one row per chosen track: icon, thin bar, "12/225", linking to its map) or, with no chosen
   tracks, the overall map summary (colour bar, counts), then "Ver o mapa" and the next reviews. With no questions
   yet, the right column explains how Lume works. The streak moves from the header to the sidebar.

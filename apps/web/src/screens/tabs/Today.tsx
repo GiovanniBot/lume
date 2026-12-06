@@ -117,6 +117,22 @@ export function Today() {
       {/* Wide screens: today on the left, the map summary (or how Lume works) on the right. */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
         <div className="flex flex-col gap-4">
+          {/* The week leads, right under the greeting. */}
+          {plan.hasQuestions && (
+            <motion.div {...enter(0)}>
+              <Card tone="raised">
+                <div className="flex items-baseline justify-between gap-3 text-sm font-bold">
+                  <h2 className="text-base leading-[1.5] font-bold">Últimos 7 dias</h2>
+                  <span className="text-muted-foreground">
+                    <CountUp value={plan.week.filter((day) => day.studied).length} />{' '}
+                    {plan.week.filter((day) => day.studied).length === 1 ? 'dia' : 'dias'} com revisão
+                  </span>
+                </div>
+                <WeekStrip days={plan.week} />
+              </Card>
+            </motion.div>
+          )}
+
           {/*
             What the agent sent (until it is answered or opened) leads the screen; news arriving later rises in
             with its own entrance. Without news, a quiet "Quer mais?" follows the day's cards instead.
@@ -153,21 +169,6 @@ export function Today() {
           {!showNews && plan.hasQuestions && (
             <motion.div {...enter(3)}>
               <WantMoreCard next={next} />
-            </motion.div>
-          )}
-
-          {plan.hasQuestions && (
-            <motion.div {...enter(3)}>
-              <Card tone="raised">
-                <div className="flex items-baseline justify-between gap-3 text-sm font-bold">
-                  <h2 className="text-base leading-[1.5] font-bold">Últimos 7 dias</h2>
-                  <span className="text-muted-foreground">
-                    <CountUp value={plan.week.filter((day) => day.studied).length} />{' '}
-                    {plan.week.filter((day) => day.studied).length === 1 ? 'dia' : 'dias'} com revisão
-                  </span>
-                </div>
-                <WeekStrip days={plan.week} />
-              </Card>
             </motion.div>
           )}
 
