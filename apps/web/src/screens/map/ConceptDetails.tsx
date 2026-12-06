@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { MasteryDot } from '../../components/MasteryDot';
+import { useStore } from '../../data/storeContext';
 import { DEPTH_LABELS, DEPTH_MEANING, MASTERY_LABELS, MASTERY_MEANING, relativeDay } from '../../lib/format';
 
 export interface ConceptInfo {
@@ -24,6 +25,7 @@ interface ConceptDetailsProps {
 /** The body of the concept sheet: where it lives, what it is, how it is going and what comes before. */
 export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsProps) {
   const { concept, color, questions, mastery } = info;
+  const store = useStore();
   const prerequisites = concept.prerequisites.map((id) => infos.get(id)).filter((item) => item !== undefined);
   const chapter = chapterTitle(concept.track, concept.chapter);
 
@@ -51,12 +53,12 @@ export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsP
         </div>
       </div>
       {questions === 0 && (
-        // Where questions come from: the agent.
+        // Where questions come from: the agent (cloud) or a pack file (local).
         <Link
-          to="/agente"
+          to={store.mode === 'cloud' ? '/agente' : '/agente#pacote'}
           className="-mt-1 inline-flex min-h-11 items-center gap-2 self-start font-bold no-underline hover:underline"
         >
-          Abrir o Agente
+          {store.mode === 'cloud' ? 'Abrir o Agente' : 'Importar um pacote'}
           <ArrowRight size={18} aria-hidden />
         </Link>
       )}

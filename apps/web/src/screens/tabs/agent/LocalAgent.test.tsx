@@ -1,21 +1,29 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import type { LocalDataStore } from '../../../data/DataStore';
 import { LocalAgent } from './LocalAgent';
 
-// Rendering never touches the store; the sample button only uses it when clicked.
+// Rendering never touches the store; the buttons only use it when clicked.
 const store = {} as LocalDataStore;
 
-describe('LocalAgent', () => {
-  const html = renderToStaticMarkup(<LocalAgent store={store} />);
+describe('LocalAgent (self-hosted from the repository)', () => {
+  const html = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/agente']}>
+      <LocalAgent store={store} />
+    </MemoryRouter>,
+  );
 
-  it('says the agent works with an account and offers the sample questions', () => {
-    expect(html).toContain('Seu agente ensina quando você tem uma conta');
+  it('says this is the self-hosted mode and shows the steps, the local server config and the pack', () => {
+    expect(html).toContain('Modo local: você roda o Lume pelo repositório');
+    expect(html).toContain('Como funciona');
+    expect(html).toContain('Configurar o Claude');
+    expect(html).toContain('packages/mcp/dist/index.js');
+    expect(html).toContain('Importar pacote');
     expect(html).toContain('Carregar perguntas de exemplo');
   });
 
-  it('has no pack import or export, nor the advanced mode', () => {
-    expect(html).not.toMatch(/importar|exportar|pacote|avançado/i);
-    expect(html).not.toContain('type="file"');
+  it('does not send the developer to make an account', () => {
+    expect(html).not.toMatch(/precisa de uma conta|criar conta|modo avançado/i);
   });
 });
