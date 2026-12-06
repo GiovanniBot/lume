@@ -42,19 +42,38 @@ export function TestResults({ tests, result, running, shown, revealing, reducedM
   const rows = useRef<(HTMLLIElement | null)[]>([]);
 
   // While the run plays, the screen follows it: the test being resolved stays in view (on a phone the console
-  // above can push the rows below the fold). "nearest" leaves a row that is already visible where it is.
+  // above can push the rows below the fold). Rows above it open their failure messages as it goes, so a single
+  // scrollIntoView lands short; instead a small loop eases the scroll toward the row every frame until the run
+  // has played (and a moment more, for the last message to open). With failures the screen stays on the last
+  // test; all passing scrolls up to the success card instead (Exercise does that).
+  const followUntil = useRef(0);
+  const followIndex = useRef(0);
   useEffect(() => {
-    if (total === 0 || (!revealing && !done)) return;
-    const behavior = reducedMotion ? 'auto' : 'smooth';
-    if (revealing) {
-      rows.current[Math.min(shown, total - 1)]?.scrollIntoView({ block: 'nearest', behavior });
+    if (total === 0 || (!revealing && !done) || solved) return;
+    followIndex.current = Math.min(shown, total - 1);
+    followUntil.current = performance.now() + (revealing ? 600 : 450);
+    const row = rows.current[followIndex.current];
+    const scroller = row ? scrollParent(row) : null;
+    if (!row || !scroller) return;
+    if (reducedMotion) {
+      row.scrollIntoView({ block: 'nearest' });
       return;
     }
-    // The run just ended. With failures, the screen stays down on the last test once its message has opened.
-    // (All passing scrolls up to the success card instead; Exercise does that.)
-    if (solved) return;
-    const timer = window.setTimeout(() => rows.current[total - 1]?.scrollIntoView({ block: 'nearest', behavior }), reducedMotion ? 0 : 260);
-    return () => window.clearTimeout(timer);
+    let frame = 0;
+    const step = () => {
+      const target = rows.current[followIndex.current];
+      if (!target) return;
+      const box = scroller.getBoundingClientRect();
+      const rect = target.getBoundingClientRect();
+      const margin = 24;
+      let delta = 0;
+      if (rect.bottom + margin > box.bottom) delta = rect.bottom + margin - box.bottom;
+      else if (rect.top - margin < box.top) delta = rect.top - margin - box.top;
+      if (Math.abs(delta) > 0.5) scroller.scrollTop += delta * 0.22;
+      if (performance.now() < followUntil.current) frame = window.requestAnimationFrame(step);
+    };
+    frame = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frame);
   }, [revealing, done, solved, shown, total, reducedMotion]);
 
   // At the end of a run with failures, the first one asks for a look: it pulses once.
@@ -179,7 +198,7 @@ function TestRow({ ref, name, state, message, reducedMotion, onAskTutor }: TestR
         ref(node);
       }}
       className={cn(
-        'flex scroll-my-24 items-start gap-3 rounded-lg border px-4 py-3 transition-[background-color,border-color] duration-200 ease-lume',
+        'flex items-start gap-3 rounded-lg border px-4 py-3 transition-[background-color,border-color] duration-200 ease-lume',
         (state === 'pending' || state === 'current') && 'border-border bg-card',
         state === 'current' && 'border-primary/40',
         state === 'pass' && 'border-mastery-green/30 bg-mastery-green/6',
@@ -352,4 +371,13 @@ export function ConsoleOutput({ result, visible, reducedMotion }: { result: RunR
       </pre>
     </section>
   );
+}
+
+/** The nearest ancestor that scrolls vertically (the Console panel), or the page. */
+function scrollParent(element: HTMLElement): HTMLElement | null {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    if (overflowY === 'auto' || overflowY === 'scroll') return node;
+  }
+  return document.scrollingElement as HTMLElement | null;
 }
