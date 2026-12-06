@@ -44,7 +44,7 @@ export function UpdateBanner() {
               <Button size="sm" className="lg:flex-1" onClick={() => void updateServiceWorker(true)}>
                 Atualizar
               </Button>
-              <Button variant="ghost" size="icon-sm" className="rounded-full text-muted-foreground" onClick={() => setNeedRefresh(false)} aria-label="Depois">
+              <Button variant="ghost" size="icon-sm" className="size-11 rounded-full text-muted-foreground" onClick={() => setNeedRefresh(false)} aria-label="Depois">
                 <X size={18} />
               </Button>
             </>
