@@ -1,6 +1,6 @@
 import type { Exercise } from '@lume/core';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { markSeenIfNew } from './markSeen';
+import { markSeenIfNew, withoutAnswered } from './markSeen';
 import { readSeen, setNewsDatabaseName } from './seenStore';
 
 let run = 0;
@@ -38,5 +38,25 @@ describe('markSeenIfNew', () => {
   it('leaves the record alone for something that was not new', async () => {
     await markSeenIfNew('u1', { exercises: [exercise('e-old', '2026-11-01T00:00:00Z')] }, now);
     expect(await readSeen('u1')).toEqual({ seenAt: null, seenIds: [] });
+  });
+});
+
+describe('withoutAnswered', () => {
+  it('drops the questions answered on any device, keeping the order', async () => {
+    const asked: string[][] = [];
+    const store = {
+      answeredQuestionIds: async (ids: readonly string[]) => {
+        asked.push([...ids]);
+        return ['q2'];
+      },
+    };
+    expect(await withoutAnswered(store, ['q1', 'q2', 'q3'])).toEqual(['q1', 'q3']);
+    expect(await withoutAnswered(store, [])).toEqual([]);
+    expect(asked).toEqual([['q1', 'q2', 'q3']]);
+  });
+
+  it('keeps them all when the server cannot be reached', async () => {
+    const store = { answeredQuestionIds: () => Promise.reject(new Error('offline')) };
+    expect(await withoutAnswered(store, ['q1', 'q2'])).toEqual(['q1', 'q2']);
   });
 });

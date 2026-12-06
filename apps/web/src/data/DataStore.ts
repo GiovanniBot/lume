@@ -77,6 +77,8 @@ interface BaseStore {
   updateProfile(update: ProfileUpdate): Promise<Profile>;
 
   recordReview(review: ReviewInput): Promise<void>;
+  /** Which of these questions have at least one answer, from any device (so they stop being new here too). */
+  answeredQuestionIds(questionIds: readonly string[]): Promise<string[]>;
 
   /** Active (not retired) coding exercises; with `includeRetired`, every one the learner ever had. */
   listExercises(options?: { includeRetired?: boolean }): Promise<Exercise[]>;

@@ -33,7 +33,7 @@ import { UserFacingError } from '../../data/DataStore';
 import { useSession, useStore } from '../../data/storeContext';
 import { useLoadStudyData, type LoadedStudyData } from '../../data/useStudyData';
 import { relativeDay } from '../../lib/format';
-import { markSeenIfNew } from '../../news/markSeen';
+import { markSeenIfNew, withoutAnswered } from '../../news/markSeen';
 import { findNews } from '../../news/news';
 import { readSeen } from '../../news/seenStore';
 import { scrollBehavior } from '../../lib/motion';
@@ -62,6 +62,7 @@ export function Review() {
  * oldest first, read once when the review opens. `null` for a normal review, `undefined` while reading.
  */
 function useNewQuestionIds(enabled: boolean, data: LoadedStudyData | null): string[] | null | undefined {
+  const store = useStore();
   const session = useSession();
   const userId = session.status === 'signedIn' ? session.user.id : null;
   const [ids, setIds] = useState<string[] | null | undefined>(enabled ? undefined : null);
@@ -70,6 +71,8 @@ function useNewQuestionIds(enabled: boolean, data: LoadedStudyData | null): stri
     let live = true;
     const read = userId ? readSeen(userId).then((seen) => findNews(data, seen, new Date()).questions.map((question) => question.id)) : Promise.resolve([]);
     void read
+      // Answered on another device: not new any more, even before Hoje caught up.
+      .then((found) => withoutAnswered(store, found))
       .catch(() => [])
       .then((found) => {
         if (live) setIds(found);
@@ -77,7 +80,7 @@ function useNewQuestionIds(enabled: boolean, data: LoadedStudyData | null): stri
     return () => {
       live = false;
     };
-  }, [enabled, data, ids, userId]);
+  }, [enabled, data, ids, userId, store]);
   return ids;
 }
 

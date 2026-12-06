@@ -204,7 +204,7 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
    same nudge. A card, always there, lists the unsolved coding exercises (up to 3, with "Ver todos" to Código), with the
    low-stock notice when they are running out; all solved or none yet, it says so and points to the agent.
    - **Novidades.** At the top, a card announces what the learner's agent sent that the learner has not answered
-     (questions) or opened (exercises) yet on this device: "Seu agente preparou 13 perguntas novas", "… e 2 exercícios de código", or "2 exercícios de
+     (questions, on any device) or opened (exercises, on this device) yet: "Seu agente preparou 13 perguntas novas", "… e 2 exercícios de código", or "2 exercícios de
      código novos" (singular "1 pergunta nova", "1 exercício de código novo"). Below the title, the concepts of the
      new questions as chips (at most 4, then "+N"), and the new exercises as rows with a "Novo" chip (up to 3, then
      "E mais N…", to Código). **Responder as N novas** ("Responder a nova"), whenever there are new questions,
@@ -218,7 +218,10 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
      after the "seen up to" mark, minus the ones seen one by one. With no mark yet (first visit on this device),
      whatever was created in the last 3 days. The mark lives per user in the device-only IndexedDB database
      `lume-news` (`news/seenStore.ts`), never synced; "Sair" and "Apagar meus dados" delete it. Opening a new exercise
-     marks that exercise, and each answered question is marked once its answer is saved (in any review). Showing the card marks nothing. Loading the sample
+     marks that exercise, and each answered question is marked once its answer is saved (in any review). A question answered on
+     another device stops being new too: the app asks the server which of the new questions have answers
+     (`answeredQuestionIds`), on load and on every return to the app, and marks those; offline, only this device's
+     record counts. Showing the card marks nothing. Loading the sample
      questions marks everything as seen (the learner loaded them, not the agent).
    - **Live arrival.** Hoje, Mapa and the sidebar share one copy of the study data (`StudyDataProvider`), refetched
      without a loading state on window focus, on `visibilitychange` and on every navigation between tabs. In cloud

@@ -1,4 +1,5 @@
 import type { Exercise, Question } from '@lume/core';
+import type { DataStore } from '../data/DataStore';
 import { findNews, newsCutoff } from './news';
 import { markSeen, readSeen } from './seenStore';
 
@@ -15,4 +16,21 @@ export async function markSeenIfNew(
   const news = findNews({ questions: items.questions ?? [], exercises: items.exercises ?? [] }, seen, now);
   const ids = [...news.questions, ...news.exercises].map((item) => item.id);
   if (ids.length > 0) await markSeen(userId, ids, newsCutoff(seen, now));
+}
+
+/**
+ * Drops the questions already answered, on any device (the store knows every answer), keeping the order.
+ * When the store cannot tell (offline), keeps them all.
+ */
+export async function withoutAnswered(
+  store: Pick<DataStore, 'answeredQuestionIds'>,
+  questionIds: readonly string[],
+): Promise<string[]> {
+  if (questionIds.length === 0) return [];
+  try {
+    const answered = new Set(await store.answeredQuestionIds(questionIds));
+    return questionIds.filter((id) => !answered.has(id));
+  } catch {
+    return [...questionIds];
+  }
 }

@@ -226,6 +226,15 @@ describe('recordReview', () => {
     expect((await store.listStudyDays())[0]?.day).toBe('2026-05-10');
   });
 
+  it('tells which questions were answered, once each', async () => {
+    const [first, second] = (await store.listQuestions()).map((question) => question.id);
+    expect(await store.answeredQuestionIds([first!, second!])).toEqual([]);
+    await review(first!, false);
+    await review(first!, true, true);
+    expect(await store.answeredQuestionIds([first!, second!, 'unknown'])).toEqual([first]);
+    expect(await store.answeredQuestionIds([])).toEqual([]);
+  });
+
   it(`keeps only the latest ${LIMITS.answersKept} answers`, async () => {
     const id = await firstQuestionId();
     for (let i = 0; i < LIMITS.answersKept + 2; i++) {

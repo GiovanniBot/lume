@@ -31,6 +31,8 @@ import {
 
 const TOKEN_COLUMNS = 'id, user_id, name, created_at, last_used_at, revoked_at';
 
+/** Question ids per request in `answeredQuestionIds`, to keep the URL short. */
+const ANSWERED_CHUNK = 100;
 
 /**
  * Data in Supabase. Every query runs with the learner's JWT, so row level security
@@ -219,6 +221,17 @@ export class SupabaseStore implements CloudDataStore {
       const insert = await this.client.from('mastery').insert(fromMastery(next));
       if (insert.error) throw dataError(insert.error);
     }
+  }
+
+  async answeredQuestionIds(questionIds: readonly string[]): Promise<string[]> {
+    const answered = new Set<string>();
+    // In chunks: the ids travel in the URL.
+    for (let start = 0; start < questionIds.length; start += ANSWERED_CHUNK) {
+      const chunk = questionIds.slice(start, start + ANSWERED_CHUNK);
+      const rows = unwrap(await this.client.from('answers').select('question_id').in('question_id', chunk));
+      for (const { question_id: id } of rows) if (id !== null) answered.add(id);
+    }
+    return [...answered];
   }
 
   // --- coding exercises ----------------------------------------------------

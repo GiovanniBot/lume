@@ -165,6 +165,14 @@ export class LocalStore implements LocalDataStore {
     await tx.done;
   }
 
+  async answeredQuestionIds(questionIds: readonly string[]): Promise<string[]> {
+    if (questionIds.length === 0) return [];
+    const wanted = new Set(questionIds);
+    const answers = await (await this.db).getAll('answers');
+    const ids = answers.flatMap(({ questionId }) => (questionId !== null && wanted.has(questionId) ? [questionId] : []));
+    return [...new Set(ids)];
+  }
+
   // --- coding exercises ----------------------------------------------------
 
   async listExercises(options: { includeRetired?: boolean } = {}): Promise<Exercise[]> {
