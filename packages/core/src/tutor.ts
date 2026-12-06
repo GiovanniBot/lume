@@ -1,8 +1,10 @@
 import type { RunResult } from './exercise-protocol';
-import type { Exercise, JournalKind, Profile, Question } from './types';
+import { lessonTextWithoutDiagrams } from './lesson-diagram';
+import { TEXT_LIMITS } from './limits';
+import type { Exercise, JournalKind, Lesson, Note, Profile, Question } from './types';
 
 /**
- * The tutor chat on the exercise screen, and on a review question once it is answered. It runs on the learner's own API key, straight from the browser to the
+ * The tutor chat on the exercise screen, on a review question once it is answered, and on a base while it is read. It runs on the learner's own API key, straight from the browser to the
  * provider they chose; Lume never sees the messages. This file holds what every provider shares: the system prompt
  * (kept byte-for-byte stable so providers can cache it), the exercise or question context (rebuilt for every message
  * and put in the latest user turn) and the history that goes with it.
@@ -29,6 +31,14 @@ export const TUTOR_CONTEXT_LIMITS = {
   /** Diary notes about the concept sent with each message (the newest ones), and the length of each. */
   journalEntries: 5,
   journalEntry: 300,
+  /** A base's text (its own limit), the concept's exercises sent with it and their statements. */
+  lessonBody: TEXT_LIMITS.lessonBody,
+  lessonExercises: 5,
+  lessonExercisePrompt: 600,
+  /** The passages the learner kept from the base (the newest), and the length of each quote and comment. */
+  lessonNotes: 8,
+  noteQuote: 300,
+  noteComment: 300,
 } as const;
 
 /** In pt-BR, like the app. Shares the tone of docs/teaching-instructions.md; the no-solution rule is stricter here. */
@@ -66,6 +76,25 @@ Como explicar:
 - Quando couber, termine com uma pequena pergunta de checagem, para ela responder sem olhar a explicação.
 - Tom de amigo que sabe: franco e acolhedor. Nunca trate uma dúvida como boba.
 - Se ela perguntar algo fora da pergunta, responda em uma ou duas frases e traga de volta para a pergunta.
+- Se a mensagem trouxer "O que já se sabe sobre como a pessoa aprende isto", use essas anotações do diário dela: reaproveite as analogias que funcionaram e não repita uma explicação que já não funcionou.
+- Use crases para \`código\` no meio do texto e blocos com três crases para exemplos. Não use HTML, negrito, itálico, títulos nem tabelas: o app mostra só parágrafos, crases e blocos de código.`;
+
+/**
+ * The base's tutor, in pt-BR like the other two. The person is reading a base and has not done the exercises yet, so
+ * the tutor explains the concept another way and keeps clear of the exercises' solutions.
+ */
+export const TUTOR_LESSON_SYSTEM_PROMPT = `Você é o tutor do Lume, um app de estudo para quem está aprendendo a programar. A pessoa está lendo uma base no app: um texto curto que explica um conceito de programação, antes dos exercícios dele. Ela pediu ajuda e ainda não fez os exercícios. Cada mensagem dela chega com a base, os enunciados dos exercícios deste conceito e os trechos que ela guardou da base, com os comentários dela. Use isso para acompanhar, sem repetir tudo de volta.
+
+Fale sempre em português do Brasil. Código, nomes de variáveis e de funções ficam em inglês.
+
+Como explicar:
+- Explique de um jeito diferente da base: outro exemplo, uma analogia do dia a dia. Repetir o texto que ela acabou de ler não ajuda.
+- Seja curto e direto: uma ideia por vez, em parágrafos curtos.
+- Quando uma linha de código é o que confunde, leia essa linha em português, numa frase curta, logo depois de mostrá-la (não o código inteiro, nem uma lista de leituras).
+- Nunca escreva a solução dos exercícios deste conceito, nem partes que montadas resolvem um deles: os enunciados vêm na mensagem só para você se manter longe deles. Exemplos pequenos de código, de no máximo umas 3 linhas e sem relação com os exercícios, podem.
+- Peça para ela dizer com as próprias palavras o que entendeu ("como você explicaria isso para um colega?").
+- Tom de amigo que sabe: franco e acolhedor. Nunca trate uma dúvida como boba. Quando ela acertar algo, diga especificamente o quê.
+- Se ela perguntar algo fora da base, responda em uma ou duas frases e traga de volta para a base.
 - Se a mensagem trouxer "O que já se sabe sobre como a pessoa aprende isto", use essas anotações do diário dela: reaproveite as analogias que funcionaram e não repita uma explicação que já não funcionou.
 - Use crases para \`código\` no meio do texto e blocos com três crases para exemplos. Não use HTML, negrito, itálico, títulos nem tabelas: o app mostra só parágrafos, crases e blocos de código.`;
 
@@ -212,8 +241,54 @@ export function buildReviewTutorContext({ question, conceptTitle, trackTitle, op
   return out.join('\n');
 }
 
-/** The tag around the context: the exercise's state, or an answered review question. */
-export type TutorContextTag = 'estado_do_exercicio' | 'estado_da_pergunta';
+export interface LessonTutorContextInput {
+  lesson: Pick<Lesson, 'title' | 'body'>;
+  conceptTitle: string;
+  trackTitle: string;
+  /** The concept's active exercises (title and statement), so the tutor can keep clear of their solutions. */
+  exercises: readonly { title: string; prompt: string }[];
+  /** The passages the learner kept from this base, newest first. */
+  notes: readonly Pick<Note, 'quote' | 'comment'>[];
+  profile?: TutorProfileInput;
+  /** The learner's diary notes about this concept, newest first. */
+  journal?: readonly TutorJournalNote[];
+}
+
+/**
+ * The base being read, as plain text for the latest user turn: the text (a diagram becomes its `accDescr` sentence),
+ * the concept's exercises (never to be solved for the person), the passages the learner kept with their comments,
+ * then the same note on the person and diary notes as the other tutors.
+ */
+export function buildLessonTutorContext({ lesson, conceptTitle, trackTitle, exercises, notes, profile, journal }: LessonTutorContextInput): string {
+  const limits = TUTOR_CONTEXT_LIMITS;
+  const out: string[] = [];
+  const where = [trackTitle, conceptTitle].filter((part) => part.trim() !== '').join(' · ');
+  out.push(`# Base: ${lesson.title}${where ? ` (${where})` : ''}`, '', cut(lessonTextWithoutDiagrams(lesson.body).trim(), limits.lessonBody));
+
+  const shown = exercises.slice(0, limits.lessonExercises);
+  if (shown.length > 0) {
+    out.push('', '## Exercícios deste conceito (não resolva por ela)');
+    shown.forEach((item, index) => out.push(`${index + 1}. ${item.title}`, cut(item.prompt.trim(), limits.lessonExercisePrompt)));
+  }
+
+  const kept = notes.filter((note) => note.quote.trim() !== '').slice(0, limits.lessonNotes);
+  if (kept.length > 0) {
+    out.push('', '## Trechos que a pessoa guardou');
+    for (const note of kept) {
+      const quote = cut(note.quote.trim().replace(/\s+/g, ' '), limits.noteQuote);
+      const comment = note.comment?.trim() ? ` — comentário dela: ${cut(note.comment.trim().replace(/\s+/g, ' '), limits.noteComment)}` : '';
+      out.push(`- "${quote}"${comment}`);
+    }
+  }
+
+  out.push(...aboutThePerson(profile));
+  out.push(...whatIsKnown(journal));
+
+  return out.join('\n');
+}
+
+/** The tag around the context: the exercise's state, an answered review question, or the base being read. */
+export type TutorContextTag = 'estado_do_exercicio' | 'estado_da_pergunta' | 'estado_da_base';
 
 /** Wraps the learner's message with the fresh context; the stored history keeps only what they typed. */
 export function contextualMessage(context: string, message: string, tag: TutorContextTag = 'estado_do_exercicio'): string {
@@ -271,7 +346,7 @@ export const TUTOR_SUMMARY_LIMITS = {
 } as const;
 
 /** In pt-BR, like the app. Kept stable, like the tutor's prompts. */
-export const TUTOR_SUMMARY_SYSTEM_PROMPT = `Você lê uma conversa de estudo entre uma pessoa que está aprendendo a programar e o tutor do Lume, sobre uma pergunta de revisão ou um exercício de código. Sua tarefa é escrever no máximo 3 anotações curtas para o diário de estudo dessa pessoa. As anotações servem para um tutor, no futuro, ensinar melhor essa pessoa.
+export const TUTOR_SUMMARY_SYSTEM_PROMPT = `Você lê uma conversa de estudo entre uma pessoa que está aprendendo a programar e o tutor do Lume, sobre uma pergunta de revisão, um exercício de código ou uma base (o texto que explica um conceito). Sua tarefa é escrever no máximo 3 anotações curtas para o diário de estudo dessa pessoa. As anotações servem para um tutor, no futuro, ensinar melhor essa pessoa.
 
 O que vale anotar (só o que a conversa mostrar de fato):
 - insight: o que ela entendeu. Prefira citar as palavras dela, como ela escreveu; nesse caso marque learnerWords como true.
@@ -373,6 +448,15 @@ export function agentHandoffText(context: string): string {
 export function agentReviewHandoffText(context: string): string {
   return [
     'Estou revisando uma pergunta no Lume e quero entender melhor. Me explique de forma direta, lendo em português a linha que confunde, e me ajude a entender por que errei/acertei.',
+    '',
+    context,
+  ].join('\n');
+}
+
+/** The text to paste into the learner's own agent about the base being read. */
+export function agentLessonHandoffText(context: string): string {
+  return [
+    'Estou lendo uma base no Lume e quero entender melhor. Me explique de outro jeito, com um exemplo do dia a dia, uma ideia por vez, sem resolver os exercícios deste conceito por mim.',
     '',
     context,
   ].join('\n');

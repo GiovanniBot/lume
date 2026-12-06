@@ -1,7 +1,15 @@
-import { TRACK_META, type Concept, type Lesson as LessonData, type Note } from '@lume/core';
-import { ChevronLeft, NotebookPen } from 'lucide-react';
+import {
+  agentLessonHandoffText,
+  buildLessonTutorContext,
+  TRACK_META,
+  TUTOR_LESSON_SYSTEM_PROMPT,
+  type Concept,
+  type Lesson as LessonData,
+  type Note,
+} from '@lume/core';
+import { ChevronLeft, MessageCircle, NotebookPen } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,12 +23,16 @@ import { NotePanel, type Measurable } from '../../components/NotePanel';
 import { PathBar } from '../../components/PathBar';
 import { ReinforceBadge } from '../../components/ReinforceBadge';
 import { LoadError, Loading } from '../../components/Status';
+import { TutorPanel } from '../../components/TutorPanel';
 import { UserFacingError } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
 import { KIND_TINTS } from '../../lib/identity';
 import { openedFromReview, openedInPath } from '../../lib/path';
 import { useIsDesktop } from '../../lib/useMediaQuery';
+import { TutorChat } from '../exercise/TutorChat';
+import { useTutorChat, type TutorContextBuilder } from '../exercise/useTutorChat';
+import { askAboutPassage } from './askAboutPassage';
 import { NoteCompose, NoteDetails } from './NoteContent';
 import { DockedSelectionBar, FloatingSelectionMenu } from './SelectionMenu';
 import { useTextSelection } from './useTextSelection';
@@ -58,6 +70,9 @@ const NO_NOTES: Note[] = [];
 /** How long "Guardado nas suas anotações." stays. */
 const SAVED_MS = 6000;
 
+const TUTOR_GREETING = 'Oi! Estou vendo esta base e o que você já anotou nela. O que ficou confuso?';
+const TUTOR_CHIPS = ['Explica de outro jeito', 'Me dá outro exemplo', 'Para que eu vou usar isso?'];
+
 function LessonReader({ lesson, concept }: { lesson: LessonData; concept: Concept | undefined }) {
   const store = useStore();
   const location = useLocation();
@@ -80,13 +95,65 @@ function LessonReader({ lesson, concept }: { lesson: LessonData; concept: Concep
   const notesLoad = useLoad(useCallback(() => store.listNotes({ lessonId: lesson.id }), [store, lesson.id]));
   const notes = notesLoad.status === 'ready' ? notesLoad.data : NO_NOTES;
 
+  // --- the tutor -------------------------------------------------------------------------------------------------
+
+  // One conversation per base, saved on this device. The hook lives here, so closing the panel keeps a reply
+  // arriving; moving to another step (another screen, or another base: a new reader) closes it.
+  const [tutorOpen, setTutorOpen] = useState(false);
+  const [tutorDraft, setTutorDraft] = useState('');
+  const [tutorFocus, setTutorFocus] = useState(0);
+  // The concept's exercises, so the tutor knows what not to solve: read the first time the tutor opens.
+  const [exercises, setExercises] = useState<{ title: string; prompt: string }[]>([]);
+  const exercisesAsked = useRef(false);
+  useEffect(() => {
+    if (!tutorOpen || exercisesAsked.current) return;
+    exercisesAsked.current = true;
+    store.listExercises().then(
+      (list) =>
+        setExercises(
+          list
+            .filter((exercise) => exercise.conceptId === lesson.conceptId && exercise.retiredAt === null)
+            .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+            .map(({ title, prompt }) => ({ title, prompt })),
+        ),
+      // The tutor still helps without them.
+      () => undefined,
+    );
+  }, [tutorOpen, store, lesson.conceptId]);
+  const newestNotes = useMemo(() => [...notes].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [notes]);
+  const buildTutorContext = useCallback<TutorContextBuilder>(
+    (profile, journal) =>
+      buildLessonTutorContext({
+        lesson,
+        conceptTitle: concept?.title ?? '',
+        trackTitle: concept ? TRACK_META[concept.track].title : '',
+        exercises,
+        notes: newestNotes,
+        profile,
+        journal,
+      }),
+    [lesson, concept, exercises, newestNotes],
+  );
+  const tutor = useTutorChat(`lesson:${lesson.id}`, buildTutorContext, TUTOR_LESSON_SYSTEM_PROMPT, {
+    tag: 'estado_da_base',
+    conceptId: lesson.conceptId,
+  });
+  const tutorHandoff = useCallback(() => agentLessonHandoffText(buildTutorContext(tutor.profile)), [buildTutorContext, tutor.profile]);
+  /** Opens the tutor; `draft` (from a selected passage) goes in the composer, not sent. */
+  const openTutor = useCallback((draft?: string) => {
+    if (draft !== undefined) setTutorDraft(draft);
+    setTutorOpen(true);
+    setTutorFocus((value) => value + 1);
+  }, []);
+  const closeTutor = useCallback(() => setTutorOpen(false), []);
+
   // --- selecting and saving a passage -------------------------------------------------------------------------
 
   const body = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const [composing, setComposing] = useState<{ quote: string } | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
-  const selection = useTextSelection(body, composing !== null || opened !== null);
+  const selection = useTextSelection(body, composing !== null || opened !== null || tutorOpen);
   const { pending, clear } = selection;
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ kind: 'saved' | 'error'; text: string; key: number } | null>(null);
@@ -138,9 +205,18 @@ function LessonReader({ lesson, concept }: { lesson: LessonData; concept: Concep
     setComposing({ quote: pending.anchor.quote });
   }, [pending]);
 
-  // Alt+A takes the keyboard to the menu; Escape lets the selection go.
+  // "Perguntar ao tutor": the passage goes in the tutor's composer, ready to be continued or sent.
+  const askTutor = useCallback(() => {
+    if (!pending) return;
+    const draft = askAboutPassage(pending.anchor.quote);
+    clear();
+    openTutor(draft);
+  }, [pending, clear, openTutor]);
+
+  // Alt+A takes the keyboard to the menu; Escape lets the selection go. Neither while the tutor is open (Escape
+  // closes only the panel there).
   useEffect(() => {
-    if (!pending || composing) return;
+    if (!pending || composing || tutorOpen) return;
     function onKey(event: globalThis.KeyboardEvent) {
       if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'a') {
         event.preventDefault();
@@ -151,7 +227,7 @@ function LessonReader({ lesson, concept }: { lesson: LessonData; concept: Concep
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [pending, composing, clear]);
+  }, [pending, composing, tutorOpen, clear]);
 
   // --- a highlighted passage, opened ----------------------------------------------------------------------------
 
@@ -183,8 +259,8 @@ function LessonReader({ lesson, concept }: { lesson: LessonData; concept: Concep
     if (id) body.current?.querySelector<HTMLElement>(`mark[data-note="${CSS.escape(id)}"][tabindex]`)?.focus({ preventScroll: true });
   }, []);
 
-  const menuProps = { onHold: selection.holdPointer, onSave: () => void saveNow(), onComment: startComment, busy: saving };
-  const showMenu = pending !== null && composing === null;
+  const menuProps = { onHold: selection.holdPointer, onSave: () => void saveNow(), onComment: startComment, onAsk: askTutor, busy: saving };
+  const showMenu = pending !== null && composing === null && !tutorOpen;
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
@@ -199,6 +275,7 @@ function LessonReader({ lesson, concept }: { lesson: LessonData; concept: Concep
           <KindIcon kind="lesson" size={16} variant="bare" />
           <span className="truncate">Base do conceito</span>
         </span>
+        <TutorButton open={tutorOpen} onOpen={() => openTutor()} />
         <NotesButton href={notesHref} count={notes.length} />
       </header>
 
@@ -216,6 +293,16 @@ function LessonReader({ lesson, concept }: { lesson: LessonData; concept: Concep
           <div ref={body} onClick={onBodyClick} onKeyDown={onBodyKey}>
             <LessonBody body={lesson.body} className="mt-2" highlights={notes} />
           </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="mt-4 self-start"
+            icon={<MessageCircle size={16} aria-hidden />}
+            aria-haspopup="dialog"
+            onClick={() => openTutor()}
+          >
+            Conversar com o tutor
+          </Button>
         </article>
       </main>
 
@@ -224,8 +311,25 @@ function LessonReader({ lesson, concept }: { lesson: LessonData; concept: Concep
       <div className="sticky bottom-0 z-5">
         <SaveStatus status={status} href={notesHref} />
         <AnimatePresence>{!desktop && showMenu && <DockedSelectionBar ref={menu} {...menuProps} />}</AnimatePresence>
-        <PathBar current={`lesson:${lesson.id}`} canContinue onContinue={markRead} shortcut innerClassName="max-w-[680px]" />
+        {/* While the tutor is open, Ctrl+Enter is the composer's, not "Continuar". */}
+        <PathBar current={`lesson:${lesson.id}`} canContinue onContinue={markRead} shortcut={!tutorOpen} innerClassName="max-w-[680px]" />
       </div>
+
+      <TutorPanel open={tutorOpen} onClose={closeTutor} desktop={desktop} description="Conversa com o tutor sobre esta base">
+        <TutorChat
+          chat={tutor}
+          greeting={TUTOR_GREETING}
+          chips={TUTOR_CHIPS}
+          subtitle="Vê a base e as suas anotações"
+          agentSees="O pedido já leva a base, os enunciados dos exercícios e os trechos que você guardou."
+          onClose={closeTutor}
+          handoffText={tutorHandoff}
+          draft={tutorDraft}
+          onDraftChange={setTutorDraft}
+          focusKey={tutorFocus}
+          className="min-h-0 flex-1"
+        />
+      </TutorPanel>
 
       <NotePanel
         open={composing !== null}
@@ -291,6 +395,28 @@ function NotesButton({ href, count }: { href: string; count: number }) {
         </Button>
       </TooltipTrigger>
       <TooltipContent>Minhas anotações</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** The tutor in the header: an icon button beside "Minhas anotações". */
+function TutorButton({ open, onOpen }: { open: boolean; onOpen: () => void }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="size-11 rounded-full text-muted-foreground hover:text-foreground"
+          aria-label="Conversar com o tutor"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={onOpen}
+        >
+          <MessageCircle size={20} aria-hidden />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Conversar com o tutor</TooltipContent>
     </Tooltip>
   );
 }

@@ -1,4 +1,4 @@
-import { BookmarkPlus, MessageSquarePlus } from 'lucide-react';
+import { BookmarkPlus, MessageCircle, MessageSquarePlus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,8 @@ interface SelectionMenuProps {
   onHold: () => void;
   onSave: () => void;
   onComment: () => void;
+  /** "Perguntar ao tutor": opens the tutor with the passage in its composer. */
+  onAsk: () => void;
   busy: boolean;
   ref?: RefObject<HTMLDivElement | null>;
 }
@@ -42,7 +44,7 @@ const EDGE = 12;
  * Desktop: a small floating toolbar just above the selection (below it when there is no room above), following it
  * while the page scrolls. Its buttons don't take the focus on mouse down, so the selection stays.
  */
-export function FloatingSelectionMenu({ range, onHold, onSave, onComment, busy, ref }: SelectionMenuProps & { range: Range }) {
+export function FloatingSelectionMenu({ range, onHold, onSave, onComment, onAsk, busy, ref }: SelectionMenuProps & { range: Range }) {
   const box = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ top: number; left: number; below: boolean } | null>(null);
 
@@ -86,7 +88,7 @@ export function FloatingSelectionMenu({ range, onHold, onSave, onComment, busy, 
     >
       <motion.div
         role="toolbar"
-        aria-label="Guardar trecho selecionado"
+        aria-label="Trecho selecionado"
         aria-keyshortcuts="Alt+A"
         initial={{ opacity: 0, y: place?.below ? -4 : 4, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -105,6 +107,9 @@ export function FloatingSelectionMenu({ range, onHold, onSave, onComment, busy, 
         <Button variant="ghost" size="sm" className="min-h-10 px-3 text-sm" disabled={busy} icon={<MessageSquarePlus size={18} aria-hidden />} onClick={onComment}>
           Salvar e comentar
         </Button>
+        <Button variant="ghost" size="sm" className="min-h-10 px-3 text-sm" disabled={busy} icon={<MessageCircle size={18} aria-hidden />} onClick={onAsk}>
+          Perguntar ao tutor
+        </Button>
         <kbd className="mr-1 ml-0.5 rounded-sm border border-border bg-raised px-1.5 py-0.5 font-mono text-xs text-muted-foreground" title="Leva o foco para este menu">
           {MENU_SHORTCUT.label}
         </kbd>
@@ -115,14 +120,15 @@ export function FloatingSelectionMenu({ range, onHold, onSave, onComment, busy, 
 
 /**
  * Phones and tablets: a compact bar docked just above the path bar, clear of the system's selection handles and
- * its copy menu, which sit by the text.
+ * its copy menu, which sit by the text. Three short labels side by side ("Salvar", "Comentar", "Perguntar"); screen
+ * readers hear the full ones.
  */
-export function DockedSelectionBar({ onHold, onSave, onComment, busy, ref, className }: SelectionMenuProps & { className?: string }) {
+export function DockedSelectionBar({ onHold, onSave, onComment, onAsk, busy, ref, className }: SelectionMenuProps & { className?: string }) {
   return (
     <motion.div
       ref={ref}
       role="toolbar"
-      aria-label="Guardar trecho selecionado"
+      aria-label="Trecho selecionado"
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 8 }}
@@ -137,7 +143,12 @@ export function DockedSelectionBar({ onHold, onSave, onComment, busy, ref, class
           <span className="sr-only">Salvar nas minhas anotações</span>
         </Button>
         <Button variant="secondary" size="sm" className="flex-1 px-3 text-sm" disabled={busy} icon={<MessageSquarePlus size={18} aria-hidden />} onClick={onComment}>
-          Salvar e comentar
+          <span aria-hidden>Comentar</span>
+          <span className="sr-only">Salvar e comentar</span>
+        </Button>
+        <Button variant="secondary" size="sm" className="flex-1 px-3 text-sm" disabled={busy} icon={<MessageCircle size={18} aria-hidden />} onClick={onAsk}>
+          <span aria-hidden>Perguntar</span>
+          <span className="sr-only">Perguntar ao tutor</span>
         </Button>
       </div>
     </motion.div>

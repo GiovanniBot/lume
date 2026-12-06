@@ -57,9 +57,15 @@ export function TutorChat({ chat, greeting, chips, subtitle, agentSees, onClose,
   const following = useRef(true);
   const [atBottom, setAtBottom] = useState(true);
 
-  // After the click that opened the chat has settled (it would take the focus back to the tab or button).
+  // After the click that opened the chat has settled (it would take the focus back to the tab or button). The caret
+  // goes to the end, so a prefilled draft ("Não entendi este trecho: …") is ready to be continued.
   useEffect(() => {
-    const timer = window.setTimeout(() => composer.current?.focus({ preventScroll: true }), 0);
+    const timer = window.setTimeout(() => {
+      const element = composer.current;
+      if (!element) return;
+      element.focus({ preventScroll: true });
+      element.setSelectionRange(element.value.length, element.value.length);
+    }, 0);
     return () => window.clearTimeout(timer);
   }, [focusKey, connected]);
 

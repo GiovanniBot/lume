@@ -24,9 +24,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { Progress } from '@/components/ui/progress';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { CodeBlock } from '../../components/CodeBlock';
@@ -34,6 +32,7 @@ import { LumeMascot } from '../../components/mascot/LumeMascot';
 import { ModuleBadge } from '../../components/ModuleBadge';
 import { NoQuestions } from '../../components/NoQuestions';
 import { LoadError, Loading, Notice } from '../../components/Status';
+import { TutorPanel } from '../../components/TutorPanel';
 import { UserFacingError } from '../../data/DataStore';
 import { useSession, useStore } from '../../data/storeContext';
 import { useLoadStudyData, type LoadedStudyData } from '../../data/useStudyData';
@@ -550,7 +549,12 @@ function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onRe
         </footer>
       )}
 
-      <TutorPanel open={tutorOpen && tutorTarget !== null} onClose={() => setTutorOpen(false)} desktop={desktop}>
+      <TutorPanel
+        open={tutorOpen && tutorTarget !== null}
+        onClose={() => setTutorOpen(false)}
+        desktop={desktop}
+        description="Conversa com o tutor sobre esta pergunta"
+      >
         <TutorChat
           chat={tutor}
           greeting={TUTOR_GREETING}
@@ -566,35 +570,6 @@ function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onRe
         />
       </TutorPanel>
     </div>
-  );
-}
-
-/**
- * The tutor over the review: a panel on the right on wide screens, a tall bottom sheet on phones. Escape, the X,
- * a tap outside or dragging the sheet down closes it; the conversation stays.
- */
-function TutorPanel({ open, onClose, desktop, children }: { open: boolean; onClose: () => void; desktop: boolean; children: ReactNode }) {
-  const onOpenChange = (next: boolean) => !next && onClose();
-  const description = 'Conversa com o tutor sobre esta pergunta';
-  if (desktop) {
-    return (
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="max-w-[460px] gap-0 p-0">
-          <SheetTitle className="sr-only">Tutor</SheetTitle>
-          <SheetDescription className="sr-only">{description}</SheetDescription>
-          {children}
-        </SheetContent>
-      </Sheet>
-    );
-  }
-  return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="h-[85dvh] px-0 pb-[env(safe-area-inset-bottom)]">
-        <DrawerTitle className="sr-only">Tutor</DrawerTitle>
-        <DrawerDescription className="sr-only">{description}</DrawerDescription>
-        {children}
-      </DrawerContent>
-    </Drawer>
   );
 }
 

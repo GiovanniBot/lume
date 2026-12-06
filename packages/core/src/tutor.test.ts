@@ -3,7 +3,9 @@ import type { RunResult } from './exercise-protocol';
 import {
   agentAskText,
   agentHandoffText,
+  agentLessonHandoffText,
   agentReviewHandoffText,
+  buildLessonTutorContext,
   buildReviewTutorContext,
   buildTutorContext,
   buildSummaryTurns,
@@ -13,10 +15,12 @@ import {
   SummaryParseError,
   TUTOR_CONTEXT_LIMITS,
   TUTOR_HISTORY_SENT,
+  TUTOR_LESSON_SYSTEM_PROMPT,
   TUTOR_REVIEW_SYSTEM_PROMPT,
   TUTOR_SUMMARY_LIMITS,
   TUTOR_SUMMARY_SYSTEM_PROMPT,
   TUTOR_SYSTEM_PROMPT,
+  type LessonTutorContextInput,
   type TutorJournalNote,
   type ReviewTutorContextInput,
   type TutorContextInput,
@@ -285,6 +289,104 @@ describe('diary notes in the tutor context', () => {
       expect(prompt).toContain('O que já se sabe sobre como a pessoa aprende isto');
       expect(prompt).toContain('reaproveite as analogias que funcionaram');
     }
+  });
+});
+
+describe('buildLessonTutorContext', () => {
+  const lesson: LessonTutorContextInput = {
+    lesson: {
+      title: 'Closures: a função que lembra',
+      body: ['Uma função lembra de onde nasceu.', '', '```js', 'const greet = createGreeter("Ana");', '```', '', '```mermaid', 'flowchart LR', '  accDescr: createGreeter devolve greet.', '  A --> B', '```', '', 'Fim.'].join('\n'),
+    },
+    conceptTitle: 'Closures',
+    trackTitle: 'JavaScript',
+    exercises: [{ title: 'Contador de cliques', prompt: 'Escreva `createCounter()`.' }],
+    notes: [
+      { quote: 'Uma função  lembra\nde onde nasceu.', comment: 'Isso é tipo uma mochila?' },
+      { quote: 'Fim.', comment: null },
+    ],
+  };
+
+  it('has the base (a diagram as its sentence), the exercises not to solve and the kept passages with comments', () => {
+    expect(buildLessonTutorContext(lesson)).toBe(
+      [
+        '# Base: Closures: a função que lembra (JavaScript · Closures)',
+        '',
+        'Uma função lembra de onde nasceu.',
+        '',
+        '```js',
+        'const greet = createGreeter("Ana");',
+        '```',
+        '',
+        '[Diagrama: createGreeter devolve greet.]',
+        '',
+        'Fim.',
+        '',
+        '## Exercícios deste conceito (não resolva por ela)',
+        '1. Contador de cliques',
+        'Escreva `createCounter()`.',
+        '',
+        '## Trechos que a pessoa guardou',
+        '- "Uma função lembra de onde nasceu." — comentário dela: Isso é tipo uma mochila?',
+        '- "Fim."',
+      ].join('\n'),
+    );
+  });
+
+  it('leaves out empty sections and caps the exercises, the notes and long text', () => {
+    const bare = buildLessonTutorContext({ ...lesson, conceptTitle: '', trackTitle: '', exercises: [], notes: [] });
+    expect(bare.split('\n')[0]).toBe('# Base: Closures: a função que lembra');
+    expect(bare).not.toContain('## Exercícios');
+    expect(bare).not.toContain('## Trechos');
+    const limits = TUTOR_CONTEXT_LIMITS;
+    const many = buildLessonTutorContext({
+      ...lesson,
+      lesson: { ...lesson.lesson, body: 'b'.repeat(limits.lessonBody * 2) },
+      exercises: Array.from({ length: 9 }, (_, index) => ({ title: `Exercício ${index}`, prompt: 'p'.repeat(limits.lessonExercisePrompt * 2) })),
+      notes: Array.from({ length: 12 }, (_, index) => ({ quote: `trecho ${index} ${'q'.repeat(limits.noteQuote)}`, comment: 'c'.repeat(limits.noteComment * 2) })),
+    });
+    expect(many).not.toContain('b'.repeat(limits.lessonBody));
+    expect(many).toContain(`Exercício ${limits.lessonExercises - 1}`);
+    expect(many).not.toContain(`Exercício ${limits.lessonExercises}`);
+    expect(many).not.toContain('p'.repeat(limits.lessonExercisePrompt));
+    expect(many).toContain(`trecho ${limits.lessonNotes - 1}`);
+    expect(many).not.toContain(`trecho ${limits.lessonNotes} `);
+    expect(many).not.toContain('q'.repeat(limits.noteQuote));
+    expect(many).not.toContain('c'.repeat(limits.noteComment));
+  });
+
+  it('ends with the same note about the person and diary notes as the other tutors', () => {
+    const profile = { displayName: 'Ana Souza', interests: ['futebol'], learningProfile: 'Com exemplos.' };
+    const journal: TutorJournalNote[] = [{ kind: 'analogy', text: 'A mochila funcionou.', learnerWords: false }];
+    const context = buildLessonTutorContext({ ...lesson, profile, journal });
+    const exercisePart = buildTutorContext({ exercise, hintsShown: 0, code: '', result: null, profile, journal });
+    expect(context.endsWith(exercisePart.slice(exercisePart.indexOf('\n\n## Sobre a pessoa')))).toBe(true);
+    expect(buildLessonTutorContext({ ...lesson, journal: [] })).toBe(buildLessonTutorContext(lesson));
+  });
+
+  it('goes in its own tag', () => {
+    const turns = buildTutorTurns([], 'Não entendi.', 'CTX', 'estado_da_base');
+    expect(turns).toEqual([{ role: 'user', text: '<estado_da_base>\nCTX\n</estado_da_base>\n\nMensagem da pessoa:\nNão entendi.' }]);
+  });
+});
+
+describe('lesson tutor prompt', () => {
+  it('explains another way, keeps clear of the exercises and stays stable', () => {
+    expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('está lendo uma base');
+    expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('ainda não fez os exercícios');
+    expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('Explique de um jeito diferente da base');
+    expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('Nunca escreva a solução dos exercícios deste conceito');
+    expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('leia essa linha em português');
+    expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('com as próprias palavras');
+    expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('reaproveite as analogias que funcionaram');
+    expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('Não use HTML');
+    expect(TUTOR_LESSON_SYSTEM_PROMPT).not.toMatch(/\$\{|Date|\d{4}-\d{2}-\d{2}/);
+  });
+
+  it('builds the text for the learner’s own agent', () => {
+    const text = agentLessonHandoffText('CTX');
+    expect(text).toMatch(/^Estou lendo uma base no Lume e quero entender melhor/);
+    expect(text).toMatch(/\n\nCTX$/);
   });
 });
 

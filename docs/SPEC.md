@@ -9,8 +9,8 @@ UI language: **Brazilian Portuguese**. Code, identifiers, commits and docs: **En
 ## Principles
 
 1. **The AI is the learner's, not ours.** The agent runs on the learner's own ChatGPT, Claude or other agent. Lume's
-   servers never call an AI API. The only AI call in the app is the optional tutor (exercises and answered review
-   questions), made from the learner's browser with the learner's own key (see "Tutor on the exercise screen").
+   servers never call an AI API. The only AI call in the app is the optional tutor (exercises, answered review
+   questions and bases), made from the learner's browser with the learner's own key (see "Tutor on the exercise screen").
 2. **Questions are created ahead of time**, stored per learner, and reviewed without AI.
 3. **No memorising positions:** each question has 1 correct answer and up to 12 wrong ones; a review shows 5 options
    (the correct one + 4 wrong ones picked at random), shuffled.
@@ -283,6 +283,37 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
   a certa?" when right) and "Me dá outro exemplo". Without a key, "Copiar pedido para o agente" copies the whole
   context (`agentReviewHandoffText`).
 
+#### Tutor on a base
+
+The same chat (`useTutorChat`, `TutorChat` in the shared `components/TutorPanel.tsx`, same key and providers), about the
+base being read, before the concept's exercises.
+
+- **Where.** Three ways in: a quiet secondary "Conversar com o tutor" at the end of the base's text; an icon button
+  (the same speech bubble) in the header beside "Minhas anotações"; and **Perguntar ao tutor**, the third action of the
+  selection menu (floating on desktop, "Perguntar" in the docked bar on phones), which opens the panel with the
+  composer holding `Não entendi este trecho: "<trecho>"` (the passage on one line, cut near 300 characters), the caret
+  at the end, not sent. Same panel as the review: `Sheet` on the right (460 px) on desktop, `Drawer` at 85 % on
+  phones; closing keeps the conversation and a reply still arriving. While it is open the base's Ctrl+Enter
+  ("Continuar") and Alt+A (the selection menu) do nothing, the selection menu stays hidden, and Escape closes only the
+  panel; "Continuar" works again once it is closed. Moving to another step closes it.
+- **Prompt.** `TUTOR_LESSON_SYSTEM_PROMPT`: the person is reading a base and has not done the exercises; explain
+  differently from the base (another example, an everyday analogy), short, one idea at a time; read in Portuguese only
+  the line of code that confuses, right after showing it; never write the solution of this concept's exercises (their
+  statements come in the context so the tutor can steer clear; small unrelated examples of up to ~3 lines are fine);
+  ask the person to say it back in their own words; use the diary notes; off-topic gets one or two sentences. Same
+  formatting rules as the other tutors.
+- **Context** (`buildLessonTutorContext`, wrapped in `<estado_da_base>`): `# Base: <título> (<módulo> · <conceito>)`,
+  the body (cut at the lesson limit; a diagram becomes `[Diagrama: <accDescr>]`), "## Exercícios deste conceito (não
+  resolva por ela)" (title and statement of up to 5 active exercises, oldest first, each statement cut at 600
+  characters; read once, when the tutor first opens), "## Trechos que a pessoa guardou" (up to 8 of this base's notes,
+  newest first: the quote and the comment, each cut at 300), then the same "Sobre a pessoa" and diary sections as the
+  other tutors. Empty sections are left out.
+- **History** per base in `lume-ai`, under `lesson:<id>`. Greeting: "Oi! Estou vendo esta base e o que você já anotou
+  nela. O que ficou confuso?"; quick replies "Explica de outro jeito", "Me dá outro exemplo", "Para que eu vou usar
+  isso?"; subtitle "Vê a base e as suas anotações". "Guardar o que aprendi" works as in the other tutors (notes saved
+  under the base's concept). Without a key, "Copiar pedido para o agente" copies the whole context
+  (`agentLessonHandoffText`).
+
 ## Screens (mobile first, bottom tab bar: Hoje · Mapa · Código · Trilhas · Perfil)
 
 **Navigation.** Phones and tablets: the five tabs above; Anotações, Configurações and the agent screen live under
@@ -477,8 +508,8 @@ requests to copy) still say "trilhas" for the subjects.
    - **Notes ("anotações").** Selecting text in the body (one or more blocks, inline code and code blocks included)
      opens a menu: floating above the selection on pointer devices (below it when there is no room; Alt+A opens it
      from the keyboard, arrows move between its buttons, Esc closes) and a bar docked over the path bar on phones.
-     It offers **Salvar nas minhas anotações** and **Comentar**, which saves with a comment (optional, ≤ 1000, the
-     counter appears near the limit). Saved passages show as `<mark>` highlights (the newest wins where two
+     It offers **Salvar nas minhas anotações**, **Comentar**, which saves with a comment (optional, ≤ 1000, the
+     counter appears near the limit), and **Perguntar ao tutor** (see "Tutor on a base"). Saved passages show as `<mark>` highlights (the newest wins where two
      overlap); clicking or Enter on one opens the note in a popover (desktop) or a drawer (phones) to read, edit the
      comment, remove (confirmed inline) or "Ver todas as anotações". A polite live region says "Guardado nas suas
      anotações." with a "Ver" link (6 s). The header has an **Anotações** button with the lesson's count, to
