@@ -28,7 +28,8 @@ export function summarizeReview(
   const firstAttempts = results.filter((result) => !result.isRepeat);
   const movedUp: ConceptChange[] = [];
   const movedDown: ConceptChange[] = [];
-  for (const result of firstAttempts) {
+  // A concept moves once per session: its extra questions (see `SessionItem.extra`) never move it.
+  for (const result of firstAttempts.filter((result) => !result.extra)) {
     const change = { conceptId: result.conceptId, from: before.get(result.conceptId) ?? 0, to: after.get(result.conceptId) ?? 0 };
     if (result.correct && change.to > change.from) movedUp.push(change);
     else if (change.to < change.from) movedDown.push(change);

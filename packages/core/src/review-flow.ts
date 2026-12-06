@@ -9,6 +9,8 @@ export interface ReviewResult {
   conceptId: string;
   questionId: string;
   isRepeat: boolean;
+  /** See `SessionItem.extra`: saved, but it doesn't move the box. */
+  extra?: boolean;
   correct: boolean;
   chosenAnswer: string;
 }
@@ -73,7 +75,14 @@ export function chooseOption(state: ReviewState, optionIndex: number): { state: 
   if (!item || !state.options || state.chosen !== null || chosenAnswer === undefined) return { state, result: null };
 
   const correct = optionIndex === state.options.correctIndex;
-  const result: ReviewResult = { conceptId: item.conceptId, questionId: item.questionId, isRepeat: item.isRepeat, correct, chosenAnswer };
+  const result: ReviewResult = {
+    conceptId: item.conceptId,
+    questionId: item.questionId,
+    isRepeat: item.isRepeat,
+    ...(item.extra ? { extra: true } : {}),
+    correct,
+    chosenAnswer,
+  };
   return {
     state: { ...state, selected: optionIndex, chosen: optionIndex, queue: requeueIfWrong(state.queue, item, correct), results: [...state.results, result] },
     result,

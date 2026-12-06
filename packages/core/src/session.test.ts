@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from './random';
-import { buildSession, countDue, nextReviewDay, pickQuestion, requeueIfWrong } from './session';
+import { buildQuestionSession, buildSession, countDue, nextReviewDay, pickQuestion, requeueIfWrong } from './session';
 import { concept, mastery, question } from './test-fixtures';
 
 const today = '2026-05-10';
@@ -117,6 +117,30 @@ describe('buildSession with preferred questions', () => {
   it('keeps the usual order without preferences', () => {
     const items = buildSession({ concepts, questions, mastery: [], today, dailyGoal: 10, prefer: new Set() });
     expect(items.map((item) => item.conceptId)).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('buildQuestionSession', () => {
+  it('asks exactly these questions in this order, due or not', () => {
+    const questions = [question('q1', 'a'), question('q2', 'b'), question('q3', 'c')];
+    expect(buildQuestionSession(questions, ['q3', 'q1'])).toEqual([
+      { conceptId: 'c', questionId: 'q3', isRepeat: false },
+      { conceptId: 'a', questionId: 'q1', isRepeat: false },
+    ]);
+  });
+
+  it('leaves out retired, unknown and repeated ids', () => {
+    const questions = [question('q1', 'a'), question('q2', 'b', { retiredAt: '2026-05-01T00:00:00Z' })];
+    expect(buildQuestionSession(questions, ['q1', 'q2', 'nope', 'q1']).map((item) => item.questionId)).toEqual(['q1']);
+  });
+
+  it('marks the later questions of a concept as extra, so the concept moves once', () => {
+    const questions = [question('q1', 'a'), question('q2', 'b'), question('q3', 'a')];
+    expect(buildQuestionSession(questions, ['q1', 'q2', 'q3'])).toEqual([
+      { conceptId: 'a', questionId: 'q1', isRepeat: false },
+      { conceptId: 'b', questionId: 'q2', isRepeat: false },
+      { conceptId: 'a', questionId: 'q3', isRepeat: false, extra: true },
+    ]);
   });
 });
 

@@ -7,6 +7,11 @@ export interface SessionItem {
   questionId: string;
   /** A wrong answer brings the question back once at the end; that repeat never moves the box. */
   isRepeat: boolean;
+  /**
+   * Another question on a concept already asked earlier in the same session (only in `buildQuestionSession`):
+   * saved as an answer and counted on the end screen, but only the concept's first question moves its box.
+   */
+  extra?: boolean;
 }
 
 export interface SessionInput {
@@ -74,6 +79,26 @@ export function buildSession({ concepts, questions, mastery, today, dailyGoal, r
     const question = pickQuestion(candidates, last, rng);
     return question ? [{ conceptId: concept.id, questionId: question.id, isRepeat: false }] : [];
   });
+}
+
+/**
+ * A session of exactly these questions, in this order, whether their concepts are due or not ("Responder as
+ * novas" on Hoje's news card). Retired and unknown ids are left out, and so are repeated ids. Each concept's
+ * first question moves its box like a normal review; the others are `extra`, so one sitting never moves a
+ * concept more than one box.
+ */
+export function buildQuestionSession(questions: readonly Question[], ids: readonly string[]): SessionItem[] {
+  const active = new Map(questions.filter((question) => question.retiredAt === null).map((question) => [question.id, question]));
+  const asked = new Set<string>();
+  const items: SessionItem[] = [];
+  for (const id of new Set(ids)) {
+    const question = active.get(id);
+    if (!question) continue;
+    const extra = asked.has(question.conceptId);
+    asked.add(question.conceptId);
+    items.push({ conceptId: question.conceptId, questionId: question.id, isRepeat: false, ...(extra ? { extra: true } : {}) });
+  }
+  return items;
 }
 
 /** After answering `item`: a first wrong answer appends the same question once more at the end. */

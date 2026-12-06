@@ -108,6 +108,12 @@ describe('review flow', () => {
     expect(currentItem(next)?.questionId).toBe('q2');
   });
 
+  it('carries an extra question into its result', () => {
+    const state = startReview([{ conceptId: 'x', questionId: 'q1', isRepeat: false, extra: true }], questions, seededRng(1));
+    expect(pickCorrect(state).result).toMatchObject({ questionId: 'q1', isRepeat: false, extra: true });
+    expect(pickCorrect(startReview(items, questions, seededRng(1))).result).not.toHaveProperty('extra');
+  });
+
   it('is finished right away with nothing due', () => {
     expect(isFinished(startReview([], questions))).toBe(true);
   });

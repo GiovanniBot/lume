@@ -28,6 +28,15 @@ describe('summarizeReview', () => {
   });
 });
 
+describe('summarizeReview with extra questions', () => {
+  it('counts their answers but lists each concept once', () => {
+    const before = new Map<string, Box>([['a', 1]]);
+    const after = new Map<string, Box>([['a', 2]]);
+    const summary = summarizeReview([result('a', true), { ...result('a', true), questionId: 'q-a2', extra: true }], before, after);
+    expect(summary).toEqual({ correct: 2, total: 2, movedUp: [{ conceptId: 'a', from: 1, to: 2 }], movedDown: [] });
+  });
+});
+
 describe('reviewedToday', () => {
   it('counts concepts last reviewed on the local day', () => {
     const rows = [
