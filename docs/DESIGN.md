@@ -131,7 +131,11 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
 | `OptionButton` | The heart of the review: select → confirm → pulse/shake/reveal choreography with motion. |
 | `StreakFlame` | Brand element; springs when the number changes. |
 | `WeekStrip` | Seven lit/unlit dots; no generic equivalent. |
-| `MasteryBar`, `MasteryDot` | Mastery colours are a Lume concept. |
+| `MasteryBar`, `MasteryDot` | Mastery colours are a Lume concept. `MasteryBar` takes `className="h-1.5"` for the thin bars on track cards and rows. |
+| `TrackCard` | A track in the Mapa list: a link styled like a `Card` with the track's icon tile, title, two-line description, thin mastery bar and counts; "Estudando" badge on chosen tracks. |
+| `ConceptTile` | A concept on a track map: a dense tile tinted by mastery, with its depth label; the recommended one is lit. |
+| `TrackPicker` | Controlled multi-select of tracks as toggle cards (`aria-pressed`), used by the onboarding and `StudyTracksSheet`. |
+| `StudyTracksSheet` | "O que estudar": `TrackPicker` in a `DetailSheet` with "Salvar"/"Cancelar"; opened from Perfil and the Mapa. |
 | `CodeBlock`, `Snippet` | Small token highlighter in the Lume palette; snippets add copy and select-all. |
 | `TabBar`, `Sidebar` | Navigation with a gliding highlight (bottom on phones/tablets, left on desktop). |
 | Glow burst (`ReviewEnd`) | One-off celebratory light. |
@@ -161,6 +165,21 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
 - **Errors.** Loading failed: `LoadError` with "Tentar de novo". Action failed: `Notice tone="error"` under
   the action, in plain words of what happened.
 - **Destructive actions** always go through `ConfirmDialog`, with "Cancelar" focused.
+- **Maps.** The Mapa opens on the list of tracks (`TrackCard` grid; the learner's chosen tracks first under
+  "Suas trilhas", the rest under "Outras trilhas"; nothing is ever hidden or locked). A track opens its map
+  (`/mapa/:track`): back link, icon tile + title, a progress card and a glowing "Próximo passo" card (the first
+  concept with no questions whose prerequisites in the track were started, else the first red/yellow one), then
+  the chapters in order, each a numbered `h2` with "3 de 5" and a dense grid of `ConceptTile`s. Tile colours:
+  grey = card surface and muted title; red/yellow/green = `border-mastery-<c>/35 bg-mastery-<c>/10` plus an 8 px
+  dot; the next step = `border-primary shadow-glow-soft` and a "Próximo" label. Depth is shown as a quiet
+  label ("Base", "Essencial", "A fundo") — it describes the concept, never the learner. A tile opens the concept
+  sheet (track · chapter line, summary, depth badge with its meaning, mastery, facts, "Vem antes" chips that
+  name the other track when they come from one). Desktop adds a sticky chapter index on the left that
+  highlights the chapter in view and scrolls smoothly to the one clicked.
+- **Choosing what to study.** Asked once, full screen, after entering (`/comecar`; Hoje sends the learner there
+  while the choice is `null`): `TrackPicker`, a raised suggestion card ("Usar sugestão": web, CSS, JavaScript),
+  "Continuar" (disabled until one is picked) and "Pular por agora" (saves an empty choice). Changed later from
+  Perfil ("O que estudar") or the Mapa ("Escolher trilhas"), and per track with "Estudar esta trilha".
 
 ## Responsive
 
@@ -170,16 +189,22 @@ In code, `useIsDesktop()` (`lib/useMediaQuery.ts`) mirrors `lg` for the few plac
 | Width | Navigation | Content |
 |---|---|---|
 | < 768 px (phones) | bottom tab bar | one column, max 480 px, safe-area insets respected |
-| 768–1023 px (tablets) | bottom tab bar (640 px wide) | one column, max 640 px; Mapa areas in two columns; bottom sheets 640 px |
+| 768–1023 px (tablets) | bottom tab bar (640 px wide) | one column, max 640 px; Mapa track cards in two columns, concept tiles in three; bottom sheets 640 px |
 | ≥ 1024 px (desktop) | fixed left `Sidebar` (256 px): logo, the four destinations with labels, active one in amber with a gliding tint, install hint and streak at the bottom; the update banner floats above them | page centred in the remaining width at its own max width |
 
 Desktop layouts — use the space, never stretch a phone column:
 
 - **Hoje** (max 1040): two columns — today's card and week strip on the left; a 360 px column on the right
-  with the map summary (colour bar, counts, "Ver o mapa") and the next reviews. With no questions yet, the
+  with "Suas trilhas" (one row per chosen track: icon, thin bar, "12/225", linking to its map) or, with no
+  chosen tracks, the overall map summary (colour bar, counts), then "Ver o mapa" and the next reviews. With no questions yet, the
   right column explains how Lume works. The streak moves from the header to the sidebar.
-- **Mapa** (max 1120): areas as cards flowing in three columns (two on tablets); concept details open in a
-  right-side panel (`Sheet`) instead of a bottom sheet.
+- **Mapa** (max 1120): track cards in three columns (two on tablets). A track map puts the progress and
+  "Próximo passo" cards side by side (from tablets), then a 220 px sticky chapter index beside the chapters,
+  whose tiles flow in four columns (two on phones, three on tablets); concept details open in a right-side
+  panel (`Sheet`) instead of a bottom sheet.
+- **O que você quer estudar?** (`/comecar`, no sidebar, like the review): a centred column (480 / 640 / 880 px)
+  with the logo, the suggestion card and the track cards in one, two or three columns. "Continuar" and "Pular
+  por agora" sit fixed at the bottom on phones and tablets, inline at the end on desktop.
 - **Revisão** (max 720, no sidebar — it is a focused moment): progress and close on top; options in one
   column; `Confirmar`/`Continuar` inline right under the options (not fixed to the bottom), next to the
   visible shortcuts ("1–5 para escolher · Enter para confirmar"); the explanation follows. Prompt 26 px.
