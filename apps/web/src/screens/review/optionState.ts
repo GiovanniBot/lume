@@ -1,7 +1,8 @@
-export type OptionState = 'idle' | 'chosenRight' | 'chosenWrong' | 'revealed' | 'dimmed';
+export type OptionState = 'idle' | 'selected' | 'chosenRight' | 'chosenWrong' | 'revealed' | 'dimmed';
 
-export function optionState(index: number, chosen: number | null, correctIndex: number): OptionState {
-  if (chosen === null) return 'idle';
+/** How an option looks: before confirming only the selection shows; after, right/wrong and the correct one. */
+export function optionState(index: number, selected: number | null, chosen: number | null, correctIndex: number): OptionState {
+  if (chosen === null) return index === selected ? 'selected' : 'idle';
   if (index === chosen) return index === correctIndex ? 'chosenRight' : 'chosenWrong';
   return index === correctIndex ? 'revealed' : 'dimmed';
 }

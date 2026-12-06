@@ -1,4 +1,4 @@
-/* The review is full screen: no tab bar, the "Continuar" button within thumb reach. */
+/* The review is full screen: no tab bar, the "Confirmar"/"Continuar" button always within thumb reach. */
 .screen {
   display: flex;
   flex-direction: column;
@@ -130,7 +130,7 @@
     background-color var(--duration) var(--ease-out);
 }
 
-.option:hover:not(:disabled) {
+.option:hover:not(:disabled):not([data-state='selected']) {
   border-color: var(--muted);
 }
 
@@ -157,6 +157,17 @@
 .optionText {
   font-family: var(--font-ui);
   overflow-wrap: anywhere;
+}
+
+.option[data-state='selected'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 20px -8px rgb(255 179 71 / 0.55);
+}
+
+.option[data-state='selected'] .optionKey {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .option[data-state='chosenRight'],

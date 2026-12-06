@@ -2,9 +2,10 @@ import {
   advance,
   answeredCount,
   buildSession,
-  chooseOption,
+  confirmSelection,
   currentItem,
   isFinished,
+  selectOption,
   startReview,
   type Box,
   type ReviewState,
@@ -64,20 +65,20 @@ function ReviewSession({ data }: { data: StudyData }) {
     shownAt.current = performance.now();
   }, [state.position]);
 
-  const choose = useCallback(
-    (index: number) => {
-      const { state: next, result } = chooseOption(state, index);
-      if (!result) return;
-      setState(next);
-      const durationMs = performance.now() - shownAt.current;
-      saving.current = saving.current
-        .then(() => store.recordReview({ ...result, durationMs }))
-        .catch((error: unknown) => {
-          setSaveError(error instanceof UserFacingError ? error.message : 'Não conseguimos salvar uma resposta.');
-        });
-    },
-    [state, store],
-  );
+  const select = useCallback((index: number) => setState((current) => selectOption(current, index)), []);
+
+  // The answer is recorded on "Confirmar"; the time counts until then.
+  const confirm = useCallback(() => {
+    const { state: next, result } = confirmSelection(state);
+    if (!result) return;
+    setState(next);
+    const durationMs = performance.now() - shownAt.current;
+    saving.current = saving.current
+      .then(() => store.recordReview({ ...result, durationMs }))
+      .catch((error: unknown) => {
+        setSaveError(error instanceof UserFacingError ? error.message : 'Não conseguimos salvar uma resposta.');
+      });
+  }, [state, store]);
 
   // After answering, bring the explanation into view (it may sit below the fold on small phones).
   const feedbackRef = useRef<HTMLElement>(null);
@@ -90,22 +91,24 @@ function ReviewSession({ data }: { data: StudyData }) {
   const waitForSaves = useCallback(() => saving.current, []);
   const next = useCallback(() => setState((current) => advance(current, setup.questions)), [setup.questions]);
 
-  // Keyboard: 1–5 pick an option, Enter continues.
+  // Keyboard: 1–5 select an option, Enter confirms, Enter again continues.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       const number = Number(event.key);
       if (state.chosen === null && number >= 1 && number <= (state.options?.options.length ?? 0)) {
         event.preventDefault();
-        choose(number - 1);
-      } else if (state.chosen !== null && event.key === 'Enter') {
+        select(number - 1);
+      } else if (event.key === 'Enter') {
+        // Handled here for every focus target, so a focused button is not also clicked.
         event.preventDefault();
-        next();
+        if (state.chosen !== null) next();
+        else confirm();
       }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [state, choose, next]);
+  }, [state, select, confirm, next]);
 
   if (setup.items.length === 0) {
     return (
@@ -179,8 +182,8 @@ function ReviewSession({ data }: { data: StudyData }) {
                 <OptionButton
                   index={index}
                   text={text}
-                  state={optionState(index, state.chosen, options.correctIndex)}
-                  onChoose={() => choose(index)}
+                  state={optionState(index, state.selected, state.chosen, options.correctIndex)}
+                  onSelect={() => select(index)}
                 />
               </li>
             ))}
@@ -206,16 +209,17 @@ function ReviewSession({ data }: { data: StudyData }) {
         </motion.main>
       </AnimatePresence>
 
+      {/* Always in the same place, so the layout does not jump between select, confirm and continue. */}
       <footer className={styles.bottom}>
-        <AnimatePresence>
-          {state.chosen !== null && (
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-              <Button block onClick={next} autoFocus>
-                Continuar
-              </Button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {state.chosen === null ? (
+          <Button key="confirm" block onClick={confirm} disabled={state.selected === null}>
+            Confirmar
+          </Button>
+        ) : (
+          <Button key="continue" block onClick={next} autoFocus>
+            Continuar
+          </Button>
+        )}
       </footer>
     </div>
   );
