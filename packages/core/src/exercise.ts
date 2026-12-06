@@ -53,3 +53,17 @@ export function summarizeExercises(exercises: readonly Exercise[]): ExerciseSumm
   }
   return [...byConcept.values()];
 }
+
+/** Active exercises not solved yet: the learner's stock of work to do. */
+export function openExerciseCount(exercises: readonly Pick<Exercise, 'retiredAt' | 'passedAt'>[]): number {
+  return exercises.filter((exercise) => exercise.retiredAt === null && exercise.passedAt === null).length;
+}
+
+/**
+ * Whether Hoje warns that exercises are running out: only for a learner who has had exercises before (retired or
+ * solved ones count) and has at most one unsolved left. Someone who never had any sees the empty state instead.
+ * `exercises` must include retired ones.
+ */
+export function exercisesRunningLow(exercises: readonly Pick<Exercise, 'retiredAt' | 'passedAt'>[]): boolean {
+  return exercises.length > 0 && openExerciseCount(exercises) <= 1;
+}

@@ -313,6 +313,7 @@ describe('exercises', () => {
     expect(text).toContain('## Exercícios de código');
     expect(text).toMatch(/- js-closures · .+: 3 exercícios: 1 resolvido, 1 em andamento, 1 não começado; última execução 2\/4 testes/);
     expect(text).toContain('Exercícios ativos: 3 de 300 (no máximo 10 por conceito); criados por dia: no máximo 30');
+    expect(text).toContain('Exercícios em aberto: 2 (meta: 3) — crie 1 com criar_exercicio');
   });
 
   it('ler_contexto still works with a server that predates exercises', async () => {
@@ -320,7 +321,9 @@ describe('exercises', () => {
     const { exercises: _unused, ...older } = context;
     void _unused;
     backend.getContext.mockResolvedValueOnce(older);
-    expect((await call('ler_contexto')).text).toContain('Nenhum ainda. Crie com criar_exercicio');
+    const { text } = await call('ler_contexto');
+    expect(text).toContain('Nenhum ainda. Crie com criar_exercicio');
+    expect(text).not.toContain('Exercícios em aberto');
   });
 
   it('aposentar_exercicio retires by id', async () => {

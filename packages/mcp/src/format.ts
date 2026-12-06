@@ -1,4 +1,4 @@
-import { TRACKS, TRACK_META, masteryColor, type Depth, type ExerciseSummary, type MasteryColor, type Track } from '@lume/core';
+import { EXERCISE_STOCK_TARGET, TRACKS, TRACK_META, masteryColor, type Depth, type ExerciseSummary, type MasteryColor, type Track } from '@lume/core';
 import { chapterTitle } from '@lume/core/catalog';
 import type { AgentConcept, AgentContext, AgentExercise, AgentQuestion } from './backend';
 
@@ -136,7 +136,20 @@ export function formatContext(context: AgentContext, mode: 'cloud' | 'local'): s
 
   const exercises = context.exercises ?? [];
   out.push('## Exercícios de código');
-  if (mode === 'local') out.push('Modo local: os resultados ficam só no app; aqui aparece só quantos exercícios cada conceito tem.');
+  if (mode === 'local') {
+    out.push('Modo local: os resultados ficam só no app; aqui aparece só quantos exercícios cada conceito tem.');
+    const total = exercises.reduce((sum, summary) => sum + summary.total, 0);
+    out.push(`- Exercícios no pacote: ${total} (meta: ${EXERCISE_STOCK_TARGET} em aberto; quais já foram resolvidos só o app sabe)`);
+  } else if (context.exercises) {
+    // A server that predates exercises cannot create them, so the stock line only shows when it reports them.
+    // The agent only acts when the learner talks to it, so it keeps a few ready ahead of time.
+    const open = exercises.reduce((sum, summary) => sum + summary.attempted + summary.notStarted, 0);
+    const missing = EXERCISE_STOCK_TARGET - open;
+    out.push(
+      `- Exercícios em aberto: ${open} (meta: ${EXERCISE_STOCK_TARGET})` +
+        (missing > 0 ? ` — crie ${missing} com criar_exercicio, nos conceitos que a pessoa estuda agora e no próximo da trilha.` : ''),
+    );
+  }
   if (exercises.length === 0) out.push('Nenhum ainda. Crie com criar_exercicio quando a pessoa quiser praticar escrevendo código.');
   for (const summary of exercises) {
     const title = concepts.find((concept) => concept.id === summary.conceptId)?.title;

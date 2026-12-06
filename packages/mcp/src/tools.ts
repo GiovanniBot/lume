@@ -1,5 +1,6 @@
 import {
   COUNT_LIMITS,
+  EXERCISE_STOCK_TARGET,
   JOURNAL_KINDS,
   PERSONAL_CHAPTER,
   TEXT_LIMITS,
@@ -141,7 +142,8 @@ export function createTools(backend: Backend): ToolDefinition[] {
       name: 'ler_contexto',
       title: 'Ler o contexto da pessoa',
       description:
-        'Perfil, interesses, trilhas que a pessoa escolheu estudar, conceitos em estudo com cor e próxima revisão, os próximos conceitos das trilhas escolhidas, últimos erros (com a alternativa errada escolhida), diário e limites. Chame antes de ensinar ou de criar perguntas.',
+        'Perfil, interesses, trilhas que a pessoa escolheu estudar, conceitos em estudo com cor e próxima revisão, os próximos conceitos das trilhas escolhidas, últimos erros (com a alternativa errada escolhida), diário, exercícios de código por conceito e quantos estão em aberto (meta: ' +
+        `${EXERCISE_STOCK_TARGET}; abaixo disso, crie mais com criar_exercicio), e limites. Chame antes de ensinar ou de criar perguntas.`,
       inputShape: {},
       readOnly: true,
       run: async () => formatContext(await backend.getContext(), backend.mode),
@@ -230,6 +232,8 @@ export function createTools(backend: Backend): ToolDefinition[] {
       title: 'Criar exercícios de código',
       description:
         'Salva um ou mais exercícios de código em JavaScript para a pessoa resolver no editor do Lume; os testes rodam no navegador dela. ' +
+        `Mantenha uns ${EXERCISE_STOCK_TARGET} exercícios em aberto (não resolvidos) prontos, nos conceitos que a pessoa estuda agora e no próximo da trilha; ` +
+        'não prepare uma trilha inteira de uma vez, porque os resultados mudam o que vem depois. ' +
         'Regras: tarefa pequena com um só objetivo, ligada a um uso real; código inicial com a assinatura da função; 3 a 8 testes do simples aos casos de borda, ' +
         'com nomes em português que explicam o comportamento esperado; dicas que empurram sem entregar a resposta; código em inglês. ' +
         'Nunca inclua a solução em lugar nenhum (nem no enunciado, nem no código inicial, nem nas dicas). Tudo ou nada: um erro recusa a chamada inteira.',

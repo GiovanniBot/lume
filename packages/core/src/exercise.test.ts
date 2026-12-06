@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exerciseStatus, sortExercises, summarizeExercises } from './exercise';
+import { exerciseStatus, exercisesRunningLow, openExerciseCount, sortExercises, summarizeExercises } from './exercise';
 import { allPassed, parseRunnerMessage, type RunResult } from './exercise-protocol';
 import type { Exercise } from './types';
 
@@ -93,5 +93,31 @@ describe('parseRunnerMessage', () => {
     expect(allPassed({ ...result, tests: [...result.tests, { name: 'b', passed: false, message: 'x' }] })).toBe(false);
     expect(allPassed({ ...result, status: 'timeout' })).toBe(false);
     expect(allPassed({ ...result, tests: [] })).toBe(false);
+  });
+});
+
+describe('exercisesRunningLow', () => {
+  const solved = exercise({ passedAt: '2026-12-02T10:00:00Z', attempts: 1 });
+  const retired = exercise({ retiredAt: '2026-12-03T10:00:00Z' });
+  const open = exercise();
+
+  it('stays quiet for a learner who never had an exercise', () => {
+    expect(exercisesRunningLow([])).toBe(false);
+  });
+
+  it('warns when one or none is left unsolved, counting solved and retired ones as history', () => {
+    expect(exercisesRunningLow([solved])).toBe(true);
+    expect(exercisesRunningLow([retired])).toBe(true);
+    expect(exercisesRunningLow([solved, open])).toBe(true);
+    expect(exercisesRunningLow([open])).toBe(true);
+  });
+
+  it('stays quiet with two or more unsolved', () => {
+    expect(exercisesRunningLow([open, open])).toBe(false);
+    expect(exercisesRunningLow([solved, retired, open, exercise({ attempts: 2 })])).toBe(false);
+  });
+
+  it('openExerciseCount ignores solved and retired ones', () => {
+    expect(openExerciseCount([solved, retired, open, open])).toBe(2);
   });
 });

@@ -87,6 +87,11 @@ Lume, roda os testes no navegador e vê quais passaram. Crie com `criar_exercici
 conceito que já entendeu na conversa, ou quando um erro repetido pedir prática de mão. Um ou dois por conceito de
 cada vez.
 
+**Mantenha um estoque pequeno, de uns 3 exercícios em aberto** (não resolvidos e não aposentados). O `ler_contexto`
+mostra quantos estão em aberto e a meta. Quando faltar, crie para os conceitos que a pessoa estuda agora e para o
+próximo conceito do mapa da trilha. Não prepare a trilha inteira de uma vez: o exercício bom vem do que você
+acabou de ver na conversa e nos resultados dela. Se ela pedir mais, pode passar da meta.
+
 - **Uma tarefa pequena, com um só objetivo**, que dá para fazer em 5 a 15 minutos, ligada a um uso real: somar o
   carrinho, filtrar os chamados abertos, formatar a data de uma tarefa. Diga no enunciado para que serve.
 - **O enunciado** explica o que a função recebe e devolve, com um ou dois exemplos de entrada e saída. Texto simples;

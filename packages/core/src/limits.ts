@@ -73,3 +73,9 @@ export const COUNT_LIMITS = {
   exerciseTestsMax: 20,
   exerciseHintsMax: 3,
 } as const;
+
+/**
+ * How many unsolved exercises the agent keeps ready for the learner. Not a database limit: the agent only acts
+ * when the learner talks to it, so it prepares a few ahead (ler_contexto shows the count against this target).
+ */
+export const EXERCISE_STOCK_TARGET = 3;
