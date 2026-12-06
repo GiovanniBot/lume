@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { COUNT_LIMITS, LIMITS, TEXT_LIMITS } from './limits';
+import { COUNT_LIMITS, LESSON_BODY_MIN, LIMITS, TEXT_LIMITS } from './limits';
 import { isValidTimeZone } from './dates';
 import { charLength, normalizeOption } from './text';
-import { EXERCISE_LANGUAGES, JOURNAL_KINDS, TRACKS } from './types';
+import { EXERCISE_LANGUAGES, JOURNAL_KINDS, LESSON_REASONS, TRACKS } from './types';
 
 /** Trimmed text between `min` and `max` code points (the same rule as the SQL CHECKs). */
 function text(max: number, min = 1) {
@@ -138,8 +138,26 @@ export const packExerciseSchema = exerciseInputSchema.extend({
 });
 
 /**
+ * A lesson as the agent writes it: one concept, a title and the text. Strict, like exercises: unknown fields are
+ * refused. The body keeps the light markup described on `Lesson`.
+ */
+export const lessonInputSchema = z.strictObject({
+  conceptId: conceptIdSchema,
+  title: text(TEXT_LIMITS.lessonTitle),
+  body: text(TEXT_LIMITS.lessonBody, LESSON_BODY_MIN),
+  reason: z.enum(LESSON_REASONS).default('path'),
+});
+export type LessonInput = z.infer<typeof lessonInputSchema>;
+
+/** In a pack, a lesson may also carry the id and creation time the local MCP server keeps; import ignores them. */
+export const packLessonSchema = lessonInputSchema.extend({
+  id: z.string().max(100).optional(),
+  createdAt: z.string().max(40).nullish(),
+});
+
+/**
  * A question pack: the file exchanged by "importar / exportar pacote" in local mode.
- * Personal concepts travel with the questions and exercises that use them.
+ * Personal concepts travel with the questions, exercises and lessons that use them.
  */
 export const questionPackSchema = z
   .object({
@@ -148,9 +166,10 @@ export const questionPackSchema = z
     concepts: z.array(conceptInputSchema).max(LIMITS.personalConceptsPerUser).default([]),
     questions: z.array(questionInputSchema).max(LIMITS.activeQuestionsPerUser).default([]),
     exercises: z.array(packExerciseSchema).max(LIMITS.activeExercisesPerUser).default([]),
+    lessons: z.array(packLessonSchema).max(LIMITS.activeLessonsPerUser).default([]),
   })
-  .refine((pack) => pack.questions.length > 0 || pack.exercises.length > 0, {
-    message: 'O pacote não tem perguntas nem exercícios.',
+  .refine((pack) => pack.questions.length > 0 || pack.exercises.length > 0 || pack.lessons.length > 0, {
+    message: 'O pacote não tem perguntas, exercícios nem lições.',
     path: ['questions'],
   });
 export type QuestionPack = z.infer<typeof questionPackSchema>;

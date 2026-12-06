@@ -15,6 +15,7 @@
 | `20261206000003_explanation_limit.sql` | room for longer explanations (2000 chars) |
 | `20261207000001_devops_track.sql` | the `devops` track in the track checks and the RPCs that order by track |
 | `20261207000002_seed_concepts.sql` | **generated** global concept catalog (current) |
+| `20261207000003_lessons.sql` | lessons (one active per concept), their limits and RPCs, the path and reinforcement in the context, Realtime |
 
 The limits mirror `packages/core/src/limits.ts`. The catalog's single source is
 `packages/core/src/catalog/tracks/*.json`; after editing it, run:

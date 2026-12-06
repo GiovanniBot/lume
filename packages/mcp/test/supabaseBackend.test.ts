@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SupabaseBackend, type RpcClient } from '../src/supabaseBackend';
-import { validExercise, validQuestion } from './fakeBackend';
+import { validExercise, validLesson, validQuestion } from './fakeBackend';
 
 function mockClient(result: { data?: unknown; error?: { message: string } | null } = {}) {
   const rpc = vi.fn(async () => ({ data: result.data ?? null, error: result.error ?? null }));
@@ -75,6 +75,43 @@ describe('SupabaseBackend exercises', () => {
     for (const [message, expected] of cases) {
       const { client } = mockClient({ error: { message } });
       await expect(new SupabaseBackend(client, TOKEN).createExercises([])).rejects.toThrow(expected);
+    }
+  });
+});
+
+describe('SupabaseBackend lessons', () => {
+  it('sends the RPC arguments the lesson functions expect', async () => {
+    const { client, rpc } = mockClient({ data: [] });
+    const backend = new SupabaseBackend(client, TOKEN);
+    const lesson = { ...validLesson, reason: 'reinforcement' as const };
+    await backend.listLessons('js-closures');
+    await backend.listLessons();
+    await backend.createLesson(lesson);
+    await backend.retireLesson('00000000-0000-4000-8000-000000000000');
+    expect(rpc.mock.calls).toEqual([
+      ['agent_list_lessons', { token: TOKEN, concept_id: 'js-closures' }],
+      ['agent_list_lessons', { token: TOKEN, concept_id: null }],
+      ['agent_create_lesson', { token: TOKEN, lesson }],
+      ['agent_retire_lesson', { token: TOKEN, lesson_id: '00000000-0000-4000-8000-000000000000' }],
+    ]);
+  });
+
+  it('checks a lesson id before calling', async () => {
+    const { client, rpc } = mockClient();
+    await expect(new SupabaseBackend(client, TOKEN).retireLesson('abc')).rejects.toThrow(/Id de lição inválido/);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('explains lesson limits and refused fields', async () => {
+    const cases: [string, RegExp][] = [
+      ['limit reached: at most 30 lessons created per day', /no máximo 30 lições criadas por dia\. Crie o resto amanhã/],
+      ['limit reached: at most 300 active lessons', /no máximo 300 lições ativas\. Aposente com aposentar_licao/],
+      ['unknown lesson field: solution', /Campo desconhecido: solution\. Uma lição tem só conceptId, title e body/],
+      ['lesson not found: 00000000-0000-4000-8000-000000000000', /Lição não encontrada/],
+    ];
+    for (const [message, expected] of cases) {
+      const { client } = mockClient({ error: { message } });
+      await expect(new SupabaseBackend(client, TOKEN).createLesson(validLesson as never)).rejects.toThrow(expected);
     }
   });
 });

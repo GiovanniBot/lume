@@ -6,6 +6,9 @@ import type {
   ExerciseSummary,
   JournalEntryInput,
   JournalKind,
+  LessonInput,
+  LessonReason,
+  PathConceptSummary,
   QuestionInput,
   Track,
 } from '@lume/core';
@@ -75,6 +78,35 @@ export interface AgentExercise extends ExerciseInput {
   lastTotal: number | null;
 }
 
+/** A lesson as the agent sees it: what it wrote, plus whether the learner read it. */
+export interface AgentLesson {
+  id: string;
+  conceptId: string;
+  title: string;
+  /** The text; only when the lessons of a single concept were asked for (`null` in a listing of all of them). */
+  body: string | null;
+  bodyLength: number;
+  reason: LessonReason;
+  createdAt: string | null;
+  /** When the learner finished reading it; always `null` in local mode, where reading stays in the app. */
+  readAt: string | null;
+}
+
+/** A concept the learner keeps getting wrong ("reforço"), from their review answers. */
+export interface AgentReinforcement {
+  conceptId: string;
+  /** Wrong answers in the last 14 days (0 when only the latest answer, an older one, was wrong). */
+  wrongCount: number;
+  lastWrongAt: string;
+  /** The wrong options chosen most, up to 3: where the confusion is. */
+  topWrongAnswers: string[];
+  /** The concept's active lesson, if any: when it was written and why. */
+  lessonCreatedAt: string | null;
+  lessonReason: LessonReason | null;
+  /** Active exercises of the concept not solved yet. */
+  openExercises: number;
+}
+
 /** The shape `agent_get_context` returns (camelCase JSON), shared by both backends. */
 export interface AgentContext {
   profile: AgentProfile;
@@ -83,6 +115,10 @@ export interface AgentContext {
   journal: AgentJournalEntry[];
   /** Per concept with exercises. Missing from servers that predate exercises. */
   exercises?: ExerciseSummary[];
+  /** Per concept on the study path, in path order. Missing from servers that predate lessons. */
+  path?: PathConceptSummary[];
+  /** Concepts to reinforce, most errors first. Missing from servers that predate lessons; empty in local mode. */
+  reinforcement?: AgentReinforcement[];
   limits: Record<string, number>;
 }
 
@@ -113,6 +149,11 @@ export interface Backend {
   /** All or nothing. Returns the new exercise ids. */
   createExercises(exercises: ExerciseInput[]): Promise<string[]>;
   retireExercise(exerciseId: string): Promise<void>;
+  /** Active lessons, of one concept or (without it) all of them; the body only for one concept. */
+  listLessons(conceptId?: string): Promise<AgentLesson[]>;
+  /** Returns the new lesson's id. A lesson already active for the concept is retired. */
+  createLesson(lesson: LessonInput): Promise<string>;
+  retireLesson(lessonId: string): Promise<void>;
 }
 
 /** An error whose message is already written for the agent (Portuguese, says what to do). */

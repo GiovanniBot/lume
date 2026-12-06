@@ -1,6 +1,17 @@
-import { EXERCISE_STOCK_TARGET, TRACKS, TRACK_META, masteryColor, type Depth, type ExerciseSummary, type MasteryColor, type Track } from '@lume/core';
+import {
+  EXERCISE_STOCK_TARGET,
+  PATH_STOCK_TARGET,
+  TRACKS,
+  TRACK_META,
+  masteryColor,
+  type Depth,
+  type ExerciseSummary,
+  type MasteryColor,
+  type PathConceptSummary,
+  type Track,
+} from '@lume/core';
 import { chapterTitle } from '@lume/core/catalog';
-import type { AgentConcept, AgentContext, AgentExercise, AgentQuestion } from './backend';
+import type { AgentConcept, AgentContext, AgentExercise, AgentLesson, AgentQuestion, AgentReinforcement } from './backend';
 
 /** `JavaScript (js)`: the title the learner sees plus the id the tools take. */
 export const trackLabel = (track: Track) => `${TRACK_META[track].title} (${track})`;
@@ -134,6 +145,9 @@ export function formatContext(context: AgentContext, mode: 'cloud' | 'local'): s
   }
   out.push('');
 
+  out.push(...pathSection(context, mode), '');
+  out.push(...reinforcementSection(context, mode), '');
+
   const exercises = context.exercises ?? [];
   out.push('## Exercícios de código');
   if (mode === 'local') {
@@ -178,9 +192,157 @@ export function formatContext(context: AgentContext, mode: 'cloud' | 'local'): s
         (mode === 'cloud' ? `; criados por dia: no máximo ${limits.exercisesCreatedPerDay}` : ''),
     );
   }
+  if (limits.activeLessonsPerUser !== undefined) {
+    const activeLessons = (context.path ?? []).filter((step) => step.hasLesson).length;
+    out.push(
+      `- Lições ativas: ${activeLessons} de ${limits.activeLessonsPerUser} (uma por conceito)` +
+        (mode === 'cloud' ? `; criadas por dia: no máximo ${limits.lessonsCreatedPerDay}` : ''),
+    );
+  }
   out.push(`- Conceitos pessoais: ${personal} de ${limits.personalConceptsPerUser}`);
   out.push(`- Anotações no diário por dia: no máximo ${limits.journalEntriesPerDay}`);
   return out.join('\n');
+}
+
+/** A path concept with something left to do: its lesson unread or an exercise unsolved. */
+const pending = (step: PathConceptSummary) => (step.hasLesson && !step.lessonRead) || step.exercisesSolved < step.exercises;
+
+/**
+ * The concepts to prepare next on the path: in the chosen tracks, in map order, the first ones not on the path yet
+ * and not mastered (green) whose prerequisites in the same track are on the path, being studied or picked before.
+ * The same rule the app uses for the track map's "próximo passo", applied a few times in a row.
+ */
+export function nextPathConcepts(
+  concepts: readonly AgentConcept[],
+  studyTracks: readonly Track[] | null,
+  path: readonly PathConceptSummary[],
+  count: number,
+): AgentConcept[] {
+  const chosen = new Set(studyTracks ?? []);
+  const started = new Set(path.map((step) => step.conceptId));
+  for (const concept of concepts) if (inStudy(concept)) started.add(concept.id);
+  const trackOf = new Map(concepts.map((concept) => [concept.id, concept.track]));
+  const candidates = concepts.filter(
+    (concept) => chosen.has(concept.track) && !path.some((step) => step.conceptId === concept.id) && conceptColor(concept) !== 'green',
+  );
+  const picked: AgentConcept[] = [];
+  while (picked.length < count) {
+    const next = candidates.find(
+      (concept) =>
+        !picked.includes(concept) &&
+        concept.prerequisites.every((id) => trackOf.get(id) !== concept.track || started.has(id)),
+    );
+    if (!next) break;
+    picked.push(next);
+    started.add(next.id);
+  }
+  return picked;
+}
+
+/** `## Caminho`: how much of the path is ready ahead, what to prepare next and which pairs are incomplete. */
+function pathSection(context: AgentContext, mode: 'cloud' | 'local'): string[] {
+  const out = ['## Caminho'];
+  const { path } = context;
+  if (!path) {
+    // A server that predates lessons cannot create them.
+    out.push('Este Lume ainda não tem lições (servidor antigo): o caminho fica só com os exercícios de código.');
+    return out;
+  }
+  const title = (id: string) => {
+    const concept = context.concepts.find((item) => item.id === id);
+    return concept ? `${id} · ${concept.title}` : id;
+  };
+
+  let ahead: number;
+  if (mode === 'local') {
+    out.push('Modo local: o que a pessoa já leu ou resolveu fica só no app; aqui conta tudo o que está no pacote.');
+    ahead = path.length;
+    out.push(`- Conceitos no caminho do pacote: ${path.length} (meta: ${PATH_STOCK_TARGET} à frente)`);
+  } else {
+    const open = path.filter(pending);
+    ahead = open.length;
+    const unread = path.filter((step) => step.hasLesson && !step.lessonRead).length;
+    const unsolved = path.reduce((sum, step) => sum + step.exercises - step.exercisesSolved, 0);
+    out.push(
+      `- Prontos e ainda não feitos: ${plural(unread + unsolved, 'passo', 'passos')} (${plural(unread, 'lição não lida', 'lições não lidas')}, ` +
+        `${plural(unsolved, 'exercício não resolvido', 'exercícios não resolvidos')}) em ${plural(ahead, 'conceito', 'conceitos')} à frente (meta: ${PATH_STOCK_TARGET} conceitos à frente)`,
+    );
+  }
+
+  if (path.length === 0) {
+    out.push('- O caminho está vazio. Comece pelo primeiro conceito das trilhas escolhidas: uma lição com criar_licao e, logo depois, um exercício do mesmo conceito com criar_exercicio.');
+  } else {
+    out.push(`- Último conceito do caminho: ${title(path[path.length - 1]!.conceptId)}`);
+  }
+
+  const missing = PATH_STOCK_TARGET - ahead;
+  if (missing > 0) {
+    const next = nextPathConcepts(context.concepts, context.profile.studyTracks, path, missing);
+    if (next.length > 0) {
+      out.push(
+        `- Prepare ${plural(next.length, 'conceito', 'conceitos')}, nesta ordem (lição com criar_licao, depois exercício com criar_exercicio): ` +
+          next.map((concept) => `${concept.id} · ${concept.title}`).join('; '),
+      );
+    } else if (!context.profile.studyTracks?.length) {
+      out.push('- Para preparar mais, pergunte o que a pessoa quer estudar (trilhas escolhidas).');
+    }
+  }
+
+  const withoutExercise = path.filter((step) => step.hasLesson && step.exercises === 0);
+  const withoutLesson = path.filter((step) => !step.hasLesson && step.exercises > 0);
+  if (withoutExercise.length > 0) {
+    out.push(`- Lição sem exercício (crie um com criar_exercicio): ${withoutExercise.map((step) => step.conceptId).join(', ')}`);
+  }
+  if (withoutLesson.length > 0) {
+    out.push(`- Exercício sem lição (crie a base com criar_licao): ${withoutLesson.map((step) => step.conceptId).join(', ')}`);
+  }
+  return out;
+}
+
+/** A wrong option can be long; the context shows its start (the full one is in "Últimos erros"). */
+const MAX_OPTION_SHOWN = 60;
+const shortOption = (text: string) => (text.length > MAX_OPTION_SHOWN ? `${text.slice(0, MAX_OPTION_SHOWN)}…` : text);
+
+function reinforcementLine(item: AgentReinforcement, concepts: readonly AgentConcept[]): string {
+  const title = concepts.find((concept) => concept.id === item.conceptId)?.title;
+  const errors = item.wrongCount > 0 ? plural(item.wrongCount, 'erro em 14 dias', 'erros em 14 dias') : 'errou a última resposta';
+  const chosen = item.topWrongAnswers.length ? `; escolheu: ${item.topWrongAnswers.map((answer) => `"${shortOption(answer)}"`).join(', ')}` : '';
+  let lesson = '; sem lição';
+  if (item.lessonCreatedAt) {
+    const kind = item.lessonReason === 'reinforcement' ? 'de reforço' : 'do caminho';
+    lesson =
+      Date.parse(item.lessonCreatedAt) < Date.parse(item.lastWrongAt)
+        ? `; lição ${kind} de antes do último erro (não resolveu: reescreva por outro ângulo)`
+        : `; lição ${kind} depois do último erro`;
+  }
+  const exercises = `; ${plural(item.openExercises, 'exercício em aberto', 'exercícios em aberto')}`;
+  return `- ${item.conceptId}${title ? ` · ${title}` : ''}: ${errors}${chosen}${lesson}${exercises}`;
+}
+
+/**
+ * `## Reforço`: concepts the learner keeps getting wrong, so the agent turns errors into a base and exercises that
+ * climb step by step, instead of the same question again.
+ */
+function reinforcementSection(context: AgentContext, mode: 'cloud' | 'local'): string[] {
+  const out = ['## Reforço (onde a pessoa está errando)'];
+  if (mode === 'local') {
+    out.push('Não disponível no modo local: as respostas das revisões ficam só no app.');
+    return out;
+  }
+  if (!context.reinforcement) {
+    out.push('Este Lume ainda não resume os erros por conceito (servidor antigo); veja os últimos erros.');
+    return out;
+  }
+  if (context.reinforcement.length === 0) {
+    out.push('Nenhum conceito pedindo reforço agora.');
+    return out;
+  }
+  out.push(
+    'Para cada um: uma lição curta com criar_licao (motivo "reforco") mirando essa confusão, 1 ou 2 exercícios que sobem aos poucos, ' +
+      'perguntas novas por outros ângulos, e aposente a pergunta que a pessoa já viu várias vezes.',
+  );
+  out.push(...context.reinforcement.map((item) => reinforcementLine(item, context.concepts)));
+  return out;
 }
 
 /** `3 exercícios: 1 resolvido, 1 em andamento, 1 não começado; última execução 1/2 testes`. */
@@ -312,5 +474,24 @@ export function formatQuestions(conceptId: string, questions: readonly AgentQues
     out.push(`Erradas: ${question.wrongAnswers.map((answer) => `"${answer}"`).join(' | ')}`);
     out.push(`Explicação: ${question.explanation}`, '');
   }
+  return out.join('\n').trimEnd();
+}
+
+/** `listar_licoes`: each lesson with its state; the text only when one concept was asked for. */
+export function formatLessons(conceptId: string | undefined, lessons: readonly AgentLesson[], mode: 'cloud' | 'local'): string {
+  const scope = conceptId ? ` em ${conceptId}` : '';
+  if (lessons.length === 0) return `Nenhuma lição ativa${scope}.`;
+  const out = [`# ${plural(lessons.length, 'lição ativa', 'lições ativas')}${scope}`, ''];
+  if (mode === 'local') out.push('> Modo local: se a pessoa já leu fica só no app.', '');
+  for (const [index, lesson] of lessons.entries()) {
+    const created = lesson.createdAt ? `criada em ${lesson.createdAt.slice(0, 10)}` : null;
+    const read = mode === 'cloud' ? (lesson.readAt ? `lida em ${lesson.readAt.slice(0, 10)}` : 'ainda não lida') : null;
+    const reason = lesson.reason === 'reinforcement' ? 'motivo: reforço' : 'motivo: caminho';
+    const parts = [`Conceito: ${lesson.conceptId}`, reason, created, read, `${lesson.bodyLength} caracteres`].filter(Boolean);
+    out.push(`## ${index + 1}. ${lesson.title} · id ${lesson.id}`, parts.join(' · '));
+    if (lesson.body !== null) out.push('', lesson.body);
+    out.push('');
+  }
+  if (!conceptId) out.push('Para ler o texto de uma lição, chame listar_licoes com o conceito.');
   return out.join('\n').trimEnd();
 }

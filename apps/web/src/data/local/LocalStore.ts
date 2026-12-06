@@ -13,6 +13,7 @@ import {
   type ExerciseRun,
   type JournalEntry,
   type JournalEntryInput,
+  type Lesson,
   type Profile,
   type ProfileUpdate,
   type QuestionPack,
@@ -221,6 +222,28 @@ export class LocalStore implements LocalDataStore {
     return updated;
   }
 
+  // --- lessons ---------------------------------------------------------------
+
+  async listLessons(options: { includeRetired?: boolean } = {}): Promise<Lesson[]> {
+    const all = await (await this.db).getAll('lessons');
+    return options.includeRetired ? all : all.filter((lesson) => lesson.retiredAt === null);
+  }
+
+  async getLesson(id: string): Promise<Lesson | null> {
+    return (await (await this.db).get('lessons', id)) ?? null;
+  }
+
+  async markLessonRead(id: string): Promise<Lesson> {
+    const tx = (await this.db).transaction('lessons', 'readwrite');
+    const lesson = await tx.store.get(id);
+    if (!lesson) throw new UserFacingError('Essa lição não existe mais.');
+    // The first reading stays (same rule as the database).
+    const updated: Lesson = { ...lesson, readAt: lesson.readAt ?? this.now().toISOString() };
+    await tx.store.put(updated);
+    await tx.done;
+    return updated;
+  }
+
   // --- study diary -----------------------------------------------------------
 
   async addJournalEntries(entries: readonly JournalEntryInput[]): Promise<void> {
@@ -270,20 +293,33 @@ export class LocalStore implements LocalDataStore {
       knownConcepts: await this.listConcepts(),
       activeQuestions: await this.listQuestions(),
       activeExercises: await this.listExercises(),
+      activeLessons: await this.listLessons(),
       now: this.now(),
     });
-    const tx = (await this.db).transaction(['concepts', 'questions', 'exercises'], 'readwrite');
+    const tx = (await this.db).transaction(['concepts', 'questions', 'exercises', 'lessons'], 'readwrite');
     await Promise.all([
       ...plan.concepts.map((concept) => tx.objectStore('concepts').put(concept)),
       ...plan.questions.map((question) => tx.objectStore('questions').put(question)),
       ...plan.exercises.map((exercise) => tx.objectStore('exercises').put(exercise)),
+      ...plan.retiredLessons.map((lesson) => tx.objectStore('lessons').put(lesson)),
+      ...plan.lessons.map((lesson) => tx.objectStore('lessons').put(lesson)),
     ]);
+    // Like the database, only the newest retired lessons are kept.
+    const retired = (await tx.objectStore('lessons').getAll())
+      .filter((lesson) => lesson.retiredAt !== null)
+      .sort((a, b) => (b.retiredAt ?? '').localeCompare(a.retiredAt ?? '') || b.id.localeCompare(a.id));
+    await Promise.all(retired.slice(LIMITS.retiredLessonsKept).map((lesson) => tx.objectStore('lessons').delete(lesson.id)));
     await tx.done;
-    return { added: plan.questions.length, skipped: plan.skipped, exercises: plan.exercises.length };
+    return { added: plan.questions.length, skipped: plan.skipped, exercises: plan.exercises.length, lessons: plan.lessons.length };
   }
 
   async exportPack(): Promise<QuestionPack> {
-    const [questions, personal, exercises] = await Promise.all([this.listQuestions(), this.personalConcepts(), this.listExercises()]);
+    const [questions, personal, exercises, lessons] = await Promise.all([
+      this.listQuestions(),
+      this.personalConcepts(),
+      this.listExercises(),
+      this.listLessons(),
+    ]);
     // Personal ids carry a suffix tied to this learner; the pack uses plain slugs.
     const personalIds = new Set(personal.map((concept) => concept.id));
     const slugOf = (id: string) => (personalIds.has(id) ? conceptSlug(id) : id);
@@ -315,6 +351,10 @@ export class LocalStore implements LocalDataStore {
         tests,
         hints,
       })),
+      // What the agent wrote, oldest first so importing keeps the path's order; reading stays here.
+      lessons: [...lessons]
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+        .map(({ conceptId, title, body, reason }) => ({ conceptId: slugOf(conceptId), title, body, reason })),
     };
   }
 
@@ -322,7 +362,7 @@ export class LocalStore implements LocalDataStore {
 
   async exportMyData(): Promise<MyDataExport> {
     const db = await this.db;
-    const [profile, personalConcepts, questions, mastery, answers, journal, studyDays, exercises] = await Promise.all([
+    const [profile, personalConcepts, questions, mastery, answers, journal, studyDays, exercises, lessons] = await Promise.all([
       this.getProfile(),
       this.personalConcepts(),
       db.getAll('questions'),
@@ -331,6 +371,7 @@ export class LocalStore implements LocalDataStore {
       db.getAll('journal'),
       db.getAll('studyDays'),
       db.getAll('exercises'),
+      db.getAll('lessons'),
     ]);
     return {
       format: 'lume-export',
@@ -345,12 +386,13 @@ export class LocalStore implements LocalDataStore {
       studyDays,
       agentTokens: [],
       exercises,
+      lessons,
     };
   }
 
   /** Erases everything but keeps the session, so the learner lands on a fresh start. */
   async deleteMyData(): Promise<void> {
-    const stores = ['profile', 'concepts', 'questions', 'mastery', 'answers', 'journal', 'studyDays', 'exercises'] as const;
+    const stores = ['profile', 'concepts', 'questions', 'mastery', 'answers', 'journal', 'studyDays', 'exercises', 'lessons'] as const;
     const tx = (await this.db).transaction(stores, 'readwrite');
     await Promise.all(stores.map((name) => tx.objectStore(name).clear()));
     await tx.done;

@@ -6,6 +6,7 @@ import {
   questionPackSchema,
   type Concept,
   type Exercise,
+  type Lesson,
   type Question,
   type QuestionPack,
 } from '@lume/core';
@@ -17,6 +18,10 @@ export interface ImportPlan {
   /** Questions already present (same concept, prompt and answer). */
   skipped: number;
   exercises: Exercise[];
+  /** New lessons. */
+  lessons: Lesson[];
+  /** Active lessons the new ones replace (one active lesson per concept), already marked retired. */
+  retiredLessons: Lesson[];
 }
 
 interface PlanInput {
@@ -28,6 +33,8 @@ interface PlanInput {
   activeQuestions: readonly Question[];
   /** The learner's active exercises. */
   activeExercises?: readonly Exercise[];
+  /** The learner's active lessons. */
+  activeLessons?: readonly Lesson[];
   now: Date;
   newId?: () => string;
 }
@@ -63,6 +70,7 @@ export async function planImport({
   knownConcepts,
   activeQuestions,
   activeExercises = [],
+  activeLessons = [],
   now,
   newId = () => crypto.randomUUID(),
 }: PlanInput): Promise<ImportPlan> {
@@ -180,5 +188,45 @@ export async function planImport({
     throw new UserFacingError(`O limite é de ${LIMITS.activeExercisesPerUser} exercícios ativos. Este pacote passaria disso.`);
   }
 
-  return { concepts: newConcepts, questions: newQuestions, skipped, exercises: newExercises };
+  // Lessons: one active per concept, so a lesson replaces the concept's current one, unless it is the same text
+  // (importing a pack again changes nothing). Within the pack, the last lesson of a concept wins.
+  const lessonByConcept = new Map(activeLessons.map((lesson) => [lesson.conceptId, lesson]));
+  const incoming = new Map<string, (typeof pack.lessons)[number]>();
+  for (const [index, input] of pack.lessons.entries()) {
+    const conceptId = idBySlug.get(input.conceptId) ?? (conceptsById.has(input.conceptId) ? input.conceptId : undefined);
+    if (!conceptId) {
+      throw new UserFacingError(`A lição ${index + 1} fala de um conceito que não existe ("${input.conceptId}").`);
+    }
+    incoming.set(conceptId, input);
+  }
+  const newLessons: Lesson[] = [];
+  const retiredLessons: Lesson[] = [];
+  for (const [conceptId, input] of incoming) {
+    const current = lessonByConcept.get(conceptId);
+    if (current && current.title === input.title && current.body === input.body) continue;
+    if (current) retiredLessons.push({ ...current, retiredAt: now.toISOString() });
+    newLessons.push({
+      id: newId(),
+      userId,
+      conceptId,
+      title: input.title,
+      body: input.body,
+      reason: input.reason,
+      createdAt: now.toISOString(),
+      retiredAt: null,
+      readAt: null,
+    });
+  }
+  if (activeLessons.length - retiredLessons.length + newLessons.length > LIMITS.activeLessonsPerUser) {
+    throw new UserFacingError(`O limite é de ${LIMITS.activeLessonsPerUser} lições ativas. Este pacote passaria disso.`);
+  }
+
+  return {
+    concepts: newConcepts,
+    questions: newQuestions,
+    skipped,
+    exercises: newExercises,
+    lessons: newLessons,
+    retiredLessons,
+  };
 }

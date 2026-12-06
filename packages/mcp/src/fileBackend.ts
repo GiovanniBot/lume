@@ -6,15 +6,19 @@ import {
   LIMITS,
   PERSONAL_CHAPTER,
   TRACKS,
+  charLength,
   conceptInputSchema,
   exerciseInputSchema,
+  lessonInputSchema,
   normalizeOption,
   questionInputSchema,
   summarizeExercises,
+  summarizePath,
   trackSchema,
   type ConceptInput,
   type ExerciseInput,
   type JournalEntryInput,
+  type LessonInput,
   type QuestionInput,
 } from '@lume/core';
 import { CONCEPT_CATALOG } from '@lume/core/catalog';
@@ -25,6 +29,7 @@ import {
   type AgentContext,
   type AgentExercise,
   type AgentJournalEntry,
+  type AgentLesson,
   type AgentQuestion,
   type Backend,
   type ProfilePatch,
@@ -32,19 +37,21 @@ import {
 import { formatIssues } from './errors';
 
 /**
- * The pack file, in the format the app imports (Agente → Importar pacote). Questions and exercises also
+ * The pack file, in the format the app imports (Agente → Importar pacote). Questions, exercises and lessons also
  * carry an `id` and `createdAt` so the agent can list and retire them; the app ignores those fields.
  */
 const storedQuestionSchema = questionInputSchema.and(
   z.object({ id: z.string(), createdAt: z.string().nullable().default(null) }),
 );
 const storedExerciseSchema = exerciseInputSchema.extend({ id: z.string(), createdAt: z.string().nullable().default(null) });
+const storedLessonSchema = lessonInputSchema.extend({ id: z.string(), createdAt: z.string().nullable().default(null) });
 const packFileSchema = z.object({
   format: z.literal('lume-pack'),
   version: z.literal(1),
   concepts: z.array(conceptInputSchema).default([]),
   questions: z.array(storedQuestionSchema).default([]),
   exercises: z.array(storedExerciseSchema).default([]),
+  lessons: z.array(storedLessonSchema).default([]),
 });
 type PackFile = z.infer<typeof packFileSchema>;
 
@@ -122,7 +129,7 @@ export class FileBackend implements Backend {
 
   private async readPack(): Promise<PackFile> {
     const raw = await readJson(this.packPath);
-    if (raw === undefined) return { format: 'lume-pack', version: 1, concepts: [], questions: [], exercises: [] };
+    if (raw === undefined) return { format: 'lume-pack', version: 1, concepts: [], questions: [], exercises: [], lessons: [] };
     const parsed = packFileSchema.safeParse(raw);
     if (!parsed.success) {
       throw new AgentError(`O arquivo ${this.packPath} não é um pacote do Lume válido:\n${formatIssues(parsed.error)}`);
@@ -179,7 +186,7 @@ export class FileBackend implements Backend {
   }
 
   async getContext(): Promise<AgentContext> {
-    const [concepts, sidecar] = await Promise.all([this.listConcepts(), this.readSidecar()]);
+    const [concepts, sidecar, pack] = await Promise.all([this.listConcepts(), this.readSidecar(), this.readPack()]);
     return {
       profile: {
         displayName: '',
@@ -194,8 +201,15 @@ export class FileBackend implements Backend {
       journal: [...sidecar.journal].reverse().slice(0, 30) as AgentJournalEntry[],
       // Results stay in the app; only how many exercises each concept has.
       exercises: summarizeExercises(
-        (await this.readPack()).exercises.map((exercise) => ({ ...exercise, ...NO_PROGRESS, userId: 'local', retiredAt: null, createdAt: exercise.createdAt ?? '' })),
+        pack.exercises.map((exercise) => ({ ...exercise, ...NO_PROGRESS, userId: 'local', retiredAt: null, createdAt: exercise.createdAt ?? '' })),
       ),
+      // The path as the pack has it: what was read or solved stays in the app.
+      path: summarizePath(
+        pack.lessons.map((lesson) => ({ conceptId: lesson.conceptId, createdAt: lesson.createdAt ?? '', retiredAt: null, readAt: null })),
+        pack.exercises.map((exercise) => ({ conceptId: exercise.conceptId, createdAt: exercise.createdAt ?? '', retiredAt: null, passedAt: null })),
+      ),
+      // Review answers stay in the app too.
+      reinforcement: [],
       limits: { ...LIMITS },
     };
   }
@@ -346,5 +360,48 @@ export class FileBackend implements Backend {
     if (patch.interests !== undefined) sidecar.interests = patch.interests;
     if (patch.studyTracks !== undefined) sidecar.studyTracks = patch.studyTracks;
     await writeJson(sidecarPath(this.packPath), sidecar);
+  }
+
+  async listLessons(conceptId?: string): Promise<AgentLesson[]> {
+    const pack = await this.readPack();
+    return pack.lessons
+      .filter((lesson) => conceptId === undefined || lesson.conceptId === conceptId)
+      .map((lesson) => ({
+        id: lesson.id,
+        conceptId: lesson.conceptId,
+        title: lesson.title,
+        body: conceptId === undefined ? null : lesson.body,
+        bodyLength: charLength(lesson.body),
+        reason: lesson.reason,
+        createdAt: lesson.createdAt,
+        readAt: null,
+      }));
+  }
+
+  async createLesson(lesson: LessonInput): Promise<string> {
+    const pack = await this.readPack();
+    const known = new Set([...CONCEPT_CATALOG.map((concept) => concept.id), ...pack.concepts.map((concept) => concept.slug)]);
+    if (!known.has(lesson.conceptId)) {
+      throw new AgentError(`Lição recusada: conceito desconhecido: ${lesson.conceptId}. Veja os ids com listar_conceitos ou crie um com criar_conceito.`);
+    }
+    // One lesson per concept, like the database: the new one replaces the old.
+    const others = pack.lessons.filter((item) => item.conceptId !== lesson.conceptId);
+    if (others.length >= LIMITS.activeLessonsPerUser) {
+      throw new AgentError(
+        `Limite atingido: no máximo ${LIMITS.activeLessonsPerUser} lições no pacote. Aposente lições com aposentar_licao antes de criar outras.`,
+      );
+    }
+    const id = this.newId();
+    await writeJson(this.packPath, { ...pack, lessons: [...others, { ...lesson, id, createdAt: this.now().toISOString() }] });
+    return id;
+  }
+
+  async retireLesson(lessonId: string): Promise<void> {
+    const pack = await this.readPack();
+    const remaining = pack.lessons.filter((lesson) => lesson.id !== lessonId);
+    if (remaining.length === pack.lessons.length) {
+      throw new AgentError(`Lição não encontrada no pacote: ${lessonId}. Veja os ids com listar_licoes.`);
+    }
+    await writeJson(this.packPath, { ...pack, lessons: remaining });
   }
 }

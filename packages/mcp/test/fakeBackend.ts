@@ -1,7 +1,7 @@
 import { LIMITS, PERSONAL_CHAPTER } from '@lume/core';
 import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import { vi } from 'vitest';
-import type { AgentConcept, AgentContext, AgentExercise, Backend } from '../src/backend';
+import type { AgentConcept, AgentContext, AgentExercise, AgentLesson, Backend } from '../src/backend';
 
 /** A slice of the real catalog: three JavaScript concepts over two chapters, two of React, one of web. */
 const sample = [
@@ -61,6 +61,21 @@ export const context: AgentContext = {
   exercises: [
     { conceptId: 'js-closures', total: 3, solved: 1, attempted: 1, notStarted: 1, lastPassed: 2, lastTotal: 4, lastRunAt: '2026-12-04T10:00:00Z' },
   ],
+  path: [
+    { conceptId: concepts[0]!.id, hasLesson: true, lessonRead: true, exercises: 0, exercisesSolved: 0, placedAt: '2026-12-01T10:00:00Z' },
+    { conceptId: 'js-closures', hasLesson: false, lessonRead: false, exercises: 3, exercisesSolved: 1, placedAt: '2026-12-02T10:00:00Z' },
+  ],
+  reinforcement: [
+    {
+      conceptId: concepts[0]!.id,
+      wrongCount: 2,
+      lastWrongAt: '2026-12-04T10:00:00Z',
+      topWrongAnswers: ['3', 'x'.repeat(100)],
+      lessonCreatedAt: '2026-12-01T10:00:00Z',
+      lessonReason: 'path',
+      openExercises: 0,
+    },
+  ],
   limits: { ...LIMITS },
 };
 
@@ -79,6 +94,9 @@ export function fakeBackend(mode: 'cloud' | 'local' = 'cloud') {
     listExercises: vi.fn(async (): Promise<AgentExercise[]> => [storedExercise]),
     createExercises: vi.fn(async (exercises: unknown[]) => exercises.map((_, i) => `ex-${i + 1}`)),
     retireExercise: vi.fn(async () => {}),
+    listLessons: vi.fn(async (conceptId?: string): Promise<AgentLesson[]> => [{ ...storedLesson, body: conceptId ? storedLesson.body : null }]),
+    createLesson: vi.fn(async () => 'l-new'),
+    retireLesson: vi.fn(async () => {}),
   } satisfies Backend;
 }
 
@@ -114,4 +132,19 @@ export const storedExercise: AgentExercise = {
   lastRunAt: '2026-12-04T10:00:00Z',
   lastPassed: 1,
   lastTotal: 2,
+};
+
+export const validLesson = {
+  conceptId: 'js-closures',
+  title: 'Closures: a mochila da função',
+  body: 'Uma closure é uma função que lembra as variáveis do lugar onde nasceu. '.repeat(4).trim(),
+};
+
+export const storedLesson: AgentLesson = {
+  ...validLesson,
+  id: 'l-1',
+  bodyLength: validLesson.body.length,
+  reason: 'path',
+  createdAt: '2026-12-01T10:00:00Z',
+  readAt: null,
 };

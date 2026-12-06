@@ -32,6 +32,12 @@ export const LIMITS = {
   exercisesCreatedPerDay: 30,
   /** Retired exercises kept per learner (with the learner's code); the oldest are deleted beyond this. */
   retiredExercisesKept: 300,
+  /** Active (not retired) lessons per learner; at most one per concept (a new one retires the old). */
+  activeLessonsPerUser: 300,
+  /** Lessons created per day (learner's timezone). */
+  lessonsCreatedPerDay: 30,
+  /** Retired lessons kept per learner; the oldest are deleted beyond this. */
+  retiredLessonsKept: 300,
 } as const;
 
 /** Maximum lengths, in characters (Unicode code points, like Postgres `char_length`). */
@@ -57,7 +63,13 @@ export const TEXT_LIMITS = {
   exerciseHint: 300,
   /** The learner's own code, saved so they can continue later. */
   exerciseCode: 20000,
+  lessonTitle: 120,
+  /** A lesson's text (plain text with light markup; see LESSON_BODY_MIN for the minimum). */
+  lessonBody: 6000,
 } as const;
+
+/** A lesson's text needs at least this many characters: a base explanation, not a one-liner. */
+export const LESSON_BODY_MIN = 200;
 
 export const COUNT_LIMITS = {
   wrongAnswersMin: 4,
@@ -79,3 +91,9 @@ export const COUNT_LIMITS = {
  * when the learner talks to it, so it prepares a few ahead (ler_contexto shows the count against this target).
  */
 export const EXERCISE_STOCK_TARGET = 3;
+
+/**
+ * How many concepts the agent keeps ready ahead on the study path (a lesson plus its exercises each). Not a
+ * database limit: ler_contexto shows how many path concepts still have something to do against this target.
+ */
+export const PATH_STOCK_TARGET = 3;

@@ -9,6 +9,8 @@ import type {
   ExerciseTest,
   JournalEntry,
   JournalKind,
+  Lesson,
+  LessonReason,
   Mastery,
   Profile,
   ProfileUpdate,
@@ -79,6 +81,18 @@ export type ExerciseRow = {
   last_run_at: string | null;
   last_passed: number | null;
   last_total: number | null;
+};
+
+export type LessonRow = {
+  id: string;
+  user_id: string;
+  concept_id: string;
+  title: string;
+  body: string;
+  reason: LessonReason;
+  created_at: string;
+  retired_at: string | null;
+  read_at: string | null;
 };
 
 export type MasteryRow = {
@@ -196,6 +210,19 @@ export const toExercise = (row: ExerciseRow): Exercise => ({
   lastRunAt: row.last_run_at,
   lastPassed: row.last_passed,
   lastTotal: row.last_total,
+});
+
+export const toLesson = (row: LessonRow): Lesson => ({
+  id: row.id,
+  userId: row.user_id,
+  conceptId: row.concept_id,
+  title: row.title,
+  body: row.body,
+  // Rows from before reasons existed (or a Realtime payload without the column) are path lessons.
+  reason: row.reason ?? 'path',
+  createdAt: row.created_at,
+  retiredAt: row.retired_at,
+  readAt: row.read_at,
 });
 
 export const toMastery = (row: MasteryRow): Mastery => ({

@@ -78,6 +78,7 @@ All tables have RLS: a user reads and writes only rows where `user_id = auth.uid
 | `study_days` | streak | `day` (date, in the learner's timezone), `reviews` |
 | `agent_tokens` | personal tokens for the MCP | `name`, `token_hash` (sha256), `last_used_at`, `revoked_at` |
 | `exercises` | coding exercises, per learner | content written by the agent and never changed: `concept_id`, `language` (`javascript`), `title` (≤ 120), `prompt` (≤ 4000), `starter_code` (≤ 4000), `tests jsonb` (1–20 of `{name ≤ 160, code ≤ 2000}`), `hints text[]` (≤ 3, each ≤ 300), `retired_at`. **No solution field anywhere.** Learner progress, writable only by the learner: `code` (≤ 20000, autosaved), `attempts`, `passed_at` (first time every test passed; kept), `last_run_at`, `last_passed`, `last_total` |
+| `lessons` | base lessons ("lições"), per learner | written by the agent and never changed: `concept_id`, `title` (≤ 120), `body` (200–6000, plain text with light markup: paragraphs split by blank lines, `## ` subtitle lines, `inline code`, fenced blocks with three backticks (optionally `js`), `- ` lists, `**bold**`; no HTML, images or links), `reason` (`path` default, or `reinforcement`), `retired_at`. **At most one active lesson per concept** (partial unique index): inserting one retires the concept's previous lesson in the same statement. Written only by the learner: `read_at` (first reading kept, server time). No insert or delete by the learner |
 
 **Seeding the catalog.** `npm run generate:seed -w @lume/db` writes the whole catalog
 (`packages/core/src/catalog/tracks/*.json`) as an idempotent upsert (`on conflict (id) do update`) into the migration
@@ -96,6 +97,7 @@ Linux, VPS deploy, AWS, monitoring, deploy with GitHub Actions, Ansible and Terr
 - 1000 answers kept per learner (oldest deleted; `mastery` keeps the totals).
 - 5 active agent tokens per learner.
 - 10 active exercises per concept; 300 active exercises per learner; 30 exercises created per day; 300 retired ones kept.
+- 1 active lesson per concept; 300 active lessons per learner; 30 lessons created per day; 300 retired ones kept.
 - Text lengths as in the table above.
 
 ### Agent RPCs (SECURITY DEFINER, first argument is the token)
@@ -115,6 +117,11 @@ and `token => null`, in which case the learner is `auth.uid()`. Same validation 
 - `agent_list_exercises(token, concept_id default null)` → the exercises with the learner's progress and last code.
 - `agent_create_exercises(token, exercises jsonb)` → all or nothing; unknown fields (a `solution`, say) are refused.
 - `agent_retire_exercise(token, exercise_id)`
+- `agent_list_lessons(token, concept_id default null)` → id, concept, title, reason, length, created and read times;
+  the body only when one concept is asked.
+- `agent_create_lesson(token, lesson jsonb)` → `{ conceptId, title, body, reason? }`, unknown fields refused; returns
+  the id and retires the concept's previous lesson.
+- `agent_retire_lesson(token, lesson_id)`
 
 `agent_get_context` also returns a per-concept summary of the active exercises (total, solved, in progress, not
 started, last run). The MCP tools are `listar_exercicios`, `criar_exercicio` and `aposentar_exercicio`, and
@@ -122,6 +129,34 @@ started, last run). The MCP tools are `listar_exercicios`, `criar_exercicio` and
 (`EXERCISE_STOCK_TARGET` in `packages/core/limits.ts`). The agent only acts when the learner talks to it, so it
 keeps about 3 ready, for the concepts being studied now and the next one on the track map, never a whole track
 at once (teaching guidance in `docs/teaching-instructions.md`).
+
+`agent_get_context` also returns `path` and `reinforcement`; servers without them still work (the sections say so):
+
+- **The study path ("o caminho").** Every concept with an active lesson or exercise, each as its lesson then its
+  exercises (oldest first). A concept's place is its active lesson's creation time, or its first exercise's when it
+  has no lesson, so a rewritten or reinforcement lesson moves the concept to where it was rewritten, as a new unread
+  step. Ties by concept id. A lesson is done once read, an exercise once solved. Pure functions in
+  `packages/core/src/path.ts`: `buildPath`, `stepKey` (`lesson:<id>` / `exercise:<id>`), `stepHref` (`/licao/<id>`,
+  `/exercicio/<id>`), `currentStepIndex` (first not done, or -1), `stepAfter`, `stepBefore`, `pathProgress`, and
+  `summarizePath` (the shape of the context's `path`: per concept, has a lesson / read, exercises / solved,
+  `placedAt`). `ler_contexto` shows a "Caminho" section: steps ready and not done (unread lessons + unsolved
+  exercises) and in how many concepts, against the **stock target of 3 concepts ahead** (`PATH_STOCK_TARGET`), the
+  last concept on the path, the next concepts to prepare (chosen tracks in map order, not on the path, not mastered,
+  same-track prerequisites already on the path or in study) and incomplete pairs (lesson without exercise, exercise
+  without lesson).
+- **Reinforcement ("reforço").** Concepts with at least 2 wrong answers in the last 14 days, or whose latest answer
+  is wrong; most errors first, at most 8; per concept the wrong count, the latest error, the wrong options chosen
+  most (up to 3), the active lesson's creation time and reason, and the unsolved exercises. `ler_contexto` shows it
+  as "Reforço", flagging a lesson written before the latest error (it did not help; rewrite from another angle).
+  The agent answers with a short lesson (`motivo: "reforco"`), 1–2 exercises that climb step by step, new questions
+  from other angles, and retires the question the learner has seen many times. Local mode has no answers, so the
+  section says it is not available.
+
+The MCP tools are `listar_licoes`, `criar_licao` (`motivo`: `caminho` → `path`, `reforco` → `reinforcement`) and
+`aposentar_licao`. Lessons are in the Realtime publication with questions and exercises (a lesson the agent writes
+appears live; the app drops the concept's previous lesson from its loaded data), in "Exportar meus dados", and in
+the local pack (`lessons` next to `exercises`; import replaces a concept's lesson unless the text is the same; local
+IndexedDB version 3). The sample pack has a lesson for the concept of each of its two exercises.
 
 An invalid or revoked token, or a null token from an anonymous caller, raises one generic error. Tokens are 32
 random bytes, shown once, stored hashed.

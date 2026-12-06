@@ -1,11 +1,11 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { LIMITS, PERSONAL_CHAPTER, TRACKS, exerciseInputSchema, questionInputSchema, questionPackSchema } from '@lume/core';
+import { LIMITS, PERSONAL_CHAPTER, TRACKS, exerciseInputSchema, lessonInputSchema, questionInputSchema, questionPackSchema, type LessonInput } from '@lume/core';
 import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FileBackend, sidecarPath } from '../src/fileBackend';
-import { validExercise, validQuestion } from './fakeBackend';
+import { validExercise, validLesson, validQuestion } from './fakeBackend';
 
 let dir: string;
 let packPath: string;
@@ -20,6 +20,7 @@ afterEach(() => rm(dir, { recursive: true, force: true }));
 const backend = () => new FileBackend(packPath, { newId: () => `q${++counter}`, now: () => new Date('2026-12-05T12:00:00Z') });
 const question = (overrides: Partial<typeof validQuestion> = {}) => questionInputSchema.parse({ ...validQuestion, ...overrides });
 const exercise = (overrides: Partial<typeof validExercise> = {}) => exerciseInputSchema.parse({ ...validExercise, ...overrides });
+const lesson = (overrides: Partial<LessonInput> = {}) => lessonInputSchema.parse({ ...validLesson, ...overrides });
 const readPack = async () => JSON.parse(await readFile(packPath, 'utf8'));
 
 describe('FileBackend', () => {
@@ -171,5 +172,35 @@ describe('FileBackend', () => {
     expect(await store.listExercises()).toEqual([]);
     const many = Array.from({ length: LIMITS.activeExercisesPerConcept + 1 }, (_, i) => exercise({ title: `Exercício ${i}` }));
     await expect(store.createExercises(many)).rejects.toThrow(/no máximo 10 exercícios ativos por conceito/);
+  });
+
+  it('writes lessons into the pack the app imports, one per concept, and lists and retires them', async () => {
+    const store = backend();
+    const first = await store.createLesson(lesson());
+    await store.createExercises([exercise({ conceptId: 'js-functions' })]);
+    const other = await store.createLesson(lesson({ conceptId: 'js-functions' }));
+    const rewritten = await store.createLesson(lesson({ title: 'Closures de outro jeito', reason: 'reinforcement' }));
+
+    const file = await readPack();
+    expect(questionPackSchema.safeParse(file).success).toBe(true);
+    expect(file.lessons.map((item: { id: string }) => item.id)).toEqual([other, rewritten]);
+    expect(file.lessons[1]).toMatchObject({ conceptId: 'js-closures', reason: 'reinforcement', createdAt: '2026-12-05T12:00:00.000Z' });
+
+    const one = await store.listLessons('js-closures');
+    expect(one).toEqual([expect.objectContaining({ id: rewritten, body: validLesson.body, reason: 'reinforcement', readAt: null })]);
+    expect((await store.listLessons()).every((item) => item.body === null)).toBe(true);
+
+    const context = await store.getContext();
+    // The fixed clock makes every item as old: ties go by concept id.
+    expect(context.path!.map((step) => [step.conceptId, step.hasLesson, step.exercises])).toEqual([
+      ['js-closures', true, 0],
+      ['js-functions', true, 1],
+    ]);
+    expect(context.reinforcement).toEqual([]);
+
+    await store.retireLesson(rewritten);
+    expect((await store.listLessons()).map((item) => item.id)).toEqual([other]);
+    await expect(store.retireLesson(first)).rejects.toThrow(/Lição não encontrada/);
+    await expect(store.createLesson(lesson({ conceptId: 'nao-existe' }))).rejects.toThrow(/conceito desconhecido: nao-existe/);
   });
 });

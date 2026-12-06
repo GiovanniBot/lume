@@ -184,7 +184,8 @@ claude mcp add --transport stdio --scope user \
 
 Without `LUME_TOKEN` the server runs in local mode on `~/lume/perguntas.lume-pack.json`.
 Tools: `como_ensinar`, `ler_contexto`, `listar_conceitos`, `listar_perguntas`, `criar_perguntas`,
-`aposentar_pergunta`, `listar_exercicios`, `criar_exercicio`, `aposentar_exercicio`, `criar_conceito`,
+`aposentar_pergunta`, `listar_licoes`, `criar_licao`, `aposentar_licao`, `listar_exercicios`, `criar_exercicio`,
+`aposentar_exercicio`, `criar_conceito`,
 `anotar_no_diario`, `atualizar_perfil`. See
 [`packages/mcp/README.md`](packages/mcp/README.md).
 

@@ -1,9 +1,10 @@
-import type { ConceptInput, ExerciseInput, JournalEntryInput, QuestionInput } from '@lume/core';
+import type { ConceptInput, ExerciseInput, JournalEntryInput, LessonInput, QuestionInput } from '@lume/core';
 import {
   AgentError,
   type AgentConcept,
   type AgentContext,
   type AgentExercise,
+  type AgentLesson,
   type AgentQuestion,
   type Backend,
   type ProfilePatch,
@@ -99,5 +100,20 @@ export class SupabaseBackend implements Backend {
       throw new AgentError(`Id de exercício inválido: ${exerciseId}. Veja os ids com listar_exercicios.`);
     }
     await this.call('agent_retire_exercise', { exercise_id: exerciseId });
+  }
+
+  listLessons(conceptId?: string): Promise<AgentLesson[]> {
+    return this.call<AgentLesson[]>('agent_list_lessons', { concept_id: conceptId ?? null });
+  }
+
+  createLesson(lesson: LessonInput): Promise<string> {
+    return this.call<string>('agent_create_lesson', { lesson });
+  }
+
+  async retireLesson(lessonId: string): Promise<void> {
+    if (!UUID.test(lessonId)) {
+      throw new AgentError(`Id de lição inválido: ${lessonId}. Veja os ids com listar_licoes.`);
+    }
+    await this.call('agent_retire_lesson', { lesson_id: lessonId });
   }
 }

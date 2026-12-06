@@ -1,6 +1,6 @@
 import { format } from 'node:util';
 import vm from 'node:vm';
-import { questionPackSchema, runtimeSource, type exerciseRuntime, type RunResult } from '@lume/core';
+import { LESSON_BODY_MIN, TEXT_LIMITS, buildPath, questionPackSchema, runtimeSource, stepKey, type exerciseRuntime, type RunResult } from '@lume/core';
 import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
@@ -95,5 +95,57 @@ describe('sample pack exercises', () => {
     const solved = await runExerciseInVm(SOLUTIONS[title]!, exercise.tests);
     expect(solved.status).toBe('done');
     expect(solved.tests.filter((test) => !test.passed)).toEqual([]);
+  });
+});
+
+describe('sample pack lessons', () => {
+  const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
+  it('has one lesson for the concept of each exercise, so local mode shows a real path', () => {
+    expect(pack.lessons.map((lesson) => lesson.conceptId).sort()).toEqual(pack.exercises.map((exercise) => exercise.conceptId).sort());
+    // Imported together, everything is as old: the path goes base → exercício → base → exercício.
+    const createdAt = '2026-12-06T10:00:00Z';
+    const steps = buildPath({
+      lessons: pack.lessons.map((lesson, i) => ({ ...lesson, id: `l${i}`, userId: 'local', createdAt, retiredAt: null, readAt: null })),
+      exercises: pack.exercises.map((exercise, i) => ({
+        ...exercise,
+        id: `e${i}`,
+        userId: 'local',
+        createdAt,
+        retiredAt: null,
+        code: null,
+        attempts: 0,
+        passedAt: null,
+        lastRunAt: null,
+        lastPassed: null,
+        lastTotal: null,
+      })),
+    });
+    expect(steps.map((step) => step.kind)).toEqual(['lesson', 'exercise', 'lesson', 'exercise']);
+    expect(steps.map(stepKey)).toEqual(['lesson:l0', 'exercise:e0', 'lesson:l1', 'exercise:e1']);
+  });
+
+  it.each(pack.lessons.map((lesson) => [lesson.title, lesson] as const))('%s follows the rules for a base', (_, lesson) => {
+    expect(lesson.body.length).toBeGreaterThanOrEqual(LESSON_BODY_MIN);
+    expect(lesson.body.length).toBeLessThanOrEqual(TEXT_LIMITS.lessonBody);
+    expect(words(lesson.body)).toBeGreaterThanOrEqual(250);
+    expect(words(lesson.body)).toBeLessThanOrEqual(420);
+    // Only the allowed markup: no HTML, images or links.
+    expect(lesson.body).not.toMatch(/<\/?[a-z][^>]*>|!\[|\]\(|https?:\/\//i);
+    expect(lesson.body).toMatch(/^## /m);
+    expect(lesson.body).toMatch(/```js\n[\s\S]+?\n```/);
+    // Ends with the bridge to the exercise.
+    expect(lesson.body.split('\n\n').at(-1)).toMatch(/^Agora é a sua vez: /);
+  });
+
+  it.each(pack.lessons.map((lesson) => [lesson.title, lesson] as const))('%s never gives away the paired exercise', (_, lesson) => {
+    const exercise = pack.exercises.find((item) => item.conceptId === lesson.conceptId)!;
+    const solution = SOLUTIONS[exercise.title]!;
+    // The exercise's function name and the solution's lines with real content stay out of the base.
+    const name = /function (\w+)/.exec(exercise.starterCode)![1]!;
+    expect(lesson.body).not.toContain(name);
+    for (const line of solution.split('\n').map((item) => item.trim()).filter((item) => item.length > 8)) {
+      expect(lesson.body, line).not.toContain(line);
+    }
   });
 });

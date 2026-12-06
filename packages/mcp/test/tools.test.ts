@@ -5,7 +5,7 @@ import { runTool } from '../src/server';
 import { TEACHING_INSTRUCTIONS } from '../src/teaching';
 import { MAX_EXERCISES_PER_CALL, MAX_QUESTIONS_PER_CALL, createTools } from '../src/tools';
 import { currentExercise } from '../src/format';
-import { concepts, context, fakeBackend, storedExercise, validExercise, validQuestion } from './fakeBackend';
+import { concepts, context, fakeBackend, storedExercise, validExercise, validLesson, validQuestion } from './fakeBackend';
 
 const tools = (backend: ReturnType<typeof fakeBackend>) => new Map(createTools(backend).map((tool) => [tool.name, tool]));
 
@@ -30,6 +30,9 @@ describe('tool list', () => {
       'listar_perguntas',
       'criar_perguntas',
       'aposentar_pergunta',
+      'listar_licoes',
+      'criar_licao',
+      'aposentar_licao',
       'listar_exercicios',
       'criar_exercicio',
       'aposentar_exercicio',
@@ -347,5 +350,111 @@ describe('exercises', () => {
     const { call, backend } = setup();
     expect((await call('aposentar_exercicio', { exercicioId: 'ex-1' })).text).toContain('aposentado');
     expect(backend.retireExercise).toHaveBeenCalledWith('ex-1');
+  });
+});
+
+describe('lessons and the path', () => {
+  it('criar_licao validates with the core schema, maps motivo to the reason and saves', async () => {
+    const { call, backend } = setup();
+    const { text, isError } = await call('criar_licao', validLesson);
+    expect(isError, text).toBe(false);
+    expect(text).toMatch(/^Lição criada\. Já aparece para a pessoa no caminho/);
+    expect(text).toContain('Id: l-new');
+    expect(backend.createLesson).toHaveBeenCalledWith({ ...validLesson, reason: 'path' });
+    await call('criar_licao', { ...validLesson, motivo: 'reforco' });
+    expect(backend.createLesson).toHaveBeenLastCalledWith({ ...validLesson, reason: 'reinforcement' });
+  });
+
+  it('criar_licao refuses unknown fields and lists every problem', async () => {
+    const { call, backend } = setup();
+    const unknown = await call('criar_licao', { ...validLesson, solution: 'x' });
+    expect(unknown.isError).toBe(true);
+    expect(unknown.text).toContain('campos desconhecidos: solution');
+    const invalid = await call('criar_licao', { conceptId: 'Não É Id', title: '', body: 'curto', motivo: 'outro' });
+    expect(invalid.text).toContain('motivo: use um destes valores: caminho, reforco');
+    const short = await call('criar_licao', { ...validLesson, title: '', body: 'curto' });
+    expect(short.text).toContain('title: Precisa de pelo menos 1 caractere(s).');
+    expect(short.text).toContain('body: Precisa de pelo menos 200 caractere(s).');
+    expect(backend.createLesson).not.toHaveBeenCalled();
+  });
+
+  it('criar_licao tells the agent to have the pack imported in local mode', async () => {
+    const { call } = setup('local');
+    expect((await call('criar_licao', validLesson)).text).toContain('Importar pacote');
+  });
+
+  it('listar_licoes shows state and reason, and the text only for one concept', async () => {
+    const { call, backend } = setup();
+    const one = await call('listar_licoes', { conceito: 'js-closures' });
+    expect(backend.listLessons).toHaveBeenCalledWith('js-closures');
+    expect(one.text).toContain('# 1 lição ativa em js-closures');
+    expect(one.text).toContain('## 1. Closures: a mochila da função · id l-1');
+    expect(one.text).toContain('Conceito: js-closures · motivo: caminho · criada em 2026-12-01 · ainda não lida · ');
+    expect(one.text).toContain(validLesson.body);
+    const all = await call('listar_licoes', {});
+    expect(all.text).not.toContain(validLesson.body);
+    expect(all.text).toContain('chame listar_licoes com o conceito');
+    expect((await call('listar_licoes', { conceito: 'Não É Id' })).isError).toBe(true);
+    const local = await setup('local').call('listar_licoes', {});
+    expect(local.text).toContain('Modo local');
+    expect(local.text).not.toContain('ainda não lida');
+  });
+
+  it('aposentar_licao retires by id', async () => {
+    const { call, backend } = setup();
+    expect((await call('aposentar_licao', { licaoId: 'l-1' })).text).toContain('aposentada');
+    expect(backend.retireLesson).toHaveBeenCalledWith('l-1');
+  });
+
+  it('ler_contexto shows the path: what is ready, what to prepare next, and incomplete pairs', async () => {
+    const { call } = setup();
+    const { text } = await call('ler_contexto');
+    const [first, second] = concepts;
+    expect(text).toContain('## Caminho');
+    expect(text).toContain(
+      '- Prontos e ainda não feitos: 2 passos (0 lições não lidas, 2 exercícios não resolvidos) em 1 conceito à frente (meta: 3 conceitos à frente)',
+    );
+    expect(text).toContain('- Último conceito do caminho: js-closures · ');
+    expect(text).toContain(
+      `- Prepare 2 conceitos, nesta ordem (lição com criar_licao, depois exercício com criar_exercicio): ${second!.id} · ${second!.title}; js-minha-ideia.abc123 · Minha ideia`,
+    );
+    expect(text).toContain(`- Lição sem exercício (crie um com criar_exercicio): ${first!.id}`);
+    expect(text).toContain('- Exercício sem lição (crie a base com criar_licao): js-closures');
+    expect(text).toContain('Lições ativas: 1 de 300 (uma por conceito); criadas por dia: no máximo 30');
+  });
+
+  it('ler_contexto suggests the first concepts of the chosen tracks for an empty path, prerequisites first', async () => {
+    const { call, backend } = setup();
+    backend.getContext.mockResolvedValueOnce({ ...context, profile: { ...context.profile, studyTracks: ['react'] }, path: [] });
+    const { text } = await call('ler_contexto');
+    const react = concepts.filter((concept) => concept.track === 'react');
+    expect(text).toContain('O caminho está vazio.');
+    expect(text).toContain(`nesta ordem (lição com criar_licao, depois exercício com criar_exercicio): ${react.map((c) => `${c.id} · ${c.title}`).join('; ')}`);
+
+    backend.getContext.mockResolvedValueOnce({ ...context, profile: { ...context.profile, studyTracks: null }, path: [] });
+    expect((await call('ler_contexto')).text).toContain('pergunte o que a pessoa quer estudar');
+  });
+
+  it('ler_contexto lists the concepts to reinforce, compactly', async () => {
+    const { call } = setup();
+    const { text } = await call('ler_contexto');
+    expect(text).toContain('## Reforço (onde a pessoa está errando)');
+    expect(text).toContain(
+      `- ${concepts[0]!.id} · ${concepts[0]!.title}: 2 erros em 14 dias; escolheu: "3", "${'x'.repeat(60)}…"; lição do caminho de antes do último erro (não resolveu: reescreva por outro ângulo); 0 exercícios em aberto`,
+    );
+    const { call: localCall } = setup('local');
+    expect((await localCall('ler_contexto')).text).toContain('Não disponível no modo local: as respostas das revisões ficam só no app.');
+  });
+
+  it('ler_contexto still works with a server that predates lessons', async () => {
+    const { call, backend } = setup();
+    const { path: _path, reinforcement: _reinforcement, ...older } = context;
+    void _path;
+    void _reinforcement;
+    backend.getContext.mockResolvedValueOnce({ ...older, limits: { ...context.limits, activeLessonsPerUser: undefined as unknown as number } });
+    const { text } = await call('ler_contexto');
+    expect(text).toContain('Este Lume ainda não tem lições (servidor antigo)');
+    expect(text).toContain('Este Lume ainda não resume os erros por conceito');
+    expect(text).not.toContain('Lições ativas');
   });
 });

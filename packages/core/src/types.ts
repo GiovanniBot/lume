@@ -177,3 +177,29 @@ export interface Exercise {
   lastPassed: number | null;
   lastTotal: number | null;
 }
+
+/**
+ * Why a lesson was written: `path` is the base of the next concept on the study path; `reinforcement` ("reforço")
+ * is a base aimed at a confusion the learner showed by answering wrong.
+ */
+export const LESSON_REASONS = ['path', 'reinforcement'] as const;
+export type LessonReason = (typeof LESSON_REASONS)[number];
+
+/**
+ * A lesson ("lição"): a short base explanation of one concept that the learner reads before the concept's coding
+ * exercises, written by the learner's agent. At most one active lesson per concept: a new one retires the old.
+ * The body is plain text with light markup: paragraphs separated by blank lines, `## Subtítulo` lines, `inline code`,
+ * fenced code blocks (optionally ```js), `- ` bullet lists and `**negrito**`. No HTML, images or links.
+ */
+export interface Lesson {
+  id: string;
+  userId: string;
+  conceptId: string;
+  title: string;
+  body: string;
+  reason: LessonReason;
+  createdAt: Timestamp;
+  retiredAt: Timestamp | null;
+  /** When the learner finished reading it; `null` while unread. Set by the learner only. */
+  readAt: Timestamp | null;
+}

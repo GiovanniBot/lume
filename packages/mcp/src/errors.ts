@@ -68,6 +68,24 @@ function translateMessage(message: string): string {
   if ((match = message.match(/exercise not found: (\S+)/))) {
     return `Exercício não encontrado (ou já aposentado): ${match[1]}. Veja os ids com listar_exercicios.`;
   }
+  if ((match = message.match(/at most (\d+) lessons created per day/))) {
+    return `Limite atingido: no máximo ${match[1]} lições criadas por dia. Crie o resto amanhã.`;
+  }
+  if ((match = message.match(/at most (\d+) active lessons/))) {
+    return `Limite atingido: no máximo ${match[1]} lições ativas. Aposente com aposentar_licao as de conceitos que a pessoa já consolidou antes de criar outras.`;
+  }
+  if ((match = message.match(/lesson not found: (\S+)/))) {
+    return `Lição não encontrada (ou já aposentada): ${match[1]}. Veja os ids com listar_licoes.`;
+  }
+  if ((match = message.match(/unknown lesson field: (\S+)/))) {
+    return `Campo desconhecido: ${match[1]}. Uma lição tem só conceptId, title e body.`;
+  }
+  if (/lesson_body_200_to_6000_chars/.test(message)) {
+    return 'O texto da lição precisa ter de 200 a 6000 caracteres.';
+  }
+  if (/lesson_title_1_to_120_chars/.test(message)) {
+    return 'O título da lição precisa ter de 1 a 120 caracteres.';
+  }
   if ((match = message.match(/unknown field: (\S+)/))) {
     return `Campo desconhecido: ${match[1]}. Um exercício tem só conceptId, title, prompt, starterCode, tests e hints (o Lume nunca guarda a solução).`;
   }

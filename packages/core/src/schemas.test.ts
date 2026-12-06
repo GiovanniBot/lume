@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { COUNT_LIMITS, LIMITS, TEXT_LIMITS } from './limits';
+import { COUNT_LIMITS, LESSON_BODY_MIN, LIMITS, TEXT_LIMITS } from './limits';
 import {
   conceptInputSchema,
   exerciseInputSchema,
   exerciseRunSchema,
   journalEntryInputSchema,
+  lessonInputSchema,
   profileUpdateSchema,
   questionInputSchema,
   questionPackSchema,
@@ -258,5 +259,40 @@ describe('questionPackSchema with exercises', () => {
     expect(questionPackSchema.parse(pack).questions).toEqual([]);
     const tooMany = Array.from({ length: LIMITS.activeExercisesPerUser + 1 }, () => exercise);
     expect(questionPackSchema.safeParse({ ...pack, exercises: tooMany }).success).toBe(false);
+  });
+});
+
+describe('lessonInputSchema', () => {
+  const valid = { conceptId: 'js-closures', title: 'Closures: a mochila da função', body: 'Uma função lembra. '.repeat(15) };
+
+  it('accepts a valid lesson, trimmed, for the path unless it says otherwise', () => {
+    expect(lessonInputSchema.parse({ ...valid, title: '  Closures  ' })).toEqual({ ...valid, title: 'Closures', body: valid.body.trim(), reason: 'path' });
+    expect(lessonInputSchema.parse({ ...valid, reason: 'reinforcement' }).reason).toBe('reinforcement');
+    expect(lessonInputSchema.safeParse({ ...valid, reason: 'reforco' }).success).toBe(false);
+  });
+
+  it(`needs ${LESSON_BODY_MIN} to ${TEXT_LIMITS.lessonBody} characters of text and a title up to ${TEXT_LIMITS.lessonTitle}`, () => {
+    expect(lessonInputSchema.safeParse({ ...valid, body: repeat(LESSON_BODY_MIN) }).success).toBe(true);
+    expect(lessonInputSchema.safeParse({ ...valid, body: repeat(LESSON_BODY_MIN - 1) }).success).toBe(false);
+    expect(lessonInputSchema.safeParse({ ...valid, body: `  ${repeat(LESSON_BODY_MIN - 1)}  ` }).success).toBe(false);
+    expect(lessonInputSchema.safeParse({ ...valid, body: repeat(TEXT_LIMITS.lessonBody) }).success).toBe(true);
+    expect(lessonInputSchema.safeParse({ ...valid, body: repeat(TEXT_LIMITS.lessonBody + 1) }).success).toBe(false);
+    expect(lessonInputSchema.safeParse({ ...valid, title: repeat(TEXT_LIMITS.lessonTitle + 1) }).success).toBe(false);
+    expect(lessonInputSchema.safeParse({ ...valid, title: ' ' }).success).toBe(false);
+  });
+
+  it('refuses unknown fields', () => {
+    const result = lessonInputSchema.safeParse({ ...valid, solution: 'x' });
+    expect(result.success).toBe(false);
+    expect(result.error!.issues[0]!.code).toBe('unrecognized_keys');
+  });
+
+  it('travels in a pack, alone or with the rest, and is capped', () => {
+    const pack = { format: 'lume-pack', version: 1, lessons: [{ ...valid, id: 'l1', createdAt: '2026-12-01T10:00:00Z' }] };
+    expect(questionPackSchema.parse(pack).lessons).toHaveLength(1);
+    expect(questionPackSchema.parse({ format: 'lume-pack', version: 1, questions: [validQuestion] }).lessons).toEqual([]);
+    const tooMany = Array.from({ length: LIMITS.activeLessonsPerUser + 1 }, () => valid);
+    expect(questionPackSchema.safeParse({ ...pack, lessons: tooMany }).success).toBe(false);
+    expect(questionPackSchema.safeParse({ format: 'lume-pack', version: 1 }).success).toBe(false);
   });
 });

@@ -172,15 +172,18 @@ describe('MCP over HTTP', () => {
       [
         'anotar_no_diario',
         'aposentar_exercicio',
+        'aposentar_licao',
         'aposentar_pergunta',
         'atualizar_perfil',
         'como_ensinar',
         'criar_conceito',
         'criar_exercicio',
+        'criar_licao',
         'criar_perguntas',
         'ler_contexto',
         'listar_conceitos',
         'listar_exercicios',
+        'listar_licoes',
         'listar_perguntas',
       ].sort(),
     );

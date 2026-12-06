@@ -35,12 +35,14 @@ Without `LUME_TOKEN` the server runs in local mode. Review results stay in the a
 | Tool | Does |
 | --- | --- |
 | `como_ensinar` | Returns `docs/teaching-instructions.md` (also sent as the server `instructions`). |
-| `ler_contexto` | Profile, concepts with colour/box/next review, last mistakes with the wrong option chosen, journal, exercises per concept (solved / in progress / not started), limits. |
+| `ler_contexto` | Profile, concepts with colour/box/next review, last mistakes with the wrong option chosen, journal, the study path ("Caminho": steps ready and not done against 3 concepts ahead, what to prepare next, incomplete lesson/exercise pairs), concepts to reinforce ("Reforço": repeated or latest errors, the wrong options chosen, whether the lesson predates the error), exercises per concept (solved / in progress / not started), limits. |
 | `listar_conceitos` / `listar_perguntas` | The map (catalog + personal) and a concept's active questions. |
 | `criar_perguntas` | 1–20 questions, all or nothing. |
 | `criar_exercicio` | 1–10 JavaScript coding exercises (prompt, starter code, 1–20 tests, up to 3 hints; no solution field), all or nothing. |
+| `criar_licao` | The base lesson of one concept (`conceptId`, `title`, `body` of 200–6000 characters with light markup, `motivo` `caminho` or `reforco`); replaces the concept's previous lesson. |
+| `listar_licoes` | Active lessons (of a concept or all) with reason, date and whether the learner read them; the text only for one concept. |
 | `listar_exercicios` | Active exercises (of a concept or all) with the learner's progress: solved / in progress / not started, last pass ratio, latest code. |
-| `aposentar_pergunta`, `aposentar_exercicio`, `criar_conceito`, `anotar_no_diario`, `atualizar_perfil` | The rest of what the agent may change. |
+| `aposentar_pergunta`, `aposentar_licao`, `aposentar_exercicio`, `criar_conceito`, `anotar_no_diario`, `atualizar_perfil` | The rest of what the agent may change. |
 
 Every input is checked with the `@lume/core` zod schemas before anything leaves the machine, and
 every failure (including database limits) comes back as Portuguese text that says what to do.

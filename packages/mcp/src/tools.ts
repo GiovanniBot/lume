@@ -2,6 +2,8 @@ import {
   COUNT_LIMITS,
   EXERCISE_STOCK_TARGET,
   JOURNAL_KINDS,
+  LESSON_BODY_MIN,
+  PATH_STOCK_TARGET,
   PERSONAL_CHAPTER,
   TEXT_LIMITS,
   TRACKS,
@@ -9,6 +11,7 @@ import {
   conceptInputSchema,
   exerciseInputSchema,
   journalEntryInputSchema,
+  lessonInputSchema,
   profileUpdateSchema,
   questionInputSchema,
   trackSchema,
@@ -17,7 +20,7 @@ import { TRACK_CATALOG } from '@lume/core/catalog';
 import { z } from 'zod';
 import { AgentError, type Backend } from './backend';
 import { formatIssues } from './errors';
-import { formatConcepts, formatContext, formatExercises, formatQuestions, trackLabel } from './format';
+import { formatConcepts, formatContext, formatExercises, formatLessons, formatQuestions, trackLabel } from './format';
 import { TEACHING_INSTRUCTIONS } from './teaching';
 
 /** At most this many questions per call (the database also caps creation per hour). */
@@ -30,6 +33,18 @@ const createExercisesSchema = z.object({
 });
 const listExercisesSchema = z.object({ conceito: conceptIdSchema.optional() });
 const retireExerciseSchema = z.object({ exercicioId: z.string().min(1) });
+
+/** `motivo` in Portuguese, as the agent writes it, becomes the lesson's `reason`. */
+const LESSON_REASON_BY_MOTIVO = { caminho: 'path', reforco: 'reinforcement' } as const;
+/** The tool's own fields; the lesson itself is then checked with the core schema. */
+const createLessonSchema = z.strictObject({
+  conceptId: z.unknown(),
+  title: z.unknown(),
+  body: z.unknown(),
+  motivo: z.enum(['caminho', 'reforco']).default('caminho'),
+});
+const listLessonsSchema = z.object({ conceito: conceptIdSchema.optional() });
+const retireLessonSchema = z.object({ licaoId: z.string().min(1) });
 
 const createQuestionsSchema = z.object({
   perguntas: z.array(questionInputSchema).min(1).max(MAX_QUESTIONS_PER_CALL),
@@ -133,7 +148,7 @@ export function createTools(backend: Backend): ToolDefinition[] {
       name: 'como_ensinar',
       title: 'Como ensinar no Lume',
       description:
-        'Instruções de como ensinar e de como criar perguntas e exercícios de código no Lume. Leia no começo de toda conversa de estudo, antes de ler_contexto.',
+        'Instruções de como ensinar e de como criar lições, perguntas e exercícios de código no Lume. Leia no começo de toda conversa de estudo, antes de ler_contexto.',
       inputShape: {},
       readOnly: true,
       run: async () => TEACHING_INSTRUCTIONS,
@@ -142,8 +157,9 @@ export function createTools(backend: Backend): ToolDefinition[] {
       name: 'ler_contexto',
       title: 'Ler o contexto da pessoa',
       description:
-        'Perfil, interesses, trilhas que a pessoa escolheu estudar, conceitos em estudo com cor e próxima revisão, os próximos conceitos das trilhas escolhidas, últimos erros (com a alternativa errada escolhida), diário, exercícios de código por conceito e quantos estão em aberto (meta: ' +
-        `${EXERCISE_STOCK_TARGET}; abaixo disso, crie mais com criar_exercicio), e limites. Chame antes de ensinar ou de criar perguntas.`,
+        'Perfil, interesses, trilhas que a pessoa escolheu estudar, conceitos em estudo com cor e próxima revisão, os próximos conceitos das trilhas escolhidas, últimos erros (com a alternativa errada escolhida), diário, ' +
+        `o caminho (lições e exercícios prontos à frente, meta: ${PATH_STOCK_TARGET} conceitos, e o que preparar em seguida), os conceitos que pedem reforço, ` +
+        `exercícios de código por conceito e quantos estão em aberto (meta: ${EXERCISE_STOCK_TARGET}), e limites. Chame antes de ensinar ou de criar perguntas.`,
       inputShape: {},
       readOnly: true,
       run: async () => formatContext(await backend.getContext(), backend.mode),
@@ -214,6 +230,62 @@ export function createTools(backend: Backend): ToolDefinition[] {
       },
     },
     {
+      name: 'listar_licoes',
+      title: 'Listar lições',
+      description:
+        'As lições (bases) ativas, de um conceito ou todas, com id, motivo (caminho ou reforço), data e se a pessoa já leu. ' +
+        'O texto completo vem só quando você pede um conceito. Use antes de reescrever uma base, para não repetir o mesmo ângulo.',
+      inputShape: { conceito: z.string().optional().describe('Id do conceito, ex.: "js-closures". Sem conceito, lista todas (sem o texto).') },
+      readOnly: true,
+      run: async (args) => {
+        const { conceito } = parse(listLessonsSchema, args);
+        return formatLessons(conceito, await backend.listLessons(conceito), backend.mode);
+      },
+    },
+    {
+      name: 'criar_licao',
+      title: 'Criar a lição (base) de um conceito',
+      description:
+        'Salva a base de um conceito, que a pessoa lê no caminho antes dos exercícios dele. Cada conceito tem uma lição ativa: criar outra substitui a anterior (e o conceito volta como passo a fazer). ' +
+        'Uma ideia só, 300 a 600 palavras: para que serve, um exemplo curto com o código lido em voz alta linha por linha, o que a forma do código não quer dizer, e uma frase final que leva ao exercício. ' +
+        'Marcação: parágrafos separados por linha em branco, "## Subtítulo", `código`, blocos com três crases, listas com "- " e **negrito**; sem HTML, imagens nem links. ' +
+        'Nunca a solução do exercício do par. Logo depois, crie pelo menos um exercício do mesmo conceito com criar_exercicio.',
+      inputShape: {
+        conceptId: z.string().describe('Id do conceito (de listar_conceitos), ex.: "js-closures".'),
+        title: z.string().describe(`Título curto da base, até ${TEXT_LIMITS.lessonTitle} caracteres.`),
+        body: z.string().describe(`O texto da base, de ${LESSON_BODY_MIN} a ${TEXT_LIMITS.lessonBody} caracteres (mire em 300 a 600 palavras).`),
+        motivo: z
+          .enum(['caminho', 'reforco'])
+          .optional()
+          .describe('"caminho" (padrão): a base do próximo conceito. "reforco": uma base que mira a confusão de um conceito que a pessoa está errando.'),
+      },
+      readOnly: false,
+      run: async (args) => {
+        const { motivo, ...fields } = parse(createLessonSchema, args);
+        const lesson = parse(lessonInputSchema, { ...fields, reason: LESSON_REASON_BY_MOTIVO[motivo] });
+        const id = await backend.createLesson(lesson);
+        const where = local
+          ? ' Está no arquivo de pacote: peça para a pessoa importar no app (Agente → Importar pacote).'
+          : ' Já aparece para a pessoa no caminho; se o conceito tinha outra lição, ela foi aposentada.';
+        return `Lição criada.${where} Agora crie pelo menos um exercício do mesmo conceito com criar_exercicio.
+Id: ${id}`;
+      },
+    },
+    {
+      name: 'aposentar_licao',
+      title: 'Aposentar uma lição',
+      description: 'Tira uma lição do caminho da pessoa (com defeito ou de um conceito que saiu do foco). Para reescrever uma base, basta criar outra com criar_licao.',
+      inputShape: { licaoId: z.string().describe('Id da lição (de listar_licoes).') },
+      readOnly: false,
+      run: async (args) => {
+        const { licaoId } = parse(retireLessonSchema, args);
+        await backend.retireLesson(licaoId);
+        return local
+          ? 'Lição removida do arquivo de pacote. Se a pessoa já tinha importado esse pacote, ela continua no app.'
+          : 'Lição aposentada: não aparece mais no caminho.';
+      },
+    },
+    {
       name: 'listar_exercicios',
       title: 'Listar exercícios de código',
       description:
@@ -233,7 +305,7 @@ export function createTools(backend: Backend): ToolDefinition[] {
       title: 'Criar exercícios de código',
       description:
         'Salva um ou mais exercícios de código em JavaScript para a pessoa resolver no editor do Lume; os testes rodam no navegador dela. ' +
-        `Mantenha uns ${EXERCISE_STOCK_TARGET} exercícios em aberto (não resolvidos) prontos, nos conceitos que a pessoa estuda agora e no próximo da trilha; ` +
+        `Mantenha uns ${EXERCISE_STOCK_TARGET} exercícios em aberto (não resolvidos) prontos: no caminho, cada conceito tem a sua lição (criar_licao) e pelo menos um exercício, uns ${PATH_STOCK_TARGET} conceitos à frente; ` +
         'não prepare uma trilha inteira de uma vez, porque os resultados mudam o que vem depois. ' +
         'Regras: tarefa pequena com um só objetivo, ligada a um uso real; código inicial com a assinatura da função; 3 a 8 testes do simples aos casos de borda, ' +
         'com nomes em português que explicam o comportamento esperado; dicas que empurram sem entregar a resposta; código em inglês. ' +

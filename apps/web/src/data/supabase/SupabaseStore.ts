@@ -32,6 +32,7 @@ import {
   toConcept,
   toExercise,
   toJournalEntry,
+  toLesson,
   toMastery,
   toProfile,
   toQuestion,
@@ -290,6 +291,28 @@ export class SupabaseStore implements CloudDataStore {
     return toExercise(unwrap(row));
   }
 
+  // --- lessons ---------------------------------------------------------------
+
+  async listLessons(options: { includeRetired?: boolean } = {}) {
+    const query = this.client.from('lessons').select('*');
+    const rows = unwrap(await (options.includeRetired ? query : query.is('retired_at', null)).order('created_at'));
+    return rows.map(toLesson);
+  }
+
+  async getLesson(id: string) {
+    // Not a uuid: it cannot exist, and Postgres would answer with a type error.
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
+    const row = unwrap(await this.client.from('lessons').select('*').eq('id', id).maybeSingle());
+    return row ? toLesson(row) : null;
+  }
+
+  async markLessonRead(id: string) {
+    if (!(await this.getLesson(id))) throw new UserFacingError('Essa lição não existe mais.');
+    // The database keeps the first reading and stamps it with its own clock.
+    const row = await this.client.from('lessons').update({ read_at: new Date().toISOString() }).eq('id', id).select('*').single();
+    return toLesson(unwrap(row));
+  }
+
   // --- study diary -----------------------------------------------------------
 
   async addJournalEntries(entries: readonly JournalEntryInput[]) {
@@ -338,7 +361,7 @@ export class SupabaseStore implements CloudDataStore {
 
   async exportMyData(): Promise<MyDataExport> {
     const user = await this.requireUser();
-    const [profile, concepts, questions, mastery, answers, journal, studyDays, agentTokens, exercises] = await Promise.all([
+    const [profile, concepts, questions, mastery, answers, journal, studyDays, agentTokens, exercises, lessons] = await Promise.all([
       this.getProfile(),
       this.client.from('concepts').select('*').eq('owner_id', user.id),
       this.client.from('questions').select('*'),
@@ -348,6 +371,7 @@ export class SupabaseStore implements CloudDataStore {
       this.listStudyDays(),
       this.listAgentTokens(),
       this.client.from('exercises').select('*').order('created_at'),
+      this.client.from('lessons').select('*').order('created_at'),
     ]);
     return {
       format: 'lume-export',
@@ -362,6 +386,7 @@ export class SupabaseStore implements CloudDataStore {
       studyDays,
       agentTokens,
       exercises: unwrap(exercises).map(toExercise),
+      lessons: unwrap(lessons).map(toLesson),
     };
   }
 

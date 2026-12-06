@@ -4,7 +4,7 @@ import { createDb, createToken, createUser, userQuery } from '../../../supabase/
 import { runTool } from '../src/server';
 import { SupabaseBackend, type RpcClient } from '../src/supabaseBackend';
 import { createTools } from '../src/tools';
-import { validExercise, validQuestion } from './fakeBackend';
+import { validExercise, validLesson, validQuestion } from './fakeBackend';
 import { runRpc } from './pgliteRpc';
 
 /**
@@ -103,6 +103,29 @@ describe('tools against the real SQL RPCs (PGlite)', () => {
     expect((await call('aposentar_exercicio', { exercicioId: row!.id })).text).toContain('Exercício não encontrado');
     expect((await call('criar_exercicio', { exercicios: [{ ...validExercise, conceptId: 'nao-existe' }] })).text).toBe(
       'Exercício 1 recusado: Conceito desconhecido: nao-existe. Veja os ids com listar_conceitos ou crie um com criar_conceito. Nada desta chamada foi salvo.',
+    );
+  });
+
+  it('criar_licao, listar_licoes and aposentar_licao go through the lesson RPCs, and the path shows in ler_contexto', async () => {
+    const created = await call('criar_licao', { ...validLesson, motivo: 'reforco' });
+    expect(created.isError, created.text).toBe(false);
+    const [row] = await userQuery<{ id: string; reason: string }>(db, userId, 'select id, reason from public.lessons where retired_at is null');
+    expect(row!.reason).toBe('reinforcement');
+
+    const listed = await call('listar_licoes', { conceito: 'js-closures' });
+    expect(listed.text).toContain('motivo: reforço');
+    expect(listed.text).toContain('ainda não lida');
+    expect(listed.text).toContain(validLesson.body);
+
+    const context = await call('ler_contexto');
+    expect(context.text).toContain('## Caminho');
+    expect(context.text).toContain('- Último conceito do caminho: js-closures · ');
+    expect(context.text).toContain('## Reforço');
+
+    expect((await call('aposentar_licao', { licaoId: row!.id })).text).toContain('aposentada');
+    expect((await call('aposentar_licao', { licaoId: row!.id })).text).toContain('Lição não encontrada');
+    expect((await call('criar_licao', { ...validLesson, conceptId: 'nao-existe' })).text).toBe(
+      'Conceito desconhecido: nao-existe. Veja os ids com listar_conceitos ou crie um com criar_conceito.',
     );
   });
 });

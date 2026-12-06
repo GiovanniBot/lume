@@ -1,4 +1,4 @@
-import type { Answer, Concept, Exercise, JournalEntry, Mastery, Profile, Question, StudyDay } from '@lume/core';
+import type { Answer, Concept, Exercise, JournalEntry, Lesson, Mastery, Profile, Question, StudyDay } from '@lume/core';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
 /** IndexedDB layout of local mode. Bump DB_VERSION and add a step to `upgrade` to change it. */
@@ -15,9 +15,11 @@ export interface LumeDB extends DBSchema {
   studyDays: { key: string; value: StudyDay };
   /** Coding exercises (from imported packs) with the learner's progress. Since version 2. */
   exercises: { key: string; value: Exercise; indexes: { byConcept: string } };
+  /** Lessons (from imported packs), retired ones included, with when the learner read them. Since version 3. */
+  lessons: { key: string; value: Lesson; indexes: { byConcept: string } };
 }
 
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 export function openLumeDB(name = 'lume'): Promise<IDBPDatabase<LumeDB>> {
   return openDB<LumeDB>(name, DB_VERSION, {
@@ -35,6 +37,9 @@ export function openLumeDB(name = 'lume'): Promise<IDBPDatabase<LumeDB>> {
       }
       if (oldVersion < 2) {
         db.createObjectStore('exercises', { keyPath: 'id' }).createIndex('byConcept', 'conceptId');
+      }
+      if (oldVersion < 3) {
+        db.createObjectStore('lessons', { keyPath: 'id' }).createIndex('byConcept', 'conceptId');
       }
     },
   });

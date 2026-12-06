@@ -18,12 +18,22 @@ const pack = (
   questions: QuestionPack['questions'],
   concepts: QuestionPack['concepts'] = [],
   exercises: QuestionPack['exercises'] = [],
+  lessons: QuestionPack['lessons'] = [],
 ): QuestionPack => ({
   format: 'lume-pack',
   version: 1,
   concepts,
   questions,
   exercises,
+  lessons,
+});
+
+const lessonBody = 'Uma função recebe valores e devolve um resultado. '.repeat(5).trim();
+const lesson = (title: string, conceptId = 'js-functions', body = lessonBody): QuestionPack['lessons'][number] => ({
+  conceptId,
+  title,
+  body,
+  reason: 'path',
 });
 
 const exercise = (title: string, conceptId = 'js-functions'): QuestionPack['exercises'][number] => ({
@@ -125,7 +135,7 @@ describe('question packs', () => {
         [{ slug: 'closures-na-cozinha', track: 'js', title: 'Closures na cozinha', summary: 'A receita lembra.', prerequisites: ['js-closures'] }],
       ),
     );
-    expect(result).toEqual({ added: 2, skipped: 0, exercises: 0 });
+    expect(result).toEqual({ added: 2, skipped: 0, exercises: 0, lessons: 0 });
 
     const questions = await store.listQuestions();
     expect(questions).toHaveLength(2);
@@ -168,7 +178,7 @@ describe('question packs', () => {
 
   it('skips questions already present, so importing twice is harmless', async () => {
     await store.importPack(pack([question('Q1')]));
-    expect(await store.importPack(pack([question(' q1 '), question('Q2')]))).toEqual({ added: 1, skipped: 1, exercises: 0 });
+    expect(await store.importPack(pack([question(' q1 '), question('Q2')]))).toEqual({ added: 1, skipped: 1, exercises: 0, lessons: 0 });
   });
 
   it('rejects files that are not valid packs, explaining where', async () => {
@@ -304,7 +314,7 @@ describe('my data', () => {
   it('exports everything and deletes it all, keeping the session', async () => {
     await store.startLocalSession();
     await store.updateProfile({ displayName: 'Ana' });
-    await store.importPack(pack([question('Q1')], [], [exercise('Soma')]));
+    await store.importPack(pack([question('Q1')], [], [exercise('Soma')], [lesson('Funções')]));
     await store.saveExerciseCode((await store.listExercises())[0]!.id, 'function soma() {}');
     await store.recordReview({ questionId: (await store.listQuestions())[0]!.id, correct: true, chosenAnswer: 'certa', durationMs: 1, isRepeat: false });
 
@@ -312,10 +322,11 @@ describe('my data', () => {
     expect(data).toMatchObject({ format: 'lume-export', version: 1, profile: { displayName: 'Ana' } });
     expect([data.questions.length, data.mastery.length, data.answers.length, data.studyDays.length]).toEqual([1, 1, 1, 1]);
     expect(data.exercises).toEqual([expect.objectContaining({ title: 'Soma', code: 'function soma() {}' })]);
+    expect(data.lessons).toEqual([expect.objectContaining({ title: 'Funções', readAt: null })]);
 
     await store.deleteMyData();
     const after = await store.exportMyData();
-    expect([after.questions, after.mastery, after.answers, after.studyDays, after.exercises]).toEqual([[], [], [], [], []]);
+    expect([after.questions, after.mastery, after.answers, after.studyDays, after.exercises, after.lessons]).toEqual([[], [], [], [], [], []]);
     expect(after.profile.displayName).toBe('');
     expect(await store.getUser()).not.toBeNull();
   });
@@ -324,7 +335,7 @@ describe('my data', () => {
 describe('coding exercises', () => {
   it('imports exercises from a pack (once), with no progress, and exports only what the agent wrote', async () => {
     const result = await store.importPack(pack([], [], [exercise('Soma'), exercise('Dobro')]));
-    expect(result).toEqual({ added: 0, skipped: 0, exercises: 2 });
+    expect(result).toEqual({ added: 0, skipped: 0, exercises: 2, lessons: 0 });
     expect((await store.importPack(pack([], [], [exercise('Soma')]))).exercises).toBe(0);
 
     const exercises = await store.listExercises();
@@ -394,6 +405,76 @@ describe('coding exercises', () => {
     expect(await upgraded.listExercises()).toEqual([]);
     await upgraded.importPack(pack([], [], [exercise('Soma')]));
     expect(await upgraded.listExercises()).toHaveLength(1);
+    expect((await openLumeDB(name)).version).toBe(DB_VERSION);
+  });
+});
+
+describe('lessons', () => {
+  it('imports lessons (once), unread, marks them read keeping the first reading, and exports what the agent wrote', async () => {
+    const result = await store.importPack(pack([], [], [], [lesson('Funções'), lesson('Closures', 'js-closures')]));
+    expect(result).toEqual({ added: 0, skipped: 0, exercises: 0, lessons: 2 });
+    expect((await store.importPack(pack([], [], [], [lesson('Funções')]))).lessons).toBe(0);
+
+    const lessons = await store.listLessons();
+    expect(lessons.map((item) => item.title).sort()).toEqual(['Closures', 'Funções']);
+    expect(lessons[0]).toMatchObject({ userId: 'local', reason: 'path', readAt: null, retiredAt: null, createdAt: now.toISOString() });
+
+    const { id } = lessons[0]!;
+    expect(await store.markLessonRead(id)).toMatchObject({ id, readAt: now.toISOString() });
+    const firstReading = now.toISOString();
+    now = new Date('2026-05-11T15:00:00Z');
+    expect((await store.markLessonRead(id)).readAt).toBe(firstReading);
+    expect((await store.getLesson(id))?.readAt).toBe(firstReading);
+    expect(await store.getLesson('nada')).toBeNull();
+    await expect(store.markLessonRead('nada')).rejects.toThrow(/não existe mais/);
+
+    const exported = await store.exportPack();
+    expect(exported.lessons).toHaveLength(2);
+    expect(Object.keys(exported.lessons[0]!).sort()).toEqual(['body', 'conceptId', 'reason', 'title']);
+  });
+
+  it('keeps one active lesson per concept: a new text replaces the old one', async () => {
+    await store.importPack(pack([], [], [], [lesson('Funções')]));
+    const [old] = await store.listLessons();
+    await store.importPack(pack([], [], [], [{ ...lesson('Funções', 'js-functions', `${lessonBody} De outro jeito.`), reason: 'reinforcement' }]));
+    const active = await store.listLessons();
+    expect(active).toEqual([expect.objectContaining({ conceptId: 'js-functions', reason: 'reinforcement' })]);
+    expect(active[0]!.id).not.toBe(old!.id);
+    expect(await store.getLesson(old!.id)).toMatchObject({ retiredAt: now.toISOString() });
+    expect(await store.listLessons({ includeRetired: true })).toHaveLength(2);
+  });
+
+  it('refuses a lesson of an unknown concept or one that is too short, importing nothing', async () => {
+    await expect(store.importPack(pack([], [], [], [lesson('X', 'nao-existe')]))).rejects.toThrow(/A lição 1 fala de um conceito que não existe/);
+    await expect(store.importPack(pack([], [], [], [lesson('X', 'js-functions', 'curta')]))).rejects.toThrow(/Precisa de pelo menos 200/);
+    expect(await store.listLessons()).toEqual([]);
+  });
+
+  it('opens a version 2 database (before lessons), keeping its data', async () => {
+    const name = `lume-v2-${dbCounter}`;
+    const v2 = await openDB(name, 2, {
+      upgrade(db) {
+        db.createObjectStore('meta');
+        db.createObjectStore('profile', { keyPath: 'userId' });
+        db.createObjectStore('concepts', { keyPath: 'id' });
+        db.createObjectStore('questions', { keyPath: 'id' }).createIndex('byConcept', 'conceptId');
+        db.createObjectStore('mastery', { keyPath: 'conceptId' });
+        db.createObjectStore('answers', { keyPath: 'id' }).createIndex('byTime', 'answeredAt');
+        db.createObjectStore('journal', { keyPath: 'id' }).createIndex('byTime', 'createdAt');
+        db.createObjectStore('studyDays', { keyPath: 'day' });
+        db.createObjectStore('exercises', { keyPath: 'id' }).createIndex('byConcept', 'conceptId');
+      },
+    });
+    await v2.put('meta', { startedAt: '2026-05-01T00:00:00Z' }, 'session');
+    await v2.put('questions', { ...question('Antiga'), id: 'q-old', userId: 'local', source: 'import', createdAt: '2026-05-01T00:00:00Z', retiredAt: null });
+    v2.close();
+
+    const upgraded = new LocalStore(name, () => now);
+    expect(await upgraded.getUser()).not.toBeNull();
+    expect((await upgraded.listQuestions()).map((q) => q.id)).toEqual(['q-old']);
+    expect(await upgraded.listLessons()).toEqual([]);
+    await upgraded.importPack(pack([], [], [], [lesson('Funções')]));
+    expect(await upgraded.listLessons()).toHaveLength(1);
     expect((await openLumeDB(name)).version).toBe(DB_VERSION);
   });
 });

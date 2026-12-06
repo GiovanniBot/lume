@@ -6,6 +6,7 @@ import type {
   ExerciseRun,
   JournalEntry,
   JournalEntryInput,
+  Lesson,
   Mastery,
   Profile,
   ProfileUpdate,
@@ -47,18 +48,25 @@ export interface MyDataExport {
   agentTokens: AgentToken[];
   /** All coding exercises, retired ones included, with the learner's code and progress. */
   exercises: Exercise[];
+  /** All lessons, retired ones included, with when the learner read them. */
+  lessons: Lesson[];
 }
 
 export interface ImportResult {
   added: number;
   /** Coding exercises added. */
   exercises: number;
+  /** Lessons added (each replaces the concept's previous lesson, if any). */
+  lessons: number;
   /** Questions already present (same concept, prompt and answer). */
   skipped: number;
 }
 
-/** A question or exercise that just arrived (the agent wrote it while the app was open). */
-export type NewItem = { kind: 'question'; question: Question } | { kind: 'exercise'; exercise: Exercise };
+/** A question, exercise or lesson that just arrived (the agent wrote it while the app was open). */
+export type NewItem =
+  | { kind: 'question'; question: Question }
+  | { kind: 'exercise'; exercise: Exercise }
+  | { kind: 'lesson'; lesson: Lesson };
 
 /** What every screen can rely on, whatever the data mode. */
 interface BaseStore {
@@ -89,6 +97,13 @@ interface BaseStore {
   saveExerciseCode(id: string, code: string): Promise<void>;
   /** Saves a run of the tests (and the code that ran) and returns the updated exercise. */
   recordExerciseRun(run: ExerciseRun): Promise<Exercise>;
+
+  /** Active (not retired) lessons, at most one per concept; with `includeRetired`, every one the learner ever had. */
+  listLessons(options?: { includeRetired?: boolean }): Promise<Lesson[]>;
+  /** One lesson, retired or not; `null` when it does not exist (any more). */
+  getLesson(id: string): Promise<Lesson | null>;
+  /** Marks a lesson read (the first reading is kept) and returns it updated. */
+  markLessonRead(id: string): Promise<Lesson>;
 
   /**
    * Adds notes to the study diary (the ones the learner approved after "Guardar o que aprendi"), all or none.
