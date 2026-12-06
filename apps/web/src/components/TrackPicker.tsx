@@ -42,7 +42,7 @@ export function TrackPicker({ value, onChange, layout = 'grid' }: TrackPickerPro
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="font-bold">{TRACK_META[track].title}</span>
-                <span className="line-clamp-2 text-sm text-muted-foreground">{TRACK_META[track].description}</span>
+                <span className="text-sm text-muted-foreground">{TRACK_META[track].description}</span>
               </span>
               <span
                 className={cn(
