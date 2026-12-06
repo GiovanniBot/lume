@@ -214,7 +214,7 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
 8. **Exercício** (`/exercicio/:id`, full screen, loaded on demand with the CodeMirror editor) — from 1024 px the
    editor fills the right column with "Rodar testes" (also Ctrl/Cmd+Enter), "Recomeçar" (back to the starter code,
    after a confirmation) and a run summary under it; the left column has the tabs "Enunciado" (prompt, "Dica" one
-   hint at a time), "Console" (each test passing or failing with why, then the console output) and "Tutor". Below
+   hint at a time), "Console" (the console output in a fixed-height box, then each test passing or failing with why) and "Tutor". Below
    1024 px the tabs are "Enunciado", "Código", "Console" and "Tutor", opening on Código once there is saved code.
    A run brings Console to the front (unless a tutor reply is streaming in front of the learner: then a dot on
    Console) and plays the results one test at a time, about 1.4 s in all (a tap in Console or another "Rodar

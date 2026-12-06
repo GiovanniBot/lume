@@ -294,31 +294,46 @@ function RollingNumber({ value }: { value: number }) {
   );
 }
 
-/** What the learner's `console.log` printed in the last run. */
-export function ConsoleOutput({ result }: { result: RunResult }) {
+/**
+ * What the learner's `console.log` printed in the last run. The box keeps one height whatever it holds, so the
+ * tests under it never move; the output fades in once the run has finished playing.
+ */
+export function ConsoleOutput({ result, visible, reducedMotion }: { result: RunResult | null; visible: boolean; reducedMotion: boolean }) {
+  const logs = visible && result ? result.logs : [];
   return (
     <section className="flex flex-col gap-2" aria-labelledby="exercise-console">
       <h2 id="exercise-console" className="text-sm tracking-[0.06em] text-muted-foreground uppercase">
         Console
       </h2>
-      {result.logs.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Nada foi impresso. Use <code>console.log(valor)</code> para ver o que acontece.
-        </p>
-      ) : (
-        <pre
-          className="m-0 max-h-60 overflow-auto rounded-lg border border-border bg-background p-4 font-mono text-sm leading-[1.6] whitespace-pre-wrap"
-          tabIndex={0}
-          aria-label="Saída do console"
+      <pre
+        className="m-0 h-32 overflow-auto rounded-lg border border-border bg-background p-4 font-mono text-sm leading-[1.6] whitespace-pre-wrap"
+        tabIndex={0}
+        aria-label="Saída do console"
+      >
+        <motion.div
+          key={visible && result ? 'out' : 'empty'}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reducedMotion ? 0.1 : 0.25, ease: EASE }}
         >
-          {result.logs.map((log, index) => (
-            <div key={index} className={cn(log.level === 'error' && 'text-mastery-red', log.level === 'warn' && 'text-mastery-yellow')}>
-              {log.text}
-            </div>
-          ))}
-          {result.logsTruncated && <div className="text-muted-foreground">… (mais linhas foram cortadas)</div>}
-        </pre>
-      )}
+          {!result ? (
+            <span className="font-sans text-muted-foreground">Rode os testes para ver o que o seu código imprime.</span>
+          ) : !visible ? null : logs.length === 0 ? (
+            <span className="font-sans text-muted-foreground">
+              Nada foi impresso. Use <code>console.log(valor)</code> para ver o que acontece.
+            </span>
+          ) : (
+            <>
+              {logs.map((log, index) => (
+                <div key={index} className={cn(log.level === 'error' && 'text-mastery-red', log.level === 'warn' && 'text-mastery-yellow')}>
+                  {log.text}
+                </div>
+              ))}
+              {result.logsTruncated && <div className="text-muted-foreground">… (mais linhas foram cortadas)</div>}
+            </>
+          )}
+        </motion.div>
+      </pre>
     </section>
   );
 }

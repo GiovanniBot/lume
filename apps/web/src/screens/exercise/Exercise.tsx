@@ -346,11 +346,13 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
     </AnimatePresence>
   );
 
-  // "Console": the celebration when everything passes, the tests (each failing one can ask the tutor), the output.
+  // "Console": the celebration when everything passes, the output, then the tests (each failing one can ask the tutor).
   // A click or tap anywhere in it during the reveal skips to the end.
   const consolePanel = (
     <div className="flex flex-col gap-4 *:shrink-0" onPointerDown={reveal.revealing ? reveal.skip : undefined}>
       {solvedCard}
+      {/* The output sits above the tests in a box of fixed height, so filling it never moves the rows that play. */}
+      <ConsoleOutput result={result} visible={!!result && reveal.done} reducedMotion={reducedMotion} />
       <TestResults
         tests={exercise.tests}
         result={result}
@@ -360,11 +362,6 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
         reducedMotion={reducedMotion}
         onAskTutor={askTutor}
       />
-      {result && reveal.done && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25, ease: EASE, delay: reducedMotion ? 0 : 0.1 }}>
-          <ConsoleOutput result={result} />
-        </motion.div>
-      )}
     </div>
   );
 
