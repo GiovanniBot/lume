@@ -1,5 +1,5 @@
-import { COUNT_LIMITS, TEXT_LIMITS, type Profile as ProfileData } from '@lume/core';
-import { Download, LogOut, Trash2 } from 'lucide-react';
+import { COUNT_LIMITS, TEXT_LIMITS, TRACK_META, type Profile as ProfileData, type Track } from '@lume/core';
+import { Download, ListChecks, LogOut, Trash2 } from 'lucide-react';
 import { useCallback, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -7,11 +7,13 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Screen } from '../../components/Screen';
 import { LoadError, Notice, TabSkeleton } from '../../components/Status';
 import { Stepper } from '../../components/Stepper';
+import { StudyTracksSheet } from '../../components/StudyTracksSheet';
 import { TextField } from '../../components/TextField';
 import { useSession, useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
 import { datedFilename, downloadJson } from '../../lib/download';
 import { plural } from '../../lib/format';
+import { TRACK_ICONS } from '../../lib/trackIcons';
 import { useSubmit } from '../../lib/useSubmit';
 import { syncReminder } from '../../reminder/notifications';
 import { ReminderToggle } from './ReminderToggle';
@@ -26,7 +28,10 @@ export function Profile() {
     <Screen title="Perfil">
       {/* Wide screens: the settings on the left, data and account on the right. */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-        <ProfileForm initial={profile.data} />
+        <div className="flex flex-col gap-4 lg:gap-6">
+          <StudyTracksCard initial={profile.data.studyTracks} />
+          <ProfileForm initial={profile.data} />
+        </div>
         <div className="flex flex-col gap-4 lg:gap-6">
           {/* Reloading remounts the form, so it shows the cleared profile. */}
           <DataCard onDeleted={profile.reload} />
@@ -34,6 +39,43 @@ export function Profile() {
         </div>
       </div>
     </Screen>
+  );
+}
+
+/** "O que estudar": the chosen tracks, and the sheet to change them. */
+function StudyTracksCard({ initial }: { initial: Track[] | null }) {
+  const [studyTracks, setStudyTracks] = useState(initial);
+  const [open, setOpen] = useState(false);
+  const chosen = studyTracks ?? [];
+
+  return (
+    <Card>
+      <h2>O que estudar</h2>
+      {chosen.length > 0 ? (
+        <ul className="flex flex-wrap gap-2" aria-label="Trilhas escolhidas">
+          {chosen.map((track) => {
+            const Icon = TRACK_ICONS[track];
+            return (
+              <li key={track} className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-raised px-3 py-1 text-sm font-semibold">
+                <Icon size={16} className="text-primary" aria-hidden />
+                {TRACK_META[track].title}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="text-muted-foreground">Nenhuma trilha escolhida ainda.</p>
+      )}
+      <Button variant="secondary" className="w-full" icon={<ListChecks size={18} />} onClick={() => setOpen(true)}>
+        {chosen.length > 0 ? 'Mudar' : 'Escolher'}
+      </Button>
+      <StudyTracksSheet
+        open={open}
+        initial={studyTracks}
+        onClose={() => setOpen(false)}
+        onSaved={(profile) => setStudyTracks(profile.studyTracks)}
+      />
+    </Card>
   );
 }
 

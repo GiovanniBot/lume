@@ -38,10 +38,19 @@ export const router = createBrowserRouter([
         element: <RequireSession><AppShell /></RequireSession>,
         children: [
           { path: '/hoje', element: <Today /> },
-          { path: '/mapa', lazy: async () => ({ Component: (await import('../screens/tabs/ConceptMap')).ConceptMap }) },
+          { path: '/mapa', lazy: async () => ({ Component: (await import('../screens/map/TrackList')).TrackList }) },
+          { path: '/mapa/:track', lazy: async () => ({ Component: (await import('../screens/map/TrackMap')).TrackMap }) },
           { path: '/agente', lazy: async () => ({ Component: (await import('../screens/tabs/Agent')).Agent }) },
           { path: '/perfil', lazy: async () => ({ Component: (await import('../screens/tabs/Profile')).Profile }) },
         ],
+      },
+      // Full screen, without the tab bar: "O que você quer estudar?", asked once after entering.
+      {
+        path: '/comecar',
+        lazy: async () => {
+          const { ChooseTracks } = await import('../screens/start/ChooseTracks');
+          return { element: <RequireSession><ChooseTracks /></RequireSession> };
+        },
       },
       // Full screen, without the tab bar: the review is a focused moment.
       {

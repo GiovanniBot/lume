@@ -1,7 +1,7 @@
-import type { Day, MasteryColor } from '@lume/core';
+import { TRACK_META, type Day, type MasteryColor, type Track } from '@lume/core';
 import { ArrowRight, CalendarCheck, CheckCircle2, Sparkles } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -19,6 +19,8 @@ import { useStudyData } from '../../data/useStudyData';
 import { MASTERY_LABELS, plural, relativeDay, samplePackMessage } from '../../lib/format';
 import { masteryCounts, upcomingReviews, type MasteryCounts, type UpcomingReview } from '../../lib/mastery';
 import { planToday, type TodayPlan } from '../../lib/today';
+import { TRACK_ICONS } from '../../lib/trackIcons';
+import { trackProgress, type TrackProgress } from '../../lib/tracks';
 
 export function Today() {
   const data = useStudyData();
@@ -28,6 +30,8 @@ export function Today() {
   if (data.status === 'error') return <LoadError onRetry={data.reload} />;
 
   const { profile } = data.data;
+  // First visit: ask what to study (once; skipping saves an empty choice).
+  if (profile.studyTracks === null) return <Navigate to="/comecar" replace />;
   const plan = planToday(data.data, new Date());
   const greeting = profile.displayName ? `Olá, ${profile.displayName.split(' ')[0]}` : 'Olá';
 
@@ -76,7 +80,11 @@ export function Today() {
 
         {plan.hasQuestions ? (
           <div className="hidden flex-col gap-4 lg:flex">
-            <MapSummary counts={masteryCounts(concepts, questions, mastery)} total={concepts.length} />
+            {profile.studyTracks.length > 0 ? (
+              <TracksSummary tracks={profile.studyTracks} progress={trackProgress(concepts, questions, mastery)} />
+            ) : (
+              <MapSummary counts={masteryCounts(concepts, questions, mastery)} total={concepts.length} />
+            )}
             <NextReviews items={upcomingReviews(concepts, questions, mastery, plan.today)} today={plan.today} />
           </div>
         ) : (
@@ -120,6 +128,45 @@ function MapSummary({ counts, total }: { counts: MasteryCounts; total: number })
           </li>
         ))}
       </ul>
+    </Card>
+  );
+}
+
+/** The learner's chosen tracks, each with its colour bar and a way into its map. */
+function TracksSummary({ tracks, progress }: { tracks: readonly Track[]; progress: Record<Track, TrackProgress> }) {
+  return (
+    <Card>
+      <h3>Suas trilhas</h3>
+      <ul className="-mx-2 flex flex-col">
+        {tracks.map((track) => {
+          const Icon = TRACK_ICONS[track];
+          const { counts, total } = progress[track];
+          return (
+            <li key={track}>
+              <Link
+                to={`/mapa/${track}`}
+                className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-2 text-foreground no-underline transition-colors duration-200 ease-lume hover:bg-raised"
+              >
+                <span className="grid size-8 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
+                  <Icon size={16} />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <span className="truncate text-sm font-semibold">{TRACK_META[track].title}</span>
+                  <MasteryBar counts={counts} className="h-1.5" />
+                </span>
+                <span className="min-w-[7ch] flex-none text-right text-sm text-muted-foreground tabular-nums">
+                  <span className="sr-only">Dominados: </span>
+                  {counts.green}/{total}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <Link to="/mapa" className="inline-flex items-center gap-1 self-start text-sm font-bold no-underline hover:underline">
+        Ver o mapa
+        <ArrowRight size={16} aria-hidden />
+      </Link>
     </Card>
   );
 }
