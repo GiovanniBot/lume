@@ -1,11 +1,4 @@
-import {
-  masteryColor,
-  summarizeReview,
-  type Box,
-  type Concept,
-  type ConceptChange,
-  type ReviewResult,
-} from '@lume/core';
+import { summarizeReview, type Box, type Concept, type ConceptChange, type Day, type ReviewResult } from '@lume/core';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCallback, type ReactNode } from 'react';
@@ -17,8 +10,9 @@ import { LoadError, Loading } from '../../components/Status';
 import { StreakFlame } from '../../components/StreakFlame';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
-import { MASTERY_LABELS, plural, relativeDay } from '../../lib/format';
+import { plural, relativeDay } from '../../lib/format';
 import { planToday } from '../../lib/today';
+import { changeLabel } from './changeLabel';
 
 interface ReviewEndProps {
   results: readonly ReviewResult[];
@@ -53,6 +47,8 @@ export function ReviewEnd({ results, boxesBefore, streakBefore, concepts, waitFo
   const summary = summarizeReview(results, boxesBefore, boxesAfter);
   const streakGrew = plan.streak > streakBefore;
   const titleOf = (id: string) => concepts.find((concept) => concept.id === id)?.title ?? id;
+  const dueOnOf = (id: string) => mastery.find((row) => row.conceptId === id)?.dueOn;
+  const listProps = { titleOf, dueOnOf, today: plan.today };
 
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-content flex-col justify-center overflow-hidden px-4 pt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
@@ -87,8 +83,8 @@ export function ReviewEnd({ results, boxesBefore, streakBefore, concepts, waitFo
           <p className="text-lg font-bold">
             <strong className="text-[2.25rem] text-primary">{summary.correct}</strong> de {summary.total} {summary.total === 1 ? 'acerto' : 'acertos'} de primeira
           </p>
-          <ChangeList title="Subiram" icon={<ArrowUp size={16} />} changes={summary.movedUp} titleOf={titleOf} />
-          <ChangeList title="Voltaram um pouco" icon={<ArrowDown size={16} />} changes={summary.movedDown} titleOf={titleOf} />
+          <ChangeList title="Subiram" icon={<ArrowUp size={16} />} changes={summary.movedUp} {...listProps} />
+          <ChangeList title="Voltaram um pouco" icon={<ArrowDown size={16} />} changes={summary.movedDown} {...listProps} />
           {summary.movedUp.length === 0 && summary.movedDown.length === 0 && (
             <p className="text-muted-foreground">Nenhum conceito mudou de cor desta vez. Faz parte: a cor muda com a repetição.</p>
           )}
@@ -114,9 +110,11 @@ interface ChangeListProps {
   icon: ReactNode;
   changes: ConceptChange[];
   titleOf: (conceptId: string) => string;
+  dueOnOf: (conceptId: string) => Day | undefined;
+  today: Day;
 }
 
-function ChangeList({ title, icon, changes, titleOf }: ChangeListProps) {
+function ChangeList({ title, icon, changes, titleOf, dueOnOf, today }: ChangeListProps) {
   if (changes.length === 0) return null;
   return (
     <section>
@@ -126,12 +124,12 @@ function ChangeList({ title, icon, changes, titleOf }: ChangeListProps) {
       </h2>
       <ul className="mt-2 flex flex-col gap-2">
         {changes.map((change) => {
-          const color = masteryColor(1, change.to);
+          const { color, label } = changeLabel(change, dueOnOf(change.conceptId), today);
           return (
             <li key={change.conceptId} className="flex items-center gap-2 font-semibold">
               <MasteryDot color={color} />
               <span>{titleOf(change.conceptId)}</span>
-              <span className="ml-auto text-sm text-muted-foreground">{MASTERY_LABELS[color]}</span>
+              <span className="ml-auto flex-none text-right text-sm text-muted-foreground">{label}</span>
             </li>
           );
         })}
