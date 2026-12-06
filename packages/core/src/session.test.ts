@@ -90,6 +90,36 @@ describe('buildSession', () => {
   });
 });
 
+describe('buildSession with preferred questions', () => {
+  const concepts = ['a', 'b', 'c'].map((id, index) => concept(id, index + 1));
+  const questions = [question('qa', 'a'), question('qb-old', 'b'), question('qb-new', 'b'), question('qc', 'c')];
+
+  it('puts the due concepts with a preferred question first and asks that question', () => {
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const items = buildSession({ concepts, questions, mastery: [], today, dailyGoal: 2, prefer: new Set(['qb-new']), rng: seededRng(seed) });
+      expect(items[0]).toEqual({ conceptId: 'b', questionId: 'qb-new', isRepeat: false });
+      expect(items).toHaveLength(2);
+    }
+  });
+
+  it('never brings in a concept that is not due', () => {
+    const items = buildSession({
+      concepts,
+      questions,
+      mastery: [mastery('b', { box: 3, dueOn: '2026-05-20' })],
+      today,
+      dailyGoal: 10,
+      prefer: new Set(['qb-new']),
+    });
+    expect(items.map((item) => item.conceptId)).toEqual(['a', 'c']);
+  });
+
+  it('keeps the usual order without preferences', () => {
+    const items = buildSession({ concepts, questions, mastery: [], today, dailyGoal: 10, prefer: new Set() });
+    expect(items.map((item) => item.conceptId)).toEqual(['a', 'b', 'c']);
+  });
+});
+
 describe('requeueIfWrong', () => {
   const item = { conceptId: 'a', questionId: 'q1', isRepeat: false };
   const rest = [{ conceptId: 'b', questionId: 'q2', isRepeat: false }];

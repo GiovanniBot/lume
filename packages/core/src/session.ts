@@ -16,6 +16,11 @@ export interface SessionInput {
   today: Day;
   dailyGoal: number;
   rng?: Rng;
+  /**
+   * Question ids to put first ("Revisar agora" on Hoje's news card): due concepts with one of these come
+   * before the others, and the question asked for them is one of these. The rest of the order is unchanged.
+   */
+  prefer?: ReadonlySet<string>;
 }
 
 function activeQuestionsByConcept(questions: readonly Question[]): Map<string, Question[]> {
@@ -39,9 +44,15 @@ export function pickQuestion(candidates: readonly Question[], lastQuestionId: st
  * Today's session: concepts due today or earlier that have at least one active question,
  * lowest box first (then the most overdue, then catalog order), up to `dailyGoal`, one question each.
  */
-export function buildSession({ concepts, questions, mastery, today, dailyGoal, rng = Math.random }: SessionInput): SessionItem[] {
+export function buildSession({ concepts, questions, mastery, today, dailyGoal, rng = Math.random, prefer }: SessionInput): SessionItem[] {
   const questionsByConcept = activeQuestionsByConcept(questions);
   const masteryByConcept = new Map(mastery.map((row) => [row.conceptId, row]));
+  const preferredByConcept = new Map<string, Question[]>();
+  for (const [conceptId, list] of questionsByConcept) {
+    const preferred = prefer ? list.filter((question) => prefer.has(question.id)) : [];
+    if (preferred.length > 0) preferredByConcept.set(conceptId, preferred);
+  }
+  const rank = (conceptId: string) => (preferredByConcept.has(conceptId) ? 0 : 1);
 
   const due = concepts
     .filter((concept) => questionsByConcept.has(concept.id))
@@ -49,6 +60,7 @@ export function buildSession({ concepts, questions, mastery, today, dailyGoal, r
     .filter(({ state }) => isDue(state, today))
     .sort(
       (a, b) =>
+        rank(a.concept.id) - rank(b.concept.id) ||
         a.state.box - b.state.box ||
         a.state.dueOn.localeCompare(b.state.dueOn) ||
         a.concept.position - b.concept.position ||
@@ -58,7 +70,8 @@ export function buildSession({ concepts, questions, mastery, today, dailyGoal, r
 
   return due.flatMap(({ concept }) => {
     const last = masteryByConcept.get(concept.id)?.lastQuestionId ?? null;
-    const question = pickQuestion(questionsByConcept.get(concept.id) ?? [], last, rng);
+    const candidates = preferredByConcept.get(concept.id) ?? questionsByConcept.get(concept.id) ?? [];
+    const question = pickQuestion(candidates, last, rng);
     return question ? [{ conceptId: concept.id, questionId: question.id, isRepeat: false }] : [];
   });
 }
