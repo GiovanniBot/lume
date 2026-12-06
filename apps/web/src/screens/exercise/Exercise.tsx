@@ -414,9 +414,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
             {editorBox}
             {errorNotice}
             <div className="flex flex-none items-center gap-2">
-              <Button className="min-w-48" onClick={() => void run()} loading={running} icon={<Play size={18} aria-hidden />}>
-                {running ? 'Rodando…' : 'Rodar testes'}
-              </Button>
+              <div className="mr-auto min-w-0">{summary()}</div>
               <Button
                 variant="secondary"
                 onClick={() => setConfirmReset(true)}
@@ -425,7 +423,9 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
               >
                 Recomeçar
               </Button>
-              <div className="ml-auto min-w-0">{summary()}</div>
+              <Button className="min-w-48" onClick={() => void run()} loading={running} icon={<Play size={18} aria-hidden />}>
+                {running ? 'Rodando…' : 'Rodar testes'}
+              </Button>
             </div>
           </div>
         </div>
