@@ -14,3 +14,7 @@ export * from './tracks';
 export * from './review-flow';
 export * from './progress';
 export * from './reminder';
+export * from './exercise';
+export * from './exercise-protocol';
+export * from './exercise-runtime';
+export * from './exercise-sandbox';

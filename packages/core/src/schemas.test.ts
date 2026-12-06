@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { COUNT_LIMITS, LIMITS, TEXT_LIMITS } from './limits';
 import {
   conceptInputSchema,
+  exerciseInputSchema,
+  exerciseRunSchema,
   journalEntryInputSchema,
   profileUpdateSchema,
   questionInputSchema,
@@ -174,5 +176,87 @@ describe('profileUpdateSchema', () => {
 
   it('limits the learning profile', () => {
     expect(profileUpdateSchema.safeParse({ learningProfile: repeat(TEXT_LIMITS.learningProfile + 1) }).success).toBe(false);
+  });
+});
+
+describe('exerciseInputSchema', () => {
+  const valid = {
+    conceptId: 'js-functions',
+    title: 'Soma de dois números',
+    prompt: 'Escreva `soma(a, b)`, que devolve a soma.',
+    starterCode: 'function soma(a, b) {\n  // seu código\n}',
+    tests: [{ name: 'soma dois positivos', code: 'expect(soma(2, 3)).toBe(5);' }],
+    hints: ['Use o operador +.'],
+  };
+
+  it('accepts a valid exercise, defaulting the language and the hints', () => {
+    expect(exerciseInputSchema.parse(valid)).toEqual({ ...valid, language: 'javascript' });
+    const withoutHints = { ...valid, hints: undefined };
+    expect(exerciseInputSchema.parse(withoutHints).hints).toEqual([]);
+  });
+
+  it('keeps the indentation of code', () => {
+    const parsed = exerciseInputSchema.parse({ ...valid, tests: [{ name: 'x', code: '  expect(1).toBe(1);\n' }] });
+    expect(parsed.tests[0]!.code).toBe('  expect(1).toBe(1);\n');
+  });
+
+  it('refuses unknown fields, so a solution is never accepted', () => {
+    const result = exerciseInputSchema.safeParse({ ...valid, solution: 'function soma(a, b) { return a + b; }' });
+    expect(result.success).toBe(false);
+    expect(result.error!.issues[0]!.code).toBe('unrecognized_keys');
+    expect(exerciseInputSchema.safeParse({ ...valid, tests: [{ ...valid.tests[0], expected: 5 }] }).success).toBe(false);
+  });
+
+  it(`needs ${COUNT_LIMITS.exerciseTestsMin} to ${COUNT_LIMITS.exerciseTestsMax} tests and at most ${COUNT_LIMITS.exerciseHintsMax} hints`, () => {
+    const tests = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `t${i}`, code: 'expect(1).toBe(1);' }));
+    expect(exerciseInputSchema.safeParse({ ...valid, tests: [] }).success).toBe(false);
+    expect(exerciseInputSchema.safeParse({ ...valid, tests: tests(20) }).success).toBe(true);
+    expect(exerciseInputSchema.safeParse({ ...valid, tests: tests(21) }).success).toBe(false);
+    expect(exerciseInputSchema.safeParse({ ...valid, hints: ['a', 'b', 'c', 'd'] }).success).toBe(false);
+  });
+
+  it.each([
+    ['title', TEXT_LIMITS.exerciseTitle],
+    ['prompt', TEXT_LIMITS.exercisePrompt],
+    ['starterCode', TEXT_LIMITS.starterCode],
+  ] as const)('limits %s to %i characters', (field, max) => {
+    expect(exerciseInputSchema.safeParse({ ...valid, [field]: repeat(max) }).success).toBe(true);
+    expect(exerciseInputSchema.safeParse({ ...valid, [field]: repeat(max + 1) }).success).toBe(false);
+  });
+
+  it('limits test names, test code and hints, and refuses blank ones', () => {
+    const test = (name: string, code: string) => ({ ...valid, tests: [{ name, code }] });
+    expect(exerciseInputSchema.safeParse(test(repeat(TEXT_LIMITS.exerciseTestName + 1), 'x')).success).toBe(false);
+    expect(exerciseInputSchema.safeParse(test('ok', repeat(TEXT_LIMITS.exerciseTestCode + 1))).success).toBe(false);
+    expect(exerciseInputSchema.safeParse(test('ok', '   ')).success).toBe(false);
+    expect(exerciseInputSchema.safeParse(test('  ', 'x')).success).toBe(false);
+    expect(exerciseInputSchema.safeParse({ ...valid, hints: [repeat(TEXT_LIMITS.exerciseHint + 1)] }).success).toBe(false);
+  });
+
+  it('only knows JavaScript for now', () => {
+    expect(exerciseInputSchema.safeParse({ ...valid, language: 'python' }).success).toBe(false);
+  });
+});
+
+describe('exerciseRunSchema', () => {
+  it('checks the counts and the size of the code', () => {
+    expect(exerciseRunSchema.safeParse({ exerciseId: 'e', code: 'x', passed: 2, total: 3 }).success).toBe(true);
+    expect(exerciseRunSchema.safeParse({ exerciseId: 'e', code: 'x', passed: 4, total: 3 }).success).toBe(false);
+    expect(exerciseRunSchema.safeParse({ exerciseId: 'e', code: repeat(TEXT_LIMITS.exerciseCode + 1), passed: 0, total: 1 }).success).toBe(false);
+  });
+});
+
+describe('questionPackSchema with exercises', () => {
+  it('accepts a pack with only exercises, and caps them', () => {
+    const exercise = {
+      conceptId: 'js-functions',
+      title: 'Soma',
+      prompt: 'Escreva soma.',
+      tests: [{ name: 'soma', code: 'expect(soma(1, 2)).toBe(3);' }],
+    };
+    const pack = { format: 'lume-pack', version: 1, exercises: [exercise] };
+    expect(questionPackSchema.parse(pack).questions).toEqual([]);
+    const tooMany = Array.from({ length: LIMITS.activeExercisesPerUser + 1 }, () => exercise);
+    expect(questionPackSchema.safeParse({ ...pack, exercises: tooMany }).success).toBe(false);
   });
 });

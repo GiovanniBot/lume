@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { COUNT_LIMITS, LIMITS, TEXT_LIMITS } from './limits';
 import { isValidTimeZone } from './dates';
 import { charLength, normalizeOption } from './text';
-import { JOURNAL_KINDS, TRACKS } from './types';
+import { EXERCISE_LANGUAGES, JOURNAL_KINDS, TRACKS } from './types';
 
 /** Trimmed text between `min` and `max` code points (the same rule as the SQL CHECKs). */
 function text(max: number, min = 1) {
@@ -85,16 +85,68 @@ export const conceptInputSchema = z.preprocess(
 );
 export type ConceptInput = z.infer<typeof conceptInputSchema>;
 
+/** Code keeps its indentation (no trim), but may not be blank. */
+function requiredCode(max: number) {
+  return z
+    .string()
+    .refine((value) => value.trim() !== '', { message: 'Precisa de código.' })
+    .refine((value) => charLength(value) <= max, { message: `Use no máximo ${max} caracteres.` });
+}
+
+export const exerciseTestSchema = z.strictObject({
+  name: text(TEXT_LIMITS.exerciseTestName),
+  code: requiredCode(TEXT_LIMITS.exerciseTestCode),
+});
+
+/**
+ * A coding exercise as the agent writes it. Strict: unknown fields are refused, so a `solution`
+ * (or anything else Lume does not keep) is never silently accepted.
+ */
+export const exerciseInputSchema = z.strictObject({
+  conceptId: conceptIdSchema,
+  language: z.enum(EXERCISE_LANGUAGES).default('javascript'),
+  title: text(TEXT_LIMITS.exerciseTitle),
+  prompt: text(TEXT_LIMITS.exercisePrompt),
+  starterCode: z
+    .string()
+    .default('')
+    .refine((value) => charLength(value) <= TEXT_LIMITS.starterCode, {
+      message: `Use no máximo ${TEXT_LIMITS.starterCode} caracteres.`,
+    }),
+  tests: z.array(exerciseTestSchema).min(COUNT_LIMITS.exerciseTestsMin).max(COUNT_LIMITS.exerciseTestsMax),
+  hints: z.array(text(TEXT_LIMITS.exerciseHint)).max(COUNT_LIMITS.exerciseHintsMax).default([]),
+});
+export type ExerciseInput = z.infer<typeof exerciseInputSchema>;
+
+/** A run of an exercise's tests, as the app saves it. */
+export const exerciseRunSchema = z
+  .object({
+    exerciseId: z.string().min(1),
+    code: z.string().refine((value) => charLength(value) <= TEXT_LIMITS.exerciseCode, {
+      message: `Seu código passou de ${TEXT_LIMITS.exerciseCode} caracteres.`,
+    }),
+    passed: z.number().int().min(0),
+    total: z.number().int().min(COUNT_LIMITS.exerciseTestsMin).max(COUNT_LIMITS.exerciseTestsMax),
+  })
+  .refine((run) => run.passed <= run.total, { message: 'Mais testes passaram do que existem.', path: ['passed'] });
+export type ExerciseRun = z.infer<typeof exerciseRunSchema>;
+
 /**
  * A question pack: the file exchanged by "importar / exportar pacote" in local mode.
- * Personal concepts travel with the questions that use them.
+ * Personal concepts travel with the questions and exercises that use them.
  */
-export const questionPackSchema = z.object({
-  format: z.literal('lume-pack'),
-  version: z.literal(1),
-  concepts: z.array(conceptInputSchema).max(LIMITS.personalConceptsPerUser).default([]),
-  questions: z.array(questionInputSchema).min(1).max(LIMITS.activeQuestionsPerUser),
-});
+export const questionPackSchema = z
+  .object({
+    format: z.literal('lume-pack'),
+    version: z.literal(1),
+    concepts: z.array(conceptInputSchema).max(LIMITS.personalConceptsPerUser).default([]),
+    questions: z.array(questionInputSchema).max(LIMITS.activeQuestionsPerUser).default([]),
+    exercises: z.array(exerciseInputSchema).max(LIMITS.activeExercisesPerUser).default([]),
+  })
+  .refine((pack) => pack.questions.length > 0 || pack.exercises.length > 0, {
+    message: 'O pacote não tem perguntas nem exercícios.',
+    path: ['questions'],
+  });
 export type QuestionPack = z.infer<typeof questionPackSchema>;
 
 export const journalEntryInputSchema = z.object({

@@ -24,6 +24,14 @@ export const LIMITS = {
   activeAgentTokens: 5,
   /** Revoked agent tokens kept per learner, for the history list. */
   revokedAgentTokensKept: 20,
+  /** Active (not retired) coding exercises per concept per learner. */
+  activeExercisesPerConcept: 10,
+  /** Active coding exercises per learner. */
+  activeExercisesPerUser: 300,
+  /** Coding exercises created per day (learner's timezone). */
+  exercisesCreatedPerDay: 30,
+  /** Retired exercises kept per learner (with the learner's code); the oldest are deleted beyond this. */
+  retiredExercisesKept: 300,
 } as const;
 
 /** Maximum lengths, in characters (Unicode code points, like Postgres `char_length`). */
@@ -39,6 +47,16 @@ export const TEXT_LIMITS = {
   conceptTitle: 80,
   conceptSummary: 300,
   tokenName: 60,
+  exerciseTitle: 120,
+  /** The exercise statement (plain text with `inline code` and fenced code blocks). */
+  exercisePrompt: 4000,
+  starterCode: 4000,
+  /** A test's name: the expected behaviour, in Portuguese. */
+  exerciseTestName: 160,
+  exerciseTestCode: 2000,
+  exerciseHint: 300,
+  /** The learner's own code, saved so they can continue later. */
+  exerciseCode: 20000,
 } as const;
 
 export const COUNT_LIMITS = {
@@ -51,4 +69,7 @@ export const COUNT_LIMITS = {
   dailyGoalDefault: 10,
   /** Options shown in a review: the correct answer plus wrong ones. */
   optionsShown: 5,
+  exerciseTestsMin: 1,
+  exerciseTestsMax: 20,
+  exerciseHintsMax: 3,
 } as const;

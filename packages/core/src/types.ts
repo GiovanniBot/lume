@@ -136,3 +136,43 @@ export interface AgentToken {
   lastUsedAt: Timestamp | null;
   revokedAt: Timestamp | null;
 }
+
+/** Languages a coding exercise can be written in. Only JavaScript for now. */
+export const EXERCISE_LANGUAGES = ['javascript'] as const;
+export type ExerciseLanguage = (typeof EXERCISE_LANGUAGES)[number];
+
+/** One test of a coding exercise: `code` is the body of an async function that receives `expect`. */
+export interface ExerciseTest {
+  /** The expected behaviour, in Portuguese, e.g. "soma dois números positivos". */
+  name: string;
+  code: string;
+}
+
+/**
+ * A small coding exercise written by the learner's agent, with the learner's progress on it.
+ * There is never a solution field: Lume does not hand out ready answers.
+ */
+export interface Exercise {
+  id: string;
+  userId: string;
+  conceptId: string;
+  language: ExerciseLanguage;
+  title: string;
+  /** Instructions in Portuguese: plain text with `inline code` and fenced code blocks. */
+  prompt: string;
+  starterCode: string;
+  tests: ExerciseTest[];
+  hints: string[];
+  createdAt: Timestamp;
+  retiredAt: Timestamp | null;
+  /** The learner's latest code; `null` until they change the starter code. */
+  code: string | null;
+  /** How many times the learner ran the tests. */
+  attempts: number;
+  /** The first time every test passed. */
+  passedAt: Timestamp | null;
+  lastRunAt: Timestamp | null;
+  /** Tests passed and total in the last run; `null` before the first run. */
+  lastPassed: number | null;
+  lastTotal: number | null;
+}
