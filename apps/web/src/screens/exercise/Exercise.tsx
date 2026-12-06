@@ -1,4 +1,4 @@
-import { agentHandoffText, allPassed, buildTutorContext, passedCount, type Concept, type Exercise as ExerciseData, type RunResult } from '@lume/core';
+import { agentAskText, agentHandoffText, allPassed, buildTutorContext, passedCount, type Concept, type Exercise as ExerciseData, type RunResult } from '@lume/core';
 import { ChevronDown, ChevronLeft, Lightbulb, MessageCircle, Play, RotateCcw, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -108,10 +108,18 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
       },
     );
   }, [store, exercise.id]);
+  // Also when the learner switches to another app or window (say, to ask their agent, which reads the saved code).
   useEffect(() => {
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') saveNow();
+    };
     window.addEventListener('pagehide', saveNow);
+    window.addEventListener('blur', saveNow);
+    document.addEventListener('visibilitychange', onHidden);
     return () => {
       window.removeEventListener('pagehide', saveNow);
+      window.removeEventListener('blur', saveNow);
+      document.removeEventListener('visibilitychange', onHidden);
       saveNow();
     };
   }, [saveNow]);
@@ -132,7 +140,13 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
     [exercise, hintsShown, result],
   );
   const tutor = useTutorChat(exercise.id, buildContext);
-  const handoffText = useCallback(() => agentHandoffText(buildContext(tutor.profile)), [buildContext, tutor.profile]);
+  // A connected agent (cloud) reads the exercise and the saved code itself; in local mode it sees nothing, so the
+  // text carries the exercise, the code and the last run.
+  const agentSeesExercise = store.mode === 'cloud';
+  const handoffText = useCallback(
+    () => (agentSeesExercise ? agentAskText(exercise.title) : agentHandoffText(buildContext(tutor.profile))),
+    [agentSeesExercise, exercise.title, buildContext, tutor.profile],
+  );
 
   const run = useCallback(async () => {
     const current = runner.current;
@@ -217,7 +231,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
       {/* Phones and tablets open the same chat from "Pedir ajuda" in the header. */}
       {desktop && (
         <Disclosure title="Ajuda do tutor" description="Converse sobre o exercício sem sair daqui." className="mt-2">
-          <TutorChat chat={tutor} handoffText={handoffText} />
+          <TutorChat chat={tutor} handoffText={handoffText} agentSeesExercise={agentSeesExercise} />
         </Disclosure>
       )}
     </section>
@@ -325,7 +339,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
             </DrawerHeader>
             <DrawerDescription className="sr-only">Converse com o tutor sobre este exercício.</DrawerDescription>
             <div className="overflow-y-auto overscroll-contain">
-              <TutorChat chat={tutor} handoffText={handoffText} listClassName="max-h-[42dvh]" />
+              <TutorChat chat={tutor} handoffText={handoffText} agentSeesExercise={agentSeesExercise} listClassName="max-h-[42dvh]" />
             </div>
           </DrawerContent>
         </Drawer>

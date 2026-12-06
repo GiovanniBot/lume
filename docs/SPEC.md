@@ -146,7 +146,8 @@ to 3 hints. The learner solves them in an editor in the app; the tests run in th
   messages only from its iframe's window and only in the shape `parseRunnerMessage` validates. One runner per
   exercise screen. The runtime and the protocol live in `packages/core` (`exercise-runtime.ts`,
   `exercise-protocol.ts`, `exercise-sandbox.ts`).
-- **Progress.** The code autosaves (debounced) and each run records the code, tests passed and total;
+- **Progress.** The code autosaves (debounced, and at once when the page hides or the window loses focus, so an
+  agent asked in another app reads the latest code) and each run records the code, tests passed and total;
   `passed_at` is set the first time every test passes and kept after that.
 - **Hoje** lists up to 3 unsolved exercises. **Low-stock notice:** when the learner has had at least one
   exercise (solved or retired ones count) and 1 or 0 unsolved remain, it says "Seus exercícios estão acabando.
@@ -178,8 +179,13 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
   tests, the hints already opened (never the others), the code now, the last run (truncated) and a short note on
   the learner (name, learning profile, interests). The last 20 messages go with it (`buildTutorTurns`).
 - **History** per exercise in `lume-device` (newest 60 kept, never synced); "Limpar conversa" deletes it.
-- **Without a key**, the panel points to Perfil → "IA no app" and offers "Copiar texto para o agente": the same
-  context as ready text to paste in the learner's own agent.
+- **Without a key**, the main suggestion is the learner's own agent. Cloud mode: "ask your agent 'me ajuda no
+  exercício que estou fazendo no Lume'"; it reads the exercise, the latest saved code and the last run through
+  `listar_exercicios`, which points at the unsolved exercise run most recently (or, if none ran, the newest with
+  saved code; `currentExercise` in `packages/mcp/src/format.ts`), and "Copiar pedido para o agente" copies that
+  request with the title (`agentAskText`). Local mode: the agent sees nothing, so "Copiar texto para o agente"
+  copies the whole context (`agentHandoffText`). Second, a quiet "Ou converse aqui mesmo" pointing to Perfil →
+  "IA no app".
 
 ## Screens (mobile first, bottom tab bar: Hoje · Mapa · Agente · Perfil)
 

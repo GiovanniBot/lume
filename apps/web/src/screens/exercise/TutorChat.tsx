@@ -17,6 +17,8 @@ interface TutorChatProps {
   chat: TutorChatState;
   /** The ready text for the learner's own agent (Claude, ChatGPT…), built when copied. */
   handoffText: () => string;
+  /** Cloud mode: the learner's connected agent reads the exercise and the saved code by itself. */
+  agentSeesExercise: boolean;
   /** Height of the message list: the phone's sheet and the desktop panel differ. */
   listClassName?: string;
 }
@@ -25,29 +27,44 @@ interface TutorChatProps {
  * "Ajuda do tutor": the conversation about this exercise on the learner's own AI key. Replies stream in, can be
  * stopped, and are shown with the same light Markdown as the prompt (never as HTML).
  */
-export function TutorChat({ chat, handoffText, listClassName }: TutorChatProps) {
+export function TutorChat({ chat, handoffText, agentSeesExercise, listClassName }: TutorChatProps) {
   if (chat.settings === undefined) return <p className="text-sm text-muted-foreground">Carregando…</p>;
-  if (chat.settings === null) return <NoKey handoffText={handoffText} />;
+  if (chat.settings === null) return <NoKey handoffText={handoffText} agentSeesExercise={agentSeesExercise} />;
   return <Conversation chat={chat} listClassName={listClassName} />;
 }
 
-function NoKey({ handoffText }: { handoffText: () => string }) {
+/**
+ * No key in the app: the main way is the learner's own agent. Connected (cloud), it already sees the exercise and
+ * the saved code; in local mode it sees nothing, so the copied text carries all of it. The key comes second.
+ */
+function NoKey({ handoffText, agentSeesExercise }: { handoffText: () => string; agentSeesExercise: boolean }) {
   return (
     <div className="flex flex-col gap-3">
-      <p>
-        Para conversar com um tutor aqui, conecte uma chave de IA sua em <strong>Perfil → IA no app</strong>. Ela fica só neste aparelho.
-      </p>
-      <Button asChild variant="secondary" className="self-start">
-        <Link to="/perfil#ia" className="no-underline">
-          <KeyRound size={18} aria-hidden />
-          Abrir IA no app
-        </Link>
-      </Button>
-      <p className="text-sm text-muted-foreground">
-        Prefere seu próprio agente? Copie um texto pronto com o exercício e o seu código e cole no Claude ou no ChatGPT.
-      </p>
+      {agentSeesExercise ? (
+        <p>
+          Abra seu agente (Claude, ChatGPT…) e peça: <strong>“me ajuda no exercício que estou fazendo no Lume”</strong>. Ele já vê seu código,
+          os testes e as dicas.
+        </p>
+      ) : (
+        <p>
+          Peça ajuda ao seu agente (Claude, ChatGPT…): copie o texto abaixo e cole na conversa. Ele leva o enunciado, os testes, o seu
+          código e o último resultado.
+        </p>
+      )}
       {/* Built on each render, so it carries the code as it is now. */}
-      <CopyButton text={handoffText()} label="Copiar texto para o agente" />
+      <CopyButton text={handoffText()} label={agentSeesExercise ? 'Copiar pedido para o agente' : 'Copiar texto para o agente'} />
+      <div className="flex flex-col gap-3 border-t border-border pt-3">
+        <p className="text-sm text-muted-foreground">
+          Ou converse aqui mesmo: conecte uma chave de IA sua em <strong className="text-foreground">Perfil → IA no app</strong>. Ela fica só
+          neste aparelho.
+        </p>
+        <Button asChild variant="ghost" size="sm" className="-ml-3 self-start">
+          <Link to="/perfil#ia" className="no-underline">
+            <KeyRound size={16} aria-hidden />
+            Abrir IA no app
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }

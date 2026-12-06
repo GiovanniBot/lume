@@ -135,3 +135,11 @@ export function agentHandoffText(context: string): string {
     context,
   ].join('\n');
 }
+
+/**
+ * The short request for the learner's own agent when it is connected to Lume (cloud mode): the agent reads the
+ * exercise, the latest saved code and the last run through `listar_exercicios`, so the title is enough to find it.
+ */
+export function agentAskText(title: string): string {
+  return `Me ajuda no exercício que estou fazendo no Lume ("${title}"). Veja meu código e o último resultado em listar_exercicios e me guie com perguntas e passos pequenos, sem me dar a solução pronta.`;
+}

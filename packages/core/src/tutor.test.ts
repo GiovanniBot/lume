@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RunResult } from './exercise-protocol';
 import {
+  agentAskText,
   agentHandoffText,
   buildTutorContext,
   buildTutorTurns,
@@ -148,5 +149,11 @@ describe('tutor prompt', () => {
 
   it('builds the text for the learner’s own agent', () => {
     expect(agentHandoffText('CTX')).toMatch(/sem me dar a solução pronta\.\n\nCTX$/);
+  });
+
+  it('asks a connected agent for help with the exercise by its title', () => {
+    const text = agentAskText('Soma de pares');
+    expect(text).toContain('exercício que estou fazendo no Lume ("Soma de pares")');
+    expect(text).toContain('listar_exercicios');
   });
 });
