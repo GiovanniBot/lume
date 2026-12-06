@@ -9,8 +9,9 @@ repetition a day on the phone. The daily review needs no AI, works offline and i
 Lume itself never calls an AI API and never sees the conversations. The UI is in Brazilian
 Portuguese.
 
-The product spec is [`docs/SPEC.md`](docs/SPEC.md); how the agent should teach is
-[`docs/teaching-instructions.md`](docs/teaching-instructions.md).
+The product spec is [`docs/SPEC.md`](docs/SPEC.md); who Lume is for and its principles are in
+[`PRODUCT.md`](PRODUCT.md); the design system is [`docs/DESIGN.md`](docs/DESIGN.md); how the agent should
+teach is [`docs/teaching-instructions.md`](docs/teaching-instructions.md).
 
 ## Screenshots
 
