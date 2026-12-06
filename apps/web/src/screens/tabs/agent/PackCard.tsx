@@ -1,5 +1,6 @@
 import { Download, Upload } from 'lucide-react';
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { SamplePackButton } from '../../../components/SamplePackButton';
@@ -7,6 +8,7 @@ import { Notice } from '../../../components/Status';
 import type { LocalDataStore } from '../../../data/DataStore';
 import { datedFilename, downloadJson } from '../../../lib/download';
 import { plural, samplePackMessage } from '../../../lib/format';
+import { scrollBehavior } from '../../../lib/motion';
 import { useSubmit } from '../../../lib/useSubmit';
 
 /** Local mode: questions arrive and leave as a pack file (JSON in the Lume format). */
@@ -14,6 +16,17 @@ export function PackCard({ store }: { store: LocalDataStore }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<string | null>(null);
   const { busy, error, run } = useSubmit();
+
+  // Links that say "Importar um pacote" land here (`/agente#pacote`): bring the card into view once the page is in.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== '#pacote') return;
+    const timer = window.setTimeout(
+      () => document.getElementById('pacote')?.scrollIntoView({ block: 'start', behavior: scrollBehavior() }),
+      250,
+    );
+    return () => window.clearTimeout(timer);
+  }, [hash]);
 
   function onFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -43,11 +56,12 @@ export function PackCard({ store }: { store: LocalDataStore }) {
   }
 
   return (
-    <Card className="lg:col-span-2">
+    <Card id="pacote" className="scroll-mt-6 lg:col-span-2">
       <h2>Pacote de perguntas</h2>
       <p className="text-muted-foreground">
         Um pacote é um arquivo <code>.json</code> no formato do Lume, como o que o seu agente grava. Importe para revisar
-        as perguntas; exporte para guardar uma cópia ou levar para outro aparelho.</p>
+        as perguntas; exporte para guardar uma cópia ou levar para outro aparelho.
+      </p>
       <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={onFile} />
       <div className="grid gap-3 lg:grid-cols-2">
         <Button icon={<Upload size={18} />} loading={busy} onClick={() => fileInput.current?.click()}>

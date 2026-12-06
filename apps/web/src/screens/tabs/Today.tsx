@@ -1,5 +1,5 @@
 import { TRACK_META, type Day, type MasteryColor, type Track } from '@lume/core';
-import { ArrowRight, CalendarCheck, CheckCircle2, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarCheck, CheckCircle2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -8,12 +8,11 @@ import { Progress } from '@/components/ui/progress';
 import { InstallHint } from '../../components/InstallHint';
 import { MasteryBar } from '../../components/MasteryBar';
 import { MasteryDot } from '../../components/MasteryDot';
-import { SamplePackButton } from '../../components/SamplePackButton';
+import { NoQuestions } from '../../components/NoQuestions';
 import { Screen } from '../../components/Screen';
 import { LoadError, Notice, TabSkeleton } from '../../components/Status';
 import { StreakFlame } from '../../components/StreakFlame';
 import { WeekStrip } from '../../components/WeekStrip';
-import type { DataStore } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
 import { useStudyData } from '../../data/useStudyData';
 import { MASTERY_LABELS, plural, relativeDay, samplePackMessage } from '../../lib/format';
@@ -266,27 +265,6 @@ function UpToDateCard({ plan }: { plan: TodayPlan }) {
       <p className="text-muted-foreground">
         {plan.nextReview ? `Próxima revisão ${relativeDay(plan.nextReview, plan.today)}.` : 'Nada marcado por enquanto.'}
       </p>
-    </Card>
-  );
-}
-
-function NoQuestions({ store, onSampleLoaded }: { store: DataStore; onSampleLoaded: (added: number) => void }) {
-  return (
-    <Card tone="glow">
-      <span className="grid size-[52px] place-items-center rounded-full bg-accent text-primary" aria-hidden>
-        <Sparkles size={28} />
-      </span>
-      <h2>Ainda não há perguntas para você</h2>
-      <p className="text-muted-foreground">
-        {store.mode === 'cloud'
-          ? 'Quem cria as perguntas é o seu agente (o Claude). Conecte ele ao Lume e peça para te ensinar um assunto.'
-          : 'No modo local, as perguntas chegam num pacote: um arquivo do Lume com perguntas prontas. Para conhecer o app, carregue as de exemplo.'}
-      </p>
-      {store.mode === 'local' && <SamplePackButton store={store} onLoaded={onSampleLoaded} />}
-      <Link to="/agente" className="inline-flex items-center gap-2 self-start font-bold no-underline hover:underline">
-        {store.mode === 'cloud' ? 'Conectar o agente' : 'Importar um pacote'}
-        <ArrowRight size={18} aria-hidden />
-      </Link>
     </Card>
   );
 }
