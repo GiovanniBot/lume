@@ -18,7 +18,7 @@ registerRoute(
   new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/privacidade/, /^\/termos/] }),
 );
 
-// A new version waits until the learner taps "Atualizar".
+// A new version takes over when the page asks (UpdateBanner does it on its own, then reloads).
 self.addEventListener('message', (event) => {
   if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting();
 });

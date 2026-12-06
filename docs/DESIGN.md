@@ -498,7 +498,7 @@ mastery tiles).
 | `Skeleton` | tab screens while data loads | raised blocks shaped like the screen, pulsing. |
 
 Toasts (Sonner) are not used: Lume has no toasts. One-line results appear inline (`Notice`) next to the
-action that caused them; app-level news (offline ready, new version) uses `UpdateBanner`.
+action that caused them; app-level news (offline ready) uses `UpdateBanner`. A new version is never announced: it applies by itself and the page reloads (during a review or an exercise, once the learner leaves the screen or the tab goes to the background).
 
 ### Bespoke (`components/`), and why
 
@@ -528,7 +528,7 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
 | Confetti (`celebrate`, `screens/exercise/`) | `canvas-confetti`, one small burst (80 pieces) in amber, light amber, green and text colours from the success card (the bottom of the screen when the card is hidden) when every test passes; nothing under reduced motion. |
 | `Screen`, `AuthLayout` | Layout shells. |
 | `Loading`, `TabSkeleton`, `LoadError`, `Notice` | State patterns below. |
-| `InstallHint`, `UpdateBanner` | PWA install/update prompts. |
+| `InstallHint`, `UpdateBanner` | PWA install hint; `UpdateBanner` applies new versions on its own (reload, deferred on review and exercise screens) and shows "works offline" once. |
 
 ### Screen patterns
 
