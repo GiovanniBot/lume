@@ -35,8 +35,11 @@ export class SupabaseStore implements CloudDataStore {
   readonly mode = 'cloud';
   private readonly client: SupabaseClient<Database>;
 
+  readonly project: { url: string; anonKey: string };
+
   constructor(url: string, anonKey: string) {
     this.client = createClient<Database>(url, anonKey, { auth: { flowType: 'pkce', persistSession: true } });
+    this.project = { url, anonKey };
   }
 
   // --- session -------------------------------------------------------------

@@ -58,3 +58,108 @@
 .sample p {
   font-size: var(--text-sm);
 }
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.small {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* Two-option switch between "Claude Code" and "JSON". */
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-button);
+  background: var(--bg);
+}
+
+.segmented button {
+  min-height: 40px;
+  border: none;
+  border-radius: calc(var(--radius-button) - 4px);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color var(--duration) var(--ease-out),
+    color var(--duration) var(--ease-out);
+}
+
+.segmented button[aria-selected='true'] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.newKey {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid rgb(255 179 71 / 0.5);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgb(255 179 71 / 0.16), transparent 70%),
+    var(--surface);
+  box-shadow: 0 0 32px -12px rgb(255 179 71 / 0.6);
+}
+
+.key {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed rgb(255 179 71 / 0.5);
+  border-radius: var(--radius-button);
+  background: var(--bg);
+  color: var(--accent);
+  font-family: var(--font-code);
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: all;
+}
+
+.warning {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--mastery-yellow);
+}
+
+.warning svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.keys {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keys li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+
+.keys li:first-child {
+  border-top: none;
+}
+
+.revoke {
+  flex: none;
+  color: var(--danger);
+}

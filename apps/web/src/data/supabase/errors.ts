@@ -1,3 +1,4 @@
+import { LIMITS } from '@lume/core';
 import { UserFacingError } from '../DataStore';
 
 interface MaybeError {
@@ -28,6 +29,9 @@ export function authError(error: MaybeError): UserFacingError {
 
 /** Database errors: limit messages are raised by our triggers; everything else is generic. */
 export function dataError(error: MaybeError): UserFacingError {
+  if (error.message.includes('active agent tokens')) {
+    return new UserFacingError(`Você já tem ${LIMITS.activeAgentTokens} chaves ativas. Revogue uma que não usa mais antes de criar outra.`);
+  }
   if (error.message.startsWith('limit reached')) {
     return new UserFacingError('Você chegou a um limite do Lume. Libere espaço e tente de novo.');
   }

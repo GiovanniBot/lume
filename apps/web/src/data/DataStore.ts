@@ -93,6 +93,8 @@ export interface CloudAuth {
 export interface CloudDataStore extends BaseStore {
   mode: 'cloud';
   auth: CloudAuth;
+  /** The project's public URL and anon key, for the agent's configuration (both are public). */
+  readonly project: { url: string; anonKey: string };
   listAgentTokens(): Promise<AgentToken[]>;
   /** Returns the token itself. It is shown once and never stored in clear. */
   createAgentToken(name: string): Promise<string>;

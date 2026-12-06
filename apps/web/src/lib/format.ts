@@ -45,3 +45,10 @@ export function samplePackMessage(added: number): string {
     ? `${plural(added, 'pergunta de exemplo carregada', 'perguntas de exemplo carregadas')}.`
     : 'As perguntas de exemplo já estavam aqui.';
 }
+
+/** "5 de dez., 14:30" in the device's time zone. */
+export function formatDateTime(timestamp: string): string {
+  return new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(
+    new Date(timestamp),
+  );
+}
