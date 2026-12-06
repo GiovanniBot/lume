@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react';
-import styles from './Stepper.module.css';
+import { Button } from '@/components/ui/button';
 
 interface StepperProps {
   label: string;
@@ -11,31 +11,35 @@ interface StepperProps {
   format?: (value: number) => string;
 }
 
+const STEP = 'border-border bg-raised hover:not-disabled:border-primary disabled:opacity-40';
+
 /** A number picker with big touch targets, for small ranges like the daily goal. */
 export function Stepper({ label, value, min, max, onChange, format = String }: StepperProps) {
   return (
-    <div className={styles.stepper} role="group" aria-label={label}>
-      <button
-        type="button"
-        className={styles.step}
+    <div className="flex items-center gap-3" role="group" aria-label={label}>
+      <Button
+        variant="secondary"
+        size="icon"
+        className={STEP}
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
         aria-label={`Diminuir ${label.toLowerCase()}`}
       >
         <Minus size={20} />
-      </button>
-      <output className={styles.value} aria-live="polite">
+      </Button>
+      <output className="flex-1 text-center text-lg leading-normal font-extrabold" aria-live="polite">
         {format(value)}
       </output>
-      <button
-        type="button"
-        className={styles.step}
+      <Button
+        variant="secondary"
+        size="icon"
+        className={STEP}
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
         aria-label={`Aumentar ${label.toLowerCase()}`}
       >
         <Plus size={20} />
-      </button>
+      </Button>
     </div>
   );
 }

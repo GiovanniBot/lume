@@ -1,5 +1,7 @@
 import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
-import styles from './TextField.module.css';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -8,23 +10,16 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string | null;
 }
 
+/** A labelled input with an optional hint or error underneath. */
 export function TextField({ label, hint, error, className, ...input }: TextFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   return (
-    <div className={[styles.field, className].filter(Boolean).join(' ')}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
-      <input
-        id={id}
-        className={styles.input}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={hint || error ? hintId : undefined}
-        {...input}
-      />
+    <div className={cn('flex flex-col gap-2', className)}>
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} aria-invalid={error ? true : undefined} aria-describedby={hint || error ? hintId : undefined} {...input} />
       {(error || hint) && (
-        <p id={hintId} className={error ? styles.error : styles.hint}>
+        <p id={hintId} className={cn('text-sm text-muted-foreground', error && 'text-destructive')}>
           {error ?? hint}
         </p>
       )}

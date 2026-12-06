@@ -1,4 +1,4 @@
-import { Card } from '../../components/Card';
+import { Card } from '@/components/ui/card';
 import { Screen } from '../../components/Screen';
 import { useStore } from '../../data/storeContext';
 import { CloudAgent } from './agent/CloudAgent';

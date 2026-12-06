@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import styles from './Screen.module.css';
 
 interface ScreenProps {
   title: string;
@@ -12,11 +11,11 @@ interface ScreenProps {
 /** Layout of a tab screen: a heading and a column of content. */
 export function Screen({ title, subtitle, aside, children }: ScreenProps) {
   return (
-    <div className={styles.screen}>
-      <header className={styles.header}>
-        <div className={styles.titles}>
+    <div className="flex flex-col gap-4 px-4 pt-8 pb-6">
+      <header className="mb-2 flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
           <h1>{title}</h1>
-          {subtitle && <p className="muted">{subtitle}</p>}
+          {subtitle && <p className="text-muted-foreground">{subtitle}</p>}
         </div>
         {aside}
       </header>

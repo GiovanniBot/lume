@@ -1,5 +1,5 @@
 import type { WeekDay } from '@lume/core';
-import styles from './WeekStrip.module.css';
+import { cn } from '@/lib/utils';
 
 const WEEKDAY = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const WEEKDAY_NAMES = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -7,17 +7,24 @@ const WEEKDAY_NAMES = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sext
 /** The last 7 days: a lit dot for each day with at least one review. */
 export function WeekStrip({ days }: { days: WeekDay[] }) {
   return (
-    <ol className={styles.strip} aria-label="Últimos 7 dias">
+    <ol className="grid grid-cols-7" aria-label="Últimos 7 dias">
       {days.map(({ day, studied }, index) => {
         const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
         const isToday = index === days.length - 1;
         return (
-          <li key={day} className={styles.day} data-today={isToday || undefined}>
-            <span className={styles.dot} data-studied={studied || undefined} aria-hidden />
-            <span className={styles.label} aria-hidden>
+          <li key={day} className="flex flex-col items-center gap-1">
+            <span
+              className={cn(
+                'size-7 rounded-full border-2 border-border',
+                studied && 'border-primary bg-[radial-gradient(circle_at_50%_40%,#ffd08a,var(--primary)_70%)] shadow-[0_0_12px_-2px_rgb(255_179_71/0.7)]',
+                isToday && !studied && 'border-dashed border-muted-foreground',
+              )}
+              aria-hidden
+            />
+            <span className={cn('text-xs font-bold text-muted-foreground', isToday && 'text-foreground')} aria-hidden>
               {WEEKDAY[weekday]}
             </span>
-            <span className="visually-hidden">
+            <span className="sr-only">
               {isToday ? 'hoje' : WEEKDAY_NAMES[weekday]}: {studied ? 'estudou' : 'não estudou'}
             </span>
           </li>

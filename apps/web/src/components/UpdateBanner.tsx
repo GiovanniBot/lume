@@ -2,8 +2,7 @@ import { RefreshCw, WifiOff, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { Button } from './Button';
-import styles from './UpdateBanner.module.css';
+import { Button } from '@/components/ui/button';
 
 const CHECK_FOR_UPDATES_MS = 60 * 60 * 1000;
 
@@ -31,7 +30,7 @@ export function UpdateBanner() {
     <AnimatePresence>
       {(needRefresh || offlineReady) && (
         <motion.div
-          className={styles.banner}
+          className="fixed top-[calc(0.75rem+env(safe-area-inset-top))] left-1/2 z-60 flex min-h-14 w-[calc(100%-2rem)] max-w-[448px] -translate-x-1/2 items-center gap-3 rounded-xl border border-primary/35 bg-raised py-2 pr-2 pl-4 shadow-float"
           role="status"
           initial={{ opacity: 0, y: -16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -40,19 +39,19 @@ export function UpdateBanner() {
         >
           {needRefresh ? (
             <>
-              <RefreshCw size={18} aria-hidden className={styles.icon} />
-              <span className={styles.text}>Há uma versão nova do Lume.</span>
-              <Button className={styles.action} onClick={() => void updateServiceWorker(true)}>
+              <RefreshCw size={18} aria-hidden className="flex-none text-primary" />
+              <span className="flex-1 text-sm font-bold">Há uma versão nova do Lume.</span>
+              <Button size="sm" onClick={() => void updateServiceWorker(true)}>
                 Atualizar
               </Button>
-              <button type="button" className={styles.close} onClick={() => setNeedRefresh(false)} aria-label="Depois">
+              <Button variant="ghost" size="icon-sm" className="rounded-full text-muted-foreground" onClick={() => setNeedRefresh(false)} aria-label="Depois">
                 <X size={18} />
-              </button>
+              </Button>
             </>
           ) : (
             <>
-              <WifiOff size={18} aria-hidden className={styles.icon} />
-              <span className={styles.text}>Pronto: o Lume já abre sem internet.</span>
+              <WifiOff size={18} aria-hidden className="flex-none text-primary" />
+              <span className="flex-1 text-sm font-bold">Pronto: o Lume já abre sem internet.</span>
             </>
           )}
         </motion.div>

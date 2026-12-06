@@ -1,14 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Button } from '../../components/Button';
-import { Card } from '../../components/Card';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Loading, Notice } from '../../components/Status';
 import { TextField } from '../../components/TextField';
 import type { CloudDataStore } from '../../data/DataStore';
 import { useSession, useStore } from '../../data/storeContext';
 import { useSubmit } from '../../lib/useSubmit';
 import { AuthLayout } from './AuthLayout';
-import styles from './AuthLayout.module.css';
 
 const MIN_PASSWORD = 8;
 
@@ -25,7 +24,7 @@ export function NewPassword() {
   if (session.status === 'signedOut') {
     return (
       <AuthLayout title="Esse link não vale mais" subtitle="Links de nova senha expiram depois de um tempo. Peça outro, é rapidinho.">
-        <div className={styles.links}>
+        <div className="flex justify-center text-sm">
           <Link to="/recuperar-senha">Pedir um novo link</Link>
         </div>
       </AuthLayout>
@@ -46,7 +45,7 @@ export function NewPassword() {
   return (
     <AuthLayout title="Crie uma senha nova">
       <Card>
-        <form className={styles.form} onSubmit={submit}>
+        <form className="flex flex-col gap-4" onSubmit={submit}>
           <TextField
             label="Senha nova"
             type="password"
@@ -67,7 +66,7 @@ export function NewPassword() {
             onChange={(e) => setConfirmation(e.target.value)}
           />
           {error && <Notice tone="error">{error}</Notice>}
-          <Button type="submit" block loading={busy} disabled={mismatch}>
+          <Button type="submit" className="w-full" loading={busy} disabled={mismatch}>
             Salvar senha
           </Button>
         </form>

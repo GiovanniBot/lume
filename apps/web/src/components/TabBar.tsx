@@ -1,24 +1,31 @@
 import { motion } from 'motion/react';
 import { NavLink } from 'react-router';
-import styles from './TabBar.module.css';
 import { TABS } from './tabs';
 
+/** The bottom navigation on phones and tablets. */
 export function TabBar() {
   return (
-    <nav className={styles.bar} aria-label="Navegação principal">
+    <nav
+      className="fixed inset-x-0 bottom-0 z-10 mx-auto grid w-full max-w-content grid-cols-4 border-t border-border bg-background/88 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md"
+      aria-label="Navegação principal"
+    >
       {TABS.map(({ path, label, icon: Icon }) => (
-        <NavLink key={path} to={path} className={styles.tab}>
+        <NavLink
+          key={path}
+          to={path}
+          className="relative flex flex-col items-center gap-0.5 rounded-lg py-2 text-xs font-bold text-muted-foreground no-underline transition-colors duration-200 ease-lume hover:text-foreground aria-[current=page]:text-primary"
+        >
           {({ isActive }) => (
             <>
               {isActive && (
                 <motion.span
                   layoutId="tab-highlight"
-                  className={styles.highlight}
+                  className="absolute inset-y-0 inset-x-2 rounded-lg bg-accent"
                   transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                 />
               )}
-              <Icon size={22} strokeWidth={isActive ? 2.4 : 2} aria-hidden />
-              <span className={styles.label}>{label}</span>
+              <Icon size={22} strokeWidth={isActive ? 2.4 : 2} className="relative" aria-hidden />
+              <span className="relative">{label}</span>
             </>
           )}
         </NavLink>

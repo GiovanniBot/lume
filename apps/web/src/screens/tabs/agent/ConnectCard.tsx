@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Card } from '../../../components/Card';
+import { Card } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Snippet } from '../../../components/Snippet';
 import { TextField } from '../../../components/TextField';
 import { DEFAULT_LUME_FOLDER, TOKEN_PLACEHOLDER, agentConfig } from '../../../lib/agentConfig';
-import styles from '../Agent.module.css';
 
 const FOLDER_KEY = 'lume.agentFolder';
 
@@ -42,7 +42,7 @@ export function ConnectCard({ cloud }: ConnectCardProps) {
   return (
     <Card>
       <h2>Configurar o Claude</h2>
-      <p className="muted">
+      <p className="text-muted-foreground">
         O servidor do Lume para o Claude fica na pasta do projeto. Rode <code>npm run build</code> nela uma vez e diga
         aqui onde ela está.
       </p>
@@ -55,29 +55,24 @@ export function ConnectCard({ cloud }: ConnectCardProps) {
         onChange={(event) => changeFolder(event.target.value)}
       />
 
-      <div className={styles.segmented} role="tablist" aria-label="Formato da configuração">
-        <button type="button" role="tab" aria-selected={format === 'command'} onClick={() => setFormat('command')}>
-          Claude Code
-        </button>
-        <button type="button" role="tab" aria-selected={format === 'json'} onClick={() => setFormat('json')}>
-          JSON
-        </button>
-      </div>
-      {format === 'command' ? (
-        <>
-          <p className={styles.small}>Cole no terminal:</p>
+      <Tabs value={format} onValueChange={(value) => setFormat(value as 'command' | 'json')}>
+        <TabsList aria-label="Formato da configuração">
+          <TabsTrigger value="command">Claude Code</TabsTrigger>
+          <TabsTrigger value="json">JSON</TabsTrigger>
+        </TabsList>
+        <TabsContent value="command">
+          <p className="text-sm text-muted-foreground">Cole no terminal:</p>
           <Snippet label="Comando para o Claude Code" text={config.command} wrap />
-        </>
-      ) : (
-        <>
-          <p className={styles.small}>
+        </TabsContent>
+        <TabsContent value="json">
+          <p className="text-sm text-muted-foreground">
             Para o <code>.mcp.json</code> de um projeto ou o arquivo de configuração do Claude Desktop:
           </p>
           <Snippet label="Configuração em JSON" text={config.json} />
-        </>
-      )}
+        </TabsContent>
+      </Tabs>
       {cloud && !cloud.token && (
-        <p className={styles.small}>
+        <p className="text-sm text-muted-foreground">
           Troque <code>{TOKEN_PLACEHOLDER}</code> pela sua chave. Ao criar uma chave nova, ela já aparece aqui preenchida.
         </p>
       )}

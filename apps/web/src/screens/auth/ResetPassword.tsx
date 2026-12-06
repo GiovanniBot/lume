@@ -1,14 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { Button } from '../../components/Button';
-import { Card } from '../../components/Card';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Notice } from '../../components/Status';
 import { TextField } from '../../components/TextField';
 import type { CloudDataStore } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
 import { useSubmit } from '../../lib/useSubmit';
 import { AuthLayout } from './AuthLayout';
-import styles from './AuthLayout.module.css';
 
 export function ResetPassword() {
   const store = useStore() as CloudDataStore;
@@ -34,10 +33,10 @@ export function ResetPassword() {
         {sent ? (
           <Notice tone="success">Se houver uma conta com esse e-mail, o link chega em instantes.</Notice>
         ) : (
-          <form className={styles.form} onSubmit={submit}>
+          <form className="flex flex-col gap-4" onSubmit={submit}>
             <TextField label="E-mail" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             {error && <Notice tone="error">{error}</Notice>}
-            <Button type="submit" block loading={busy}>
+            <Button type="submit" className="w-full" loading={busy}>
               Enviar link
             </Button>
           </form>

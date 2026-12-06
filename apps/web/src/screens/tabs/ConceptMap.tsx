@@ -1,14 +1,14 @@
 import { AREAS, localDay, masteryColor, type Concept, type Day, type Mastery, type MasteryColor } from '@lume/core';
 import { useCallback, useState } from 'react';
-import { BottomSheet } from '../../components/BottomSheet';
-import { Card } from '../../components/Card';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { DetailSheet } from '../../components/DetailSheet';
 import { MasteryBar } from '../../components/MasteryBar';
 import { MasteryDot } from '../../components/MasteryDot';
 import { Screen } from '../../components/Screen';
-import { LoadError, Loading } from '../../components/Status';
+import { LoadError, TabSkeleton } from '../../components/Status';
 import { useStudyData } from '../../data/useStudyData';
 import { AREA_LABELS, MASTERY_LABELS, MASTERY_MEANING, relativeDay } from '../../lib/format';
-import styles from './ConceptMap.module.css';
 
 const LEGEND: MasteryColor[] = ['green', 'yellow', 'red', 'grey'];
 
@@ -23,7 +23,7 @@ export function ConceptMap() {
   const data = useStudyData();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const close = useCallback(() => setSelectedId(null), []);
-  if (data.status === 'loading') return <Loading />;
+  if (data.status === 'loading') return <TabSkeleton />;
   if (data.status === 'error') return <LoadError onRetry={data.reload} />;
 
   const { profile, concepts, questions, mastery } = data.data;
@@ -48,19 +48,19 @@ export function ConceptMap() {
   return (
     <Screen title="Mapa" subtitle="Tudo o que dá para aprender aqui, do básico para cima.">
       <Card>
-        <div className={styles.progressHeader}>
+        <div className="flex items-baseline justify-between font-semibold">
           <span>
-            <strong>{counts.green}</strong> de {concepts.length} conceitos dominados
+            <strong className="text-lg text-primary">{counts.green}</strong> de {concepts.length} conceitos dominados
           </span>
-          <span className="muted">{percent}%</span>
+          <span className="text-muted-foreground">{percent}%</span>
         </div>
         <MasteryBar counts={counts} />
-        <ul className={styles.legend} aria-label="Legenda das cores">
+        <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground" aria-label="Legenda das cores">
           {LEGEND.map((color) => (
-            <li key={color}>
+            <li key={color} className="inline-flex items-center gap-2">
               <MasteryDot color={color} />
               {MASTERY_LABELS[color]}
-              <span className={styles.legendCount}>{counts[color]}</span>
+              <span className="font-bold text-foreground tabular-nums">{counts[color]}</span>
             </li>
           ))}
         </ul>
@@ -70,20 +70,19 @@ export function ConceptMap() {
         const inArea = concepts.filter((concept) => concept.area === area).sort((a, b) => a.position - b.position);
         if (inArea.length === 0) return null;
         return (
-          <section key={area} className={styles.area} aria-labelledby={`area-${area}`}>
-            <h2 id={`area-${area}`} className={styles.areaTitle}>
+          <section key={area} className="mt-2 flex flex-col gap-3" aria-labelledby={`area-${area}`}>
+            <h2 id={`area-${area}`} className="flex items-baseline gap-2 text-base leading-[1.3] tracking-[0.08em] uppercase">
               {AREA_LABELS[area]}
-              <span className="muted">{inArea.length}</span>
+              <span className="text-sm leading-[1.3] tracking-normal text-muted-foreground">{inArea.length}</span>
             </h2>
-            <ul className={styles.concepts}>
+            <ul className="flex flex-wrap gap-2">
               {inArea.map((concept) => {
                 const color = infos.get(concept.id)!.color;
                 return (
                   <li key={concept.id}>
                     <button
                       type="button"
-                      className={styles.concept}
-                      data-color={color}
+                      className={chipClass(color)}
                       onClick={() => setSelectedId(concept.id)}
                       aria-label={`${concept.title}: ${MASTERY_LABELS[color]}`}
                     >
@@ -98,9 +97,9 @@ export function ConceptMap() {
         );
       })}
 
-      <BottomSheet open={selected !== undefined} title={selected?.concept.title ?? ''} onClose={close}>
+      <DetailSheet open={selected !== undefined} title={selected?.concept.title ?? ''} onClose={close}>
         {selected && <ConceptDetails info={selected} infos={infos} today={today} onSelect={setSelectedId} />}
-      </BottomSheet>
+      </DetailSheet>
     </Screen>
   );
 }
@@ -117,34 +116,25 @@ function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsProps) {
   const prerequisites = concept.prerequisites.map((id) => infos.get(id)).filter((item) => item !== undefined);
 
   return (
-    <div className={styles.details}>
-      <p className={styles.areaLabel}>{AREA_LABELS[concept.area]}</p>
+    <div className="flex flex-col gap-4">
+      <p className="text-sm font-extrabold tracking-[0.08em] text-primary uppercase">{AREA_LABELS[concept.area]}</p>
       <p>{concept.summary}</p>
 
-      <div className={styles.status} data-color={color}>
+      <div className="flex items-start gap-3 rounded-lg bg-card px-4 py-3 [&>span]:mt-1.5">
         <MasteryDot color={color} size={12} />
         <div>
           <strong>{MASTERY_LABELS[color]}</strong>
-          <p className="muted">{MASTERY_MEANING[color]}</p>
+          <p className="text-sm text-muted-foreground">{MASTERY_MEANING[color]}</p>
         </div>
       </div>
 
-      <dl className={styles.facts}>
-        <div>
-          <dt>Acertos</dt>
-          <dd>{mastery?.correctCount ?? 0}</dd>
-        </div>
-        <div>
-          <dt>Erros</dt>
-          <dd>{mastery?.wrongCount ?? 0}</dd>
-        </div>
-        <div>
-          <dt>Perguntas</dt>
-          <dd>{questions}</dd>
-        </div>
+      <dl className="grid grid-cols-3 gap-2">
+        <Fact label="Acertos" value={mastery?.correctCount ?? 0} />
+        <Fact label="Erros" value={mastery?.wrongCount ?? 0} />
+        <Fact label="Perguntas" value={questions} />
       </dl>
 
-      <p className={styles.next}>
+      <p className="font-semibold">
         {questions === 0
           ? 'Sem revisão marcada: ainda não há perguntas.'
           : mastery
@@ -153,12 +143,12 @@ function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsProps) {
       </p>
 
       {prerequisites.length > 0 && (
-        <section className={styles.prerequisites}>
-          <h3>Vem antes</h3>
-          <ul className={styles.concepts}>
+        <section className="flex flex-col gap-2">
+          <h3 className="text-sm tracking-[0.06em] text-muted-foreground uppercase">Vem antes</h3>
+          <ul className="flex flex-wrap gap-2">
             {prerequisites.map((item) => (
               <li key={item.concept.id}>
-                <button type="button" className={styles.concept} data-color={item.color} onClick={() => onSelect(item.concept.id)}>
+                <button type="button" className={chipClass(item.color)} onClick={() => onSelect(item.concept.id)}>
                   <MasteryDot color={item.color} />
                   {item.concept.title}
                 </button>
@@ -168,5 +158,25 @@ function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsProps) {
         </section>
       )}
     </div>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex flex-col-reverse items-center rounded-lg border border-border px-2 py-3">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="text-lg font-extrabold tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+/** A concept as a pill, its border tinted by mastery. */
+function chipClass(color: MasteryColor) {
+  return cn(
+    'inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-sm font-semibold text-foreground transition-[border-color,background-color] duration-200 ease-lume hover:border-muted-foreground',
+    color === 'green' && 'border-mastery-green/35',
+    color === 'yellow' && 'border-mastery-yellow/30',
+    color === 'red' && 'border-mastery-red/30',
+    color === 'grey' && 'text-muted-foreground',
   );
 }

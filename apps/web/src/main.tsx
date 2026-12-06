@@ -6,7 +6,7 @@ import { createStore } from './data/createStore';
 import { StoreProvider } from './data/StoreProvider';
 import { captureInstallPrompt } from './lib/install';
 import './styles/fonts';
-import './styles/base.css';
+import './styles/index.css';
 
 // Before anything awaits: the browser may offer installation right away, and only once.
 captureInstallPrompt();

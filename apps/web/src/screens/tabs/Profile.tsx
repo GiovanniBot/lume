@@ -1,11 +1,11 @@
 import { COUNT_LIMITS, TEXT_LIMITS, type Profile as ProfileData } from '@lume/core';
 import { Download, LogOut, Trash2 } from 'lucide-react';
 import { useCallback, useState, type FormEvent } from 'react';
-import { Button } from '../../components/Button';
-import { Card } from '../../components/Card';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Screen } from '../../components/Screen';
-import { LoadError, Loading, Notice } from '../../components/Status';
+import { LoadError, Notice, TabSkeleton } from '../../components/Status';
 import { Stepper } from '../../components/Stepper';
 import { TextField } from '../../components/TextField';
 import { useSession, useStore } from '../../data/storeContext';
@@ -14,13 +14,12 @@ import { datedFilename, downloadJson } from '../../lib/download';
 import { plural } from '../../lib/format';
 import { useSubmit } from '../../lib/useSubmit';
 import { syncReminder } from '../../reminder/notifications';
-import styles from './Profile.module.css';
 import { ReminderToggle } from './ReminderToggle';
 
 export function Profile() {
   const store = useStore();
   const profile = useLoad(useCallback(() => store.getProfile(), [store]));
-  if (profile.status === 'loading') return <Loading />;
+  if (profile.status === 'loading') return <TabSkeleton />;
   if (profile.status === 'error') return <LoadError onRetry={profile.reload} />;
 
   return (
@@ -53,7 +52,7 @@ function ProfileForm({ initial }: { initial: ProfileData }) {
 
   return (
     <Card as="div">
-      <form className={styles.form} onSubmit={submit} onChange={() => setSaved(false)}>
+      <form className="flex flex-col gap-6" onSubmit={submit} onChange={() => setSaved(false)}>
         <TextField
           label="Seu nome"
           placeholder="Como quer ser chamado?"
@@ -62,8 +61,8 @@ function ProfileForm({ initial }: { initial: ProfileData }) {
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
         />
-        <div className={styles.group}>
-          <span className={styles.label}>Meta diária</span>
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-bold">Meta diária</span>
           <Stepper
             label="Meta diária"
             value={dailyGoal}
@@ -75,7 +74,7 @@ function ProfileForm({ initial }: { initial: ProfileData }) {
             }}
             format={(value) => plural(value, 'conceito')}
           />
-          <p className={styles.hint}>Quantos conceitos revisar por dia, no máximo.</p>
+          <p className="text-sm text-muted-foreground">Quantos conceitos revisar por dia, no máximo.</p>
         </div>
         <TextField
           label="Lembrete"
@@ -90,7 +89,7 @@ function ProfileForm({ initial }: { initial: ProfileData }) {
         />
         {error && <Notice tone="error">{error}</Notice>}
         {saved && <Notice tone="success">Pronto, salvo.</Notice>}
-        <Button type="submit" block loading={busy}>
+        <Button type="submit" className="w-full" loading={busy}>
           Salvar
         </Button>
       </form>
@@ -113,14 +112,14 @@ function DataCard({ onDeleted }: { onDeleted: () => void }) {
   return (
     <Card>
       <h2>Seus dados</h2>
-      <p className="muted">
+      <p className="text-muted-foreground">
         {store.mode === 'local'
           ? 'Tudo fica guardado só neste aparelho. Baixe uma cópia para guardar ou levar para outro lugar.'
           : 'Baixe uma cópia de tudo o que o Lume guarda sobre você, num arquivo JSON.'}
       </p>
       <Button
         variant="secondary"
-        block
+        className="w-full"
         icon={<Download size={18} />}
         loading={exporting.busy}
         onClick={() => exporting.run(async () => downloadJson(datedFilename('lume-meus-dados'), await store.exportMyData()))}
@@ -128,7 +127,7 @@ function DataCard({ onDeleted }: { onDeleted: () => void }) {
         Exportar meus dados
       </Button>
       {exporting.error && <Notice tone="error">{exporting.error}</Notice>}
-      <Button variant="danger" block icon={<Trash2 size={18} />} onClick={() => setConfirming(true)}>
+      <Button variant="destructive" className="w-full" icon={<Trash2 size={18} />} onClick={() => setConfirming(true)}>
         Apagar meus dados
       </Button>
       {deleting.error && <Notice tone="error">{deleting.error}</Notice>}
@@ -157,10 +156,10 @@ function AccountCard() {
 
   return (
     <Card tone="raised">
-      <p className="muted">
+      <p className="text-muted-foreground">
         {store.mode === 'local' ? 'Modo local, sem conta. Ao sair, seus dados continuam aqui para a próxima vez.' : `Conectado como ${email ?? 'você'}.`}
       </p>
-      <Button variant="secondary" block icon={<LogOut size={18} />} loading={busy} onClick={() => run(() => store.signOut())}>
+      <Button variant="secondary" className="w-full" icon={<LogOut size={18} />} loading={busy} onClick={() => run(() => store.signOut())}>
         Sair
       </Button>
     </Card>

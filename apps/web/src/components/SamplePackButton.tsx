@@ -1,17 +1,17 @@
+import { Button } from '@/components/ui/button';
 import type { LocalDataStore } from '../data/DataStore';
 import { useSubmit } from '../lib/useSubmit';
-import { Button } from './Button';
 import { Notice } from './Status';
 
 interface SamplePackButtonProps {
   store: LocalDataStore;
   /** Called after the questions are saved, so the screen can reload. */
   onLoaded: (added: number) => void;
-  variant?: 'primary' | 'secondary';
+  variant?: 'default' | 'secondary';
 }
 
 /** Local mode only: loads the bundled sample questions, so the app can be tried without an agent. */
-export function SamplePackButton({ store, onLoaded, variant = 'primary' }: SamplePackButtonProps) {
+export function SamplePackButton({ store, onLoaded, variant = 'default' }: SamplePackButtonProps) {
   const { busy, error, run } = useSubmit();
 
   function load() {
@@ -25,11 +25,10 @@ export function SamplePackButton({ store, onLoaded, variant = 'primary' }: Sampl
 
   return (
     <>
-      <Button block variant={variant} loading={busy} onClick={load}>
+      <Button className="w-full" variant={variant} loading={busy} onClick={load}>
         Carregar perguntas de exemplo
       </Button>
       {error && <Notice tone="error">{error}</Notice>}
     </>
   );
 }
-

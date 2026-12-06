@@ -1,14 +1,13 @@
 import { Download, Upload } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
-import { Button } from '../../../components/Button';
-import { Card } from '../../../components/Card';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { SamplePackButton } from '../../../components/SamplePackButton';
 import { Notice } from '../../../components/Status';
 import type { LocalDataStore } from '../../../data/DataStore';
 import { datedFilename, downloadJson } from '../../../lib/download';
 import { plural, samplePackMessage } from '../../../lib/format';
 import { useSubmit } from '../../../lib/useSubmit';
-import styles from '../Agent.module.css';
 
 /** Local mode: questions arrive and leave as a pack file (JSON in the Lume format). */
 export function PackCard({ store }: { store: LocalDataStore }) {
@@ -46,11 +45,11 @@ export function PackCard({ store }: { store: LocalDataStore }) {
   return (
     <Card>
       <h2>Pacote de perguntas</h2>
-      <p className="muted">
+      <p className="text-muted-foreground">
         Um pacote é um arquivo <code>.json</code> no formato do Lume, como o que o seu agente grava. Importe para revisar
         as perguntas; exporte para guardar uma cópia ou levar para outro aparelho.</p>
       <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={onFile} />
-      <div className={styles.actions}>
+      <div className="grid gap-3">
         <Button icon={<Upload size={18} />} loading={busy} onClick={() => fileInput.current?.click()}>
           Importar pacote
         </Button>
@@ -60,8 +59,8 @@ export function PackCard({ store }: { store: LocalDataStore }) {
       </div>
       {error && <Notice tone="error">{error}</Notice>}
       {message && <Notice tone="success">{message}</Notice>}
-      <div className={styles.sample}>
-        <p className="muted">Ainda sem pacote? Experimente com perguntas de exemplo sobre JavaScript e TypeScript.</p>
+      <div className="mt-2 flex flex-col gap-3 border-t border-border pt-4 [&_p]:text-sm">
+        <p className="text-muted-foreground">Ainda sem pacote? Experimente com perguntas de exemplo sobre JavaScript e TypeScript.</p>
         <SamplePackButton store={store} variant="secondary" onLoaded={(added) => setMessage(samplePackMessage(added))} />
       </div>
     </Card>

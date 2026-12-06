@@ -1,7 +1,6 @@
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { Logo } from '../../components/Logo';
-import styles from './AuthLayout.module.css';
 
 interface AuthLayoutProps {
   title: string;
@@ -14,24 +13,29 @@ interface AuthLayoutProps {
 export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProps) {
   return (
     <motion.div
-      className={styles.layout}
+      className="mx-auto flex min-h-dvh w-full max-w-content flex-col gap-6 px-4 pt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
     >
-      <div className={styles.content}>
-        <div className={styles.brand}>
-          <span className={styles.halo} aria-hidden />
-          <Logo size={64} />
-          <span className={styles.name}>Lume</span>
+      {/* Centred in the free height, so tall phones don't leave a hole under the card. */}
+      <div className="flex flex-1 flex-col justify-center gap-6">
+        <div className="relative flex flex-col items-center gap-2">
+          {/* The "small warm light": a soft amber glow behind the mark. */}
+          <span
+            className="absolute -top-6 size-40 animate-breathe rounded-full bg-[radial-gradient(circle,rgb(255_179_71/0.28),transparent_65%)] blur-[6px]"
+            aria-hidden
+          />
+          <Logo size={64} className="relative" />
+          <span className="relative text-xl leading-normal font-extrabold tracking-[-0.02em]">Lume</span>
         </div>
-        <div className={styles.heading}>
-          <h1>{title}</h1>
-          {subtitle && <p className="muted">{subtitle}</p>}
+        <div className="flex flex-col gap-2 text-center">
+          <h1 className="text-[1.5rem]">{title}</h1>
+          {subtitle && <p className="text-muted-foreground">{subtitle}</p>}
         </div>
         {children}
       </div>
-      {footer && <div className={styles.footer}>{footer}</div>}
+      {footer && <div className="text-center text-sm text-muted-foreground">{footer}</div>}
     </motion.div>
   );
 }

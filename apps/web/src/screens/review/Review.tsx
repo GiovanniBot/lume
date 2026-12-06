@@ -14,7 +14,11 @@ import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Button } from '../../components/Button';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import { CodeBlock } from '../../components/CodeBlock';
 import { LoadError, Loading, Notice } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
@@ -24,7 +28,6 @@ import { planToday, type StudyData } from '../../lib/today';
 import { OptionButton } from './OptionButton';
 import { optionState } from './optionState';
 import { ReviewEnd } from './ReviewEnd';
-import styles from './Review.module.css';
 
 export function Review() {
   const data = useStudyData();
@@ -112,9 +115,9 @@ function ReviewSession({ data }: { data: StudyData }) {
 
   if (setup.items.length === 0) {
     return (
-      <div className={styles.empty}>
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center">
         <h1>Nada para revisar agora</h1>
-        <p className="muted">Tudo o que estava marcado para hoje já foi feito.</p>
+        <p className="text-muted-foreground">Tudo o que estava marcado para hoje já foi feito.</p>
         <Button onClick={() => navigate('/hoje')}>Voltar para Hoje</Button>
       </div>
     );
@@ -140,22 +143,26 @@ function ReviewSession({ data }: { data: StudyData }) {
   const concept = data.concepts.find((c) => c.id === item.conceptId);
 
   return (
-    <div className={styles.screen}>
-      <header className={styles.top}>
-        <button type="button" className={styles.leave} onClick={() => navigate('/hoje')} aria-label="Sair da revisão (o que você respondeu fica salvo)">
-          <X size={22} />
-        </button>
-        <div
-          className={styles.progress}
-          role="progressbar"
-          aria-label="Progresso da revisão"
-          aria-valuemin={0}
-          aria-valuemax={total}
-          aria-valuenow={answered}
-        >
-          <motion.div className={styles.progressFill} animate={{ width: `${(answered / total) * 100}%` }} transition={{ duration: 0.25 }} />
-        </div>
-        <span className={styles.count}>
+    <div className="mx-auto flex min-h-dvh w-full max-w-content flex-col">
+      <header className="sticky top-0 z-5 flex items-center gap-3 bg-background px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="-ml-2 size-11 rounded-full text-muted-foreground hover:not-disabled:bg-card hover:text-foreground"
+              onClick={() => navigate('/hoje')}
+              aria-label="Sair da revisão (o que você respondeu fica salvo)"
+            >
+              <X size={22} />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" align="start">
+            Sair (o que você respondeu fica salvo)
+          </TooltipContent>
+        </Tooltip>
+        <Progress className="flex-1" glow aria-label="Progresso da revisão" value={answered} max={total} />
+        <span className="min-w-[3ch] text-right text-sm font-bold text-muted-foreground tabular-nums">
           {state.position + 1}/{total}
         </span>
       </header>
@@ -163,20 +170,20 @@ function ReviewSession({ data }: { data: StudyData }) {
       <AnimatePresence mode="wait" initial={false}>
         <motion.main
           key={state.position}
-          className={styles.body}
+          className="flex flex-1 flex-col gap-4 px-4 pt-3 pb-6"
           initial={{ opacity: 0, x: 32 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -32 }}
           transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
         >
-          <div className={styles.meta}>
-            {concept && <span className={styles.concept}>{concept.title}</span>}
-            {item.isRepeat && <span className={styles.repeat}>De novo, para fixar</span>}
+          <div className="flex flex-wrap gap-2">
+            {concept && <Badge variant="outline">{concept.title}</Badge>}
+            {item.isRepeat && <Badge>De novo, para fixar</Badge>}
           </div>
-          <h1 className={styles.prompt}>{question.prompt}</h1>
+          <h1 className="text-[1.375rem] leading-[1.3]">{question.prompt}</h1>
           {question.code && <CodeBlock code={question.code} />}
 
-          <ol className={styles.options} aria-label="Alternativas">
+          <ol className="mt-1 flex flex-col gap-2" aria-label="Alternativas">
             {options.options.map((text, index) => (
               <li key={`${state.position}-${index}`}>
                 <OptionButton
@@ -193,14 +200,17 @@ function ReviewSession({ data }: { data: StudyData }) {
             {state.chosen !== null && (
               <motion.section
                 ref={feedbackRef}
-                className={styles.feedback}
-                data-correct={state.chosen === options.correctIndex || undefined}
+                className={cn(
+                  // scroll-margin: room for the sticky button when scrolled into view.
+                  'flex scroll-mb-24 flex-col gap-2 rounded-xl border p-4',
+                  state.chosen === options.correctIndex ? 'border-mastery-green/35 bg-mastery-green/6' : 'border-mastery-red/35 bg-mastery-red/6',
+                )}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.22, delay: 0.12 }}
                 aria-live="polite"
               >
-                <h2>{state.chosen === options.correctIndex ? 'Isso mesmo!' : 'Quase. A certa está marcada em verde.'}</h2>
+                <h2 className="text-base leading-[1.3]">{state.chosen === options.correctIndex ? 'Isso mesmo!' : 'Quase. A certa está marcada em verde.'}</h2>
                 <p>{question.explanation}</p>
               </motion.section>
             )}
@@ -210,13 +220,13 @@ function ReviewSession({ data }: { data: StudyData }) {
       </AnimatePresence>
 
       {/* Always in the same place, so the layout does not jump between select, confirm and continue. */}
-      <footer className={styles.bottom}>
+      <footer className="sticky bottom-0 min-h-[calc(48px+1.5rem)] bg-linear-to-t from-background from-70% to-transparent px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         {state.chosen === null ? (
-          <Button key="confirm" block onClick={confirm} disabled={state.selected === null}>
+          <Button key="confirm" className="w-full" onClick={confirm} disabled={state.selected === null}>
             Confirmar
           </Button>
         ) : (
-          <Button key="continue" block onClick={next} autoFocus>
+          <Button key="continue" className="w-full" onClick={next} autoFocus>
             Continuar
           </Button>
         )}

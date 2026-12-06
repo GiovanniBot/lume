@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { Button } from '../../components/Button';
-import { Card } from '../../components/Card';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { GoogleIcon } from '../../components/GoogleIcon';
 import { Notice } from '../../components/Status';
 import { TextField } from '../../components/TextField';
@@ -9,7 +9,6 @@ import type { CloudDataStore, LocalDataStore } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
 import { useSubmit } from '../../lib/useSubmit';
 import { AuthLayout } from './AuthLayout';
-import styles from './AuthLayout.module.css';
 
 const SUBTITLE = 'Revise programação alguns minutos por dia, com perguntas feitas para você pelo seu próprio agente de IA.';
 
@@ -28,10 +27,10 @@ function LocalEntry({ store }: { store: LocalDataStore }) {
       footer="Modo local: este Lume ainda não está ligado a um servidor, então não há contas."
     >
       <Card tone="glow">
-        <Button block loading={busy} onClick={() => run(() => store.startLocalSession())}>
+        <Button className="w-full" loading={busy} onClick={() => run(() => store.startLocalSession())}>
           Experimentar sem conta
         </Button>
-        <p className={styles.note}>
+        <p className="text-center text-sm text-muted-foreground">
           Seus dados ficam só neste aparelho. Você pode exportar tudo quando quiser.
         </p>
         {error && <Notice tone="error">{error}</Notice>}
@@ -63,7 +62,7 @@ function CloudSignIn({ store }: { store: CloudDataStore }) {
       }
     >
       <Card>
-        <form className={styles.form} onSubmit={submit}>
+        <form className="flex flex-col gap-4" onSubmit={submit}>
           <TextField label="E-mail" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <TextField
             label="Senha"
@@ -74,15 +73,15 @@ function CloudSignIn({ store }: { store: CloudDataStore }) {
             onChange={(e) => setPassword(e.target.value)}
           />
           {error && <Notice tone="error">{error}</Notice>}
-          <Button type="submit" block loading={busy}>
+          <Button type="submit" className="w-full" loading={busy}>
             Entrar
           </Button>
-          <div className={styles.links}>
+          <div className="flex justify-center text-sm">
             <Link to="/recuperar-senha">Esqueci minha senha</Link>
           </div>
         </form>
-        <div className={styles.divider}>ou</div>
-        <Button variant="secondary" block icon={<GoogleIcon />} loading={google.busy} onClick={() => google.run(() => store.auth.signInWithGoogle())}>
+        <div className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">ou</div>
+        <Button variant="secondary" className="w-full" icon={<GoogleIcon />} loading={google.busy} onClick={() => google.run(() => store.auth.signInWithGoogle())}>
           Continuar com Google
         </Button>
         {google.error && <Notice tone="error">{google.error}</Notice>}

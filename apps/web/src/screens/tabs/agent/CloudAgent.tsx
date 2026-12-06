@@ -2,8 +2,8 @@ import { LIMITS, TEXT_LIMITS, type AgentToken } from '@lume/core';
 import { KeyRound, Plus, TriangleAlert } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useState, type FormEvent } from 'react';
-import { Button } from '../../../components/Button';
-import { Card } from '../../../components/Card';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { CopyButton } from '../../../components/CopyButton';
 import { LoadError, Loading, Notice } from '../../../components/Status';
@@ -12,7 +12,6 @@ import type { CloudDataStore } from '../../../data/DataStore';
 import { useLoad } from '../../../data/useLoad';
 import { formatDateTime } from '../../../lib/format';
 import { useSubmit } from '../../../lib/useSubmit';
-import styles from '../Agent.module.css';
 import { ConnectCard } from './ConnectCard';
 
 /** Cloud mode: create the agent key, paste the configuration, manage keys. */
@@ -69,14 +68,14 @@ function CreateKeyCard({
 
   return (
     <Card as="div" tone="glow">
-      <form className={styles.form} onSubmit={submit}>
-        <div className={styles.titleRow}>
+      <form className="flex flex-col gap-4" onSubmit={submit}>
+        <div className="flex items-center justify-between gap-3">
           <h2>Chave do agente</h2>
-          <span className={styles.stepIcon} aria-hidden>
+          <span className="grid size-10 flex-none place-items-center rounded-lg bg-raised text-primary" aria-hidden>
             <KeyRound size={20} />
           </span>
         </div>
-        <p className="muted">
+        <p className="text-muted-foreground">
           É uma senha só para o agente: com ela, o Claude lê seu contexto e salva perguntas para você. Você pode revogar
           quando quiser.
         </p>
@@ -90,7 +89,7 @@ function CreateKeyCard({
         />
         {error && <Notice tone="error">{error}</Notice>}
         {full && <Notice tone="error">{`Você já tem ${LIMITS.activeAgentTokens} chaves ativas. Revogue uma para criar outra.`}</Notice>}
-        <Button type="submit" block loading={busy} disabled={full || !name.trim()} icon={<Plus size={18} />}>
+        <Button type="submit" className="w-full" loading={busy} disabled={full || !name.trim()} icon={<Plus size={18} />}>
           Criar chave do agente
         </Button>
       </form>
@@ -101,7 +100,7 @@ function CreateKeyCard({
 function NewKeyCard({ name, token, onDone }: { name: string; token: string; onDone: () => void }) {
   return (
     <motion.section
-      className={styles.newKey}
+      className="flex flex-col gap-3 rounded-xl border border-primary/50 bg-glow-strong p-6 shadow-[0_0_32px_-12px_rgb(255_179_71/0.6)]"
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.97 }}
@@ -109,18 +108,18 @@ function NewKeyCard({ name, token, onDone }: { name: string; token: string; onDo
       aria-labelledby="new-key-title"
     >
       <h2 id="new-key-title">Sua chave “{name}”</h2>
-      <pre className={styles.key} tabIndex={0} aria-label="Chave do agente">
+      <pre className="m-0 rounded-lg border border-dashed border-primary/50 bg-background px-4 py-3 font-mono text-[0.8125rem] break-all whitespace-pre-wrap text-primary select-all" tabIndex={0} aria-label="Chave do agente">
         {token}
       </pre>
-      <CopyButton text={token} label="Copiar chave" variant="primary" block />
-      <p className={styles.warning}>
+      <CopyButton text={token} label="Copiar chave" variant="default" block />
+      <p className="flex gap-2 text-sm text-mastery-yellow [&_svg]:mt-0.5 [&_svg]:flex-none">
         <TriangleAlert size={18} aria-hidden />
         <span>
           Guarde agora: esta chave não aparece de novo. Ela já está na configuração abaixo. Se perder, revogue e crie
           outra.
         </span>
       </p>
-      <Button variant="ghost" block onClick={onDone}>
+      <Button variant="ghost" className="w-full" onClick={onDone}>
         Pronto, já guardei
       </Button>
     </motion.section>
@@ -145,19 +144,19 @@ function KeyList({ store, tokens, onChanged }: { store: CloudDataStore; tokens: 
     <Card>
       <h2>Suas chaves</h2>
       {active.length === 0 ? (
-        <p className="muted">Nenhuma chave ativa. Crie uma acima para conectar o Claude.</p>
+        <p className="text-muted-foreground">Nenhuma chave ativa. Crie uma acima para conectar o Claude.</p>
       ) : (
-        <ul className={styles.keys}>
+        <ul className="flex flex-col">
           {active.map((token) => (
-            <li key={token.id}>
+            <li key={token.id} className="flex items-center justify-between gap-3 border-t border-border py-3 first:border-t-0">
               <div>
                 <strong>{token.name}</strong>
-                <p className={styles.small}>
+                <p className="text-sm text-muted-foreground">
                   Criada em {formatDateTime(token.createdAt)} ·{' '}
                   {token.lastUsedAt ? `usada em ${formatDateTime(token.lastUsedAt)}` : 'ainda não usada'}
                 </p>
               </div>
-              <Button variant="ghost" className={styles.revoke} onClick={() => setRevoking(token)}>
+              <Button variant="ghost" className="flex-none text-destructive" onClick={() => setRevoking(token)}>
                 Revogar
               </Button>
             </li>
@@ -165,7 +164,7 @@ function KeyList({ store, tokens, onChanged }: { store: CloudDataStore; tokens: 
         </ul>
       )}
       {revoked.length > 0 && (
-        <p className={styles.small}>
+        <p className="text-sm text-muted-foreground">
           {revoked.length === 1 ? '1 chave revogada' : `${revoked.length} chaves revogadas`}: {revoked.map((token) => token.name).join(', ')}.
         </p>
       )}

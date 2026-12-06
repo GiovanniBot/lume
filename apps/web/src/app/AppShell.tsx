@@ -4,7 +4,6 @@ import { useLocation, useOutlet } from 'react-router';
 import { TabBar } from '../components/TabBar';
 import { TABS } from '../components/tabs';
 import { useReminderCheck } from '../reminder/useReminderCheck';
-import styles from './AppShell.module.css';
 
 // Tabs slide in from the side of the tab that was tapped; `direction` is -1, 0 or 1.
 const pageVariants: Variants = {
@@ -29,12 +28,12 @@ export function AppShell() {
   }
 
   return (
-    <div className={styles.shell}>
-      <main className={styles.main}>
+    <div className="relative mx-auto min-h-dvh w-full max-w-content">
+      <main className="relative overflow-x-clip pb-[calc(64px+env(safe-area-inset-bottom)+1.5rem)]">
         <AnimatePresence mode="popLayout" initial={false} custom={direction}>
           <motion.div
             key={location.pathname}
-            className={styles.page}
+            className="w-full"
             custom={direction}
             variants={pageVariants}
             initial="enter"

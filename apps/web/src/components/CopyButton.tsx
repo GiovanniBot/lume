@@ -1,11 +1,11 @@
 import { Check, Copy } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Button } from './Button';
+import { Button } from '@/components/ui/button';
 
 interface CopyButtonProps {
   text: string;
   label?: string;
-  variant?: 'primary' | 'secondary';
+  variant?: 'default' | 'secondary';
   block?: boolean;
 }
 
@@ -29,7 +29,12 @@ export function CopyButton({ text, label = 'Copiar', variant = 'secondary', bloc
   }
 
   return (
-    <Button variant={variant} block={block} icon={state === 'copied' ? <Check size={18} /> : <Copy size={18} />} onClick={() => void copy()}>
+    <Button
+      variant={variant}
+      className={block ? 'w-full' : undefined}
+      icon={state === 'copied' ? <Check size={18} /> : <Copy size={18} />}
+      onClick={() => void copy()}
+    >
       <span aria-live="polite">{state === 'copied' ? 'Copiado' : state === 'failed' ? 'Selecione e copie' : label}</span>
     </Button>
   );

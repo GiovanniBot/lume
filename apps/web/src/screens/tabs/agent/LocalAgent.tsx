@@ -1,7 +1,6 @@
 import { FileJson, MessageCircle, Upload } from 'lucide-react';
-import { Card } from '../../../components/Card';
+import { Card } from '@/components/ui/card';
 import type { LocalDataStore } from '../../../data/DataStore';
-import styles from '../Agent.module.css';
 import { ConnectCard } from './ConnectCard';
 import { PackCard } from './PackCard';
 
@@ -21,20 +20,20 @@ export function LocalAgent({ store }: { store: LocalDataStore }) {
     <>
       <Card>
         <h2>Como funciona sem conta</h2>
-        <ol className={styles.steps}>
+        <ol className="mt-2 flex flex-col gap-4">
           {STEPS.map(({ icon: Icon, title, text }) => (
-            <li key={title}>
-              <span className={styles.stepIcon} aria-hidden>
+            <li key={title} className="flex gap-3">
+              <span className="grid size-10 flex-none place-items-center rounded-lg bg-raised text-primary" aria-hidden>
                 <Icon size={20} />
               </span>
               <div>
                 <h3>{title}</h3>
-                <p className="muted">{text}</p>
+                <p className="text-muted-foreground">{text}</p>
               </div>
             </li>
           ))}
         </ol>
-        <p className={styles.small}>
+        <p className="text-sm text-muted-foreground">
           No modo local o Claude não vê seus acertos e erros, porque eles ficam só neste aparelho. Com uma conta, ele
           acompanha tudo e as perguntas chegam sozinhas.
         </p>

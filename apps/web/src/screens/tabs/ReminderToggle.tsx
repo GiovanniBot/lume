@@ -1,12 +1,11 @@
-import { motion } from 'motion/react';
 import { useCallback, useId, useState } from 'react';
+import { Switch } from '@/components/ui/switch';
 import { Notice } from '../../components/Status';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
 import { readReminder } from '../../reminder/deviceReminder';
 import { disableReminder, enableReminder, reminderPermission, type ReminderPermission } from '../../reminder/notifications';
 import { useSubmit } from '../../lib/useSubmit';
-import styles from './ReminderToggle.module.css';
 
 interface ReminderToggleProps {
   /** The time in the form, `''` when none. */
@@ -42,24 +41,19 @@ export function ReminderToggle({ reminderTime, saveTime }: ReminderToggleProps) 
   }
 
   return (
-    <div className={styles.toggle}>
-      <div className={styles.row}>
-        <span id={labelId} className={styles.label}>
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-3">
+        <span id={labelId} className="text-sm font-bold">
           Avisar neste aparelho
         </span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={on}
+        <Switch
+          checked={on}
           aria-labelledby={labelId}
-          className={styles.switch}
           disabled={busy || blocked || (!on && !reminderTime)}
-          onClick={toggle}
-        >
-          <motion.span className={styles.knob} layout transition={{ type: 'spring', stiffness: 600, damping: 35 }} />
-        </button>
+          onCheckedChange={toggle}
+        />
       </div>
-      <p className={styles.hint}>{hintText(permission, on, reminderTime)}</p>
+      <p className="text-sm text-muted-foreground">{hintText(permission, on, reminderTime)}</p>
       {error && <Notice tone="error">{error}</Notice>}
     </div>
   );
