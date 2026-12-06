@@ -484,7 +484,7 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
 | `MasteryBar`, `MasteryDot` | Mastery colours are a Lume concept. `MasteryBar` takes `className="h-1.5"` for the thin bars on track cards and rows. |
 | `TrackCard` | A track in the Mapa list: a link styled like a `Card` with the track's icon tile, title, two-line description, thin mastery bar and counts; "Estudando" badge on chosen tracks. |
 | `ConceptTile` | A concept on a track map: a dense tile tinted by mastery, with its depth label; the recommended one is lit. |
-| `TrackPicker` | Controlled multi-select of tracks as toggle cards (`aria-pressed`), used by the onboarding and `StudyTracksSheet`. |
+| `TrackPicker` | Controlled multi-select of tracks as toggle cards (`aria-pressed`), with a count ("N de 12 escolhidas", polite live region) and a ghost "Selecionar tudo" button that becomes "Limpar seleção" once every track is on; used by the onboarding and `StudyTracksSheet`. |
 | `StudyTracksSheet` | "O que estudar": `TrackPicker` in a `DetailSheet` with "Salvar"/"Cancelar"; opened from Perfil and the Mapa. |
 | `CodeBlock`, `Snippet` | Small token highlighter in the Lume palette; snippets add copy and select-all. |
 | `TabBar`, `Sidebar` | Navigation with a gliding highlight (bottom on phones/tablets, left on desktop). |

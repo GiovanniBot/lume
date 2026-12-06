@@ -1,5 +1,6 @@
 import { TRACKS, TRACK_META, type Track } from '@lume/core';
-import { Check } from 'lucide-react';
+import { Check, CheckCheck, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TRACK_ICONS } from '../lib/trackIcons';
 
@@ -21,42 +22,61 @@ export function TrackPicker({ value, onChange, layout = 'grid' }: TrackPickerPro
     onChange(TRACKS.filter((id) => next.has(id)));
   }
 
+  const all = value.length === TRACKS.length;
+
   return (
-    <ul className={cn('grid gap-2', layout === 'grid' && 'md:grid-cols-2 lg:grid-cols-3')} aria-label="Trilhas">
-      {TRACKS.map((track) => {
-        const Icon = TRACK_ICONS[track];
-        const on = selected.has(track);
-        return (
-          <li key={track} className="flex">
-            <button
-              type="button"
-              aria-pressed={on}
-              onClick={() => toggle(track)}
-              className={cn(
-                'flex w-full items-center gap-3 rounded-lg border-[1.5px] border-border bg-card p-3 text-left transition-[border-color,background-color,box-shadow,scale] duration-200 ease-lume hover:border-muted-foreground active:scale-[0.98] active:duration-150',
-                on && 'border-primary bg-accent shadow-glow-select hover:border-primary',
-              )}
-            >
-              <span className="grid size-10 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
-                <Icon size={20} />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-bold">{TRACK_META[track].title}</span>
-                <span className="text-sm text-muted-foreground">{TRACK_META[track].description}</span>
-              </span>
-              <span
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          <strong className="font-bold text-foreground tabular-nums">{value.length}</strong> de {TRACKS.length}{' '}
+          {value.length === 1 ? 'escolhida' : 'escolhidas'}
+        </p>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          icon={all ? <X size={16} aria-hidden /> : <CheckCheck size={16} aria-hidden />}
+          onClick={() => onChange(all ? [] : [...TRACKS])}
+        >
+          {all ? 'Limpar seleção' : 'Selecionar tudo'}
+        </Button>
+      </div>
+      <ul className={cn('grid gap-2', layout === 'grid' && 'md:grid-cols-2 lg:grid-cols-3')} aria-label="Trilhas">
+        {TRACKS.map((track) => {
+          const Icon = TRACK_ICONS[track];
+          const on = selected.has(track);
+          return (
+            <li key={track} className="flex">
+              <button
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggle(track)}
                 className={cn(
-                  'grid size-6 flex-none place-items-center rounded-full border-2 transition-colors duration-200',
-                  on ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
+                  'flex w-full items-center gap-3 rounded-lg border-[1.5px] border-border bg-card p-3 text-left transition-[border-color,background-color,box-shadow,scale] duration-200 ease-lume hover:border-muted-foreground active:scale-[0.98] active:duration-150',
+                  on && 'border-primary bg-accent shadow-glow-select hover:border-primary',
                 )}
-                aria-hidden
               >
-                {on && <Check size={14} strokeWidth={3} />}
-              </span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+                <span className="grid size-10 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
+                  <Icon size={20} />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="font-bold">{TRACK_META[track].title}</span>
+                  <span className="text-sm text-muted-foreground">{TRACK_META[track].description}</span>
+                </span>
+                <span
+                  className={cn(
+                    'grid size-6 flex-none place-items-center rounded-full border-2 transition-colors duration-200',
+                    on ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
+                  )}
+                  aria-hidden
+                >
+                  {on && <Check size={14} strokeWidth={3} />}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
