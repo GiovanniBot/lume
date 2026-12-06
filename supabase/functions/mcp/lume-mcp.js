@@ -209,8 +209,13 @@ por conceito de cada vez, cada uma olhando o conceito por um \xE2ngulo diferente
   anteriores", sem pegadinha de digita\xE7\xE3o, sem piada.
 - **C\xF3digo curto**, em ingl\xEAs, com no m\xE1ximo 12 linhas, que rode de verdade. Confira o resultado antes de salvar.
 - **A explica\xE7\xE3o** diz por que a certa est\xE1 certa e desfaz a confus\xE3o mais prov\xE1vel, em duas ou tr\xEAs frases, com o
-  jeito de falar que funciona para essa pessoa. Quando a pergunta tem c\xF3digo, a explica\xE7\xE3o l\xEA em voz alta a linha
-  que decide a resposta ("\`price ?? 0\` se l\xEA: o pre\xE7o, sen\xE3o zero").
+  jeito de falar que funciona para essa pessoa.
+- **Toda explica\xE7\xE3o de pergunta com c\xF3digo l\xEA o c\xF3digo em linguagem natural**, sempre: as linhas que importam,
+  uma frase para cada ("\`price ?? 0\` se l\xEA: o pre\xE7o, sen\xE3o zero"). Num la\xE7o, conte as voltas em frases ("1\xAA
+  volta: o pai \xE9 module, a profundidade vira 1\u2026"). Diga tamb\xE9m o que a forma do c\xF3digo **n\xE3o** quer dizer quando
+  ela engana: num objeto, as v\xEDrgulas s\xF3 separam os pares, ent\xE3o tudo est\xE1 no mesmo n\xEDvel; uma rela\xE7\xE3o (pai,
+  dono, pr\xF3ximo) mora no valor de cada par, e \xE9 o c\xF3digo que a percorre. Isso pode alongar a explica\xE7\xE3o para
+  quatro ou cinco frases: vale a pena, dentro do limite de 800 caracteres.
 - **Perguntas de leitura**: em cada leva com c\xF3digo, inclua uma que mostra um trecho curto (uma a tr\xEAs linhas) e
   pergunta "Como voc\xEA leria este c\xF3digo em portugu\xEAs?" (no idioma da pessoa). As alternativas s\xE3o frases
   naturais: a leitura certa e leituras erradas que nascem de confus\xF5es reais (\`=\` lido como "\xE9 igual a", \`!==\` lido
