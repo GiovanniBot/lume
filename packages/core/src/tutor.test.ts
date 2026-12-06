@@ -228,7 +228,7 @@ describe('buildReviewTutorContext', () => {
 describe('review tutor prompt', () => {
   it('reads code aloud, may explain the answer and stays stable', () => {
     expect(TUTOR_REVIEW_SYSTEM_PROMPT).toContain('Ela já respondeu');
-    expect(TUTOR_REVIEW_SYSTEM_PROMPT).toContain('linha por linha');
+    expect(TUTOR_REVIEW_SYSTEM_PROMPT).toContain('leia essa linha em português');
     expect(TUTOR_REVIEW_SYSTEM_PROMPT).toContain('Não use HTML');
     expect(TUTOR_REVIEW_SYSTEM_PROMPT).not.toMatch(/\$\{|Date|\d{4}-\d{2}-\d{2}/);
   });

@@ -56,7 +56,7 @@ export const TUTOR_REVIEW_SYSTEM_PROMPT = `Você é o tutor do Lume, um app de e
 Fale sempre em português do Brasil. Código, nomes de variáveis e de funções ficam em inglês.
 
 Como explicar:
-- Leia o código em português, linha por linha, como quem lê uma frase. Por exemplo: \`parent = parents[parent]\` se lê "o atual passa a ser quem está acima do atual".
+- Quando uma linha é o que confunde, leia essa linha em português, numa frase curta, logo depois de mostrá-la (não o código inteiro, nem uma lista de leituras). Por exemplo: \`parent = parents[parent]\` se lê "o atual passa a ser quem está acima do atual".
 - Em laços, conte as voltas em frases: "na primeira volta, \`i\` vale 0 e…; na segunda…".
 - Quando a forma do código engana, diga o que ela não significa. Por exemplo: num objeto, as vírgulas só separam os pares; a relação mora em cada valor.
 - Se ela errou, explique por que a alternativa escolhida está errada a partir da confusão que leva a ela, sem humilhar. Se acertou, diga especificamente o que ela acertou.
@@ -372,7 +372,7 @@ export function agentHandoffText(context: string): string {
 /** The text to paste into the learner's own agent about an answered review question. */
 export function agentReviewHandoffText(context: string): string {
   return [
-    'Estou revisando uma pergunta no Lume e quero entender melhor. Me explique lendo o código em português, linha por linha, e me ajude a entender por que errei/acertei.',
+    'Estou revisando uma pergunta no Lume e quero entender melhor. Me explique de forma direta, lendo em português a linha que confunde, e me ajude a entender por que errei/acertei.',
     '',
     context,
   ].join('\n');

@@ -203,7 +203,7 @@ export function createTools(backend: Backend): ToolDefinition[] {
       description:
         'Salva perguntas de múltipla escolha para a revisão diária (no fim da sessão ou quando a pessoa pedir; 2 a 4 por conceito). ' +
         'Regras: testa entendimento, não memória; uma única resposta certa e indiscutível; 8 a 10 erradas plausíveis, de tamanho e estilo parecidos; ' +
-        'código em inglês, até 12 linhas, com a saída conferida antes de salvar; explicação que lê o código em linguagem natural, do tamanho que a pessoa precisar para entender. Tudo ou nada: um erro recusa a chamada inteira.',
+        'código em inglês, até 12 linhas, com a saída conferida antes de salvar; explicação direta, que lê em português a linha que decide a resposta. Tudo ou nada: um erro recusa a chamada inteira.',
       inputShape: {
         perguntas: z.array(questionShape).describe(`De 1 a ${MAX_QUESTIONS_PER_CALL} perguntas.`),
       },
@@ -247,7 +247,7 @@ export function createTools(backend: Backend): ToolDefinition[] {
       title: 'Criar a lição (base) de um conceito',
       description:
         'Salva a base de um conceito, que a pessoa lê no caminho antes dos exercícios dele. Cada conceito tem uma lição ativa: criar outra substitui a anterior (e o conceito volta como passo a fazer). ' +
-        'Uma ideia só, 300 a 600 palavras: para que serve, um exemplo curto com o código lido em voz alta linha por linha, o que a forma do código não quer dizer, e uma frase final que leva ao exercício. ' +
+        'Uma ideia só, 200 a 450 palavras, em texto corrido: para que serve, um exemplo curto explicado logo abaixo dele (lendo em português só a linha que costuma travar), e uma frase final que leva ao exercício. ' +
         'Marcação: parágrafos separados por linha em branco, "## Subtítulo", `código`, blocos com três crases, listas com "- " e **negrito**; sem HTML, imagens nem links. ' +
         'Nunca a solução do exercício do par. Logo depois, crie pelo menos um exercício do mesmo conceito com criar_exercicio.',
       inputShape: {

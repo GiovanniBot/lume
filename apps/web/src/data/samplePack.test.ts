@@ -128,8 +128,8 @@ describe('sample pack lessons', () => {
   it.each(pack.lessons.map((lesson) => [lesson.title, lesson] as const))('%s follows the rules for a base', (_, lesson) => {
     expect(lesson.body.length).toBeGreaterThanOrEqual(LESSON_BODY_MIN);
     expect(lesson.body.length).toBeLessThanOrEqual(TEXT_LIMITS.lessonBody);
-    expect(words(lesson.body)).toBeGreaterThanOrEqual(250);
-    expect(words(lesson.body)).toBeLessThanOrEqual(420);
+    expect(words(lesson.body)).toBeGreaterThanOrEqual(200);
+    expect(words(lesson.body)).toBeLessThanOrEqual(450);
     // Only the allowed markup: no HTML, images or links.
     expect(lesson.body).not.toMatch(/<\/?[a-z][^>]*>|!\[|\]\(|https?:\/\//i);
     expect(lesson.body).toMatch(/^## /m);
