@@ -90,18 +90,21 @@ export function Today() {
       {/* Wide screens: today on the left, the map summary (or how Lume works) on the right. */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
         <div className="flex flex-col gap-4">
-          {/* What the agent just sent: rises in with the others, or on its own when it arrives later. */}
+          {/*
+            What the agent sent (until it is answered or opened), else a quiet "Quer mais?". Either rises in with
+            the others; news arriving later takes the slot with its own entrance.
+          */}
           <AnimatePresence initial={stagger}>
-            {showNews && (
+            {(showNews || plan.hasQuestions) && (
               <motion.div
-                key="novidades"
+                key={showNews ? 'novidades' : 'quer-mais'}
                 initial={stagger ? { opacity: 0, y: 10 } : { opacity: 0, y: -8, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, height: 0, marginBottom: -16, transition: { duration: 0.22, ease: EASE_LUME } }}
                 transition={{ duration: 0.3, ease: EASE_LUME }}
                 className="overflow-hidden rounded-xl"
               >
-                <NewsCard news={news} concepts={concepts} />
+                {showNews ? <NewsCard news={news} concepts={concepts} /> : <WantMoreCard next={next} />}
               </motion.div>
             )}
           </AnimatePresence>
@@ -166,6 +169,20 @@ export function Today() {
 }
 
 const LEGEND: MasteryColor[] = ['green', 'yellow', 'red', 'grey'];
+
+/** No news: a quiet way to ask the agent for more (not glowing: today's card glows then). */
+function WantMoreCard({ next }: { next: Concept | undefined }) {
+  return (
+    <Card>
+      <h2 className="text-base leading-[1.5] font-bold">Quer mais?</h2>
+      <Nudge concept={next} lead="Peça ao seu agente perguntas ou um exercício sobre" />
+      <Link to="/agente" className="-my-2 inline-flex min-h-11 items-center gap-1 self-start text-sm font-bold no-underline hover:underline">
+        Como pedir ao agente
+        <ArrowRight size={16} aria-hidden />
+      </Link>
+    </Card>
+  );
+}
 
 /** How many unsolved exercises Hoje lists; the rest are on the Código tab. */
 const EXERCISES_SHOWN = 3;
