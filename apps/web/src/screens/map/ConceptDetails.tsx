@@ -1,6 +1,7 @@
 import { TRACK_META, type Concept, type Day, type Exercise, type Mastery, type MasteryColor } from '@lume/core';
 import { chapterTitle } from '@lume/core/catalog';
 import { ArrowRight } from 'lucide-react';
+import { motion } from 'motion/react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -90,10 +91,15 @@ export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsP
           </p>
         ) : (
           <ul className="flex flex-col gap-2">
-            {exercises.map((exercise) => (
-              <li key={exercise.id}>
+            {exercises.map((exercise, index) => (
+              <motion.li
+                key={exercise.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1], delay: 0.05 + Math.min(index, 6) * 0.05 }}
+              >
                 <ExerciseRow exercise={exercise} />
-              </li>
+              </motion.li>
             ))}
           </ul>
         )}

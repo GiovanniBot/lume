@@ -128,13 +128,17 @@
   --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
   --animate-caret: caret 1s steps(1) infinite;
 
+  /* A wave: each dot rises and lights in turn (the delays are on the dots). */
   @keyframes typing-dot {
     0%,
+    60%,
     100% {
-      opacity: 1;
+      opacity: 0.4;
+      transform: translateY(0);
     }
-    50% {
-      opacity: 0.3;
+    30% {
+      opacity: 1;
+      transform: translateY(-3px);
     }
   }
 

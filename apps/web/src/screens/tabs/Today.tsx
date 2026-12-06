@@ -9,6 +9,7 @@ import {
   type Track,
 } from '@lume/core';
 import { ArrowRight, CalendarCheck, CheckCircle2, Sparkles } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -116,6 +117,8 @@ export function Today() {
 
 const LEGEND: MasteryColor[] = ['green', 'yellow', 'red', 'grey'];
 
+const EASE = [0.2, 0.8, 0.2, 1] as const;
+
 /** How many unsolved exercises Hoje lists; the rest are on each concept's sheet. */
 const EXERCISES_SHOWN = 3;
 
@@ -128,35 +131,49 @@ function ExercisesCard({ exercises, concepts }: { exercises: Exercise[]; concept
   const low = exercisesRunningLow(exercises);
   if (open.length === 0 && !low) return null;
   const titles = new Map(concepts.map((concept) => [concept.id, concept.title]));
+  const rows = open.slice(0, EXERCISES_SHOWN);
+  // The card rises in, then its rows one after another, then the nudge.
   return (
-    <Card>
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-base leading-[1.5] font-bold">Exercícios de código</h2>
-        <span className="text-sm font-bold text-muted-foreground">{open.length === 1 ? '1 em aberto' : `${open.length} em aberto`}</span>
-      </div>
-      {open.length === 0 ? (
-        <p className="text-muted-foreground">Você resolveu todos os seus exercícios.</p>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {open.slice(0, EXERCISES_SHOWN).map((exercise) => (
-            <li key={exercise.id}>
-              <ExerciseRow exercise={exercise} detail={titles.get(exercise.conceptId)} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {low && (
-        <p className="flex items-start gap-2 text-sm">
-          <Sparkles size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
-          <span>
-            Seus exercícios estão acabando.{' '}
-            <Link to="/agente" className="font-bold">
-              Peça mais ao seu agente.
-            </Link>
-          </span>
-        </p>
-      )}
-    </Card>
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+      <Card>
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-base leading-[1.5] font-bold">Exercícios de código</h2>
+          <span className="text-sm font-bold text-muted-foreground">{open.length === 1 ? '1 em aberto' : `${open.length} em aberto`}</span>
+        </div>
+        {open.length === 0 ? (
+          <p className="text-muted-foreground">Você resolveu todos os seus exercícios.</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {rows.map((exercise, index) => (
+              <motion.li
+                key={exercise.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, ease: EASE, delay: 0.1 + index * 0.06 }}
+              >
+                <ExerciseRow exercise={exercise} detail={titles.get(exercise.conceptId)} />
+              </motion.li>
+            ))}
+          </ul>
+        )}
+        {low && (
+          <motion.p
+            className="flex items-start gap-2 text-sm"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: EASE, delay: 0.16 + rows.length * 0.06 }}
+          >
+            <Sparkles size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
+            <span>
+              Seus exercícios estão acabando.{' '}
+              <Link to="/agente" className="font-bold">
+                Peça mais ao seu agente.
+              </Link>
+            </span>
+          </motion.p>
+        )}
+      </Card>
+    </motion.div>
   );
 }
 

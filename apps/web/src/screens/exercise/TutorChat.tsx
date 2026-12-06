@@ -1,5 +1,6 @@
 import { TUTOR_MESSAGE_MAX } from '@lume/core';
 import { ArrowDown, ArrowUp, KeyRound, MoreHorizontal, RotateCcw, Settings2, Square, Trash2 } from 'lucide-react';
+import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,10 @@ const GREETING = 'Oi! Estou vendo o enunciado, o seu código e o resultado dos t
 
 /** How close to the end (px) still counts as "at the bottom" for following new messages. */
 const NEAR_BOTTOM = 64;
+
+/** A soft spring for things that arrive (bubbles, the "↓" button); leaving is quicker and plain. */
+const POP = { type: 'spring', duration: 0.35, bounce: 0.2 } as const;
+const EXIT = { duration: 0.12, ease: [0.2, 0.8, 0.2, 1] } as const;
 
 interface TutorChatProps {
   chat: TutorChatState;
@@ -117,16 +122,21 @@ export function TutorChat({ chat, handoffText, draft, onDraftChange, focusKey, c
             <Messages chat={chat} handoffText={handoffText} onQuickReply={send} />
           </ol>
         </div>
-        {!atBottom && (
-          <button
-            type="button"
-            onClick={toBottom}
-            aria-label="Ir para a última mensagem"
-            className="absolute bottom-3 left-1/2 grid size-10 -translate-x-1/2 place-items-center rounded-full border border-border bg-raised text-foreground shadow-float transition-[border-color] duration-200 ease-lume hover:border-muted-foreground"
-          >
-            <ArrowDown size={18} aria-hidden />
-          </button>
-        )}
+        <AnimatePresence>
+          {!atBottom && (
+            <motion.button
+              type="button"
+              onClick={toBottom}
+              aria-label="Ir para a última mensagem"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1, transition: POP }}
+              exit={{ opacity: 0, scale: 0.8, transition: EXIT }}
+              className="absolute bottom-3 left-1/2 grid size-10 -translate-x-1/2 place-items-center rounded-full border border-border bg-raised text-foreground shadow-float transition-[border-color] duration-200 ease-lume hover:border-muted-foreground"
+            >
+              <ArrowDown size={18} aria-hidden />
+            </motion.button>
+          )}
+        </AnimatePresence>
       </div>
 
       <Composer
@@ -181,8 +191,13 @@ function TutorMenu({ chat }: { chat: TutorChatState }) {
   );
 }
 
+/**
+ * `key` names the bubble on screen (it enters once); `contentKey` names what it shows. The typing dots, the
+ * streaming reply and the finished reply share one bubble, so a reply that lands does not enter again, while its
+ * content is new to screen readers and announced.
+ */
 type Item =
-  | { kind: 'tutor'; key: string; body: ReactNode; label?: string; tone?: 'error'; hidden?: boolean }
+  | { kind: 'tutor'; key: string; contentKey?: string; body: ReactNode; label?: string; tone?: 'error'; hidden?: boolean }
   | { kind: 'learner'; key: string; text: string }
   | { kind: 'chips'; key: string }
   | { kind: 'note'; key: string; text: string };
@@ -233,10 +248,10 @@ function Messages({ chat, handoffText, onQuickReply }: { chat: TutorChatState; h
   });
 
   if (chat.streaming === '') {
-    items.push({ kind: 'tutor', key: 'typing', hidden: true, body: <TypingDots /> });
+    items.push({ kind: 'tutor', key: `t${chat.turns.length}`, contentKey: 'typing', hidden: true, body: <TypingDots /> });
   } else if (chat.streaming) {
     // Hidden from screen readers while it grows; the finished message is announced once it lands in the list.
-    items.push({ kind: 'tutor', key: 'streaming', hidden: true, body: <ExercisePrompt text={chat.streaming} trailing={<Caret />} /> });
+    items.push({ kind: 'tutor', key: `t${chat.turns.length}`, contentKey: 'streaming', hidden: true, body: <ExercisePrompt text={chat.streaming} trailing={<Caret />} /> });
   }
 
   if (chat.error) {
@@ -259,8 +274,9 @@ function Messages({ chat, handoffText, onQuickReply }: { chat: TutorChatState; h
   }
   if (chat.note) items.push({ kind: 'note', key: 'note', text: chat.note });
 
+  // Mounted with the loaded conversation, so the history does not animate in; what comes after does.
   return (
-    <>
+    <AnimatePresence initial={false}>
       {items.map((item, index) => {
         const previous = items[index - 1];
         // 4 px inside a group of the same speaker, 16 px between groups.
@@ -268,49 +284,65 @@ function Messages({ chat, handoffText, onQuickReply }: { chat: TutorChatState; h
         const firstOfGroup = !previous || !sameSide(previous, item);
         return <Row key={item.key} item={item} className={spacing} firstOfGroup={firstOfGroup} onQuickReply={onQuickReply} />;
       })}
-    </>
+    </AnimatePresence>
   );
 }
 
 const side = (item: Item) => (item.kind === 'learner' || item.kind === 'chips' ? 'right' : 'left');
 const sameSide = (a: Item, b: Item) => side(a) === side(b) && a.kind !== 'note' && b.kind !== 'note' && b.kind !== 'chips';
 
+/** How a message arrives: a fade and a small rise; the learner's own from the right, where it was sent. */
+function entrance(item: Item): HTMLMotionProps<'li'> {
+  return {
+    initial: item.kind === 'learner' ? { opacity: 0, x: 16 } : { opacity: 0, y: 8 },
+    animate: { opacity: 1, x: 0, y: 0, transition: POP },
+    exit: { opacity: 0, transition: EXIT },
+  };
+}
+
 function Row({ item, className, firstOfGroup, onQuickReply }: { item: Item; className: string; firstOfGroup: boolean; onQuickReply: (text: string) => void }) {
   if (item.kind === 'learner') {
     return (
-      <li className={cn('flex justify-end', className)}>
+      <motion.li {...entrance(item)} className={cn('flex justify-end', className)}>
         <p className="max-w-[80%] rounded-2xl rounded-br-md bg-primary/15 px-4 py-2.5 whitespace-pre-wrap wrap-anywhere">
           <span className="sr-only">Você: </span>
           {item.text}
         </p>
-      </li>
+      </motion.li>
     );
   }
   if (item.kind === 'chips') {
     return (
-      <li className={cn('mt-3 flex flex-col items-end gap-2', className)}>
+      <motion.li {...entrance(item)} className={cn('mt-3 flex flex-col items-end gap-2', className)}>
         <span className="sr-only">Perguntas rápidas:</span>
-        {TUTOR_CHIPS.map((chip) => (
-          <button
+        {TUTOR_CHIPS.map((chip, index) => (
+          <motion.button
             key={chip}
             type="button"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0, transition: { ...POP, delay: 0.08 + index * 0.06 } }}
             onClick={() => onQuickReply(chip)}
             className="min-h-11 rounded-full border border-primary/45 px-4 text-sm font-semibold text-primary transition-[background-color,border-color] duration-200 ease-lume hover:border-primary hover:bg-accent"
           >
             {chip}
-          </button>
+          </motion.button>
         ))}
-      </li>
+      </motion.li>
     );
   }
   if (item.kind === 'note') {
-    return <li className={cn('pl-9 text-sm text-muted-foreground', className)}>{item.text}</li>;
+    return (
+      <motion.li {...entrance(item)} className={cn('pl-9 text-sm text-muted-foreground', className)}>
+        {item.text}
+      </motion.li>
+    );
   }
   return (
-    <li className={cn('flex items-start gap-2', className)} aria-hidden={item.hidden || undefined}>
+    <motion.li {...entrance(item)} className={cn('flex items-start gap-2', className)} aria-hidden={item.hidden || undefined}>
       {firstOfGroup ? <TutorAvatar /> : <span className="w-7 flex-none" aria-hidden />}
       <div className="flex max-w-[calc(100%-2.25rem)] min-w-0 flex-col items-start gap-1">
         <div
+          key={item.contentKey ?? item.key}
           className={cn(
             'max-w-full min-w-0 rounded-2xl rounded-bl-md bg-raised px-4 py-2.5 text-[0.9375rem] [&_pre]:text-[0.8125rem]',
             item.tone === 'error' && 'border border-mastery-red/45 bg-mastery-red/8',
@@ -321,7 +353,7 @@ function Row({ item, className, firstOfGroup, onQuickReply }: { item: Item; clas
         </div>
         {item.label && <span className="pl-1 text-xs text-muted-foreground">{item.label}</span>}
       </div>
-    </li>
+    </motion.li>
   );
 }
 
