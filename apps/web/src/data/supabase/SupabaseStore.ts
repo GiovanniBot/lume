@@ -207,8 +207,16 @@ export class SupabaseStore implements CloudDataStore {
       now,
     );
     if (!next) return;
-    const upsert = await this.client.from('mastery').upsert(fromMastery(next), { onConflict: 'user_id,concept_id' });
-    if (upsert.error) throw dataError(upsert.error);
+    // Insert the first time, update after. An upsert would also rewrite concept_id, which the learner may not
+    // update (the column grant leaves it out), so Postgres refused every second answer of a concept.
+    if (masteryRow.data) {
+      const { concept_id: conceptId, ...changes } = fromMastery(next);
+      const update = await this.client.from('mastery').update(changes).eq('concept_id', conceptId);
+      if (update.error) throw dataError(update.error);
+    } else {
+      const insert = await this.client.from('mastery').insert(fromMastery(next));
+      if (insert.error) throw dataError(insert.error);
+    }
   }
 
   // --- coding exercises ----------------------------------------------------
