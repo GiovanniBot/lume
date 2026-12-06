@@ -81,10 +81,10 @@ export class SupabaseStore implements CloudDataStore {
       if (error) throw authError(error);
       return { needsConfirmation: data.session === null };
     },
-    signInWithGoogle: async () => {
+    signInWithGoogle: async (returnTo = '/hoje') => {
       const { error } = await this.client.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: `${window.location.origin}/hoje` },
+        options: { redirectTo: `${window.location.origin}${returnTo}` },
       });
       if (error) throw authError(error);
     },

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { GoogleIcon } from '../../components/GoogleIcon';
@@ -7,6 +7,7 @@ import { Notice } from '../../components/Status';
 import { TextField } from '../../components/TextField';
 import type { CloudDataStore, LocalDataStore } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
+import { afterSignIn } from '../../app/returnTo';
 import { useSubmit } from '../../lib/useSubmit';
 import { AuthLayout } from './AuthLayout';
 
@@ -44,6 +45,8 @@ function CloudSignIn({ store }: { store: CloudDataStore }) {
   const [password, setPassword] = useState('');
   const { busy, error, run } = useSubmit();
   const google = useSubmit();
+  // Google leaves the app, so the router state is lost: send it back to where the visitor was heading.
+  const returnTo = afterSignIn(useLocation().state);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -81,7 +84,7 @@ function CloudSignIn({ store }: { store: CloudDataStore }) {
           </div>
         </form>
         <div className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">ou</div>
-        <Button variant="secondary" className="w-full" icon={<GoogleIcon />} loading={google.busy} onClick={() => google.run(() => store.auth.signInWithGoogle())}>
+        <Button variant="secondary" className="w-full" icon={<GoogleIcon />} loading={google.busy} onClick={() => google.run(() => store.auth.signInWithGoogle(returnTo))}>
           Continuar com Google
         </Button>
         {google.error && <Notice tone="error">{google.error}</Notice>}

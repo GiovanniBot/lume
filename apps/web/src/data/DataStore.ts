@@ -84,7 +84,8 @@ export interface CloudAuth {
   signIn(email: string, password: string): Promise<void>;
   /** Resolves `needsConfirmation: true` when Supabase asks the learner to confirm the e-mail first. */
   signUp(email: string, password: string, displayName: string): Promise<{ needsConfirmation: boolean }>;
-  signInWithGoogle(): Promise<void>;
+  /** `returnTo`: the in-app path to land on after Google (default `/hoje`), e.g. the consent screen. */
+  signInWithGoogle(returnTo?: string): Promise<void>;
   sendPasswordReset(email: string): Promise<void>;
   updatePassword(password: string): Promise<void>;
 }
