@@ -1,33 +1,18 @@
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { asAnon, createDb, createToken, createUser, userQuery } from '../../../supabase/tests/db';
+import { createDb, createToken, createUser, userQuery } from '../../../supabase/tests/db';
 import { runTool } from '../src/server';
 import { SupabaseBackend, type RpcClient } from '../src/supabaseBackend';
 import { createTools } from '../src/tools';
 import { validQuestion } from './fakeBackend';
+import { runRpc } from './pgliteRpc';
 
 /**
  * A thin stand-in for supabase-js: runs the RPC in PGlite as the `anon` role, like PostgREST does
- * with the anon key, passing arguments by name. Everything but the network is the real thing.
+ * with the anon key. Everything but the network is the real thing.
  */
 function pgliteRpc(db: PGlite): RpcClient {
-  return {
-    async rpc(fn, args) {
-      const names = Object.keys(args);
-      const values = names.map((name) => {
-        const value = args[name];
-        const isTextArray = Array.isArray(value) && value.every((item) => typeof item === 'string');
-        return value !== null && typeof value === 'object' && !isTextArray ? JSON.stringify(value) : value;
-      });
-      const sql = `select public.${fn}(${names.map((name, i) => `${name} => $${i + 1}`).join(', ')}) as result`;
-      try {
-        const rows = await asAnon(db, async (tx) => (await tx.query<{ result: unknown }>(sql, values)).rows);
-        return { data: rows[0]?.result ?? null, error: null };
-      } catch (error) {
-        return { data: null, error: { message: (error as Error).message } };
-      }
-    },
-  };
+  return { rpc: (fn, args) => runRpc(db, { role: 'anon' }, fn, args) };
 }
 
 let db: PGlite;

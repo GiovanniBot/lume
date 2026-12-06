@@ -1,0 +1,19 @@
+# Only what the Lume needs on top of the Supabase defaults (used by `supabase functions deploy`
+# and the local stack). The hosted project is configured in the dashboard too: see
+# docs/SUPABASE_SETUP.md.
+project_id = "lume"
+
+# The remote MCP server checks tokens itself: discovery (protected-resource metadata) and the
+# 401 that starts the OAuth sign-in must reach it without a JWT.
+[functions.mcp]
+verify_jwt = false
+
+# Supabase as the OAuth 2.1 authorization server for ChatGPT, Claude and other MCP clients.
+[auth.oauth_server]
+enabled = true
+# The consent screen of the web app (apps/web, route /oauth/consentir), relative to the Site URL.
+authorization_url_path = "/oauth/consentir"
+# Must be true for ChatGPT and Claude to register themselves as clients (dynamic client
+# registration). Anyone could then register a client; each learner still has to consent.
+# Off until the owner decides (see docs/SUPABASE_SETUP.md).
+allow_dynamic_registration = false

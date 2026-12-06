@@ -93,3 +93,10 @@ export function translateDbError(message: string): AgentError {
 export function networkError(): AgentError {
   return new AgentError('Não consegui falar com o Lume (sem conexão ou servidor fora do ar). Tente de novo em instantes.');
 }
+
+/** The learner's OAuth access (session mode) stopped being accepted mid-conversation. */
+export function sessionExpired(): AgentError {
+  return new AgentError(
+    'O acesso ao Lume expirou ou foi desfeito. Peça para a pessoa reconectar o Lume nos conectores do app e tente de novo.',
+  );
+}

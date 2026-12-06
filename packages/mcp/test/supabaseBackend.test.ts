@@ -49,6 +49,12 @@ describe('SupabaseBackend errors', () => {
     await expect(failWith('invalid agent token').getContext()).rejects.toThrow(/aba Agente/);
   });
 
+  it('in session mode (OAuth), sends a null token and asks to reconnect when access is gone', async () => {
+    const { client, rpc } = mockClient({ error: { message: 'invalid agent token' } });
+    await expect(new SupabaseBackend(client, null).getContext()).rejects.toThrow(/reconectar o Lume nos conectores/);
+    expect(rpc.mock.calls).toEqual([['agent_get_context', { token: null }]]);
+  });
+
   it('names the limit and what to do', async () => {
     await expect(failWith('questions[2] rejected: limit reached: at most 40 questions created per hour').createQuestions([])).rejects.toThrow(
       'Pergunta 3 recusada: Limite atingido: no máximo 40 perguntas criadas por hora. Espere a próxima hora cheia e crie o resto depois. Nada desta chamada foi salvo.',

@@ -6,6 +6,7 @@
   "description": "MCP server that lets the learner's own Claude teach them and write their Lume questions.",
   "scripts": {
     "build": "node scripts/build.ts",
+    "build:edge": "node scripts/build.ts --edge",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },

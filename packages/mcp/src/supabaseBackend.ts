@@ -1,19 +1,24 @@
 import type { ConceptInput, JournalEntryInput, QuestionInput } from '@lume/core';
 import { AgentError, type AgentConcept, type AgentContext, type AgentQuestion, type Backend, type ProfilePatch } from './backend';
-import { networkError, translateDbError } from './errors';
+import { networkError, sessionExpired, translateDbError } from './errors';
 
 /** The one method of the Supabase client we use (also implemented by the PGlite test adapter). */
 export interface RpcClient {
   rpc(fn: string, args: Record<string, unknown>): PromiseLike<{ data: unknown; error: { message: string } | null }>;
 }
 
-/** Talks to the learner's Lume through the `agent_*` RPCs, with the anon key and the personal token. */
+/**
+ * Talks to the learner's Lume through the `agent_*` RPCs. Two identities:
+ * - a personal agent token (`lume_...`) with a client on the anon key;
+ * - `null` ("session" mode): the client already carries the learner's own JWT (the OAuth path of
+ *   the remote server), so the RPCs resolve the learner from `auth.uid()`.
+ */
 export class SupabaseBackend implements Backend {
   readonly mode = 'cloud' as const;
 
   constructor(
     private readonly client: RpcClient,
-    private readonly token: string,
+    private readonly token: string | null,
   ) {}
 
   private async call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -26,6 +31,7 @@ export class SupabaseBackend implements Backend {
     if (response.error) {
       // supabase-js reports a failed fetch as an error object too.
       if (/fetch failed|Failed to fetch|NetworkError|ECONNREFUSED|ENOTFOUND/i.test(response.error.message)) throw networkError();
+      if (this.token === null && /invalid agent token|JWT expired/i.test(response.error.message)) throw sessionExpired();
       throw translateDbError(response.error.message);
     }
     return response.data as T;
