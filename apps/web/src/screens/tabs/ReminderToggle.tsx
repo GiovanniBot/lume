@@ -17,7 +17,7 @@ interface ReminderToggleProps {
 /** "Avisar neste aparelho": a per-device switch, honest about what it can do without a push server. */
 export function ReminderToggle({ reminderTime, saveTime }: ReminderToggleProps) {
   const store = useStore();
-  const labelId = useId();
+  const switchId = useId();
   const saved = useLoad(useCallback(() => readReminder(), []));
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [permission, setPermission] = useState<ReminderPermission>(reminderPermission);
@@ -42,17 +42,11 @@ export function ReminderToggle({ reminderTime, saveTime }: ReminderToggleProps) 
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-3">
-        <span id={labelId} className="text-sm font-bold">
-          Avisar neste aparelho
-        </span>
-        <Switch
-          checked={on}
-          aria-labelledby={labelId}
-          disabled={busy || blocked || (!on && !reminderTime)}
-          onCheckedChange={toggle}
-        />
-      </div>
+      {/* The whole row is the label, so tapping the text toggles the switch too. */}
+      <label htmlFor={switchId} className="flex min-h-12 cursor-pointer items-center justify-between gap-3 has-disabled:cursor-default">
+        <span className="text-sm font-bold">Avisar neste aparelho</span>
+        <Switch id={switchId} checked={on} disabled={busy || blocked || (!on && !reminderTime)} onCheckedChange={toggle} />
+      </label>
       <p className="text-sm text-muted-foreground">{hintText(permission, on, reminderTime)}</p>
       {error && <Notice tone="error">{error}</Notice>}
     </div>
