@@ -17,13 +17,13 @@ const buttonVariants = cva(
       },
       size: {
         default: 'min-h-12 px-6',
-        sm: 'min-h-10 px-4',
+        sm: 'min-h-11 px-4',
         icon: 'size-12',
         'icon-sm': 'size-10',
       },
     },
-    // The ghost button is a quieter, shorter action.
-    compoundVariants: [{ variant: 'ghost', size: 'default', className: 'min-h-10 px-3' }],
+    // The ghost button is a quieter, shorter action (still a 44 px touch target).
+    compoundVariants: [{ variant: 'ghost', size: 'default', className: 'min-h-11 px-3' }],
     defaultVariants: { variant: 'default', size: 'default' },
   },
 );

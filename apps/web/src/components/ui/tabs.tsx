@@ -22,7 +22,7 @@ function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitiv
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        'min-h-10 rounded-sm font-bold text-muted-foreground transition-[background-color,color] duration-200 ease-lume hover:text-foreground',
+        'min-h-11 rounded-sm font-bold text-muted-foreground transition-[background-color,color] duration-200 ease-lume hover:text-foreground',
         'data-[state=active]:bg-raised data-[state=active]:text-foreground',
         className,
       )}
