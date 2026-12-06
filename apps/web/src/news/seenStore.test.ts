@@ -18,7 +18,7 @@ describe('seen store', () => {
     expect((await readSeen('u2')).seenAt).toBeNull();
   });
 
-  it('dismissing moves the mark forward, never back, and forgets the ids seen one by one', async () => {
+  it('markAllSeen moves the mark forward, never back, and forgets the ids seen one by one', async () => {
     await markSeen('u1', ['q1'], '2026-12-03T10:00:00.000Z');
     await markAllSeen('u1', '2026-12-06T10:00:00.000Z');
     expect(await readSeen('u1')).toEqual({ seenAt: '2026-12-06T10:00:00.000Z', seenIds: [] });

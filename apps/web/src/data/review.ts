@@ -3,7 +3,7 @@ import type { ReviewInput } from './DataStore';
 
 /**
  * The mastery row after one review, shared by both stores so they schedule identically.
- * Returns `null` for the end-of-session repeat, which never moves the box.
+ * Returns `null` for the end-of-session repeat and for an extra question, which never move the box.
  */
 export function nextMastery(
   current: Mastery | undefined,
@@ -12,7 +12,7 @@ export function nextMastery(
   today: Day,
   now: Date,
 ): Mastery | null {
-  if (review.isRepeat) return null;
+  if (review.isRepeat || review.extra) return null;
   const state = reviewOutcome(current ?? initialMastery(today), review.correct, today);
   return {
     userId: question.userId,

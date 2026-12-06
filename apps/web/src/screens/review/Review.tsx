@@ -1,6 +1,7 @@
 import {
   advance,
   answeredCount,
+  buildQuestionSession,
   buildSession,
   confirmSelection,
   currentItem,
@@ -17,7 +18,7 @@ import {
 import { CalendarCheck, ChevronLeft, X } from 'lucide-react';
 import { AnimatePresence, motion, type Variants } from 'motion/react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -29,9 +30,11 @@ import { NoQuestions } from '../../components/NoQuestions';
 import { LoadError, Loading, Notice } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
 import { useSession, useStore } from '../../data/storeContext';
-import { useLoadStudyData } from '../../data/useStudyData';
+import { useLoadStudyData, type LoadedStudyData } from '../../data/useStudyData';
 import { relativeDay } from '../../lib/format';
 import { markSeenIfNew } from '../../news/markSeen';
+import { findNews } from '../../news/news';
+import { readSeen } from '../../news/seenStore';
 import { scrollBehavior } from '../../lib/motion';
 import { planToday, type StudyData, type TodayPlan } from '../../lib/today';
 import { useIsDesktop } from '../../lib/useMediaQuery';
@@ -44,25 +47,45 @@ import { ReviewEnd } from './ReviewEnd';
 
 export function Review() {
   const data = useLoadStudyData();
-  if (data.status === 'loading') return <Loading />;
+  const [searchParams] = useSearchParams();
+  const newIds = useNewQuestionIds(searchParams.has('novas'), data.status === 'ready' ? data.data : null);
+  if (data.status === 'loading' || newIds === undefined) return <Loading />;
   if (data.status === 'error') return <LoadError onRetry={data.reload} />;
-  return <ReviewSession data={data.data} onReload={data.reload} />;
+  return <ReviewSession data={data.data} onReload={data.reload} newIds={newIds} />;
 }
 
-/** The question ids Hoje's news card sends along with "Revisar agora" (router state). */
-function preferredQuestions(state: unknown): ReadonlySet<string> | undefined {
-  const ids = (state as { prefer?: unknown } | null)?.prefer;
-  return Array.isArray(ids) ? new Set(ids.filter((id): id is string => typeof id === 'string')) : undefined;
+/**
+ * "Responder as novas" (`/revisao?novas=1`): the ids of the agent's questions the learner has not answered yet,
+ * oldest first, read once when the review opens. `null` for a normal review, `undefined` while reading.
+ */
+function useNewQuestionIds(enabled: boolean, data: LoadedStudyData | null): string[] | null | undefined {
+  const session = useSession();
+  const userId = session.status === 'signedIn' ? session.user.id : null;
+  const [ids, setIds] = useState<string[] | null | undefined>(enabled ? undefined : null);
+  useEffect(() => {
+    if (!enabled || !data || ids !== undefined) return;
+    let live = true;
+    const read = userId ? readSeen(userId).then((seen) => findNews(data, seen, new Date()).questions.map((question) => question.id)) : Promise.resolve([]);
+    void read
+      .catch(() => [])
+      .then((found) => {
+        if (live) setIds(found);
+      });
+    return () => {
+      live = false;
+    };
+  }, [enabled, data, ids, userId]);
+  return ids;
 }
 
 /** Everything fixed when the session starts: the queue, the questions and the "before" picture. */
-function useSessionSetup(data: StudyData, extraRound: boolean, prefer: ReadonlySet<string> | undefined) {
+function useSessionSetup(data: StudyData, extraRound: boolean, newIds: readonly string[] | null) {
   const [setup] = useState(() => {
     const plan = planToday(data, new Date());
     // "Revisar mais" opens a new round once the goal is met; otherwise take what's left of the goal.
     const limit = extraRound ? data.profile.dailyGoal : plan.sessionSize;
-    // "Revisar agora" on Hoje's news card: the agent's new questions come first.
-    const items = buildSession({ ...data, today: plan.today, dailyGoal: limit, prefer });
+    // "Responder as novas" on Hoje's news card: exactly the agent's new questions, due or not.
+    const items = newIds ? buildQuestionSession(data.questions, newIds) : buildSession({ ...data, today: plan.today, dailyGoal: limit });
     return {
       plan,
       items,
@@ -92,13 +115,12 @@ const SLIDE: Variants = {
   exit: (direction: Direction) => ({ opacity: 0, x: direction === 'back' ? 32 : -32 }),
 };
 
-function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => void }) {
+function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: () => void; newIds: string[] | null }) {
   const store = useStore();
   const navigate = useNavigate();
   const desktop = useIsDesktop();
   const [searchParams] = useSearchParams();
-  const location = useLocation();
-  const setup = useSessionSetup(data, searchParams.has('mais'), preferredQuestions(location.state));
+  const setup = useSessionSetup(data, searchParams.has('mais'), newIds);
   const session = useSession();
   const userId = session.status === 'signedIn' ? session.user.id : null;
   const [state, setState] = useState<ReviewState>(() => startReview(setup.items, setup.questions));
@@ -119,12 +141,17 @@ function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => vo
     if (!result) return;
     setState(next);
     const durationMs = performance.now() - shownAt.current;
+    const question = setup.questions.get(result.questionId);
     saving.current = saving.current
       .then(() => store.recordReview({ ...result, durationMs }))
+      // An agent's new question stays new ("Novidades" on Hoje) until it is answered.
+      .then(() => {
+        if (userId && question) void markSeenIfNew(userId, { questions: [question] });
+      })
       .catch((error: unknown) => {
         setSaveError(error instanceof UserFacingError ? error.message : 'Não conseguimos salvar uma resposta.');
       });
-  }, [state, store]);
+  }, [state, store, setup.questions, userId]);
 
   // After answering, bring the explanation into view (it may sit below the fold on small phones).
   const feedbackRef = useRef<HTMLElement>(null);
@@ -161,12 +188,6 @@ function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => vo
     setDirection('forward');
     setState((current) => advance(current, setup.questions));
   }, [state, setup.questions]);
-
-  // Finishing a review marks the agent's new questions as seen ("Novidades" on Hoje).
-  const finished = setup.items.length > 0 && isFinished(state);
-  useEffect(() => {
-    if (finished && userId) void markSeenIfNew(userId, { questions: data.questions });
-  }, [finished, userId, data.questions]);
 
   // Keyboard: 1–5 select an option, Enter confirms, Enter again continues, Escape leaves (answers are saved);
   // ← looks back at the answered questions, → or Enter moves forward again.

@@ -212,6 +212,14 @@ describe('recordReview', () => {
     expect((await store.listStudyDays())[0]?.reviews).toBe(2);
   });
 
+  it('does not move the box on an extra question of a concept already answered in the session', async () => {
+    const [first, second] = (await store.listQuestions()).map((question) => question.id);
+    await review(first!, true);
+    await store.recordReview({ questionId: second!, correct: true, chosenAnswer: 'certa', durationMs: 1, isRepeat: false, extra: true });
+    expect(await store.listMastery()).toEqual([expect.objectContaining({ box: 1, correctCount: 1, lastQuestionId: first })]);
+    expect((await store.listStudyDays())[0]?.reviews).toBe(2);
+  });
+
   it('uses the learner timezone for "today"', async () => {
     now = new Date('2026-05-11T01:00:00Z'); // still May 10 in São Paulo
     await review(await firstQuestionId(), true);

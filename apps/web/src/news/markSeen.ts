@@ -3,7 +3,7 @@ import { findNews, newsCutoff } from './news';
 import { markSeen, readSeen } from './seenStore';
 
 /**
- * Marks as seen whichever of these items is still new: the questions when a review ends, an exercise when it
+ * Marks as seen whichever of these items is still new: a question once it is answered, an exercise when it
  * opens. Used by screens outside the tabs (the review, the exercise), which do not share the tabs' data.
  */
 export async function markSeenIfNew(

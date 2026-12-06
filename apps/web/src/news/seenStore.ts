@@ -3,8 +3,8 @@ import { deleteDB, openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
 /**
  * What the learner already saw of what their agent sent ("Novidades" on Hoje), per user, kept only on this
- * device: a "seen up to" time, plus the ids seen one by one since then (an exercise opened, the questions of a
- * finished review). A database of its own, like the tutor's (`lume-ai`); "Sair" and "Apagar meus dados"
+ * device: a "seen up to" time, plus the ids seen one by one since then (an exercise opened, a question
+ * answered). A database of its own, like the tutor's (`lume-ai`); "Sair" and "Apagar meus dados"
  * delete it (`clearNewsDeviceData`), so the next visit starts from the first-visit window again.
  */
 export interface SeenRecord {
@@ -20,7 +20,7 @@ interface NewsDB extends DBSchema {
 
 export const NEWS_DB_NAME = 'lume-news';
 
-/** How many one-by-one ids are kept; the oldest go first (a dismissal clears them all anyway). */
+/** How many one-by-one ids are kept; the oldest go first (`markAllSeen` clears them all anyway). */
 const SEEN_IDS_KEPT = 500;
 
 const EMPTY: SeenRecord = { seenAt: null, seenIds: [] };
@@ -56,7 +56,7 @@ export async function setNewsDatabaseName(name: string): Promise<void> {
 type Listener = (userId: string, record: SeenRecord) => void;
 const listeners = new Set<Listener>();
 
-/** Called after every change made in this tab (dismissal, an opened exercise, a finished review). */
+/** Called after every change made in this tab (an opened exercise, an answered question, the sample pack). */
 export function onSeenChange(listener: Listener): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -84,7 +84,7 @@ async function write(userId: string, change: (current: SeenRecord) => SeenRecord
   return next;
 }
 
-/** The dismiss button: everything created up to `upTo` is seen. Never moves the mark back. */
+/** Everything created up to `upTo` is seen (loading the sample pack). Never moves the mark back. */
 export function markAllSeen(userId: string, upTo: Timestamp): Promise<SeenRecord> {
   return write(userId, (current) => ({
     seenAt: current.seenAt !== null && current.seenAt > upTo ? current.seenAt : upTo,

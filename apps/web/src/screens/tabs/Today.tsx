@@ -46,7 +46,7 @@ type Enter = Pick<HTMLMotionProps<'div'>, 'initial' | 'animate' | 'transition'>;
 
 export function Today() {
   const data = useStudyData();
-  const { news, dismiss } = useNews();
+  const { news } = useNews();
   const store = useStore();
   const [message, setMessage] = useState<string | null>(null);
   const [stagger] = useState(() => !enteredThisSession);
@@ -101,7 +101,7 @@ export function Today() {
                 transition={{ duration: 0.3, ease: EASE_LUME }}
                 className="overflow-hidden rounded-xl"
               >
-                <NewsCard news={news} concepts={concepts} plan={plan} onDismiss={dismiss} />
+                <NewsCard news={news} concepts={concepts} />
               </motion.div>
             )}
           </AnimatePresence>

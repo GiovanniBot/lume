@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
-import { findNews, latestCreatedAt } from '../news/news';
-import { markAllSeen, onSeenChange, readSeen, setAppBadge, type SeenRecord } from '../news/seenStore';
+import { findNews } from '../news/news';
+import { onSeenChange, readSeen, setAppBadge, type SeenRecord } from '../news/seenStore';
 import { mergeNewItem } from './newItems';
 import { StudyDataContext, type NewsState } from './studyDataContext';
 import { useSession, useStore } from './storeContext';
@@ -70,16 +70,7 @@ export function StudyDataProvider({ children }: { children: ReactNode }) {
     if (count !== null) void setAppBadge(count);
   }, [count]);
 
-  const newsState = useMemo<NewsState>(
-    () => ({
-      news,
-      dismiss: () => {
-        if (!userId || !news) return;
-        void markAllSeen(userId, latestCreatedAt([...news.questions, ...news.exercises], new Date()));
-      },
-    }),
-    [news, userId],
-  );
+  const newsState = useMemo<NewsState>(() => ({ news }), [news]);
 
   return <StudyDataContext.Provider value={{ data, news: newsState }}>{children}</StudyDataContext.Provider>;
 }

@@ -26,6 +26,8 @@ export interface ReviewInput {
   durationMs: number;
   /** The end-of-session repeat of a wrong answer: logged, but it doesn't move the box. */
   isRepeat: boolean;
+  /** Another question on a concept already answered in this session ("Responder as novas"): same as a repeat. */
+  extra?: boolean;
 }
 
 /** "Exportar meus dados": everything Lume keeps about the learner, as one JSON file. */

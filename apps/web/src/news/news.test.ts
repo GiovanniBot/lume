@@ -1,6 +1,6 @@
 import type { Concept, Exercise, Question } from '@lume/core';
 import { describe, expect, it } from 'vitest';
-import { findNews, latestCreatedAt, newsChips, newsCutoff, newsTitle, type News } from './news';
+import { findNews, newsChips, newsCutoff, newsTitle, type News } from './news';
 
 const now = new Date('2026-12-06T12:00:00Z');
 
@@ -109,12 +109,9 @@ describe('what is new', () => {
     expect(news.exercises.map((e) => e.id)).toEqual(['new']);
   });
 
-  it('nothing is new after dismissing up to the newest item', () => {
+  it('nothing is new once the mark reaches the newest item', () => {
     const items = { questions: [question('q', 'a', '2026-12-06T12:00:05Z')], exercises: [exercise('e', 'b', '2026-12-06T11:00:00Z')] };
-    // The server's clock may be a few seconds ahead of the device's.
-    const upTo = latestCreatedAt([...items.questions, ...items.exercises], now);
-    expect(upTo).toBe('2026-12-06T12:00:05.000Z');
-    expect(findNews(items, { seenAt: upTo, seenIds: [] }, now).count).toBe(0);
+    expect(findNews(items, { seenAt: '2026-12-06T12:00:05.000Z', seenIds: [] }, now).count).toBe(0);
   });
 
   it('orders the concepts by how many new questions they got, and adds the exercises’ concepts for the map', () => {

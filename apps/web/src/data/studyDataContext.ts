@@ -3,10 +3,8 @@ import type { News } from '../news/news';
 import type { StudyDataState } from './useStudyData';
 
 export interface NewsState {
-  /** What the agent sent that the learner has not seen on this device; `null` while loading. */
+  /** What the agent sent that the learner has not answered or opened yet on this device; `null` while loading. */
   news: News | null;
-  /** The dismiss button: everything there now is seen. */
-  dismiss: () => void;
 }
 
 export interface StudyDataContextValue {

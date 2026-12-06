@@ -1,46 +1,37 @@
 import type { Concept } from '@lume/core';
-import { Sparkles, X } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Link, useNavigate } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CountUp } from '../../components/CountUp';
 import { ExerciseRow } from '../../components/ExerciseRow';
 import { plural } from '../../lib/format';
 import { POP } from '../../lib/motion';
-import type { TodayPlan } from '../../lib/today';
 import { newsChips, newsTitleParts, type News } from '../../news/news';
 
-/** How many new exercises the card lists; the rest are on each concept's sheet. */
+/** How many new exercises the card lists; the rest are on the Código tab. */
 const EXERCISES_SHOWN = 3;
 
 interface NewsCardProps {
   news: News;
   concepts: readonly Concept[];
-  plan: TodayPlan;
-  onDismiss: () => void;
 }
 
 /**
- * "Novidades": what the learner's agent just sent. The concepts of the new questions as chips, the new
- * exercises as rows, a way to review them now, and a dismiss button. Showing it marks nothing as seen.
+ * "Novidades": what the learner's agent sent and the learner has not answered or opened yet. The concepts of the
+ * new questions as chips, the new exercises as rows, and a way to answer them all now. It stays until they are
+ * answered (a question) or opened (an exercise); showing it marks nothing as seen.
  */
-export function NewsCard({ news, concepts, plan, onDismiss }: NewsCardProps) {
+export function NewsCard({ news, concepts }: NewsCardProps) {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
   const { chips, more } = newsChips(news, concepts);
   const titles = new Map(concepts.map((concept) => [concept.id, concept.title]));
   const questions = news.questions.length;
   const exercises = news.exercises;
-  // The review only takes due concepts; new questions on a concept scheduled later wait for its turn.
-  const canReview = questions > 0 && plan.due > 0;
-
-  function reviewNow() {
-    // The new questions come first; past the daily goal it is a "Revisar mais" round.
-    navigate(plan.sessionSize > 0 ? '/revisao' : '/revisao?mais=1', { state: { prefer: news.questions.map((question) => question.id) } });
-  }
+  const canAnswer = questions > 0;
 
   return (
     <Card tone="glow" aria-labelledby="novidades-titulo">
@@ -57,22 +48,6 @@ export function NewsCard({ news, concepts, plan, onDismiss }: NewsCardProps) {
         <h2 id="novidades-titulo" className="flex-1 self-center text-lg leading-[1.3]">
           {newsTitleParts(news).map((part, index) => (typeof part === 'string' ? part : <CountUp key={index} value={part.count} />))}
         </h2>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="-mt-1.5 -mr-3 size-11 flex-none rounded-full text-muted-foreground hover:not-disabled:bg-raised hover:text-foreground"
-              aria-label="Marcar como visto"
-              onClick={onDismiss}
-            >
-              <X size={20} />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" align="end">
-            Marcar como visto
-          </TooltipContent>
-        </Tooltip>
       </div>
 
       {chips.length > 0 && (
@@ -109,22 +84,17 @@ export function NewsCard({ news, concepts, plan, onDismiss }: NewsCardProps) {
         </p>
       )}
 
-      {questions > 0 && !canReview && (
-        <p className="text-sm text-muted-foreground">
-          {questions === 1 ? 'Ela entra' : 'Elas entram'} na sua revisão quando chegar a vez de cada conceito.
-        </p>
-      )}
-
-      {(canReview || exercises.length === 1) && (
+      {(canAnswer || exercises.length === 1) && (
         <div className="flex flex-col gap-2 sm:flex-row">
-          {canReview && (
-            <Button className="w-full sm:flex-1" onClick={reviewNow}>
-              Revisar agora
+          {/* Every new question, now, due or not and past the daily goal. */}
+          {canAnswer && (
+            <Button className="w-full sm:flex-1" onClick={() => navigate('/revisao?novas=1')}>
+              {questions === 1 ? 'Responder a nova' : `Responder as ${questions} novas`}
             </Button>
           )}
           {exercises.length === 1 && (
             <Button
-              variant={canReview ? 'secondary' : 'default'}
+              variant={canAnswer ? 'secondary' : 'default'}
               className="w-full sm:flex-1"
               onClick={() => navigate(`/exercicio/${exercises[0]!.id}`)}
             >

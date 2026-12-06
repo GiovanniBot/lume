@@ -61,13 +61,6 @@ export function findNews(
   };
 }
 
-/** The newest creation time among the items (to dismiss up to it even when the server's clock is ahead). */
-export function latestCreatedAt(items: readonly { createdAt: Timestamp }[], now: Date): Timestamp {
-  let latest = now.getTime();
-  for (const { createdAt } of items) latest = Math.max(latest, Date.parse(createdAt) || 0);
-  return new Date(latest).toISOString();
-}
-
 /** One piece of the card's title: text, or a number that rolls when it changes. */
 export type TitlePart = string | { count: number };
 
