@@ -1,3 +1,4 @@
+import type { Day, MasteryColor } from '@lume/core';
 import { ArrowRight, CalendarCheck, CheckCircle2, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -5,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { InstallHint } from '../../components/InstallHint';
+import { MasteryBar } from '../../components/MasteryBar';
+import { MasteryDot } from '../../components/MasteryDot';
 import { SamplePackButton } from '../../components/SamplePackButton';
 import { Screen } from '../../components/Screen';
 import { LoadError, Notice, TabSkeleton } from '../../components/Status';
@@ -13,7 +16,8 @@ import { WeekStrip } from '../../components/WeekStrip';
 import type { DataStore } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
 import { useStudyData } from '../../data/useStudyData';
-import { plural, relativeDay, samplePackMessage } from '../../lib/format';
+import { MASTERY_LABELS, plural, relativeDay, samplePackMessage } from '../../lib/format';
+import { masteryCounts, upcomingReviews, type MasteryCounts, type UpcomingReview } from '../../lib/mastery';
 import { planToday, type TodayPlan } from '../../lib/today';
 
 export function Today() {
@@ -32,42 +36,112 @@ export function Today() {
     data.reload();
   }
 
+  const { concepts, questions, mastery } = data.data;
+
   return (
-    <Screen title={greeting} subtitle={streakText(plan.streak)} aside={<StreakFlame days={plan.streak} />}>
+    <Screen
+      title={greeting}
+      subtitle={streakText(plan.streak)}
+      // On wide screens the streak lives in the sidebar.
+      aside={<StreakFlame days={plan.streak} className="lg:hidden" />}
+      className="lg:max-w-[1040px]"
+    >
       {message && <Notice tone="success">{message}</Notice>}
-      {!plan.hasQuestions ? (
-        <NoQuestions store={store} onSampleLoaded={onSampleLoaded} />
-      ) : plan.sessionSize > 0 ? (
-        <DueCard plan={plan} dailyGoal={profile.dailyGoal} />
-      ) : plan.due > 0 ? (
-        <GoalMetCard plan={plan} />
-      ) : (
-        <UpToDateCard plan={plan} />
-      )}
+      {/* Wide screens: today on the left, the map summary (or how Lume works) on the right. */}
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
+        <div className="flex flex-col gap-4">
+          {!plan.hasQuestions ? (
+            <NoQuestions store={store} onSampleLoaded={onSampleLoaded} />
+          ) : plan.sessionSize > 0 ? (
+            <DueCard plan={plan} dailyGoal={profile.dailyGoal} />
+          ) : plan.due > 0 ? (
+            <GoalMetCard plan={plan} />
+          ) : (
+            <UpToDateCard plan={plan} />
+          )}
 
-      {plan.hasQuestions && (
-        <Card tone="raised">
-          <div className="flex items-baseline justify-between gap-3 text-sm font-bold">
-            <h3>Últimos 7 dias</h3>
-            <span className="text-muted-foreground">{plural(plan.week.filter((day) => day.studied).length, 'dia')} com revisão</span>
+          {plan.hasQuestions && (
+            <Card tone="raised">
+              <div className="flex items-baseline justify-between gap-3 text-sm font-bold">
+                <h3>Últimos 7 dias</h3>
+                <span className="text-muted-foreground">{plural(plan.week.filter((day) => day.studied).length, 'dia')} com revisão</span>
+              </div>
+              <WeekStrip days={plan.week} />
+            </Card>
+          )}
+
+          {/* Wide screens show it in the sidebar. */}
+          <InstallHint className="lg:hidden" />
+        </div>
+
+        {plan.hasQuestions ? (
+          <div className="hidden flex-col gap-4 lg:flex">
+            <MapSummary counts={masteryCounts(concepts, questions, mastery)} total={concepts.length} />
+            <NextReviews items={upcomingReviews(concepts, questions, mastery, plan.today)} today={plan.today} />
           </div>
-          <WeekStrip days={plan.week} />
-        </Card>
-      )}
-
-      <InstallHint />
-
-      {!plan.hasQuestions && (
-        <Card tone="raised">
-          <h3>Como o Lume funciona</h3>
-          <ol className="flex list-decimal flex-col gap-2 pl-6 text-muted-foreground marker:font-extrabold marker:text-primary">
-            <li>Seu agente de IA conversa com você e cria perguntas sob medida.</li>
-            <li>Todo dia você revisa alguns conceitos, mesmo sem internet.</li>
-            <li>O que você já sabe aparece menos; o que ainda confunde volta mais cedo.</li>
-          </ol>
-        </Card>
-      )}
+        ) : (
+          <Card tone="raised">
+            <h3>Como o Lume funciona</h3>
+            <ol className="flex list-decimal flex-col gap-2 pl-6 text-muted-foreground marker:font-extrabold marker:text-primary">
+              <li>Seu agente de IA conversa com você e cria perguntas sob medida.</li>
+              <li>Todo dia você revisa alguns conceitos, mesmo sem internet.</li>
+              <li>O que você já sabe aparece menos; o que ainda confunde volta mais cedo.</li>
+            </ol>
+          </Card>
+        )}
+      </div>
     </Screen>
+  );
+}
+
+const LEGEND: MasteryColor[] = ['green', 'yellow', 'red', 'grey'];
+
+/** The colour bar and counts from Mapa, with a way there. */
+function MapSummary({ counts, total }: { counts: MasteryCounts; total: number }) {
+  return (
+    <Card>
+      <div className="flex items-baseline justify-between gap-3">
+        <h3>Seu mapa</h3>
+        <Link to="/mapa" className="inline-flex items-center gap-1 text-sm font-bold no-underline hover:underline">
+          Ver o mapa
+          <ArrowRight size={16} aria-hidden />
+        </Link>
+      </div>
+      <p className="font-semibold">
+        <strong className="text-lg text-primary">{counts.green}</strong> de {total} conceitos dominados
+      </p>
+      <MasteryBar counts={counts} />
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-muted-foreground" aria-label="Conceitos por cor">
+        {LEGEND.map((color) => (
+          <li key={color} className="flex items-center gap-2">
+            <MasteryDot color={color} />
+            {MASTERY_LABELS[color]}
+            <span className="ml-auto font-bold text-foreground tabular-nums">{counts[color]}</span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function NextReviews({ items, today }: { items: UpcomingReview[]; today: Day }) {
+  return (
+    <Card tone="raised">
+      <h3>Próximas revisões</h3>
+      {items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nada marcado depois de hoje.</p>
+      ) : (
+        <ul className="flex flex-col">
+          {items.map((item) => (
+            <li key={item.conceptId} className="flex items-center gap-2 border-t border-border py-2 text-sm first:border-t-0 first:pt-0 last:pb-0">
+              <MasteryDot color={item.color} />
+              <span className="min-w-0 flex-1 truncate font-semibold">{item.title}</span>
+              <span className="flex-none text-muted-foreground">{relativeDay(item.dueOn, today)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
 
