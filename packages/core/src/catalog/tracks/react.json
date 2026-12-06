@@ -1301,6 +1301,42 @@
       ]
     },
     {
+      "id": "graphql-client",
+      "title": "GraphQL no front-end",
+      "description": "Pedir exatamente os dados que a tela usa com GraphQL e deixar um cliente como o Apollo cuidar do cache.",
+      "concepts": [
+        {
+          "id": "react-graphql-queries",
+          "title": "Consultas GraphQL no cliente",
+          "summary": "A tela envia por POST uma query com os campos que vai mostrar e as variáveis, e recebe um JSON com o mesmo formato da consulta.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-fetch-in-effect",
+            "backend-graphql-what"
+          ]
+        },
+        {
+          "id": "react-apollo-client",
+          "title": "Apollo Client e o cache",
+          "summary": "O useQuery do Apollo guarda os dados num cache normalizado por id, e uma mutation atualiza na hora toda tela que mostra aquele item.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-graphql-queries",
+            "react-query-cache-stale"
+          ]
+        },
+        {
+          "id": "react-graphql-when",
+          "title": "Quando GraphQL ajuda no front",
+          "summary": "Vale quando muitas telas combinam dados de vários lugares; com uma API REST simples, fetch com TanStack Query costuma bastar.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-apollo-client"
+          ]
+        }
+      ]
+    },
+    {
       "id": "router",
       "title": "React Router",
       "description": "Várias páginas em uma aplicação React, cada uma com sua URL.",
@@ -1698,6 +1734,52 @@
       ]
     },
     {
+      "id": "rendering-strategies",
+      "title": "Formas de renderizar",
+      "description": "CSR, SSR, SSG e ISR: gerar o HTML no navegador, a cada pedido ou no build, e como escolher entre eles.",
+      "concepts": [
+        {
+          "id": "react-ssg",
+          "title": "Geração estática (SSG)",
+          "summary": "Gerar o HTML de cada página uma vez, no build, e servir arquivos prontos: rapidíssimo e barato para conteúdo que muda pouco.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-csr-vs-ssr"
+          ]
+        },
+        {
+          "id": "react-isr",
+          "title": "Regeneração incremental (ISR)",
+          "summary": "Páginas estáticas que o servidor gera de novo em segundo plano depois de um tempo ou de um aviso, sem refazer o site inteiro.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-ssg",
+            "react-nextjs-app-router"
+          ]
+        },
+        {
+          "id": "react-astro-islands",
+          "title": "Astro e ilhas de interatividade",
+          "summary": "Geradores de sites como o Astro mandam HTML sem JavaScript e hidratam só as partes interativas, as ilhas, com React ou outro framework.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-ssg",
+            "react-hydration"
+          ]
+        },
+        {
+          "id": "react-choose-rendering",
+          "title": "Escolher como renderizar",
+          "summary": "Painel com login vai bem com CSR, blog e documentação com SSG, e páginas públicas com dados frescos com SSR ou ISR.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-ssg",
+            "react-csr-vs-ssr"
+          ]
+        }
+      ]
+    },
+    {
       "id": "testing-components",
       "title": "Testes de componentes",
       "description": "Testar componentes do jeito que as pessoas os usam, do teste unitário ao navegador.",
@@ -1758,6 +1840,87 @@
           "depth": "essential",
           "prerequisites": [
             "react-testing-by-role"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other-frameworks",
+      "title": "Outros frameworks",
+      "description": "Vue, Angular, Svelte e Solid em linhas gerais, para reconhecer o que muda e o que é igual ao React.",
+      "concepts": [
+        {
+          "id": "react-vue-angular",
+          "title": "Vue e Angular",
+          "summary": "Vue usa templates e reatividade automática, com uma curva suave; Angular é completo e opinativo, com TypeScript, injeção de dependência e RxJS.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-declarative-ui",
+            "react-components"
+          ]
+        },
+        {
+          "id": "react-svelte-solid",
+          "title": "Svelte e Solid",
+          "summary": "Svelte compila os componentes em código que mexe direto no DOM; Solid usa signals que atualizam só o trecho que mudou, sem Virtual DOM.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-virtual-dom",
+            "react-vue-angular"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beyond-browser",
+      "title": "Além do navegador",
+      "description": "Levar o que você sabe de React para apps de celular e de desktop, com React Native, Electron e Tauri.",
+      "concepts": [
+        {
+          "id": "react-native-what",
+          "title": "React Native",
+          "summary": "Componentes React que viram telas nativas de Android e iOS: em vez de div e CSS, View, Text e estilos escritos em objetos.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-components",
+            "react-inline-styles"
+          ]
+        },
+        {
+          "id": "react-native-vs-web",
+          "title": "O que muda do web para o celular",
+          "summary": "Sem DOM nem CSS completo, com navegação em pilha, publicação nas lojas e acesso a recursos do aparelho; o Expo facilita começar.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-native-what"
+          ]
+        },
+        {
+          "id": "react-flutter-ionic",
+          "title": "Flutter e Ionic",
+          "summary": "Flutter desenha a interface com Dart e o próprio motor gráfico; Ionic embrulha um app web num app nativo com o Capacitor.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-native-vs-web"
+          ]
+        },
+        {
+          "id": "react-electron",
+          "title": "Electron para desktop",
+          "summary": "Apps de desktop feitos com HTML, CSS e JavaScript que levam junto um Chromium e um Node, como o VS Code: fáceis de fazer, mas pesados.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-components",
+            "tools-node-what"
+          ]
+        },
+        {
+          "id": "react-tauri",
+          "title": "Tauri para desktop",
+          "summary": "Uma alternativa leve ao Electron que usa o navegador do sistema e um núcleo em Rust, gerando instaladores bem menores.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-electron"
           ]
         }
       ]

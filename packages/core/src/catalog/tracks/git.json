@@ -666,6 +666,15 @@
           "prerequisites": [
             "git-pull-requests"
           ]
+        },
+        {
+          "id": "git-gitlab",
+          "title": "GitLab e outras hospedagens",
+          "summary": "GitLab e Bitbucket fazem o papel do GitHub, com merge requests no lugar de pull requests e CI próprio; o Git por baixo é o mesmo.",
+          "depth": "deep",
+          "prerequisites": [
+            "git-pull-requests"
+          ]
         }
       ]
     }

@@ -17,7 +17,7 @@ import { PERSONAL_CHAPTER, PERSONAL_CHAPTER_TITLE, TRACKS, type Concept, type De
 /*
  * The curriculum. `catalog/tracks/<track>.json` is the single source: the web app's local mode reads it from
  * here, the MCP server lists it, and `supabase/scripts/generate-seed.ts` turns it into the seed migration.
- * It is ~1 200 concepts, so it lives behind its own entry point (`@lume/core/catalog`) and the web app loads
+ * It is ~1 340 concepts, so it lives behind its own entry point (`@lume/core/catalog`) and the web app loads
  * it on demand.
  */
 

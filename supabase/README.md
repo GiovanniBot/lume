@@ -14,8 +14,10 @@
 | `20261206000002_realtime.sql` | Realtime publication of questions and exercises |
 | `20261206000003_explanation_limit.sql` | room for longer explanations (2000 chars) |
 | `20261207000001_devops_track.sql` | the `devops` track in the track checks and the RPCs that order by track |
-| `20261207000002_seed_concepts.sql` | **generated** global concept catalog (current) |
+| `20261207000002_seed_concepts.sql` | **generated** global concept catalog, frozen as it shipped |
 | `20261207000003_lessons.sql` | lessons (one active per concept), their limits and RPCs, the path and reinforcement in the context, Realtime |
+| `20261207000004_notes.sql` | notes ("anotações") the learner keeps from a lesson, their limits and RPCs |
+| `20261207000005_seed_concepts.sql` | **generated** global concept catalog (current): the roadmap.sh front-end and back-end topics |
 
 The limits mirror `packages/core/src/limits.ts`. The catalog's single source is
 `packages/core/src/catalog/tracks/*.json`; after editing it, run:

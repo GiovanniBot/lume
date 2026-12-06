@@ -84,10 +84,13 @@ All tables have RLS: a user reads and writes only rows where `user_id = auth.uid
 **Seeding the catalog.** `npm run generate:seed -w @lume/db` writes the whole catalog
 (`packages/core/src/catalog/tracks/*.json`) as an idempotent upsert (`on conflict (id) do update`) into the migration
 `SEED_PATH` names in `supabase/scripts/seed-sql.ts`; a test fails while they drift apart. A seed that already shipped
-is frozen history (`20261205000006_seed_concepts.sql`); a catalog change goes into a new seed migration
-(`20261207000002_seed_concepts.sql` today, after `20261207000001_devops_track.sql` widened the track checks and
-the RPCs that order by track). The catalog has 13 tracks; `backend` includes a Redis chapter and `devops` covers
-Linux, VPS deploy, AWS, monitoring, deploy with GitHub Actions, Ansible and Terraform.
+is frozen history (`20261205000006_seed_concepts.sql`, `20261207000002_seed_concepts.sql`); a catalog change goes
+into a new seed migration (`20261207000005_seed_concepts.sql` today; a seed that needs a new track comes after the
+migration that widens the track checks, as `20261207000002` came after `20261207000001_devops_track.sql`). The
+catalog has 13 tracks and covers the roadmap.sh Front-end, Back-end and Full Stack roadmaps: `backend` includes
+Redis, NoSQL, scaling databases, real time, messaging, search, system architecture, resilience and AI chapters, and
+`devops` covers Linux, VPS deploy, Docker, AWS, observability, deploy with GitHub Actions, Ansible, Terraform and a
+Kubernetes overview. Topics that are another specialty get a short overview chapter, mostly `deep` concepts.
 
 ### Limits (enforced by CHECK constraints and triggers; same numbers exported from `packages/core/limits.ts`)
 

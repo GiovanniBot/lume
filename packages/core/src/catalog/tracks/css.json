@@ -808,6 +808,58 @@
           ]
         }
       ]
+    },
+    {
+      "id": "design-systems",
+      "title": "Design systems",
+      "description": "O conjunto de componentes, tokens e documentação que mantém produtos e times falando a mesma língua visual.",
+      "concepts": [
+        {
+          "id": "css-design-system-what",
+          "title": "O que é um design system",
+          "summary": "Um acordo vivo sobre a interface: regras visuais, componentes prontos e quando usar cada um, para o produto parecer uma coisa só.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-design-tokens"
+          ]
+        },
+        {
+          "id": "css-design-system-parts",
+          "title": "Componentes, tokens e documentação",
+          "summary": "Os tokens guardam as decisões, os componentes as aplicam com acessibilidade embutida e a documentação mostra exemplos e o que evitar.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-design-system-what"
+          ]
+        },
+        {
+          "id": "css-component-library",
+          "title": "Usar uma biblioteca de componentes",
+          "summary": "MUI traz componentes já estilizados, Radix entrega só o comportamento acessível e o shadcn/ui copia o código para o seu projeto.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-design-system-parts"
+          ]
+        },
+        {
+          "id": "css-storybook",
+          "title": "Storybook",
+          "summary": "Uma vitrine onde cada componente aparece isolado em todos os seus estados, servindo de documentação viva e de base para testes visuais.",
+          "depth": "deep",
+          "prerequisites": [
+            "css-design-system-parts"
+          ]
+        },
+        {
+          "id": "css-contributing-design-system",
+          "title": "Contribuir com um design system",
+          "summary": "Antes de criar um componente, procurar o que já existe, propor a mudança, usar os tokens e documentar o novo caso para o time.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-design-system-parts"
+          ]
+        }
+      ]
     }
   ]
 }

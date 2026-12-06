@@ -572,6 +572,43 @@
       ]
     },
     {
+      "id": "realtime-client",
+      "title": "Dados em tempo real no navegador",
+      "description": "Receber novidades do servidor sem recarregar a página: EventSource, WebSocket e respostas lidas em fluxo.",
+      "concepts": [
+        {
+          "id": "browser-eventsource",
+          "title": "EventSource (SSE)",
+          "summary": "new EventSource(url) recebe os eventos que o servidor envia por uma conexão aberta e reconecta sozinho se ela cair.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-fetch",
+            "web-events"
+          ]
+        },
+        {
+          "id": "browser-websocket-client",
+          "title": "WebSocket no navegador",
+          "summary": "new WebSocket(url) abre um canal de mão dupla: send envia mensagens, o evento message as recebe, e a reconexão fica por sua conta.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-events",
+            "web-json"
+          ]
+        },
+        {
+          "id": "browser-fetch-streaming",
+          "title": "Ler respostas em fluxo com fetch",
+          "summary": "response.body é um ReadableStream: lê-lo pedaço por pedaço com getReader e TextDecoder mostra o texto conforme ele chega.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-fetch-response",
+            "js-async-iteration"
+          ]
+        }
+      ]
+    },
+    {
       "id": "storage",
       "title": "Armazenamento",
       "description": "Guardar dados no aparelho da pessoa e escolher o lugar certo para cada caso.",
@@ -874,6 +911,89 @@
           "depth": "deep",
           "prerequisites": [
             "js-event-loop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pwa",
+      "title": "PWA e Service Workers",
+      "description": "Sites que se instalam, abrem rápido e funcionam sem rede, com manifest, service worker e estratégias de cache.",
+      "concepts": [
+        {
+          "id": "browser-pwa-what",
+          "title": "O que é um PWA",
+          "summary": "Um site que pode ser instalado na tela inicial, abrir em janela própria e funcionar offline, sem passar por loja de apps.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-storage",
+            "web-https"
+          ]
+        },
+        {
+          "id": "browser-web-app-manifest",
+          "title": "Web app manifest",
+          "summary": "Um JSON com nome, ícones, cores e modo de exibição que o navegador usa para instalar o site como app.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-pwa-what",
+            "web-html-head"
+          ]
+        },
+        {
+          "id": "browser-service-worker",
+          "title": "Service worker",
+          "summary": "Um script que roda à parte da página e intercepta as requisições dela no evento fetch, decidindo se responde da rede ou do cache.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-pwa-what",
+            "browser-web-workers",
+            "browser-fetch-response"
+          ]
+        },
+        {
+          "id": "browser-service-worker-lifecycle",
+          "title": "Ciclo de vida do service worker",
+          "summary": "Registrar, instalar, esperar e ativar: uma versão nova só assume quando as abas antigas fecham, a não ser que chame skipWaiting.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-service-worker"
+          ]
+        },
+        {
+          "id": "browser-cache-strategies",
+          "title": "Estratégias de cache",
+          "summary": "Cache-first para arquivos fixos, network-first para dados que mudam e stale-while-revalidate para mostrar logo e atualizar depois.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-service-worker"
+          ]
+        },
+        {
+          "id": "browser-offline-fallback",
+          "title": "Página offline",
+          "summary": "Guardar uma página e os arquivos essenciais na instalação, para mostrar algo útil em vez do erro do navegador quando a rede cai.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-cache-strategies"
+          ]
+        },
+        {
+          "id": "browser-install-prompt",
+          "title": "Convite para instalar",
+          "summary": "O evento beforeinstallprompt permite mostrar um botão próprio de instalar no momento certo; nem todo navegador oferece esse evento.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-web-app-manifest"
+          ]
+        },
+        {
+          "id": "browser-push-notifications",
+          "title": "Notificações push",
+          "summary": "Com permissão da pessoa, o servidor envia uma mensagem pela Push API e o service worker mostra a notificação mesmo com o site fechado.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-service-worker-lifecycle"
           ]
         }
       ]

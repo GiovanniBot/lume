@@ -307,6 +307,16 @@
           "prerequisites": [
             "tools-vite-build"
           ]
+        },
+        {
+          "id": "tools-bundler-engines",
+          "title": "esbuild, SWC e Rollup",
+          "summary": "As peças por baixo dos bundlers: esbuild e SWC transpilam muito rápido e o Rollup junta os módulos; o Vite se apoia nelas ou nas sucessoras.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-transpiling",
+            "tools-vite-build"
+          ]
         }
       ]
     },
@@ -368,6 +378,15 @@
           "prerequisites": [
             "tools-lint-vs-format",
             "git-commit"
+          ]
+        },
+        {
+          "id": "tools-biome",
+          "title": "Biome",
+          "summary": "Uma ferramenta só, escrita em Rust, que faz o papel de linter e de formatador, bem mais rápida que ESLint com Prettier e com menos configuração.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-lint-vs-format"
           ]
         }
       ]
@@ -740,6 +759,15 @@
           "prerequisites": []
         },
         {
+          "id": "tools-ai-tokens-context",
+          "title": "Tokens e janela de contexto",
+          "summary": "O modelo lê e escreve em tokens, pedaços de palavra, e só enxerga o que cabe na janela de contexto: o que fica de fora ele não sabe.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-ai-how-it-works"
+          ]
+        },
+        {
           "id": "tools-ai-prompting",
           "title": "Pedir bem para a IA",
           "summary": "Dar contexto, objetivo, restrições e exemplos para receber uma resposta útil e fácil de verificar.",
@@ -792,6 +820,34 @@
           "depth": "deep",
           "prerequisites": [
             "tools-ai-review-output"
+          ]
+        },
+        {
+          "id": "tools-ai-refactor-review-docs",
+          "title": "IA para refatorar, revisar e documentar",
+          "summary": "Pedir refatorações pequenas com os testes rodando, uma segunda leitura de um diff ou um rascunho de README, sempre conferindo o resultado.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-ai-review-output",
+            "craft-refactoring"
+          ]
+        },
+        {
+          "id": "tools-ai-mcp-skills",
+          "title": "MCP e skills",
+          "summary": "O MCP liga assistentes a ferramentas e dados externos por um protocolo comum; skills são instruções prontas que o agente carrega quando precisa.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-ai-agents"
+          ]
+        },
+        {
+          "id": "tools-ai-choosing-tools",
+          "title": "Escolher um assistente de código",
+          "summary": "Copilot sugere código no editor, Cursor é um editor feito em torno da IA e Claude Code trabalha como agente no terminal: compare no seu fluxo.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-ai-agents"
           ]
         }
       ]

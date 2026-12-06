@@ -179,6 +179,79 @@
       ]
     },
     {
+      "id": "api-styles",
+      "title": "Outros estilos de API",
+      "description": "GraphQL, gRPC e SOAP: o que são e quando aparecem, e como documentar qualquer API com OpenAPI.",
+      "concepts": [
+        {
+          "id": "backend-graphql-what",
+          "title": "O que é GraphQL",
+          "summary": "Uma API com um só endpoint em que o cliente escreve queries pedindo só os campos que quer e mutations para alterar dados.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-rest-resources",
+            "web-json"
+          ]
+        },
+        {
+          "id": "backend-graphql-schema-resolvers",
+          "title": "Schema e resolvers no GraphQL",
+          "summary": "O schema tipado declara os tipos e as operações da API, e cada campo tem um resolver que busca o dado de verdade.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-graphql-what"
+          ]
+        },
+        {
+          "id": "backend-graphql-vs-rest",
+          "title": "GraphQL ou REST?",
+          "summary": "GraphQL evita buscar dados demais ou de menos em telas complexas, mas complica o cache HTTP, o controle de custo e o N+1 no servidor.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-graphql-what",
+            "backend-rest-crud"
+          ]
+        },
+        {
+          "id": "backend-grpc",
+          "title": "gRPC",
+          "summary": "Chamadas entre serviços com contratos em Protocol Buffers sobre HTTP/2: binário, rápido e tipado, comum dentro de empresas.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-rest-resources"
+          ]
+        },
+        {
+          "id": "backend-soap",
+          "title": "SOAP e APIs legadas",
+          "summary": "Um padrão antigo de mensagens em XML com contrato WSDL que ainda aparece em bancos, governo e ERPs: vale saber ler, raramente escolher.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-content-type"
+          ]
+        },
+        {
+          "id": "backend-openapi",
+          "title": "Documentar com OpenAPI",
+          "summary": "Um arquivo que descreve rotas, parâmetros, corpos e respostas da API num formato que pessoas e ferramentas conseguem ler.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-rest-crud",
+            "backend-rest-errors"
+          ]
+        },
+        {
+          "id": "backend-openapi-tooling",
+          "title": "Swagger UI e clientes gerados",
+          "summary": "A partir do OpenAPI, o Swagger UI mostra uma página para testar a API e geradores criam clientes tipados sem escrever à mão.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-openapi"
+          ]
+        }
+      ]
+    },
+    {
       "id": "node-server",
       "title": "Node.js no servidor",
       "description": "Node.js como ambiente para rodar JavaScript no servidor.",
@@ -737,6 +810,100 @@
       ]
     },
     {
+      "id": "nosql",
+      "title": "Bancos NoSQL",
+      "description": "Documentos, chave-valor, colunas, grafos e séries temporais: o que cada tipo resolve e quando ficar com o SQL.",
+      "concepts": [
+        {
+          "id": "backend-nosql-what",
+          "title": "O que é NoSQL",
+          "summary": "Bancos que não guardam dados em tabelas relacionadas: trocam JOINs e esquema rígido por formatos feitos para um tipo de acesso.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-relational-db",
+            "backend-normalization"
+          ]
+        },
+        {
+          "id": "backend-document-db",
+          "title": "Bancos de documentos (MongoDB)",
+          "summary": "Guardam cada registro como um documento parecido com JSON, com campos que podem variar, e consultam por qualquer campo.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-nosql-what",
+            "web-json"
+          ]
+        },
+        {
+          "id": "backend-document-modeling",
+          "title": "Embutir ou referenciar documentos",
+          "summary": "Embutir num só documento o que é lido junto ou guardar só o id de outro: a escolha depende de como as telas consultam os dados.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-document-db",
+            "backend-one-to-many"
+          ]
+        },
+        {
+          "id": "backend-key-value-db",
+          "title": "Bancos chave-valor",
+          "summary": "Guardam um valor por chave e buscam só por ela, muito rápido; o Redis é o exemplo mais comum, usado para cache e sessões.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-nosql-what"
+          ]
+        },
+        {
+          "id": "backend-wide-column-db",
+          "title": "Bancos colunares e wide-column",
+          "summary": "Cassandra espalha linhas enormes por muitas máquinas para escrita massiva; ClickHouse guarda por coluna para somar bilhões de linhas.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-nosql-what",
+            "backend-aggregates"
+          ]
+        },
+        {
+          "id": "backend-graph-db",
+          "title": "Bancos de grafos (Neo4j)",
+          "summary": "Guardam nós e relações como dados de primeira classe, o que deixa simples perguntar por amigos de amigos ou caminhos entre itens.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-nosql-what",
+            "craft-ds-graph"
+          ]
+        },
+        {
+          "id": "backend-time-series-db",
+          "title": "Bancos de séries temporais",
+          "summary": "Feitos para medições com data e hora, como métricas e sensores: gravam muito, resumem por intervalo e apagam o que ficou antigo.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-nosql-what"
+          ]
+        },
+        {
+          "id": "backend-realtime-db",
+          "title": "Bancos em tempo real (Firebase)",
+          "summary": "O app lê e escuta os dados direto do banco, que avisa cada mudança; regras de segurança no banco substituem parte da API.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-document-db"
+          ]
+        },
+        {
+          "id": "backend-sql-vs-nosql",
+          "title": "SQL ou NoSQL?",
+          "summary": "Para a maioria dos produtos um banco relacional basta; NoSQL vale quando o formato dos dados ou a escala pedem algo específico.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-document-db",
+            "backend-key-value-db"
+          ]
+        }
+      ]
+    },
+    {
       "id": "authentication",
       "title": "Autenticação e sessões",
       "description": "Saber quem está fazendo a requisição, guardando senhas e sessões com cuidado.",
@@ -757,6 +924,16 @@
           "depth": "essential",
           "prerequisites": [
             "backend-authn-vs-authz"
+          ]
+        },
+        {
+          "id": "backend-basic-auth",
+          "title": "Basic Authentication",
+          "summary": "Usuário e senha em Base64 no header Authorization a cada requisição: simples, só seguro com HTTPS e raro em produtos.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-authn-vs-authz",
+            "backend-http-headers"
           ]
         },
         {
@@ -789,6 +966,16 @@
           ]
         },
         {
+          "id": "backend-api-keys",
+          "title": "Autenticação por chave de API",
+          "summary": "Uma chave secreta enviada no header identifica o sistema que chama; guarde só o hash dela e permita revogar e trocar.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-basic-auth",
+            "backend-password-hashing"
+          ]
+        },
+        {
           "id": "backend-refresh-tokens",
           "title": "Access e refresh tokens",
           "summary": "Um token curto para cada requisição e outro longo para renová-lo, limitando o estrago de um vazamento.",
@@ -804,6 +991,34 @@
           "depth": "deep",
           "prerequisites": [
             "backend-sessions"
+          ]
+        },
+        {
+          "id": "backend-oidc",
+          "title": "OpenID Connect",
+          "summary": "Uma camada sobre o OAuth que entrega um ID token assinado dizendo quem é a pessoa, e não só uma permissão de acesso.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-oauth",
+            "backend-jwt"
+          ]
+        },
+        {
+          "id": "backend-sso",
+          "title": "Single sign-on (SSO)",
+          "summary": "Entrar uma vez no provedor de identidade da empresa e acessar vários sistemas sem novo login, com o acesso cortado num só lugar.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-oidc"
+          ]
+        },
+        {
+          "id": "backend-saml",
+          "title": "SAML",
+          "summary": "Um protocolo de SSO em XML muito usado por empresas grandes: o provedor de identidade envia ao app uma asserção assinada.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-sso"
           ]
         }
       ]
@@ -929,6 +1144,43 @@
           "depth": "deep",
           "prerequisites": [
             "backend-rbac"
+          ]
+        },
+        {
+          "id": "backend-hash-functions",
+          "title": "Funções de hash: MD5 e SHA",
+          "summary": "Transformam qualquer dado numa impressão digital de tamanho fixo; MD5 e SHA-256 são rápidos, bons para integridade e ruins para senha.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-password-hashing"
+          ]
+        },
+        {
+          "id": "backend-salt",
+          "title": "Salt",
+          "summary": "Um valor aleatório único misturado a cada senha antes do hash, para que senhas iguais gerem hashes diferentes e tabelas prontas não sirvam.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-hash-functions"
+          ]
+        },
+        {
+          "id": "backend-slow-password-hashes",
+          "title": "bcrypt, scrypt e argon2",
+          "summary": "Hashes lentos de propósito, com fator de custo ajustável e salt embutido, para que testar bilhões de senhas vazadas fique caro demais.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-salt"
+          ]
+        },
+        {
+          "id": "backend-server-hardening",
+          "title": "Segurança do servidor",
+          "summary": "A API só é segura se a máquina também for: firewall, SSH só com chave, sistema atualizado e só as portas necessárias abertas.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-least-privilege",
+            "devops-linux-firewall"
           ]
         }
       ]
@@ -1096,6 +1348,81 @@
       ]
     },
     {
+      "id": "scaling-db",
+      "title": "Escalar bancos de dados",
+      "description": "Como um banco falha sob carga, como achar a consulta culpada e quando usar réplicas, sharding e o teorema CAP.",
+      "concepts": [
+        {
+          "id": "backend-db-failure-modes",
+          "title": "Como um banco falha",
+          "summary": "Consultas lentas, conexões esgotadas, travas entre transações e disco cheio: os jeitos mais comuns de o banco derrubar a API.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-connection-pool",
+            "backend-transactions"
+          ]
+        },
+        {
+          "id": "backend-deadlocks",
+          "title": "Deadlocks",
+          "summary": "Duas transações esperam uma pela outra para sempre; o banco cancela uma, e a aplicação deve tentar de novo e travar sempre na mesma ordem.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-db-failure-modes"
+          ]
+        },
+        {
+          "id": "backend-query-profiling",
+          "title": "Achar as consultas lentas",
+          "summary": "Ligar o log de consultas lentas ou o pg_stat_statements para ver quais consultas gastam mais tempo e depois analisá-las com EXPLAIN.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-db-failure-modes",
+            "backend-explain"
+          ]
+        },
+        {
+          "id": "backend-read-replicas",
+          "title": "Replicação e réplicas de leitura",
+          "summary": "Cópias do banco que recebem as mudanças do principal e atendem leituras, com um pequeno atraso que a aplicação precisa tolerar.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-db-failure-modes"
+          ]
+        },
+        {
+          "id": "backend-db-scaling-order",
+          "title": "A ordem para escalar um banco",
+          "summary": "Primeiro índices e consultas melhores, depois cache e uma máquina maior, e só então réplicas; sharding é o último recurso.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-query-profiling",
+            "backend-read-replicas",
+            "backend-app-cache"
+          ]
+        },
+        {
+          "id": "backend-sharding",
+          "title": "Sharding",
+          "summary": "Dividir os dados entre vários bancos por uma chave, como o id do cliente, para escalar a escrita; consultas entre shards ficam difíceis.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-db-scaling-order",
+            "backend-tenant-strategies"
+          ]
+        },
+        {
+          "id": "backend-cap-theorem",
+          "title": "Teorema CAP",
+          "summary": "Quando a rede entre servidores falha, um sistema distribuído escolhe entre continuar respondendo e garantir o dado mais recente.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-read-replicas"
+          ]
+        }
+      ]
+    },
+    {
       "id": "redis",
       "title": "Redis",
       "description": "Um banco em memória para cache, sessões, limites de uso e mensagens rápidas entre partes do sistema.",
@@ -1106,7 +1433,8 @@
           "summary": "Um banco chave-valor que guarda tudo na memória: rapidíssimo para dados temporários, mas não substitui o banco principal.",
           "depth": "foundation",
           "prerequisites": [
-            "backend-relational-db"
+            "backend-relational-db",
+            "backend-key-value-db"
           ]
         },
         {
@@ -1172,7 +1500,7 @@
     {
       "id": "webhooks-queues",
       "title": "Webhooks e filas",
-      "description": "Trabalho que acontece fora da requisição: avisos entre sistemas e tarefas em fila.",
+      "description": "Trabalho que acontece fora da requisição: avisos entre sistemas, tarefas em fila e message brokers.",
       "concepts": [
         {
           "id": "backend-webhooks",
@@ -1219,6 +1547,435 @@
           "prerequisites": [
             "backend-queues",
             "backend-safe-idempotent"
+          ]
+        },
+        {
+          "id": "backend-message-brokers",
+          "title": "Message brokers",
+          "summary": "Um serviço que recebe mensagens de quem produz e entrega a quem consome, guardando-as até serem processadas mesmo se algo cair.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-queues"
+          ]
+        },
+        {
+          "id": "backend-rabbitmq",
+          "title": "RabbitMQ",
+          "summary": "Um broker de filas: as mensagens chegam a exchanges, que as roteiam para filas, e cada mensagem confirmada pelo consumidor sai da fila.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-message-brokers"
+          ]
+        },
+        {
+          "id": "backend-kafka",
+          "title": "Kafka",
+          "summary": "Um log distribuído de eventos: as mensagens ficam guardadas em tópicos por um tempo e cada grupo de consumidores lê no seu ritmo.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-message-brokers"
+          ]
+        },
+        {
+          "id": "backend-delivery-guarantees",
+          "title": "Garantias de entrega",
+          "summary": "At-most-once pode perder mensagens e at-least-once pode repetir; como exatamente uma vez é raro, o consumidor precisa ser idempotente.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-message-brokers",
+            "backend-retries-idempotency"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "realtime",
+      "title": "Tempo real",
+      "description": "Mandar novidades ao cliente sem ele recarregar: polling, Server-Sent Events e WebSockets, e como escalar.",
+      "concepts": [
+        {
+          "id": "backend-polling",
+          "title": "Polling curto e long polling",
+          "summary": "O cliente pergunta de tempos em tempos se há novidade, ou o servidor segura a resposta até ter algo: simples, mas gasta requisições.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-request-response"
+          ]
+        },
+        {
+          "id": "backend-sse",
+          "title": "Server-Sent Events",
+          "summary": "Uma resposta HTTP que fica aberta e manda eventos de texto do servidor para o cliente, com reconexão automática no navegador.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-polling",
+            "backend-content-type"
+          ]
+        },
+        {
+          "id": "backend-websockets",
+          "title": "WebSockets",
+          "summary": "Uma conexão que começa em HTTP e vira um canal de mão dupla sempre aberto, para chat, jogos e edição colaborativa.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-polling"
+          ]
+        },
+        {
+          "id": "backend-realtime-choice",
+          "title": "Polling, SSE ou WebSocket?",
+          "summary": "Polling para novidades raras, SSE quando só o servidor fala e WebSocket quando os dois lados conversam o tempo todo.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-sse",
+            "backend-websockets"
+          ]
+        },
+        {
+          "id": "backend-realtime-scaling",
+          "title": "Escalar conexões em tempo real",
+          "summary": "Com vários servidores, cada um tem só parte das conexões abertas; um Pub/Sub como o do Redis espalha cada evento para todos eles.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-websockets",
+            "backend-redis-pubsub-queues",
+            "backend-stateless"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "title": "Busca",
+      "description": "Busca por texto que entende palavras e relevância: no próprio Postgres ou com um motor de busca como o Elasticsearch.",
+      "concepts": [
+        {
+          "id": "backend-full-text-postgres",
+          "title": "Busca de texto no Postgres",
+          "summary": "tsvector, tsquery e um índice GIN acham palavras com variações e ordenam por relevância, coisa que LIKE '%termo%' não faz bem.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-in-like-between",
+            "backend-indexes"
+          ]
+        },
+        {
+          "id": "backend-inverted-index",
+          "title": "Índice invertido",
+          "summary": "Para cada palavra, a lista dos documentos que a contêm: é o que faz uma busca de texto responder rápido em milhões de registros.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-full-text-postgres"
+          ]
+        },
+        {
+          "id": "backend-elasticsearch",
+          "title": "Elasticsearch",
+          "summary": "Um motor de busca distribuído sobre índices invertidos, com tolerância a erros de digitação, filtros e relevância ajustável.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-inverted-index"
+          ]
+        },
+        {
+          "id": "backend-search-engine-when",
+          "title": "Quando vale um motor de busca",
+          "summary": "Comece com a busca do banco; um motor separado vale com muito texto, filtros facetados ou relevância fina, ao custo de sincronizar os dados.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-full-text-postgres"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Arquitetura de sistemas",
+      "description": "Monólito, microsserviços, serverless e Twelve-Factor: as formas de organizar um sistema e quando cada uma compensa.",
+      "concepts": [
+        {
+          "id": "backend-monolith",
+          "title": "Monólito",
+          "summary": "Uma aplicação só, com um deploy e um banco: o jeito mais simples de começar e o que a maioria dos produtos usa por anos.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-router-modules"
+          ]
+        },
+        {
+          "id": "backend-modular-monolith",
+          "title": "Monólito modular",
+          "summary": "Um só deploy, dividido em módulos com fronteiras claras que não mexem nos dados uns dos outros; dá para separar depois, se precisar.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-monolith",
+            "craft-separation"
+          ]
+        },
+        {
+          "id": "backend-microservices",
+          "title": "Microsserviços",
+          "summary": "Serviços pequenos, cada um com seu deploy e seu banco, que conversam pela rede: dão autonomia a times grandes e trazem falhas de rede.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-modular-monolith"
+          ]
+        },
+        {
+          "id": "backend-soa",
+          "title": "SOA",
+          "summary": "A arquitetura orientada a serviços das grandes empresas, em que sistemas expõem serviços por um barramento central; veio antes dos microsserviços.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-microservices"
+          ]
+        },
+        {
+          "id": "backend-serverless",
+          "title": "Serverless e funções",
+          "summary": "Você envia só funções e o provedor as executa a cada evento, cobrando por uso: sem servidor para cuidar, mas com cold start e limites.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-monolith",
+            "tools-server-hosting"
+          ]
+        },
+        {
+          "id": "backend-service-mesh",
+          "title": "Service mesh",
+          "summary": "Uma camada de proxies ao lado de cada serviço que cuida de TLS, retentativas e métricas entre eles, sem mudar o código.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-microservices"
+          ]
+        },
+        {
+          "id": "backend-twelve-factor-config",
+          "title": "Twelve-Factor: código, dependências e config",
+          "summary": "Um repositório por app, dependências declaradas, configuração em variáveis de ambiente e build separado de release e execução.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-env-config",
+            "backend-monolith"
+          ]
+        },
+        {
+          "id": "backend-twelve-factor-processes",
+          "title": "Twelve-Factor: processos e logs",
+          "summary": "Processos sem estado que sobem e caem rápido, serviços externos plugáveis e logs escritos na saída padrão como um fluxo.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-twelve-factor-config",
+            "backend-stateless"
+          ]
+        },
+        {
+          "id": "backend-choose-architecture",
+          "title": "Arquitetura para um primeiro produto",
+          "summary": "Comece com um monólito bem organizado e um banco relacional; divida só quando aparecer um problema real de time ou de escala.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-modular-monolith",
+            "backend-microservices",
+            "backend-serverless"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resilience",
+      "title": "Resiliência e escala",
+      "description": "Aguentar picos e falhas de outros serviços: escalar, balancear carga, limitar, esperar com timeout e degradar com elegância.",
+      "concepts": [
+        {
+          "id": "backend-vertical-horizontal-scaling",
+          "title": "Escala vertical e horizontal",
+          "summary": "Vertical é uma máquina maior, simples mas com teto; horizontal é mais máquinas iguais, o que exige servidores sem estado.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-stateless"
+          ]
+        },
+        {
+          "id": "backend-load-balancer",
+          "title": "Load balancer",
+          "summary": "Distribui as requisições entre várias instâncias da API, tira do ar as que falham no health check e permite deploy sem queda.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-vertical-horizontal-scaling",
+            "devops-reverse-proxy"
+          ]
+        },
+        {
+          "id": "backend-timeouts",
+          "title": "Timeouts",
+          "summary": "Toda chamada a banco ou serviço externo precisa de um tempo máximo; sem ele, uma dependência lenta prende conexões até a API cair.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-request-response",
+            "backend-db-failure-modes"
+          ]
+        },
+        {
+          "id": "backend-retry-backoff",
+          "title": "Retentativas com backoff",
+          "summary": "Tentar de novo só erros passageiros, esperando cada vez mais e com um pouco de aleatoriedade, para não afogar um serviço que já sofre.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-timeouts",
+            "backend-retries-idempotency"
+          ]
+        },
+        {
+          "id": "backend-circuit-breaker",
+          "title": "Circuit breaker",
+          "summary": "Depois de muitas falhas seguidas, para de chamar o serviço por um tempo e responde logo com erro ou plano B, testando a volta aos poucos.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-retry-backoff"
+          ]
+        },
+        {
+          "id": "backend-graceful-degradation",
+          "title": "Degradação graciosa",
+          "summary": "Quando uma parte falha, o resto continua: mostrar dados do cache, esconder recomendações ou aceitar pedidos para processar depois.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-timeouts",
+            "backend-app-cache"
+          ]
+        },
+        {
+          "id": "backend-throttling",
+          "title": "Throttling",
+          "summary": "Reduzir o ritmo de quem passa do limite em vez de recusar tudo: atrasar, enfileirar ou responder 429 com o header Retry-After.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-rate-limiting"
+          ]
+        },
+        {
+          "id": "backend-backpressure",
+          "title": "Backpressure",
+          "summary": "Quando o consumidor não dá conta, ele sinaliza para o produtor ir mais devagar, em vez de acumular trabalho até a memória acabar.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-queues",
+            "backend-throttling"
+          ]
+        },
+        {
+          "id": "backend-load-shifting",
+          "title": "Deslocar carga (load shifting)",
+          "summary": "Mover o trabalho que pode esperar, como relatórios e reprocessamentos, para filas e horários de pouco uso, aliviando os picos.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-background-jobs",
+            "backend-graceful-degradation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "title": "IA no back-end",
+      "description": "Usar modelos de linguagem num produto: chamar a API pelo servidor, respostas em fluxo, ferramentas, embeddings, RAG e custos.",
+      "concepts": [
+        {
+          "id": "backend-llm-api",
+          "title": "Chamar uma API de LLM",
+          "summary": "O servidor envia mensagens a um modelo pela API do provedor e repassa a resposta; a chave fica no back-end, nunca no navegador.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-env-config",
+            "backend-secrets",
+            "tools-ai-how-it-works"
+          ]
+        },
+        {
+          "id": "backend-llm-streaming",
+          "title": "Respostas em streaming",
+          "summary": "Repassar o texto do modelo ao cliente pedaço por pedaço, com SSE ou fetch em fluxo, para a pessoa ver a resposta começar logo.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-llm-api",
+            "backend-sse"
+          ]
+        },
+        {
+          "id": "backend-llm-structured-output",
+          "title": "Saída estruturada",
+          "summary": "Pedir ao modelo um JSON que siga um schema e validar com Zod antes de usar, porque a resposta ainda pode vir fora do formato.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-llm-api",
+            "backend-zod-schemas"
+          ]
+        },
+        {
+          "id": "backend-llm-tool-calling",
+          "title": "Tool calling",
+          "summary": "O modelo pede para chamar uma função sua com argumentos em JSON; o servidor executa, devolve o resultado e o modelo continua.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-llm-structured-output"
+          ]
+        },
+        {
+          "id": "backend-embeddings",
+          "title": "Embeddings",
+          "summary": "Vetores de números que representam o sentido de um texto, para achar trechos parecidos mesmo sem as mesmas palavras.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-llm-api"
+          ]
+        },
+        {
+          "id": "backend-vector-search",
+          "title": "Busca vetorial",
+          "summary": "Guardar embeddings num banco com pgvector ou similar e buscar os mais próximos da pergunta, sozinho ou junto da busca por texto.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-embeddings",
+            "backend-full-text-postgres"
+          ]
+        },
+        {
+          "id": "backend-rag",
+          "title": "RAG",
+          "summary": "Buscar os trechos certos dos seus documentos e colocá-los no prompt, para o modelo responder com base neles e citar a fonte.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-vector-search"
+          ]
+        },
+        {
+          "id": "backend-ai-agents-mcp",
+          "title": "Agentes e MCP",
+          "summary": "Um agente chama ferramentas em ciclo até cumprir a tarefa; o MCP é um protocolo aberto para oferecer ferramentas e dados a qualquer agente.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-llm-tool-calling"
+          ]
+        },
+        {
+          "id": "backend-llm-costs-limits",
+          "title": "Custos e limites de LLM",
+          "summary": "Cada token de entrada e saída custa: limite o uso por pessoa, corte o contexto, guarde respostas em cache e trate 429 e timeouts.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-llm-api",
+            "backend-rate-limiting"
+          ]
+        },
+        {
+          "id": "backend-prompt-injection",
+          "title": "Prompt injection",
+          "summary": "Texto vindo de usuários ou de páginas pode trazer ordens para o modelo; trate a saída como não confiável e limite o que as ferramentas fazem.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-llm-tool-calling",
+            "backend-least-privilege"
           ]
         }
       ]

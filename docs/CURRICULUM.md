@@ -44,7 +44,7 @@ Desempenho básico · Segurança básica na web
 Como o CSS funciona (seletores, cascata, especificidade, herança) · Box model · Unidades e valores ·
 Cores e tipografia · Display e posicionamento · Flexbox · Grid · Design responsivo · Variáveis e funções ·
 Pseudo-classes e pseudo-elementos · Transições e animações · Organização e arquitetura de CSS ·
-Tailwind e utilitários
+Tailwind e utilitários · Design systems (componentes, tokens, documentação, bibliotecas, Storybook)
 
 ### 3. `js` — JavaScript (≥ 120)
 Primeiros passos · Variáveis e tipos · Operadores e comparações · Conversão de tipos · Strings · Números ·
@@ -58,9 +58,10 @@ JavaScript moderno (ECMAScript)
 ### 4. `browser` — JavaScript no navegador (≥ 45)
 O DOM · Selecionar elementos · Criar e alterar elementos · Classes e estilos · Eventos ·
 Propagação e delegação · Formulários e validação · Teclado, mouse e ponteiro · Fetch e APIs ·
-Trabalhando com APIs reais · Armazenamento (localStorage, cookies, IndexedDB) · Temporizadores ·
-Window, URL e histórico · Carregamento de scripts · Web APIs úteis (Intersection Observer, clipboard…) ·
-Web Components
+Trabalhando com APIs reais · Dados em tempo real no navegador (EventSource, WebSocket, fetch em fluxo) ·
+Armazenamento (localStorage, cookies, IndexedDB) · Temporizadores · Window, URL e histórico ·
+Carregamento de scripts · Web APIs úteis (Intersection Observer, clipboard…) ·
+PWA e Service Workers (manifest, estratégias de cache, offline, push) · Web Components
 
 ### 5. `ts` — TypeScript (≥ 55)
 Por que TypeScript · Configuração (tsconfig, strict) · Tipos primitivos e anotações · Inferência ·
@@ -76,18 +77,23 @@ Por que React · JSX · Componentes · Props · Renderização condicional · Li
 Imutabilidade no state (arrays e objetos) · Formulários · Levantar o state · Regras dos hooks ·
 useEffect · Ciclo de vida e limpeza · useRef · useMemo e useCallback · Hooks próprios · Context ·
 useReducer · Como o React renderiza (virtual DOM, reconciliação) · Desempenho · Busca de dados ·
-TanStack Query · React Router · Estilização em React · Acessibilidade em React · Erros e Suspense ·
-Lazy loading · Estrutura de projeto · Server Components e Next.js (visão geral) · Testes de componentes
+TanStack Query · GraphQL no front-end (visão geral) · React Router · Estilização em React ·
+Acessibilidade em React · Erros e Suspense · Lazy loading · Estrutura de projeto ·
+Server Components e Next.js (visão geral) · Formas de renderizar (CSR, SSR, SSG, ISR, Astro) ·
+Testes de componentes · Outros frameworks (Vue, Angular, Svelte, Solid) ·
+Além do navegador (React Native, Flutter, Ionic, Electron, Tauri)
 
 ### 7. `git` — Git e GitHub (≥ 30)
 Por que versionar · Primeiros commits · Status, diff e log · Branches · Merge e conflitos · Rebase ·
 Desfazer (restore, reset, revert, stash) · Remotos (clone, push, pull, fetch) · Pull requests e code review ·
-Boas mensagens de commit · .gitignore · Fluxos de trabalho em equipe · GitHub no dia a dia (issues, Actions)
+Boas mensagens de commit · .gitignore · Fluxos de trabalho em equipe · GitHub no dia a dia (issues, Actions,
+GitLab)
 
 ### 8. `tools` — Ferramentas (≥ 30)
-Terminal · Node.js e npm · package.json e versionamento semântico · Bundlers e Vite · ESLint e Prettier ·
-Variáveis de ambiente · Depuração (debugger, breakpoints) · DevTools a fundo (network, performance) ·
-Deploy e hospedagem · CI/CD básico · Usar IA para programar com critério
+Terminal · Node.js e npm · package.json e versionamento semântico · Bundlers e Vite (esbuild, SWC, Rollup) ·
+ESLint e Prettier (e Biome) · Variáveis de ambiente · Depuração (debugger, breakpoints) ·
+DevTools a fundo (network, performance) · Deploy e hospedagem · CI/CD básico ·
+Usar IA para programar com critério (tokens e contexto, revisão, MCP e skills, escolher ferramentas)
 
 ### 9. `testing` — Testes (≥ 25)
 Por que testar · Anatomia de um teste · Testes unitários com Vitest · Matchers e asserções ·
@@ -95,20 +101,32 @@ Mocks e spies · Testar código assíncrono · Testing Library · Testes de inte
 O que testar e o que não testar · TDD na prática
 
 ### 10. `backend` — Back-end essencial (≥ 50)
-Cliente e servidor · HTTP a fundo (métodos, status, headers) · APIs REST · Node.js no servidor ·
+Cliente e servidor · HTTP a fundo (métodos, status, headers) · APIs REST ·
+Outros estilos de API (GraphQL, gRPC, SOAP, OpenAPI) · Node.js no servidor ·
 Um servidor com Express/Fastify · Rotas, middlewares e validação · Bancos relacionais e SQL ·
 SELECT, filtros e ordenação · JOINs · Modelagem de dados · INSERT, UPDATE, DELETE e transações ·
-ORMs (Prisma) · Autenticação e sessões · Autorização · Segurança (OWASP básico) · CORS ·
-Multi-tenant e isolamento de dados · Cache e desempenho · Redis (tipos, TTL, cache, sessões, rate limiting,
-Pub/Sub) · Webhooks e filas (visão geral)
+ORMs (Prisma) · Bancos NoSQL (documentos, chave-valor, colunas, grafos, séries temporais) ·
+Autenticação e sessões (Basic, chaves de API, JWT, OAuth, OpenID Connect, SSO, SAML) · Autorização ·
+Segurança (OWASP básico, funções de hash, salt, servidor) · CORS · Multi-tenant e isolamento de dados ·
+Cache e desempenho · Escalar bancos de dados (falhas, consultas lentas, réplicas, sharding, CAP) ·
+Redis (tipos, TTL, cache, sessões, rate limiting, Pub/Sub) · Webhooks e filas (message brokers,
+RabbitMQ, Kafka) · Tempo real (polling, SSE, WebSockets) · Busca (full-text, Elasticsearch) ·
+Arquitetura de sistemas (monólito, microsserviços, serverless, Twelve-Factor) ·
+Resiliência e escala (load balancer, timeouts, backoff, circuit breaker, degradação) ·
+IA no back-end (APIs de LLM, streaming, tool calling, embeddings, RAG, MCP)
 
 ### 11. `devops` — DevOps e infraestrutura (≥ 50)
-Linux para servidores · Deploy em um servidor (VPS) · AWS básico (IAM, EC2, Security Groups, VPC, S3,
-Route 53, SES, custos) · Monitoramento (logs, métricas, health check, uptime, Monit) ·
-CI/CD de deploy com GitHub Actions · Automação com Ansible · Infraestrutura como código com Terraform
+Linux para servidores · Deploy em um servidor (VPS; Nginx, Caddy e Apache) ·
+Contêineres com Docker (imagens, Dockerfile, volumes, Compose, registries) · AWS básico (IAM, EC2,
+Security Groups, VPC, S3, Route 53, SES, custos) · Monitoramento (logs, métricas, health check, uptime, Monit,
+instrumentação, tracing, OpenTelemetry) · CI/CD de deploy com GitHub Actions · Automação com Ansible ·
+Infraestrutura como código com Terraform · Orquestração (Kubernetes, visão geral)
 
 With `devops`, the map covers the roadmap.sh Full Stack roadmap; its "checkpoint" nodes are projects, not
-concepts, so they are not in the catalog.
+concepts, so they are not in the catalog. Together with `web`, `css`, `browser`, `react`, `tools` and `backend`
+it also covers the topics of the roadmap.sh Front-end and Back-end roadmaps. A topic that is another specialty
+(Kubernetes, React Native, Kafka, SAML…) gets a short overview chapter, mostly `deep` concepts: what it is, what
+it is for and when to choose it, not a course.
 
 ### 12. `craft` — Ofício (≥ 40)
 Ler código dos outros · Dar bons nomes · Funções pequenas e puras · Separação de responsabilidades ·

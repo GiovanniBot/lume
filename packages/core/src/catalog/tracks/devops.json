@@ -168,6 +168,15 @@
           ]
         },
         {
+          "id": "devops-caddy-apache",
+          "title": "Caddy e Apache",
+          "summary": "Alternativas ao Nginx: o Caddy configura HTTPS sozinho em poucas linhas; o Apache, mais antigo, ainda roda muito PHP e hospedagem compartilhada.",
+          "depth": "deep",
+          "prerequisites": [
+            "devops-nginx"
+          ]
+        },
+        {
           "id": "devops-reverse-proxy",
           "title": "Proxy reverso",
           "summary": "O Nginx recebe a requisição, repassa para o Node numa porta interna e devolve a resposta ao navegador.",
@@ -218,6 +227,98 @@
           "prerequisites": [
             "devops-keep-node-running",
             "devops-reverse-proxy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "docker",
+      "title": "Contêineres com Docker",
+      "description": "Empacotar a aplicação com tudo o que ela precisa para rodar igual no seu computador, no CI e no servidor.",
+      "concepts": [
+        {
+          "id": "devops-container-vs-vm",
+          "title": "Contêiner e máquina virtual",
+          "summary": "A VM emula um computador inteiro com sistema próprio; o contêiner é um processo isolado que divide o kernel da máquina, leve e rápido.",
+          "depth": "foundation",
+          "prerequisites": [
+            "devops-linux-processes",
+            "devops-vps-what"
+          ]
+        },
+        {
+          "id": "devops-docker-image",
+          "title": "Imagem e contêiner",
+          "summary": "A imagem é o pacote só de leitura com o app e suas dependências; o contêiner é uma execução dela, criada e descartada à vontade.",
+          "depth": "foundation",
+          "prerequisites": [
+            "devops-container-vs-vm"
+          ]
+        },
+        {
+          "id": "devops-dockerfile",
+          "title": "Dockerfile",
+          "summary": "A receita da imagem: FROM escolhe a base, COPY e RUN preparam o app em camadas e CMD diz o que rodar ao iniciar.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-docker-image",
+            "tools-npm-ci"
+          ]
+        },
+        {
+          "id": "devops-docker-run",
+          "title": "Rodar contêineres: portas e variáveis",
+          "summary": "docker run com -p liga uma porta da máquina à do contêiner e -e passa variáveis de ambiente; logs e exec ajudam a investigar.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-dockerfile",
+            "backend-env-config"
+          ]
+        },
+        {
+          "id": "devops-docker-volumes",
+          "title": "Volumes",
+          "summary": "O disco do contêiner some junto com ele; volumes guardam os dados que precisam sobreviver, como os arquivos de um banco.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-docker-run"
+          ]
+        },
+        {
+          "id": "devops-docker-compose",
+          "title": "Docker Compose",
+          "summary": "Um arquivo YAML que sobe vários contêineres juntos, como API, banco e Redis, com rede, variáveis e volumes num comando só.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-docker-volumes"
+          ]
+        },
+        {
+          "id": "devops-docker-registry",
+          "title": "Registries de imagens",
+          "summary": "Docker Hub, GHCR ou ECR guardam imagens com nome e tag; o CI publica e o servidor baixa exatamente a versão que foi testada.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-dockerfile"
+          ]
+        },
+        {
+          "id": "devops-docker-small-images",
+          "title": "Imagens pequenas e multi-stage",
+          "summary": "Base enxuta, .dockerignore e build em estágios que deixam os compiladores para trás: imagens menores sobem mais rápido e expõem menos.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-dockerfile"
+          ]
+        },
+        {
+          "id": "devops-docker-non-root",
+          "title": "Contêineres sem root",
+          "summary": "Rodar o processo com um usuário comum e sem segredos gravados na imagem, para que uma invasão do app não vire controle da máquina.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-docker-run",
+            "devops-linux-users-sudo"
           ]
         }
       ]
@@ -318,7 +419,7 @@
     {
       "id": "monitoring",
       "title": "Monitoramento",
-      "description": "Saber que a aplicação caiu antes de alguém reclamar e descobrir o porquê com logs, métricas e alertas.",
+      "description": "Saber que a aplicação caiu antes de alguém reclamar e descobrir o porquê com logs, métricas, alertas e traces.",
       "concepts": [
         {
           "id": "devops-why-monitor",
@@ -378,6 +479,42 @@
           "prerequisites": [
             "devops-logs-metrics-alerts",
             "craft-debugging"
+          ]
+        },
+        {
+          "id": "devops-instrumentation",
+          "title": "Instrumentar a aplicação",
+          "summary": "Colocar no código os pontos que geram logs, métricas e traces, como o tempo de cada rota e os erros por tipo, para ter o que observar.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-logs-metrics-alerts"
+          ]
+        },
+        {
+          "id": "devops-telemetry-signals",
+          "title": "Telemetria: logs, métricas e traces",
+          "summary": "Os três sinais da observabilidade: eventos detalhados, números ao longo do tempo e o caminho de cada requisição, ligados por um id.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-instrumentation"
+          ]
+        },
+        {
+          "id": "devops-distributed-tracing",
+          "title": "Tracing distribuído",
+          "summary": "Um trace segue a requisição por vários serviços, com spans cronometrados, mostrando onde o tempo foi gasto e onde deu erro.",
+          "depth": "deep",
+          "prerequisites": [
+            "devops-telemetry-signals"
+          ]
+        },
+        {
+          "id": "devops-opentelemetry",
+          "title": "OpenTelemetry",
+          "summary": "Um padrão aberto com SDKs para gerar logs, métricas e traces uma vez e enviá-los a qualquer ferramenta, sem ficar preso a um fornecedor.",
+          "depth": "deep",
+          "prerequisites": [
+            "devops-distributed-tracing"
           ]
         }
       ]
@@ -593,6 +730,50 @@
           "prerequisites": [
             "devops-terraform-plan-apply",
             "devops-ansible-playbooks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kubernetes",
+      "title": "Orquestração (Kubernetes)",
+      "description": "Uma visão geral de como rodar muitos contêineres em vários servidores, e de quando isso ainda não faz falta.",
+      "concepts": [
+        {
+          "id": "devops-orchestration-why",
+          "title": "Por que orquestrar contêineres",
+          "summary": "Com muitos contêineres em várias máquinas, um orquestrador decide onde cada um roda, reinicia os que caem e escala conforme a carga.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-docker-compose"
+          ]
+        },
+        {
+          "id": "devops-k8s-pods-deployments",
+          "title": "Pods e Deployments",
+          "summary": "No Kubernetes, o Pod é a menor unidade que roda contêineres e o Deployment mantém o número certo de Pods, trocando versões aos poucos.",
+          "depth": "deep",
+          "prerequisites": [
+            "devops-orchestration-why"
+          ]
+        },
+        {
+          "id": "devops-k8s-services-ingress",
+          "title": "Services e Ingress",
+          "summary": "Um Service dá um endereço estável a Pods que nascem e morrem; o Ingress leva o tráfego de fora até ele por domínio e caminho.",
+          "depth": "deep",
+          "prerequisites": [
+            "devops-k8s-pods-deployments",
+            "devops-reverse-proxy"
+          ]
+        },
+        {
+          "id": "devops-k8s-when-not",
+          "title": "Quando não usar Kubernetes",
+          "summary": "Para um produto pequeno, uma VPS com Docker Compose ou uma plataforma gerenciada resolve com muito menos trabalho e custo.",
+          "depth": "essential",
+          "prerequisites": [
+            "devops-orchestration-why"
           ]
         }
       ]
