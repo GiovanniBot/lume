@@ -479,7 +479,7 @@ code, `useIsDesktop()` (`lib/useMediaQuery.ts`) mirrors `lg` for the few places 
 |---|---|---|
 | < 768 px (phones) | bottom tab bar | one column, max 480 px, safe-area insets respected |
 | 768–1023 px (tablets) | bottom tab bar (640 px wide) | one column, max 640 px; Mapa track cards in two columns, concept tiles in three; bottom sheets 640 px |
-| ≥ 1024 px (desktop) | fixed left `Sidebar` (256 px): the logo (mascot at the learner's stage + wordmark), the five destinations with labels, active one in the action colour with a gliding tint, install hint and streak at the bottom; the update banner floats above them | page centred in the remaining width at its own max width |
+| ≥ 1024 px (desktop) | fixed left `Sidebar` (256 px): the logo (the mascot saying hi + wordmark, 40 px), the five destinations with labels, active one in the action colour with a gliding tint, install hint and streak at the bottom; the update banner floats above them | page centred in the remaining width at its own max width |
 
 Desktop layouts — use the space, never stretch a phone column:
 
@@ -622,7 +622,7 @@ copy is next to each use.
 | `retorno` | 0.8 s once | Que bom ter você de volta! | Hoje after 3 or more days away (once per day, with "Que bom ter você de volta!"); the review when the learner comes back after 2 minutes away. |
 | `carregando` | 1.4 s loop | Preparando a revisão… | `Loading` (72) with a visible label ("Preparando…", "Preparando a revisão…"). |
 | `sem-rede` | 0.5 s once | Confira sua conexão. | `LoadError` (80, "Não conseguimos carregar agora." / "Confira sua conexão."); a failed save in the review; a tutor network error or failed save on the exercise. |
-| `fagulha` … `estrela` | 0.9 s once each | (stage names) | The six evolution stages (see Evolution): Hoje's header, the sidebar logo, "Sua chama" and the celebration. |
+| `fagulha` … `estrela` | 0.9 s once each | (stage names) | The six evolution stages (see Evolution): Hoje's header, "Sua chama" and the celebration. |
 
 **Review priority** (`screens/review/reviewMascot.ts`): a past question being revisited shows the still `oi`;
 otherwise `sem-rede` (save failed) → `retorno` (back after 2 minutes) → after confirming, `pensando` (slow save) or
@@ -670,7 +670,7 @@ Before the first answer the learner is at "Comecinho" (level 0, the `oi` mascot)
   stage name, its copy and "Continuar". Skipping several stages at once celebrates only the highest.
 - **Progress.** "Sua chama" shows what the next stage needs: "2 de 3 dias de estudo", "2 de 5 conceitos dominados",
   or for two-part stages "12 de 15 conceitos · 2 de 3 exercícios"; the bar shows the smaller of the two fractions.
-- **Where it shows.** Hoje's header mascot (linked to `/perfil#chama`), the sidebar logo, "Sua chama" on Perfil
+- **Where it shows.** Hoje's header mascot (linked to `/perfil#chama`), "Sua chama" on Perfil
   (the stage, the six-stage path with the reached ones checked and the rest greyed, the progress) and the
   celebration.
 
@@ -772,7 +772,7 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 | `CodeBlock`, `Snippet` | Small token highlighter in the Lume palette; snippets add copy and select-all. |
 | `TabBar`, `Sidebar` | Navigation with a gliding highlight (bottom on phones/tablets, left on desktop). |
 | Burst (`ReviewEnd`) | One-off celebratory halo behind the end-of-review mascot. |
-| `Logo` | The still mascot (at the learner's stage in the sidebar) beside the "lume" wordmark (`font-brand`). |
+| `Logo` | The still mascot saying hi (`oi`) beside the "lume" wordmark (`font-brand`). |
 | `Stepper` | Built from two icon `Button`s; no shadcn stepper exists. |
 | `TimePicker` | The "Lembrete" field, in place of `<input type="time">` (whose popup is the system's, light blue on Windows). A field like `Input` with a clock icon and the muted placeholder "Escolher horário"; opens a `Popover` from 640 px and a `Drawer` below it, with chips for 07:00, 12:00, 19:00 and 21:00, an hours listbox (00–23) and a minutes listbox (every 5, plus a saved off-grid minute). 44 px options, chosen one in the `accent` tint; arrows/Home/End move, Tab changes column, Enter or Escape closes; picking a minute or a chip closes too. "Remover horário" clears it. Value `HH:MM` or `''`. shadcn has no time picker. |
 | `Disclosure` | A section that opens and closes: a card-like heading button with `aria-expanded`, 56 px tall, an optional quiet description line and a chevron that turns; the content below is `hidden` while closed. Radix has no accordion in the kit and one section needs no more. |
@@ -922,7 +922,7 @@ Every screen and where the system's pieces land (route → file → what it uses
 | Exercício (`/exercicio/:id`) | `screens/exercise/*` | the exercise priority, 56 in the desktop action bar / 40 in the phone run bar | the success card; "Rodar testes" | `CodeEditor` (themed per Aparência), `TestResults`, `TutorChat` (avatar = still `oi`), confetti in the palette. |
 | Agente (`/agente`) | `screens/tabs/Agent.tsx`, `agent/*` | — | the address card; "Copiar endereço" | `Tabs`, `Snippet`, `Disclosure`; agent keys in a highlighted box. |
 | Perfil (`/perfil`) | `screens/tabs/Profile.tsx` | `FlameCard` (96, the stage grid at 48) | — (settings save in place) | `FlameCard` (`#chama`), `DeviceCard` (Aparência, Animações do mascote), `AiSettingsCard` (`#ia`), `ReminderToggle`, `TimePicker`, `Stepper`, `ConfirmDialog`. |
-| App shell | `Sidebar`, `TabBar`, `UpdateBanner`, `InstallHint` | sidebar `Logo` at the learner's stage | — | Hoje's tab icon is a calendar (One Flame Rule); `NewsDot`; the banner is `raised` with `shadow-float`. |
+| App shell | `Sidebar`, `TabBar`, `UpdateBanner`, `InstallHint` | sidebar `Logo` (`oi`, 40 px) | — | Hoje's tab icon is a calendar (One Flame Rule); `NewsDot`; the banner is `raised` with `shadow-float`. |
 | Loading / offline | `components/Status.tsx` | `carregando` 72 / `sem-rede` 80 | "Tentar de novo" (secondary) | visible text with both. |
 | Legal pages | `public/privacidade`, `public/termos` | — | — | static HTML in the palette, light or dark by `prefers-color-scheme`. |
 

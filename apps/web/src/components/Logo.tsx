@@ -7,7 +7,7 @@ interface LogoProps {
   size?: number;
   /** Shows the wordmark "lume" next to the mascot. */
   withName?: boolean;
-  /** The mascot to show: the learner's current evolution stage where it is known, else "oi". */
+  /** The mascot to show: "oi" unless a screen asks for another. */
   state?: MascotState;
   className?: string;
 }

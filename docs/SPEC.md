@@ -285,7 +285,7 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
   (`localStorage` `lume:evolution:<userId>`), so a concept slipping back to yellow never takes a stage away. A new
   stage is celebrated once ("Sua chama evoluiu", on Hoje or at the end of a review). "Sair" and "Apagar meus dados"
   clear the record; the data recomputes the stage. Nothing about it is stored in the account or shown to anyone else.
-- **Where.** Hoje's header (links to Perfil → "Sua chama"), the desktop sidebar's logo, "Sua chama" on Perfil (the
+- **Where.** Hoje's header (links to Perfil → "Sua chama"), "Sua chama" on Perfil (the
   six stages, what the next one needs: "12 de 15 conceitos · 2 de 3 exercícios", a bar at the smaller fraction).
 
 ## Settings on this device ("Neste aparelho", Perfil)
