@@ -4,14 +4,16 @@ import {
   TRACKS,
   TRACK_META,
   localDay,
+  sortExercises,
   type Concept,
+  type Exercise,
   type MasteryColor,
   type Track,
 } from '@lume/core';
 import { TRACK_CATALOG, chapterTitle } from '@lume/core/catalog';
 import { Check, ChevronLeft, ListOrdered, Plus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -53,18 +55,28 @@ interface Chapter {
 }
 
 /** Everything the map shows, computed once per load. */
-function buildMap(data: StudyData, track: Track) {
+function buildMap(data: StudyData & { exercises: Exercise[] }, track: Track) {
   const colorOf = masteryColorOf(data.questions, data.mastery);
   const questionCount = new Map<string, number>();
   for (const question of data.questions) questionCount.set(question.conceptId, (questionCount.get(question.conceptId) ?? 0) + 1);
   const masteryById = new Map(data.mastery.map((row) => [row.conceptId, row]));
+  const exercisesById = new Map<string, Exercise[]>();
+  for (const exercise of sortExercises(data.exercises.filter((item) => item.retiredAt === null))) {
+    exercisesById.set(exercise.conceptId, [...(exercisesById.get(exercise.conceptId) ?? []), exercise]);
+  }
 
   const infos = new Map<string, ConceptInfo>();
   const colorById = new Map<string, MasteryColor>();
   for (const concept of data.concepts) {
     const color = colorOf(concept.id);
     colorById.set(concept.id, color);
-    infos.set(concept.id, { concept, color, questions: questionCount.get(concept.id) ?? 0, mastery: masteryById.get(concept.id) });
+    infos.set(concept.id, {
+      concept,
+      color,
+      questions: questionCount.get(concept.id) ?? 0,
+      mastery: masteryById.get(concept.id),
+      exercises: exercisesById.get(concept.id) ?? [],
+    });
   }
 
   const trackConcepts = data.concepts.filter((concept) => concept.track === track);
@@ -100,7 +112,9 @@ function buildMap(data: StudyData, track: Track) {
 
 function TrackMapScreen({ track }: { track: Track }) {
   const data = useStudyData();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // `?conceito=` opens a concept's sheet: where an exercise sends the learner back to.
+  const [searchParams] = useSearchParams();
+  const [selectedId, setSelectedId] = useState<string | null>(() => searchParams.get('conceito'));
   const close = useCallback(() => setSelectedId(null), []);
   const ready = data.status === 'ready' ? data.data : undefined;
   const map = useMemo(() => (ready ? buildMap(ready, track) : undefined), [ready, track]);

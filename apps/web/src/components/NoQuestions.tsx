@@ -1,11 +1,11 @@
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { Link } from 'react-router';
 import { Card } from '@/components/ui/card';
-import type { DataStore } from '../data/DataStore';
+import type { DataStore, ImportResult } from '../data/DataStore';
 import { SamplePackButton } from './SamplePackButton';
 
 /** Where the questions come from, and the one action that brings the first ones (Hoje and an empty review). */
-export function NoQuestions({ store, onSampleLoaded }: { store: DataStore; onSampleLoaded: (added: number) => void }) {
+export function NoQuestions({ store, onSampleLoaded }: { store: DataStore; onSampleLoaded: (result: ImportResult) => void }) {
   return (
     <Card tone="glow">
       <span className="grid size-[52px] place-items-center rounded-full bg-accent text-primary" aria-hidden>

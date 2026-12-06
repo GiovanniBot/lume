@@ -1,4 +1,5 @@
 import { daysBetween, type Day, type Depth, type MasteryColor } from '@lume/core';
+import type { ImportResult } from '../data/DataStore';
 
 /** How far a concept goes. It describes the concept, never the learner. */
 export const DEPTH_LABELS: Record<Depth, string> = {
@@ -50,11 +51,20 @@ export const MASTERY_MEANING: Record<MasteryColor, string> = {
   green: 'Dominado: você acerta com folga, e ele só volta de tempos em tempos.',
 };
 
-/** After loading the sample pack: "19 perguntas de exemplo carregadas." */
-export function samplePackMessage(added: number): string {
-  return added > 0
-    ? `${plural(added, 'pergunta de exemplo carregada', 'perguntas de exemplo carregadas')}.`
-    : 'As perguntas de exemplo já estavam aqui.';
+/** After loading the sample pack: "19 perguntas de exemplo carregadas." (with the exercises, when there are any). */
+export function samplePackMessage({ added, exercises }: Pick<ImportResult, 'added' | 'exercises'>): string {
+  if (added === 0 && exercises === 0) return 'As perguntas de exemplo já estavam aqui.';
+  if (exercises === 0) return `${plural(added, 'pergunta de exemplo carregada', 'perguntas de exemplo carregadas')}.`;
+  return `Exemplos carregados: ${plural(added, 'pergunta')} e ${plural(exercises, 'exercício de código', 'exercícios de código')}.`;
+}
+
+/** After importing a pack file: what came in, and what was already there. */
+export function importMessage({ added, skipped, exercises }: ImportResult): string {
+  const questions =
+    skipped > 0
+      ? `${plural(added, 'pergunta nova', 'perguntas novas')}. ${plural(skipped, 'já existia', 'já existiam')}.`
+      : `${plural(added, 'pergunta importada', 'perguntas importadas')}.`;
+  return exercises > 0 ? `${questions} ${plural(exercises, 'exercício de código importado', 'exercícios de código importados')}.` : questions;
 }
 
 /** "5 de dez., 14:30" in the device's time zone. */

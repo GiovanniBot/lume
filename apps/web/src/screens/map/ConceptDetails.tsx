@@ -1,9 +1,10 @@
-import { TRACK_META, type Concept, type Day, type Mastery, type MasteryColor } from '@lume/core';
+import { TRACK_META, type Concept, type Day, type Exercise, type Mastery, type MasteryColor } from '@lume/core';
 import { chapterTitle } from '@lume/core/catalog';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { ExerciseRow } from '../../components/ExerciseRow';
 import { MasteryDot } from '../../components/MasteryDot';
 import { useStore } from '../../data/storeContext';
 import { DEPTH_LABELS, DEPTH_MEANING, MASTERY_LABELS, MASTERY_MEANING, relativeDay } from '../../lib/format';
@@ -13,6 +14,8 @@ export interface ConceptInfo {
   color: MasteryColor;
   questions: number;
   mastery: Mastery | undefined;
+  /** Active coding exercises, unsolved first. */
+  exercises: Exercise[];
 }
 
 interface ConceptDetailsProps {
@@ -24,7 +27,7 @@ interface ConceptDetailsProps {
 
 /** The body of the concept sheet: where it lives, what it is, how it is going and what comes before. */
 export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsProps) {
-  const { concept, color, questions, mastery } = info;
+  const { concept, color, questions, mastery, exercises } = info;
   const store = useStore();
   const prerequisites = concept.prerequisites.map((id) => infos.get(id)).filter((item) => item !== undefined);
   const chapter = chapterTitle(concept.track, concept.chapter);
@@ -76,6 +79,25 @@ export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsP
             ? `Próxima revisão ${relativeDay(mastery.dueOn, today)}.`
             : 'Ainda não revisado: entra na próxima revisão.'}
       </p>
+
+      <section className="flex flex-col gap-2" aria-labelledby="concept-exercises">
+        <h3 id="concept-exercises" className="text-sm tracking-[0.06em] text-muted-foreground uppercase">
+          Exercícios de código
+        </h3>
+        {exercises.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Nenhum ainda. Peça ao seu agente um exercício sobre este conceito para praticar escrevendo código.
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {exercises.map((exercise) => (
+              <li key={exercise.id}>
+                <ExerciseRow exercise={exercise} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {prerequisites.length > 0 && (
         <section className="flex flex-col gap-2">

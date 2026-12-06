@@ -1,10 +1,20 @@
-import { TRACK_META, type Day, type MasteryColor, type Track } from '@lume/core';
-import { ArrowRight, CalendarCheck, CheckCircle2 } from 'lucide-react';
+import {
+  TRACK_META,
+  exercisesRunningLow,
+  sortExercises,
+  type Concept,
+  type Day,
+  type Exercise,
+  type MasteryColor,
+  type Track,
+} from '@lume/core';
+import { ArrowRight, CalendarCheck, CheckCircle2, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { ExerciseRow } from '../../components/ExerciseRow';
 import { InstallHint } from '../../components/InstallHint';
 import { MasteryBar } from '../../components/MasteryBar';
 import { MasteryDot } from '../../components/MasteryDot';
@@ -13,6 +23,7 @@ import { Screen } from '../../components/Screen';
 import { LoadError, Notice, TabSkeleton } from '../../components/Status';
 import { StreakFlame } from '../../components/StreakFlame';
 import { WeekStrip } from '../../components/WeekStrip';
+import type { ImportResult } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
 import { useStudyData } from '../../data/useStudyData';
 import { MASTERY_LABELS, plural, relativeDay, samplePackMessage, streakText } from '../../lib/format';
@@ -34,12 +45,12 @@ export function Today() {
   const plan = planToday(data.data, new Date());
   const greeting = profile.displayName ? `Olá, ${profile.displayName.split(' ')[0]}` : 'Olá';
 
-  function onSampleLoaded(added: number) {
-    setMessage(samplePackMessage(added));
+  function onSampleLoaded(result: ImportResult) {
+    setMessage(samplePackMessage(result));
     data.reload();
   }
 
-  const { concepts, questions, mastery } = data.data;
+  const { concepts, questions, mastery, exercises } = data.data;
 
   return (
     <Screen
@@ -62,6 +73,8 @@ export function Today() {
           ) : (
             <UpToDateCard plan={plan} />
           )}
+
+          <ExercisesCard exercises={exercises} concepts={concepts} />
 
           {plan.hasQuestions && (
             <Card tone="raised">
@@ -102,6 +115,50 @@ export function Today() {
 }
 
 const LEGEND: MasteryColor[] = ['green', 'yellow', 'red', 'grey'];
+
+/** How many unsolved exercises Hoje lists; the rest are on each concept's sheet. */
+const EXERCISES_SHOWN = 3;
+
+/**
+ * The coding exercises waiting for the learner, unsolved first, and a nudge to ask the agent for more when
+ * they are running out. Hidden for someone who never had an exercise (`exercises` includes retired ones).
+ */
+function ExercisesCard({ exercises, concepts }: { exercises: Exercise[]; concepts: Concept[] }) {
+  const open = sortExercises(exercises.filter((exercise) => exercise.retiredAt === null && exercise.passedAt === null));
+  const low = exercisesRunningLow(exercises);
+  if (open.length === 0 && !low) return null;
+  const titles = new Map(concepts.map((concept) => [concept.id, concept.title]));
+  return (
+    <Card>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-base leading-[1.5] font-bold">Exercícios de código</h2>
+        <span className="text-sm font-bold text-muted-foreground">{open.length === 1 ? '1 em aberto' : `${open.length} em aberto`}</span>
+      </div>
+      {open.length === 0 ? (
+        <p className="text-muted-foreground">Você resolveu todos os seus exercícios.</p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {open.slice(0, EXERCISES_SHOWN).map((exercise) => (
+            <li key={exercise.id}>
+              <ExerciseRow exercise={exercise} detail={titles.get(exercise.conceptId)} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {low && (
+        <p className="flex items-start gap-2 text-sm">
+          <Sparkles size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
+          <span>
+            Seus exercícios estão acabando.{' '}
+            <Link to="/agente" className="font-bold">
+              Peça mais ao seu agente.
+            </Link>
+          </span>
+        </p>
+      )}
+    </Card>
+  );
+}
 
 /** The colour bar and counts from Mapa, with a way there. */
 function MapSummary({ counts, total }: { counts: MasteryCounts; total: number }) {

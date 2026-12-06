@@ -1,5 +1,6 @@
 import { format } from 'node:util';
-import { questionPackSchema } from '@lume/core';
+import vm from 'node:vm';
+import { questionPackSchema, runtimeSource, type exerciseRuntime, type RunResult } from '@lume/core';
 import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
@@ -56,4 +57,43 @@ describe('sample pack', () => {
       if (!error) expect(q.wrongAnswers).not.toContain(output || '\u0000');
     },
   );
+});
+
+/** Runs an exercise the way the sandbox does: the serialized runtime in a fresh global scope. */
+async function runExerciseInVm(code: string, tests: { name: string; code: string }[]): Promise<RunResult> {
+  const context = vm.createContext({ console: { log() {} } });
+  const runtime = vm.runInContext(`(${runtimeSource()})()`, context) as ReturnType<typeof exerciseRuntime>;
+  const collector = runtime.createCollector(
+    tests.map((test) => test.name),
+    3000,
+    0,
+  );
+  await runtime.runExercise(
+    { code, tests },
+    { load: (source, fileName) => void vm.runInContext(source, context, { filename: fileName, timeout: 3000 }), emit: collector.add, now: () => 0 },
+  );
+  return collector.result(false, 0);
+}
+
+// Reference solutions live only here, never in the pack: the learner and the agent never see them.
+const SOLUTIONS: Record<string, string> = {
+  'Total do carrinho': 'function cartTotal(items) {\n  return items.reduce((total, item) => total + item.price * item.quantity, 0);\n}',
+  'Contador de cliques':
+    'function createCounter() {\n  let total = 0;\n  return {\n    click() {\n      total += 1;\n      return total;\n    },\n    reset() {\n      total = 0;\n    },\n  };\n}',
+};
+
+describe('sample pack exercises', () => {
+  it('has a couple of exercises on catalog concepts', () => {
+    expect(pack.exercises.length).toBeGreaterThanOrEqual(1);
+    expect(pack.exercises.length).toBeLessThanOrEqual(3);
+    for (const exercise of pack.exercises) expect(catalogIds.has(exercise.conceptId), exercise.conceptId).toBe(true);
+  });
+
+  it.each(pack.exercises.map((exercise) => [exercise.title, exercise] as const))('%s fails as given and passes when solved', async (title, exercise) => {
+    const starter = await runExerciseInVm(exercise.starterCode, exercise.tests);
+    expect(starter.tests.every((test) => !test.passed)).toBe(true);
+    const solved = await runExerciseInVm(SOLUTIONS[title]!, exercise.tests);
+    expect(solved.status).toBe('done');
+    expect(solved.tests.filter((test) => !test.passed)).toEqual([]);
+  });
 });

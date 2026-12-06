@@ -7,7 +7,7 @@ import { SamplePackButton } from '../../../components/SamplePackButton';
 import { Notice } from '../../../components/Status';
 import type { LocalDataStore } from '../../../data/DataStore';
 import { datedFilename, downloadJson } from '../../../lib/download';
-import { plural, samplePackMessage } from '../../../lib/format';
+import { importMessage, samplePackMessage } from '../../../lib/format';
 import { scrollBehavior } from '../../../lib/motion';
 import { useSubmit } from '../../../lib/useSubmit';
 
@@ -35,11 +35,7 @@ export function PackCard({ store }: { store: LocalDataStore }) {
     setMessage(null);
     void run(async () => {
       const result = await store.importPack(await readJson(file));
-      setMessage(
-        result.skipped > 0
-          ? `${plural(result.added, 'pergunta nova', 'perguntas novas')}. ${plural(result.skipped, 'já existia', 'já existiam')}.`
-          : `${plural(result.added, 'pergunta importada', 'perguntas importadas')}.`,
-      );
+      setMessage(importMessage(result));
     });
   }
 
@@ -75,7 +71,7 @@ export function PackCard({ store }: { store: LocalDataStore }) {
       {message && <Notice tone="success">{message}</Notice>}
       <div className="mt-2 flex flex-col gap-3 border-t border-border pt-4 [&_p]:text-sm">
         <p className="text-muted-foreground">Ainda sem pacote? Experimente com perguntas de exemplo sobre JavaScript e TypeScript.</p>
-        <SamplePackButton store={store} variant="secondary" onLoaded={(added) => setMessage(samplePackMessage(added))} />
+        <SamplePackButton store={store} variant="secondary" onLoaded={(result) => setMessage(samplePackMessage(result))} />
       </div>
     </Card>
   );

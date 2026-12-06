@@ -202,5 +202,64 @@
       ],
       "explanation": "Isso é narrowing: depois de testar valor !== null, o TypeScript estreita o tipo de string | null para string naquele bloco. Sem o if, valor.length daria erro, porque valor poderia ser null."
     }
+  ],
+  "exercises": [
+    {
+      "conceptId": "js-array-methods",
+      "title": "Total do carrinho",
+      "prompt": "Uma loja guarda o carrinho como uma lista de itens, cada um com `price` (preço unitário) e `quantity`.\n\nEscreva `cartTotal(items)`, que devolve o total a pagar: a soma de `price * quantity` de cada item. Um carrinho vazio custa 0.\n\n```js\ncartTotal([{ name: 'caneta', price: 2, quantity: 3 }]); // 6\ncartTotal([]); // 0\n```",
+      "starterCode": "function cartTotal(items) {\n  // your code here\n}\n",
+      "tests": [
+        {
+          "name": "soma um item pela quantidade",
+          "code": "expect(cartTotal([{ name: 'caneta', price: 2, quantity: 3 }])).toBe(6);"
+        },
+        {
+          "name": "soma vários itens",
+          "code": "expect(cartTotal([\n  { name: 'caderno', price: 15, quantity: 2 },\n  { name: 'lápis', price: 1.5, quantity: 4 },\n])).toBe(36);"
+        },
+        {
+          "name": "devolve 0 para um carrinho vazio",
+          "code": "expect(cartTotal([])).toBe(0);"
+        },
+        {
+          "name": "lida com preços em centavos",
+          "code": "expect(cartTotal([{ name: 'bala', price: 0.1, quantity: 3 }])).toBeCloseTo(0.3);"
+        }
+      ],
+      "hints": [
+        "Qual método de array transforma uma lista inteira em um único valor?",
+        "Com reduce, o segundo argumento é o valor inicial. O que o total deve valer antes do primeiro item?",
+        "A cada item, some ao acumulado o preço vezes a quantidade daquele item."
+      ]
+    },
+    {
+      "conceptId": "js-closures",
+      "title": "Contador de cliques",
+      "prompt": "Um botão de \"curtir\" precisa contar os próprios cliques, sem uma variável global.\n\nEscreva `createCounter()`, que devolve um objeto com dois métodos: `click()` soma 1 e devolve o novo total, e `reset()` volta o total para 0. Cada contador criado tem a sua própria contagem.\n\n```js\nconst likes = createCounter();\nlikes.click(); // 1\nlikes.click(); // 2\nlikes.reset();\nlikes.click(); // 1\n```",
+      "starterCode": "function createCounter() {\n  // your code here\n}\n",
+      "tests": [
+        {
+          "name": "o primeiro clique devolve 1",
+          "code": "const counter = createCounter();\nexpect(counter.click()).toBe(1);"
+        },
+        {
+          "name": "cada clique soma 1",
+          "code": "const counter = createCounter();\ncounter.click();\ncounter.click();\nexpect(counter.click()).toBe(3);"
+        },
+        {
+          "name": "reset volta a contagem para 0",
+          "code": "const counter = createCounter();\ncounter.click();\ncounter.click();\ncounter.reset();\nexpect(counter.click()).toBe(1);"
+        },
+        {
+          "name": "dois contadores não se misturam",
+          "code": "const a = createCounter();\nconst b = createCounter();\na.click();\na.click();\nexpect(b.click()).toBe(1);"
+        }
+      ],
+      "hints": [
+        "Onde guardar o total para que só os métodos do contador consigam vê-lo?",
+        "Uma variável declarada dentro de createCounter continua viva para as funções criadas ali dentro."
+      ]
+    }
   ]
 }
