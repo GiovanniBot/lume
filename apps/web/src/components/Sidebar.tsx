@@ -2,7 +2,9 @@ import { motion } from 'motion/react';
 import { NavLink } from 'react-router';
 import { useNews, useStudyData } from '../data/studyDataContext';
 import { streakText } from '../lib/format';
+import { stageMascot } from '../lib/evolution';
 import { planToday } from '../lib/today';
+import { useLearnerEvolution } from '../lib/useEvolution';
 import { InstallHint } from './InstallHint';
 import { Logo } from './Logo';
 import { StreakPill } from './StreakPill';
@@ -14,10 +16,11 @@ export function Sidebar() {
   const { news } = useNews();
   const unseen = (news?.count ?? 0) > 0;
   const newExercises = (news?.exercises.length ?? 0) > 0;
+  const { evolution } = useLearnerEvolution();
   return (
     <aside className="fixed inset-y-0 left-0 z-10 hidden w-64 flex-col border-r border-border bg-background px-4 pt-7 pb-5 lg:flex">
       <NavLink to="/hoje" className="mb-8 self-start rounded-lg px-3 py-1 text-foreground no-underline" aria-label="Lume, ir para Hoje">
-        <Logo size={32} withName />
+        <Logo size={32} withName state={stageMascot(evolution?.level ?? 0)} />
       </NavLink>
       <nav className="flex flex-col gap-1" aria-label="Navegação principal">
         {TABS.map(({ path, label, icon: Icon }) => (

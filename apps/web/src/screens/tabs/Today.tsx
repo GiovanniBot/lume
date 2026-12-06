@@ -15,6 +15,7 @@ import { Link, Navigate, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CountUp } from '../../components/CountUp';
+import { EvolutionCelebration } from '../../components/mascot/EvolutionCelebration';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
 import { ExerciseRow } from '../../components/ExerciseRow';
 import { GoalRing } from '../../components/GoalRing';
@@ -33,8 +34,10 @@ import { useStore } from '../../data/storeContext';
 import { useNews, useStudyData } from '../../data/studyDataContext';
 import { greeting, MASTERY_LABELS, plural, relativeDay, samplePackMessage, streakText } from '../../lib/format';
 import { masteryCounts, upcomingReviews, type MasteryCounts, type UpcomingReview } from '../../lib/mastery';
+import { stageMascot } from '../../lib/evolution';
 import { EASE_LUME } from '../../lib/motion';
 import { daysAway, nextStudyConcept, planToday, WELCOME_BACK_AFTER_DAYS, type StudyData, type TodayPlan } from '../../lib/today';
+import { useLearnerEvolution } from '../../lib/useEvolution';
 import { useIsDesktop } from '../../lib/useMediaQuery';
 import { TRACK_ICONS } from '../../lib/trackIcons';
 import { trackProgress, type TrackProgress } from '../../lib/tracks';
@@ -57,6 +60,7 @@ export function Today() {
   }, []);
   const welcomeBack = useWelcomeBack(data.status === 'ready' ? data.data : null);
   const desktop = useIsDesktop();
+  const evolution = useLearnerEvolution();
   if (data.status === 'loading') return <TabSkeleton className="lg:max-w-[1040px]" />;
   if (data.status === 'error') return <LoadError onRetry={data.reload} />;
 
@@ -90,8 +94,21 @@ export function Today() {
         streakText(plan.streak, plan.hasQuestions) +
         (plan.streak === 1 ? ' Volte amanhã para manter a chama.' : '')
       }
-      // The one mascot of Hoje: "retorno" once on the first visit after 3 days away, else the learner's flame.
-      leading={<LumeMascot state={welcomeBack ? 'retorno' : 'oi'} eventKey={plan.today} size={desktop ? 72 : 60} className="-mt-1" />}
+      // The one mascot of Hoje: "retorno" once on the first visit after 3 days away, else the learner's flame at
+      // its stage. It leads to "Sua chama" in Perfil.
+      leading={
+        <Link
+          to="/perfil#chama"
+          className="-mt-1 flex-none rounded-full no-underline transition-transform duration-200 ease-lume hover:scale-105"
+          aria-label={`Sua chama: ${evolution.evolution?.current?.name ?? 'ainda acendendo'}. Ver a evolução no Perfil`}
+        >
+          <LumeMascot
+            state={welcomeBack ? 'retorno' : stageMascot(evolution.evolution?.level ?? 0)}
+            eventKey={plan.today}
+            size={desktop ? 72 : 60}
+          />
+        </Link>
+      }
       // On wide screens the streak lives in the sidebar.
       aside={<StreakPill days={plan.streak} className="lg:hidden" />}
       className="lg:max-w-[1040px]"
@@ -150,6 +167,7 @@ export function Today() {
 
           {/* Wide screens show it in the sidebar. */}
           <InstallHint className="lg:hidden" />
+          <EvolutionCelebration stage={evolution.celebrate} onDone={evolution.dismiss} />
         </div>
 
         {plan.hasQuestions ? (

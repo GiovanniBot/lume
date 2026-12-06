@@ -5,6 +5,7 @@ import { useCallback, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { EvolutionCelebration } from '../../components/mascot/EvolutionCelebration';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
 import { MasteryDot } from '../../components/MasteryDot';
 import { LoadError, Loading } from '../../components/Status';
@@ -12,6 +13,8 @@ import { StreakPill } from '../../components/StreakPill';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
 import { useFirstCelebration } from '../../lib/celebrated';
+import { evolutionInput } from '../../lib/evolution';
+import { useEvolution } from '../../lib/useEvolution';
 import { plural, relativeDay } from '../../lib/format';
 import { planToday } from '../../lib/today';
 import { changeLabel } from './changeLabel';
@@ -36,15 +39,24 @@ export function ReviewEnd({ results, boxesBefore, streakBefore, doneBefore, sess
   const after = useLoad(
     useCallback(async () => {
       await waitForSaves();
-      const [profile, questions, mastery, studyDays] = await Promise.all([
+      const [profile, questions, mastery, studyDays, exercises] = await Promise.all([
         store.getProfile(),
         store.listQuestions(),
         store.listMastery(),
         store.listStudyDays(),
+        store.listExercises({ includeRetired: true }),
       ]);
-      return { mastery, dailyGoal: profile.dailyGoal, plan: planToday({ profile, concepts: [...concepts], questions, mastery, studyDays }, new Date()) };
+      return {
+        mastery,
+        dailyGoal: profile.dailyGoal,
+        plan: planToday({ profile, concepts: [...concepts], questions, mastery, studyDays }, new Date()),
+        // The flame may have reached a new stage with this session: it is celebrated here, the ideal moment.
+        evolution: evolutionInput({ concepts, questions, mastery, studyDays, exercises }),
+      };
     }, [store, concepts, waitForSaves]),
   );
+  const evolutionCounts = after.status === 'ready' ? after.data.evolution : null;
+  const evolution = useEvolution(evolutionCounts);
 
   if (after.status === 'loading') return <Loading label="Guardando suas respostas…" />;
   if (after.status === 'error') return <LoadError onRetry={after.reload} />;
@@ -114,6 +126,7 @@ export function ReviewEnd({ results, boxesBefore, streakBefore, doneBefore, sess
           Voltar para Hoje
         </Button>
       </motion.div>
+      <EvolutionCelebration stage={evolution.celebrate} onDone={evolution.dismiss} />
     </div>
   );
 }

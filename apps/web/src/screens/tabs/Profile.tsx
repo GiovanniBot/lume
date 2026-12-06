@@ -18,9 +18,11 @@ import { TRACK_ICONS } from '../../lib/trackIcons';
 import { useSubmit } from '../../lib/useSubmit';
 import { syncReminder } from '../../reminder/notifications';
 import { clearNewsDeviceData } from '../../news/seenStore';
+import { clearEvolutionDeviceData } from '../../lib/evolutionStore';
 import { clearTutorDeviceData } from '../../tutor/aiSettings';
 import { AiSettingsCard } from './AiSettingsCard';
 import { DeviceCard } from './DeviceCard';
+import { FlameCard } from './FlameCard';
 import { ReminderToggle } from './ReminderToggle';
 
 export function Profile() {
@@ -34,6 +36,7 @@ export function Profile() {
       {/* Wide screens: the settings on the left, data and account on the right. */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
         <div className="flex flex-col gap-4 lg:gap-6">
+          <FlameCard />
           <StudyTracksCard initial={profile.data.studyTracks} />
           <ProfileForm initial={profile.data} />
           <DeviceCard />
@@ -163,6 +166,7 @@ function DataCard({ onDeleted }: { onDeleted: () => void }) {
     const ok = await deleting.run(async () => {
       await store.deleteMyData();
       // The tutor's key and conversations, and what was seen of the news, live on the device, apart from the study data.
+      clearEvolutionDeviceData();
       await Promise.all([clearTutorDeviceData(), clearNewsDeviceData()]);
     });
     setConfirming(false);
@@ -223,6 +227,7 @@ function AccountCard() {
           run(async () => {
             // The AI key is a credential: it never outlives the session on this device. What was seen of the
             // news goes too, so the next one to sign in here starts fresh.
+            clearEvolutionDeviceData();
             await Promise.all([clearTutorDeviceData(), clearNewsDeviceData()]);
             await store.signOut();
           })
