@@ -113,7 +113,7 @@ light comes from **amber glow**.
 | `Input`, `Label` | forms, via `TextField` | sunken input, amber border + 3 px tint ring on focus, red border when invalid. |
 | `AlertDialog` | `ConfirmDialog` for destructive actions | raised panel; rises from the bottom on phones (near the thumb), centred from 600 px. Cancel has focus first; the confirm button keeps the dialog open with a spinner until done. |
 | `Drawer` (vaul) | `DetailSheet` on phones: concept details | raised, 24 px top corners, grab handle, drag down to close. |
-| `Sheet` | `DetailSheet` on desktop (side panel) | raised, right side, slides in 48 px. |
+| `Sheet` | `DetailSheet` on desktop (side panel) | raised, right side, 420 px, slides in 48 px with a fade. |
 | `Switch` | "Avisar neste aparelho" | 52×32 track, amber when on, knob slides with a slight overshoot. |
 | `Tabs` | segmented control (Claude Code / JSON) | sunken track, raised active segment. |
 | `Progress` | review progress, today's progress | amber gradient fill growing in width; `glow` for the review. |
@@ -133,7 +133,7 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
 | `WeekStrip` | Seven lit/unlit dots; no generic equivalent. |
 | `MasteryBar`, `MasteryDot` | Mastery colours are a Lume concept. |
 | `CodeBlock`, `Snippet` | Small token highlighter in the Lume palette; snippets add copy and select-all. |
-| `TabBar` | Bottom navigation with a gliding highlight. |
+| `TabBar`, `Sidebar` | Navigation with a gliding highlight (bottom on phones/tablets, left on desktop). |
 | Glow burst (`ReviewEnd`) | One-off celebratory light. |
 | `Logo` | Inline SVG mark, also the PWA icon. |
 | `Stepper` | Built from two icon `Button`s; no shadcn stepper exists. |
@@ -144,8 +144,9 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
 ## Patterns
 
 - **Primary action placement.** One primary (amber) button per screen. It sits at the end of the card it
-  acts on, full width on phones. In the review it is fixed at the bottom, within thumb reach, and never
-  moves: `Confirmar` (disabled until an option is selected) → `Continuar` in the same place.
+  acts on, full width on phones. In the review it is fixed at the bottom on phones and tablets, within
+  thumb reach, and never moves: `Confirmar` (disabled until an option is selected) → `Continuar` in the
+  same place. On desktop it sits inline under the options with the keyboard shortcuts beside it.
 - **Selection vs. answer.** Tapping an option only selects it (amber border, tint and number key). Right
   and wrong colours appear only after `Confirmar`.
 - **Feedback colours.** Green = right (the chosen one glows), red = the learner's wrong pick, the right
@@ -163,8 +164,36 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
 
 ## Responsive
 
-Phone first. One column of `max-w-content` (480 px), bottom tab bar, safe-area insets respected
-(`env(safe-area-inset-*)`). Wider layouts are described below as they are added.
+Same routes at every size; the layout changes at two breakpoints (Tailwind `md` = 768 px, `lg` = 1024 px).
+In code, `useIsDesktop()` (`lib/useMediaQuery.ts`) mirrors `lg` for the few places that render differently.
+
+| Width | Navigation | Content |
+|---|---|---|
+| < 768 px (phones) | bottom tab bar | one column, max 480 px, safe-area insets respected |
+| 768–1023 px (tablets) | bottom tab bar (640 px wide) | one column, max 640 px; Mapa areas in two columns; bottom sheets 640 px |
+| ≥ 1024 px (desktop) | fixed left `Sidebar` (256 px): logo, the four destinations with labels, active one in amber with a gliding tint, install hint and streak at the bottom; the update banner floats above them | page centred in the remaining width at its own max width |
+
+Desktop layouts — use the space, never stretch a phone column:
+
+- **Hoje** (max 1040): two columns — today's card and week strip on the left; a 360 px column on the right
+  with the map summary (colour bar, counts, "Ver o mapa") and the next reviews. With no questions yet, the
+  right column explains how Lume works. The streak moves from the header to the sidebar.
+- **Mapa** (max 1120): areas as cards flowing in three columns (two on tablets); concept details open in a
+  right-side panel (`Sheet`) instead of a bottom sheet.
+- **Revisão** (max 720, no sidebar — it is a focused moment): progress and close on top; options in one
+  column; `Confirmar`/`Continuar` inline right under the options (not fixed to the bottom), next to the
+  visible shortcuts ("1–5 para escolher · Enter para confirmar"); the explanation follows. Prompt 26 px.
+  Code blocks fit normal snippets (≤ ~75 columns) without horizontal scroll.
+- **Agente / Perfil** (max 880): two columns where it helps (how it works or the key on the left, the
+  configuration on the right; settings on the left, data and account on the right); wide cards span both.
+- **Entry screens**: the centred card with the logo and its halo, 480 px.
+
+Desktop behaviour:
+
+- Page transitions: a fade with an 8 px rise (180 ms) instead of sliding the whole page sideways under
+  the sidebar. Questions in the review still slide.
+- Hover states on everything clickable (tint or border step); focus rings as in Accessibility.
+- Icon-only buttons get a tooltip.
 
 ## Accessibility
 
