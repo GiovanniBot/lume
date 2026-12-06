@@ -2,11 +2,11 @@ import { motion } from 'motion/react';
 import { NavLink } from 'react-router';
 import { TABS } from './tabs';
 
-/** The bottom navigation on phones and tablets. */
+/** The bottom navigation on phones and tablets; wide screens use the Sidebar. */
 export function TabBar() {
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-10 mx-auto grid w-full max-w-content grid-cols-4 border-t border-border bg-background/88 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-10 mx-auto grid w-full max-w-content grid-cols-4 md:max-w-[640px] lg:hidden border-t border-border bg-background/88 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md"
       aria-label="Navegação principal"
     >
       {TABS.map(({ path, label, icon: Icon }) => (

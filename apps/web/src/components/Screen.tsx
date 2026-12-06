@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 
 interface ScreenProps {
   title: string;
@@ -6,12 +7,14 @@ interface ScreenProps {
   /** Something on the right of the title, like the streak flame. */
   aside?: ReactNode;
   children: ReactNode;
+  /** Width on wide screens, e.g. `lg:max-w-[1040px]` (default 880 px). */
+  className?: string;
 }
 
 /** Layout of a tab screen: a heading and a column of content. */
-export function Screen({ title, subtitle, aside, children }: ScreenProps) {
+export function Screen({ title, subtitle, aside, children, className }: ScreenProps) {
   return (
-    <div className="flex flex-col gap-4 px-4 pt-8 pb-6">
+    <div className={cn('flex flex-col gap-4 px-4 pt-8 pb-6 lg:mx-auto lg:max-w-[880px] lg:px-10 lg:pt-12', className)}>
       <header className="mb-2 flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1>{title}</h1>

@@ -30,7 +30,7 @@ export function UpdateBanner() {
     <AnimatePresence>
       {(needRefresh || offlineReady) && (
         <motion.div
-          className="fixed top-[calc(0.75rem+env(safe-area-inset-top))] left-1/2 z-60 flex min-h-14 w-[calc(100%-2rem)] max-w-[448px] -translate-x-1/2 items-center gap-3 rounded-xl border border-primary/35 bg-raised py-2 pr-2 pl-4 shadow-float"
+          className="fixed top-[calc(0.75rem+env(safe-area-inset-top))] left-1/2 z-60 flex min-h-14 w-[calc(100%-2rem)] max-w-[448px] -translate-x-1/2 items-center gap-3 rounded-xl border border-primary/35 bg-raised py-2 pr-2 pl-4 shadow-float lg:top-auto lg:bottom-28 lg:left-4 lg:w-56 lg:translate-x-0 lg:flex-wrap lg:p-3"
           role="status"
           initial={{ opacity: 0, y: -16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -40,8 +40,8 @@ export function UpdateBanner() {
           {needRefresh ? (
             <>
               <RefreshCw size={18} aria-hidden className="flex-none text-primary" />
-              <span className="flex-1 text-sm font-bold">Há uma versão nova do Lume.</span>
-              <Button size="sm" onClick={() => void updateServiceWorker(true)}>
+              <span className="flex-1 text-sm font-bold lg:basis-[calc(100%-2.5rem)]">Há uma versão nova do Lume.</span>
+              <Button size="sm" className="lg:flex-1" onClick={() => void updateServiceWorker(true)}>
                 Atualizar
               </Button>
               <Button variant="ghost" size="icon-sm" className="rounded-full text-muted-foreground" onClick={() => setNeedRefresh(false)} aria-label="Depois">

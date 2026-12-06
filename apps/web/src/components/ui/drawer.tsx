@@ -19,7 +19,7 @@ function DrawerContent({ className, children, ...props }: ComponentProps<typeof 
       <DrawerPrimitive.Content
         data-slot="drawer-content"
         className={cn(
-          'fixed inset-x-0 bottom-0 z-40 mx-auto flex max-h-[85dvh] w-full max-w-content flex-col rounded-t-2xl border border-b-0 border-border bg-raised px-6 pt-2 pb-[calc(2rem+env(safe-area-inset-bottom))] shadow-sheet outline-none',
+          'fixed inset-x-0 bottom-0 z-40 mx-auto flex max-h-[85dvh] w-full max-w-content flex-col rounded-t-2xl md:max-w-[640px] border border-b-0 border-border bg-raised px-6 pt-2 pb-[calc(2rem+env(safe-area-inset-bottom))] shadow-sheet outline-none',
           className,
         )}
         {...props}
