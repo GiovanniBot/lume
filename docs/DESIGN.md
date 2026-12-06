@@ -113,7 +113,7 @@ components:
     textColor: "{colors.primary}"
     rounded: "{rounded.lg}"
     padding: "0 12px"
-    height: "40px"
+    height: "44px"
   button-ghost-hover:
     backgroundColor: "{colors.accent}"
   button-destructive:
@@ -314,7 +314,7 @@ titles and numbers; a quiet monospace sets code apart.
 
 ### Touch targets
 
-Touch targets ≥ 44 px (buttons 48, options 56, tab bar items full height, close buttons 40–44 with
+Touch targets ≥ 44 px (buttons 48, options 56, tab bar items full height, close buttons 44 with
 padding around).
 
 ### Responsive
@@ -343,7 +343,7 @@ Desktop layouts — use the space, never stretch a phone column:
   por agora" sit fixed at the bottom on phones and tablets, inline at the end on desktop.
 - **Revisão** (max 720, no sidebar — it is a focused moment): progress and close on top; options in one
   column; `Confirmar`/`Continuar` inline right under the options (not fixed to the bottom), next to the
-  visible shortcuts ("1–5 para escolher · Enter para confirmar"); the explanation follows. Prompt 26 px.
+  visible shortcuts ("1–5 para escolher · Enter para confirmar · Esc para sair"); the explanation follows. Prompt 26 px.
   Code blocks fit normal snippets (≤ ~75 columns) without horizontal scroll.
 - **Agente / Perfil** (max 880): two columns where it helps (how it works or the key on the left, the
   configuration on the right; settings on the left, data and account on the right); wide cards span both.
@@ -414,10 +414,10 @@ mastery tiles).
 
 ### Buttons
 
-- **Shape:** gently curved (12 px), bold 16 px label, 48 px min height (`sm` and `ghost` 40 px).
+- **Shape:** gently curved (12 px), bold 16 px label, 48 px min height (`sm` and `ghost` 44 px).
 - **Primary:** amber with amber ink and the amber glow; hover steps to Deep Amber. One per screen.
 - **Secondary:** raised surface with a hairline border; hover lifts the border to `muted-foreground`.
-- **Ghost:** amber text, no fill; amber tint on hover; 40 px.
+- **Ghost:** amber text, no fill; amber tint on hover; 44 px.
 - **Destructive:** red outline and red text; red tint at 10 % on hover.
 - **Press / disabled:** press scales to 97 %; disabled at 55 % opacity. `loading` shows a spinner in place of
   the icon and blocks clicks.
@@ -458,14 +458,14 @@ mastery tiles).
 
 | Component | Used for | Lume theming |
 |---|---|---|
-| `Button` | every button | 48 px min height, 12 px radius, bold 16 px; variants `default` (amber + glow), `secondary` (raised + border), `ghost` (amber text, tint on hover, 40 px), `destructive` (red outline), `link`; sizes `default`, `sm` (40 px), `icon` (48), `icon-sm` (40). Extra props: `icon`, `loading` (spinner, blocks clicks). Press scales to 97 %. |
+| `Button` | every button | 48 px min height, 12 px radius, bold 16 px; variants `default` (amber + glow), `secondary` (raised + border), `ghost` (amber text, tint on hover, 44 px), `destructive` (red outline), `link`; sizes `default`, `sm` (44 px), `icon` (48), `icon-sm` (40; give it `size-11` where it is a touch target, as the sheet and review close buttons do). Extra props: `icon`, `loading` (spinner, blocks clicks). Press scales to 97 %. |
 | `Card` | grouping content | `tone`: `default` (card), `raised`, `glow`. Renders a `section` by default (`as` to change). |
 | `Input`, `Label` | forms, via `TextField` | sunken input, amber border + 3 px tint ring on focus, red border when invalid. |
 | `AlertDialog` | `ConfirmDialog` for destructive actions | raised panel; rises from the bottom on phones (near the thumb), centred from 600 px. Cancel has focus first; the confirm button keeps the dialog open with a spinner until done. |
 | `Drawer` (vaul) | `DetailSheet` on phones: concept details | raised, 24 px top corners, grab handle, drag down to close. |
 | `Sheet` | `DetailSheet` on desktop (side panel) | raised, right side, 420 px, slides in 48 px with a fade. |
 | `Switch` | "Avisar neste aparelho" | 52×32 track, amber when on, knob slides with a slight overshoot. |
-| `Tabs` | segmented control (Claude Code / JSON) | sunken track, raised active segment. |
+| `Tabs` | segmented control (Claude Code / JSON) | sunken track, raised active segment; 44 px triggers. |
 | `Progress` | review progress, today's progress | amber gradient fill growing in width; `glow` for the review. |
 | `Badge` | question concept, "De novo, para fixar" | uppercase pills; `default` (amber tint) and `outline`. |
 | `Tooltip` | icon-only buttons on pointer devices | raised, 14 px semibold; each tooltip carries its provider. |
@@ -508,6 +508,9 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
   Text feedback: `text-success` / `text-destructive`, 14 px semibold.
 - **Mastery colours.** grey = no questions yet; red = box 0–1 (Começando); yellow = 2–3; green = 4–5
   (only green glows). Always with a text label or legend, never colour alone.
+- **Sticky edges.** A sticky header or footer over scrolling content fades into it (a 16 px gradient from its
+  own surface) instead of cutting it with a hard line: the review header and footer, the "O que estudar"
+  sheet's footer.
 - **Empty states.** A glow card with an icon disc (52 px, amber tint), a title, one or two lines of why,
   and the one action that fills it (e.g. "Carregar perguntas de exemplo").
 - **Loading.** Tabs: `TabSkeleton` (title + card shapes). Full-screen moments (session check, saving the
@@ -524,8 +527,12 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
   dot; the next step = `border-primary shadow-glow-soft` and a "Próximo" label. Depth is shown as a quiet
   label ("Base", "Essencial", "A fundo") — it describes the concept, never the learner. A tile opens the concept
   sheet (track · chapter line, summary, depth badge with its meaning, mastery, facts, "Vem antes" chips that
-  name the other track when they come from one). Desktop adds a sticky chapter index on the left that
-  highlights the chapter in view and scrolls smoothly to the one clicked.
+  name the other track when they come from one; the chapter part is left out when it repeats the concept's
+  title; a grey concept adds one arrow link to where questions come from: "Abrir o Agente" or, in local mode,
+  "Importar um pacote" to `/agente#pacote`). Desktop adds a sticky chapter index on the left that
+  highlights the chapter in view and scrolls smoothly to the one clicked; below `lg` the same list opens from a
+  secondary "Capítulos" button next to "Estudar esta trilha", in a `DetailSheet`, and picking a chapter closes
+  it and scrolls there.
 - **Choosing what to study.** Asked once, full screen, after entering (`/comecar`; Hoje sends the learner there
   while the choice is `null`): `TrackPicker`, a raised suggestion card ("Usar sugestão": web, CSS, JavaScript),
   "Continuar" (disabled until one is picked) and "Pular por agora" (saves an empty choice). Changed later from
@@ -537,10 +544,15 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
   switches use the 3 px amber tint ring instead. Never remove focus styles without a replacement.
 - Icon-only buttons have an `aria-label` (and a tooltip on desktop).
 - Keyboard: everything reachable with Tab; dialogs and sheets trap focus and close with Escape; the review
-  works with 1–5 (select), Enter (confirm, then continue).
+  works with 1–5 (select), Enter (confirm, then continue) and Escape (leave; answers are saved). Enter on the
+  review header's close button activates it instead of confirming. Desktop shows these shortcuts beside the
+  button.
 - Semantics: Radix primitives provide roles (`alertdialog`, `dialog`, `switch`, `tab`, `progressbar`);
   options use `aria-pressed` while selecting and describe the result in their label after confirming;
-  live regions announce feedback and copied/saved states.
+  live regions announce feedback and copied/saved states. A live region must already be in the DOM before its
+  text changes: the review keeps one visually hidden region that receives the result ("Isso mesmo!" / "Quase.
+  A certa é: …") after `Confirmar`. Small labels above a title go inside the heading (`<h2><span
+  class="block …">Próximo passo</span>…</h2>`) so the heading's name includes them.
 - `prefers-reduced-motion` is honoured everywhere (see Overview → Motion).
 
 ## Do's and Don'ts
