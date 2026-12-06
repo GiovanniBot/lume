@@ -1,0 +1,2355 @@
+{
+  "id": "js",
+  "title": "JavaScript",
+  "description": "Do primeiro console.log a promises, módulos e closures: a linguagem por trás de toda a web.",
+  "icon": "Braces",
+  "chapters": [
+    {
+      "id": "first-steps",
+      "title": "Primeiros passos",
+      "description": "Conhecer a linguagem, onde ela roda e como escrever e executar as primeiras linhas.",
+      "concepts": [
+        {
+          "id": "js-what-is-javascript",
+          "title": "O que é JavaScript",
+          "summary": "A linguagem que dá comportamento às páginas web e que hoje também roda em servidores, apps e ferramentas.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "js-running-code",
+          "title": "Onde o JavaScript roda",
+          "summary": "O mesmo código pode rodar no navegador ou no Node.js, e cada ambiente oferece recursos diferentes.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-what-is-javascript"
+          ]
+        },
+        {
+          "id": "js-console-log",
+          "title": "console.log",
+          "summary": "Mostrar valores no console é o jeito mais simples de ver o que o seu código está fazendo.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-running-code"
+          ]
+        },
+        {
+          "id": "js-statements-semicolons",
+          "title": "Instruções e ponto e vírgula",
+          "summary": "Um programa é uma sequência de instruções, e o ponto e vírgula ajuda a separar uma da outra sem surpresas.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-running-code"
+          ]
+        },
+        {
+          "id": "js-comments",
+          "title": "Comentários",
+          "summary": "Usar // e /* */ para explicar o porquê do código, sem repetir o que ele já diz.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-statements-semicolons"
+          ]
+        },
+        {
+          "id": "js-strict-mode",
+          "title": "Modo estrito (use strict)",
+          "summary": "Um modo da linguagem que transforma erros silenciosos em erros visíveis e já vem ligado em módulos e classes.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-statements-semicolons"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "variables-types",
+      "title": "Variáveis e tipos",
+      "description": "Guardar valores com nomes e conhecer os tipos básicos da linguagem.",
+      "concepts": [
+        {
+          "id": "js-variables",
+          "title": "Variáveis: let e const",
+          "summary": "Dar nome a um valor para usar depois: const quando ele não muda, let quando muda.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "js-naming-variables",
+          "title": "Nomes de variáveis",
+          "summary": "Regras e convenções para nomear variáveis, como camelCase e nomes que dizem o que o valor representa.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-variables"
+          ]
+        },
+        {
+          "id": "js-types",
+          "title": "Tipos primitivos",
+          "summary": "String, number, boolean, null e undefined: os valores mais simples da linguagem.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-variables"
+          ]
+        },
+        {
+          "id": "js-typeof",
+          "title": "Operador typeof",
+          "summary": "Descobrir o tipo de um valor em tempo de execução, incluindo a pegadinha de typeof null.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-types"
+          ]
+        },
+        {
+          "id": "js-null-undefined",
+          "title": "null e undefined",
+          "summary": "Dois jeitos de dizer \"sem valor\": undefined quando nada foi atribuído, null quando a ausência é intencional.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-types"
+          ]
+        },
+        {
+          "id": "js-bigint-symbol",
+          "title": "BigInt e Symbol",
+          "summary": "Os dois primitivos menos comuns: BigInt para inteiros enormes e Symbol para chaves únicas.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-types"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "operators",
+      "title": "Operadores e comparações",
+      "description": "Fazer contas, comparar valores e combinar condições com operadores.",
+      "concepts": [
+        {
+          "id": "js-operators",
+          "title": "Operadores e comparação",
+          "summary": "Fazer contas, comparar valores e entender por que preferir === a ==.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-types"
+          ]
+        },
+        {
+          "id": "js-arithmetic-operators",
+          "title": "Operadores aritméticos",
+          "summary": "Somar, subtrair, multiplicar, dividir, pegar o resto com % e elevar a potência com **.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-operators"
+          ]
+        },
+        {
+          "id": "js-assignment-operators",
+          "title": "Atribuição composta e incremento",
+          "summary": "Atalhos como +=, -= e ++ para atualizar o valor de uma variável a partir dela mesma.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-arithmetic-operators"
+          ]
+        },
+        {
+          "id": "js-logical-operators",
+          "title": "Operadores lógicos: &&, || e !",
+          "summary": "Combinar e inverter condições: \"e\", \"ou\" e \"não\" escritos em forma de código.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-operators"
+          ]
+        },
+        {
+          "id": "js-short-circuit",
+          "title": "Curto-circuito",
+          "summary": "Por que && e || param de avaliar assim que sabem a resposta e devolvem um dos valores, não só true ou false.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-logical-operators"
+          ]
+        },
+        {
+          "id": "js-operator-precedence",
+          "title": "Precedência de operadores",
+          "summary": "A ordem em que os operadores são avaliados numa expressão e quando vale usar parênteses para deixar claro.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-arithmetic-operators",
+            "js-logical-operators"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "type-conversion",
+      "title": "Conversão de tipos",
+      "description": "Entender como e quando o JavaScript transforma um tipo em outro.",
+      "concepts": [
+        {
+          "id": "js-type-coercion",
+          "title": "Coerção implícita",
+          "summary": "Quando o JavaScript converte tipos sozinho, como em \"5\" * 2, e por que isso pode surpreender.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-operators"
+          ]
+        },
+        {
+          "id": "js-to-number",
+          "title": "Converter para número",
+          "summary": "Transformar texto em número com Number, parseInt, parseFloat ou o + unário, e saber a diferença entre eles.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-type-coercion"
+          ]
+        },
+        {
+          "id": "js-to-string",
+          "title": "Converter para string",
+          "summary": "Transformar valores em texto com String(), toString() ou concatenação, e o que cada um faz com null.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-type-coercion"
+          ]
+        },
+        {
+          "id": "js-loose-equality-coercion",
+          "title": "Coerção na comparação com ==",
+          "summary": "As regras de conversão que o == aplica antes de comparar e por que elas levam a resultados estranhos.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-type-coercion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strings",
+      "title": "Strings",
+      "description": "Criar, buscar, recortar e transformar textos.",
+      "concepts": [
+        {
+          "id": "js-strings",
+          "title": "Strings: criar e acessar caracteres",
+          "summary": "Textos entre aspas, seu tamanho com length e cada caractere acessado pelo índice.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-types"
+          ]
+        },
+        {
+          "id": "js-template-literals",
+          "title": "Template literals",
+          "summary": "Montar textos com crases e ${} para inserir valores, inclusive em várias linhas.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-strings"
+          ]
+        },
+        {
+          "id": "js-string-immutability",
+          "title": "Strings são imutáveis",
+          "summary": "Métodos de string nunca alteram o texto original: eles sempre devolvem uma string nova.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-strings"
+          ]
+        },
+        {
+          "id": "js-string-search",
+          "title": "Buscar em strings",
+          "summary": "Saber se um texto contém outro com includes, startsWith, endsWith e indexOf.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-strings"
+          ]
+        },
+        {
+          "id": "js-string-slice",
+          "title": "Recortar strings com slice",
+          "summary": "Pegar um pedaço de um texto pelos índices com slice, inclusive contando a partir do fim.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-strings"
+          ]
+        },
+        {
+          "id": "js-string-case-trim",
+          "title": "Maiúsculas, minúsculas e trim",
+          "summary": "Padronizar textos com toUpperCase, toLowerCase e remover espaços das pontas com trim.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-string-immutability"
+          ]
+        },
+        {
+          "id": "js-string-split",
+          "title": "Dividir strings com split",
+          "summary": "Quebrar um texto em partes usando um separador, como transformar \"a,b,c\" em uma lista.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-strings"
+          ]
+        },
+        {
+          "id": "js-string-replace",
+          "title": "replace e replaceAll",
+          "summary": "Trocar trechos de um texto: replace troca a primeira ocorrência, replaceAll troca todas.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-string-immutability"
+          ]
+        },
+        {
+          "id": "js-string-padding",
+          "title": "padStart, padEnd e repeat",
+          "summary": "Completar textos até um tamanho fixo ou repetir caracteres, útil para formatar códigos e horários.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-strings"
+          ]
+        },
+        {
+          "id": "js-unicode-strings",
+          "title": "Unicode e emojis em strings",
+          "summary": "Por que um emoji pode ter length 2 e como percorrer caracteres de verdade com for...of ou Array.from.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-strings"
+          ]
+        },
+        {
+          "id": "js-locale-compare",
+          "title": "Comparar textos com localeCompare",
+          "summary": "Ordenar e comparar palavras com acentos do jeito certo para o idioma, em vez de usar < e >.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-strings",
+            "js-operators"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "title": "Números",
+      "description": "Trabalhar com números, arredondamento, imprecisão e formatação.",
+      "concepts": [
+        {
+          "id": "js-numbers",
+          "title": "O tipo number",
+          "summary": "Inteiros e decimais usam o mesmo tipo number, com limites de precisão que vale conhecer.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-types"
+          ]
+        },
+        {
+          "id": "js-floating-point",
+          "title": "Imprecisão de ponto flutuante",
+          "summary": "Por que 0.1 + 0.2 não dá exatamente 0.3 e como lidar com isso, por exemplo trabalhando em centavos.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-numbers"
+          ]
+        },
+        {
+          "id": "js-nan-infinity",
+          "title": "NaN e Infinity",
+          "summary": "Valores especiais que surgem de contas inválidas ou divisões por zero, e como testar com Number.isNaN.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-numbers"
+          ]
+        },
+        {
+          "id": "js-rounding",
+          "title": "Arredondar números",
+          "summary": "Escolher entre Math.round, Math.floor, Math.ceil, Math.trunc e toFixed conforme o resultado que você precisa.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-numbers"
+          ]
+        },
+        {
+          "id": "js-math-object",
+          "title": "O objeto Math",
+          "summary": "Funções prontas como Math.random, Math.max, Math.min e Math.abs para cálculos do dia a dia.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-numbers"
+          ]
+        },
+        {
+          "id": "js-number-formatting",
+          "title": "Formatar números com Intl.NumberFormat",
+          "summary": "Mostrar valores como moeda, porcentagem ou com separador de milhar no formato do Brasil.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conditionals",
+      "title": "Condicionais",
+      "description": "Fazer o programa escolher caminhos diferentes conforme as condições.",
+      "concepts": [
+        {
+          "id": "js-conditionals",
+          "title": "Condicionais",
+          "summary": "Escolher um caminho ou outro conforme uma condição, com if, else e o operador ternário.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-operators"
+          ]
+        },
+        {
+          "id": "js-truthy-falsy",
+          "title": "Truthy e falsy",
+          "summary": "Quais valores contam como falso numa condição, como 0, string vazia, null e undefined.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-conditionals"
+          ]
+        },
+        {
+          "id": "js-switch",
+          "title": "switch",
+          "summary": "Comparar um valor com várias opções fixas, e o cuidado de não esquecer o break em cada caso.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-conditionals"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loops",
+      "title": "Laços",
+      "description": "Repetir tarefas com laços e controlar quando eles param.",
+      "concepts": [
+        {
+          "id": "js-loops",
+          "title": "Laços de repetição",
+          "summary": "Repetir um trecho de código enquanto for preciso, com for, while e for...of.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-conditionals"
+          ]
+        },
+        {
+          "id": "js-break-continue",
+          "title": "break e continue",
+          "summary": "Sair de um laço antes do fim com break ou pular para a próxima volta com continue.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-loops"
+          ]
+        },
+        {
+          "id": "js-infinite-loops",
+          "title": "Laços infinitos e condição de parada",
+          "summary": "Por que um laço sem condição de parada correta trava o programa e como evitar isso.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-loops"
+          ]
+        },
+        {
+          "id": "js-for-of-vs-for-in",
+          "title": "for...of ou for...in",
+          "summary": "for...of percorre os valores de uma coleção, for...in percorre as chaves de um objeto.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-loops"
+          ]
+        },
+        {
+          "id": "js-nested-loops",
+          "title": "Laços aninhados",
+          "summary": "Um laço dentro de outro para percorrer combinações ou grades, e o custo que isso traz.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-loops"
+          ]
+        },
+        {
+          "id": "js-do-while",
+          "title": "do...while",
+          "summary": "Um laço que executa o bloco pelo menos uma vez antes de testar a condição de parada.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-loops"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "functions",
+      "title": "Funções",
+      "description": "Organizar o código em funções que recebem dados e devolvem resultados.",
+      "concepts": [
+        {
+          "id": "js-functions",
+          "title": "Funções",
+          "summary": "Agrupar passos sob um nome, receber parâmetros e devolver um resultado com return.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-variables"
+          ]
+        },
+        {
+          "id": "js-parameters-arguments",
+          "title": "Parâmetros e argumentos",
+          "summary": "Parâmetros são os nomes na definição da função, argumentos são os valores passados na chamada.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-functions"
+          ]
+        },
+        {
+          "id": "js-return-values",
+          "title": "return e undefined",
+          "summary": "O que uma função devolve com return, e por que sem return ela devolve undefined.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-functions"
+          ]
+        },
+        {
+          "id": "js-default-parameters",
+          "title": "Parâmetros com valor padrão",
+          "summary": "Definir um valor usado quando o argumento não é passado, como function saudar(nome = \"visitante\").",
+          "depth": "essential",
+          "prerequisites": [
+            "js-parameters-arguments"
+          ]
+        },
+        {
+          "id": "js-function-expressions",
+          "title": "Declaração e expressão de função",
+          "summary": "A diferença entre escrever function nome() {} e guardar uma função numa variável.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-functions"
+          ]
+        },
+        {
+          "id": "js-first-class-functions",
+          "title": "Funções como valores",
+          "summary": "Funções podem ser guardadas em variáveis, passadas como argumento e devolvidas por outras funções.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-function-expressions"
+          ]
+        },
+        {
+          "id": "js-guard-clauses",
+          "title": "Retorno antecipado (guard clauses)",
+          "summary": "Sair cedo da função quando algo está errado, evitando ifs aninhados e deixando o caminho principal limpo.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-return-values",
+            "js-conditionals"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arrow-functions",
+      "title": "Arrow functions",
+      "description": "Escrever funções curtas com a sintaxe de seta e saber quando usá-la.",
+      "concepts": [
+        {
+          "id": "js-arrow-functions",
+          "title": "Arrow functions",
+          "summary": "O jeito curto de escrever funções e a diferença que ele faz no this.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-functions"
+          ]
+        },
+        {
+          "id": "js-arrow-implicit-return",
+          "title": "Retorno implícito em arrow functions",
+          "summary": "Quando a arrow function devolve o valor sem return e por que um objeto precisa de parênteses: () => ({}).",
+          "depth": "essential",
+          "prerequisites": [
+            "js-arrow-functions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "title": "Escopo",
+      "description": "Entender onde cada variável existe e quem consegue enxergá-la.",
+      "concepts": [
+        {
+          "id": "js-scope",
+          "title": "Escopo",
+          "summary": "Onde uma variável existe e pode ser usada: no bloco, na função ou no módulo.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-functions"
+          ]
+        },
+        {
+          "id": "js-block-scope",
+          "title": "Escopo de bloco",
+          "summary": "Variáveis com let e const existem só dentro das chaves onde foram declaradas.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-scope"
+          ]
+        },
+        {
+          "id": "js-lexical-scope",
+          "title": "Escopo léxico",
+          "summary": "Uma função enxerga as variáveis do lugar onde foi escrita, não do lugar de onde foi chamada.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-scope"
+          ]
+        },
+        {
+          "id": "js-shadowing",
+          "title": "Sombreamento de variáveis",
+          "summary": "Quando uma variável interna tem o mesmo nome de uma externa e esconde a de fora.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-block-scope"
+          ]
+        },
+        {
+          "id": "js-global-scope",
+          "title": "Escopo global e globalThis",
+          "summary": "Variáveis globais ficam visíveis em todo lugar, e por isso costumam causar conflitos difíceis de achar.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-scope"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arrays",
+      "title": "Arrays",
+      "description": "Guardar listas de valores e operar sobre elas.",
+      "concepts": [
+        {
+          "id": "js-arrays",
+          "title": "Arrays",
+          "summary": "Listas ordenadas de valores: criar, ler pelo índice, adicionar e remover itens.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-loops"
+          ]
+        },
+        {
+          "id": "js-push-pop",
+          "title": "push, pop, shift e unshift",
+          "summary": "Adicionar e remover itens no fim ou no começo de um array, alterando o próprio array.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-arrays"
+          ]
+        },
+        {
+          "id": "js-array-includes-indexof",
+          "title": "includes e indexOf",
+          "summary": "Saber se um valor está no array e em qual posição ele aparece pela primeira vez.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-arrays"
+          ]
+        },
+        {
+          "id": "js-array-slice-splice",
+          "title": "slice e splice",
+          "summary": "slice copia um trecho sem mexer no original, splice remove ou insere itens no próprio array.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-arrays"
+          ]
+        },
+        {
+          "id": "js-array-at",
+          "title": "Acessar do fim com at()",
+          "summary": "Pegar o último item com arr.at(-1) em vez de escrever arr[arr.length - 1].",
+          "depth": "essential",
+          "prerequisites": [
+            "js-arrays"
+          ]
+        },
+        {
+          "id": "js-array-iteration",
+          "title": "Percorrer arrays com for...of e forEach",
+          "summary": "Passar por cada item de uma lista para fazer algo com ele, de forma simples e legível.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-arrays",
+            "js-functions"
+          ]
+        },
+        {
+          "id": "js-array-sort",
+          "title": "Ordenar com sort e função de comparação",
+          "summary": "Por que sort ordena números como texto e como passar (a, b) => a - b para ordenar direito.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-arrays",
+            "js-functions"
+          ]
+        },
+        {
+          "id": "js-array-from",
+          "title": "Array.from e Array.isArray",
+          "summary": "Criar arrays a partir de outras coleções e verificar com segurança se um valor é um array.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-arrays"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "array-methods",
+      "title": "Métodos de array",
+      "description": "Transformar, filtrar e consultar listas com os métodos de array.",
+      "concepts": [
+        {
+          "id": "js-array-methods",
+          "title": "map, filter e reduce",
+          "summary": "Transformar, filtrar e resumir listas sem escrever o laço na mão.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-arrays",
+            "js-arrow-functions"
+          ]
+        },
+        {
+          "id": "js-array-callback-args",
+          "title": "Os argumentos do callback",
+          "summary": "Os métodos de array chamam a sua função com o item, o índice e o próprio array, nessa ordem.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-array-methods"
+          ]
+        },
+        {
+          "id": "js-map-vs-foreach",
+          "title": "map ou forEach",
+          "summary": "map devolve um array novo com os resultados, forEach só executa algo para cada item e devolve undefined.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-array-methods",
+            "js-array-iteration"
+          ]
+        },
+        {
+          "id": "js-find-findindex",
+          "title": "find e findIndex",
+          "summary": "Achar o primeiro item que atende uma condição, ou a posição dele, sem percorrer a lista na mão.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-array-methods"
+          ]
+        },
+        {
+          "id": "js-some-every",
+          "title": "some e every",
+          "summary": "Perguntar se algum item ou se todos os itens de uma lista atendem uma condição.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-array-methods"
+          ]
+        },
+        {
+          "id": "js-method-chaining",
+          "title": "Encadear métodos de array",
+          "summary": "Combinar filter, map e outros métodos em sequência para montar uma transformação legível.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-array-methods"
+          ]
+        },
+        {
+          "id": "js-flat-flatmap",
+          "title": "flat e flatMap",
+          "summary": "Achatar arrays dentro de arrays e mapear gerando vários itens a partir de cada item.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-array-methods"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reduce",
+      "title": "Reduce",
+      "description": "Resumir uma lista em um único valor com reduce.",
+      "concepts": [
+        {
+          "id": "js-reduce-basics",
+          "title": "Como o reduce funciona",
+          "summary": "reduce percorre a lista carregando um acumulador que vai sendo atualizado a cada item.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-array-methods"
+          ]
+        },
+        {
+          "id": "js-reduce-initial-value",
+          "title": "O valor inicial do reduce",
+          "summary": "Por que passar o segundo argumento do reduce evita erros com listas vazias e define o tipo do resultado.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-reduce-basics"
+          ]
+        },
+        {
+          "id": "js-reduce-to-object",
+          "title": "Agrupar e contar com reduce",
+          "summary": "Usar um objeto como acumulador para contar ocorrências ou agrupar itens por uma chave.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-reduce-initial-value"
+          ]
+        },
+        {
+          "id": "js-reduce-alternatives",
+          "title": "Quando não usar reduce",
+          "summary": "Muitas vezes um laço, map, filter ou uma soma simples deixam a intenção mais clara que um reduce.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-reduce-basics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "objects",
+      "title": "Objetos",
+      "description": "Agrupar dados relacionados em objetos e trabalhar com suas propriedades.",
+      "concepts": [
+        {
+          "id": "js-objects",
+          "title": "Objetos",
+          "summary": "Agrupar dados relacionados em pares de chave e valor, como o nome e a idade de uma pessoa.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-types"
+          ]
+        },
+        {
+          "id": "js-dot-bracket",
+          "title": "Ponto e colchetes",
+          "summary": "Acessar propriedades com obj.nome ou obj[\"nome\"], e saber quando o colchete é obrigatório.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-objects"
+          ]
+        },
+        {
+          "id": "js-object-properties-crud",
+          "title": "Adicionar, alterar e remover propriedades",
+          "summary": "Objetos podem ganhar, mudar e perder propriedades a qualquer momento, inclusive com delete.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-dot-bracket"
+          ]
+        },
+        {
+          "id": "js-object-shorthand",
+          "title": "Propriedades abreviadas e computadas",
+          "summary": "Escrever { nome } em vez de { nome: nome } e usar [chave] para criar o nome da propriedade na hora.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-objects"
+          ]
+        },
+        {
+          "id": "js-object-methods-functions",
+          "title": "Métodos em objetos",
+          "summary": "Funções guardadas como propriedades de um objeto e chamadas com obj.metodo().",
+          "depth": "essential",
+          "prerequisites": [
+            "js-objects",
+            "js-functions"
+          ]
+        },
+        {
+          "id": "js-object-keys-values-entries",
+          "title": "Object.keys, values e entries",
+          "summary": "Transformar um objeto em listas de chaves, valores ou pares para poder percorrê-lo.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-objects",
+            "js-arrays"
+          ]
+        },
+        {
+          "id": "js-in-hasown",
+          "title": "Verificar propriedades: in e Object.hasOwn",
+          "summary": "Descobrir se um objeto tem uma propriedade sem confundir \"não existe\" com \"vale undefined\".",
+          "depth": "essential",
+          "prerequisites": [
+            "js-objects"
+          ]
+        },
+        {
+          "id": "js-lookup-objects",
+          "title": "Objeto como tabela de consulta",
+          "summary": "Trocar uma cadeia de if ou switch por um objeto que liga cada opção ao seu valor.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-dot-bracket",
+            "js-switch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arrays-of-objects",
+      "title": "Arrays de objetos",
+      "description": "Manipular listas de objetos, o formato mais comum dos dados reais.",
+      "concepts": [
+        {
+          "id": "js-arrays-of-objects",
+          "title": "Listas de objetos",
+          "summary": "O formato mais comum de dados vindos de APIs: um array em que cada item é um objeto.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-arrays",
+            "js-objects"
+          ]
+        },
+        {
+          "id": "js-filter-objects",
+          "title": "Filtrar e buscar em listas de objetos",
+          "summary": "Usar filter e find com condições sobre as propriedades, como achar o usuário de um id.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-arrays-of-objects",
+            "js-find-findindex"
+          ]
+        },
+        {
+          "id": "js-transform-objects",
+          "title": "Mudar o formato dos itens com map",
+          "summary": "Gerar uma lista nova só com os campos necessários ou com campos calculados a partir dos outros.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-arrays-of-objects",
+            "js-method-chaining"
+          ]
+        },
+        {
+          "id": "js-sort-objects",
+          "title": "Ordenar objetos por um campo",
+          "summary": "Ordenar por preço, data ou nome escrevendo a função de comparação certa para cada tipo.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-arrays-of-objects",
+            "js-array-sort"
+          ]
+        },
+        {
+          "id": "js-from-entries",
+          "title": "Transformar objetos com entries e fromEntries",
+          "summary": "Converter um objeto em pares, mapear ou filtrar e montar um objeto novo com Object.fromEntries.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-object-keys-values-entries",
+            "js-array-methods"
+          ]
+        },
+        {
+          "id": "js-object-groupby",
+          "title": "Agrupar com Object.groupBy",
+          "summary": "Separar uma lista em grupos por uma chave sem escrever o reduce na mão.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-arrays-of-objects",
+            "js-reduce-to-object"
+          ]
+        },
+        {
+          "id": "js-index-by-id",
+          "title": "Indexar por id",
+          "summary": "Montar um objeto ou Map com o id como chave para achar itens sem percorrer a lista toda.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-arrays-of-objects",
+            "js-reduce-to-object"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "destructuring-spread-rest",
+      "title": "Desestruturação, spread e rest",
+      "description": "Extrair valores, copiar e juntar coleções com desestruturação, spread e rest.",
+      "concepts": [
+        {
+          "id": "js-destructuring-spread",
+          "title": "Desestruturação e spread",
+          "summary": "Tirar valores de objetos e arrays, e copiar ou juntar coleções com os três pontinhos.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-objects",
+            "js-arrays"
+          ]
+        },
+        {
+          "id": "js-destructuring-defaults-rename",
+          "title": "Renomear e dar valor padrão",
+          "summary": "Na desestruturação, dar outro nome à variável e definir um valor para quando a propriedade faltar.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-destructuring-spread"
+          ]
+        },
+        {
+          "id": "js-array-destructuring-swap",
+          "title": "Desestruturação de arrays",
+          "summary": "Pegar itens pela posição, pular itens e trocar dois valores de lugar com [a, b] = [b, a].",
+          "depth": "essential",
+          "prerequisites": [
+            "js-destructuring-spread"
+          ]
+        },
+        {
+          "id": "js-destructuring-params",
+          "title": "Desestruturar parâmetros",
+          "summary": "Receber um objeto de opções e já extrair os campos na assinatura da função.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-destructuring-spread",
+            "js-default-parameters"
+          ]
+        },
+        {
+          "id": "js-nested-destructuring",
+          "title": "Desestruturação aninhada",
+          "summary": "Extrair valores de objetos dentro de objetos numa só linha, sem perder a legibilidade.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-destructuring-defaults-rename"
+          ]
+        },
+        {
+          "id": "js-rest-parameters",
+          "title": "Parâmetros rest",
+          "summary": "Receber qualquer quantidade de argumentos numa função, reunidos em um array com ...args.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-destructuring-spread",
+            "js-parameters-arguments"
+          ]
+        },
+        {
+          "id": "js-rest-in-destructuring",
+          "title": "Rest na desestruturação",
+          "summary": "Separar alguns campos e juntar o resto num objeto ou array novo, como const { id, ...dados } = user.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-destructuring-spread"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "optional-chaining",
+      "title": "Optional chaining e nullish coalescing",
+      "description": "Ler dados que podem faltar e definir valores padrão com segurança.",
+      "concepts": [
+        {
+          "id": "js-optional-chaining",
+          "title": "Optional chaining (?.)",
+          "summary": "Ler uma propriedade que pode não existir sem quebrar o código, usando o operador ?.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-objects",
+            "js-null-undefined"
+          ]
+        },
+        {
+          "id": "js-optional-call",
+          "title": "Chamar e indexar com ?.() e ?.[]",
+          "summary": "Chamar uma função ou acessar um índice só quando eles existem, sem precisar de um if antes.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-optional-chaining"
+          ]
+        },
+        {
+          "id": "js-nullish-coalescing",
+          "title": "Nullish coalescing (??)",
+          "summary": "Usar um valor padrão só quando o valor original é null ou undefined.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-null-undefined"
+          ]
+        },
+        {
+          "id": "js-nullish-vs-or",
+          "title": "?? ou ||",
+          "summary": "Por que || troca 0 e string vazia pelo padrão e ?? não, e quando cada um faz sentido.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-nullish-coalescing",
+            "js-truthy-falsy",
+            "js-short-circuit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "value-reference",
+      "title": "Valor e referência, imutabilidade",
+      "description": "Entender cópia, referência e mutação para não alterar dados sem querer.",
+      "concepts": [
+        {
+          "id": "js-references",
+          "title": "Valor e referência",
+          "summary": "Por que atribuir um objeto a outra variável não cria uma cópia, e como evitar alterar dados sem querer.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-objects"
+          ]
+        },
+        {
+          "id": "js-const-not-immutable",
+          "title": "const não torna imutável",
+          "summary": "const impede reatribuir a variável, mas o objeto ou array que ela guarda ainda pode ser alterado.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-references"
+          ]
+        },
+        {
+          "id": "js-object-equality",
+          "title": "Comparar objetos por referência",
+          "summary": "Dois objetos com o mesmo conteúdo não são iguais com ===, porque são referências diferentes.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-references"
+          ]
+        },
+        {
+          "id": "js-mutating-methods",
+          "title": "Métodos que alteram o original",
+          "summary": "Saber quais métodos mudam o próprio array, como push, sort e splice, e quais devolvem um novo.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-references",
+            "js-array-methods"
+          ]
+        },
+        {
+          "id": "js-shallow-copy",
+          "title": "Cópia rasa com spread",
+          "summary": "Copiar um objeto ou array com ... copia só o primeiro nível: o que está dentro continua compartilhado.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-references",
+            "js-destructuring-spread"
+          ]
+        },
+        {
+          "id": "js-structured-clone",
+          "title": "Cópia profunda com structuredClone",
+          "summary": "Copiar um objeto inteiro, com tudo que está dentro, usando a função nativa structuredClone.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-shallow-copy"
+          ]
+        },
+        {
+          "id": "js-immutable-updates",
+          "title": "Atualizar sem mutar",
+          "summary": "Criar uma versão nova de um objeto ou array com a mudança desejada, padrão central no React.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-shallow-copy",
+            "js-array-methods"
+          ]
+        },
+        {
+          "id": "js-object-freeze",
+          "title": "Object.freeze",
+          "summary": "Congelar um objeto para impedir mudanças, lembrando que o congelamento também é raso.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-const-not-immutable"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closures",
+      "title": "Closures",
+      "description": "Entender funções que lembram o contexto onde foram criadas.",
+      "concepts": [
+        {
+          "id": "js-closures",
+          "title": "Closures",
+          "summary": "Uma função que lembra as variáveis do lugar onde foi criada.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-scope"
+          ]
+        },
+        {
+          "id": "js-function-factories",
+          "title": "Funções que criam funções",
+          "summary": "Usar closures para gerar funções já configuradas, como criarMultiplicador(2).",
+          "depth": "essential",
+          "prerequisites": [
+            "js-closures",
+            "js-first-class-functions"
+          ]
+        },
+        {
+          "id": "js-closure-private-state",
+          "title": "Estado privado com closure",
+          "summary": "Guardar dados que só a função devolvida consegue ler e alterar, como um contador.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-closures"
+          ]
+        },
+        {
+          "id": "js-closures-in-loops",
+          "title": "Closures dentro de laços",
+          "summary": "Por que let cria uma variável nova a cada volta do laço e como isso afeta funções criadas ali.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-closures",
+            "js-block-scope"
+          ]
+        },
+        {
+          "id": "js-stale-closure",
+          "title": "Closures desatualizadas",
+          "summary": "Quando uma função guarda um valor antigo de uma variável, problema comum em timers e hooks do React.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-closures"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "this",
+      "title": "this",
+      "description": "Descobrir a que o this se refere em cada forma de chamar uma função.",
+      "concepts": [
+        {
+          "id": "js-this-basics",
+          "title": "O que é this",
+          "summary": "this é o objeto que chamou o método, definido no momento da chamada e não na criação da função.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-object-methods-functions"
+          ]
+        },
+        {
+          "id": "js-this-lost",
+          "title": "Perder o this ao passar um método",
+          "summary": "Por que um método passado como callback perde o this e passa a enxergar undefined.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-this-basics",
+            "js-first-class-functions"
+          ]
+        },
+        {
+          "id": "js-this-arrow",
+          "title": "this em arrow functions",
+          "summary": "Arrow functions não têm this próprio: elas usam o this do lugar onde foram escritas.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-this-basics",
+            "js-arrow-functions"
+          ]
+        },
+        {
+          "id": "js-call-apply-bind",
+          "title": "call, apply e bind",
+          "summary": "Definir explicitamente o this de uma função, na hora da chamada ou criando uma versão presa a ele.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-this-lost"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classes",
+      "title": "Classes",
+      "description": "Criar objetos parecidos a partir de classes, com dados e comportamento.",
+      "concepts": [
+        {
+          "id": "js-classes",
+          "title": "Classes e constructor",
+          "summary": "Um molde para criar objetos parecidos com new, inicializando os dados no constructor.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-objects",
+            "js-this-basics"
+          ]
+        },
+        {
+          "id": "js-class-fields",
+          "title": "Campos e métodos de classe",
+          "summary": "Declarar as propriedades e os métodos que cada objeto criado pela classe terá.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-classes"
+          ]
+        },
+        {
+          "id": "js-private-fields",
+          "title": "Campos privados (#)",
+          "summary": "Propriedades com # que só podem ser lidas e alteradas de dentro da própria classe.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-class-fields"
+          ]
+        },
+        {
+          "id": "js-getters-setters",
+          "title": "Getters e setters",
+          "summary": "Propriedades calculadas com get e validação no momento da atribuição com set.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-class-fields"
+          ]
+        },
+        {
+          "id": "js-static-members",
+          "title": "Membros estáticos",
+          "summary": "Métodos e campos que pertencem à classe em si, não a cada objeto, como fábricas e constantes.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-class-fields"
+          ]
+        },
+        {
+          "id": "js-inheritance-extends",
+          "title": "Herança com extends e super",
+          "summary": "Criar uma classe a partir de outra, reaproveitando e ajustando o comportamento com super.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-classes"
+          ]
+        },
+        {
+          "id": "js-instanceof",
+          "title": "instanceof",
+          "summary": "Verificar se um objeto foi criado a partir de uma classe ou de uma das classes que ela estende.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-inheritance-extends"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prototypes",
+      "title": "Protótipos e herança",
+      "description": "Ver o que existe por baixo das classes: protótipos e a cadeia de herança.",
+      "concepts": [
+        {
+          "id": "js-prototype-chain",
+          "title": "Cadeia de protótipos",
+          "summary": "Quando uma propriedade não está no objeto, o JavaScript procura no protótipo dele, e assim por diante.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-objects"
+          ]
+        },
+        {
+          "id": "js-classes-are-prototypes",
+          "title": "Classes por baixo: protótipos",
+          "summary": "A sintaxe class é uma forma mais clara de montar protótipos, e os métodos ficam compartilhados neles.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-prototype-chain",
+            "js-classes"
+          ]
+        },
+        {
+          "id": "js-object-create",
+          "title": "Object.create",
+          "summary": "Criar um objeto escolhendo diretamente qual será o seu protótipo, sem usar classes.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-prototype-chain"
+          ]
+        },
+        {
+          "id": "js-composition-over-inheritance",
+          "title": "Composição em vez de herança",
+          "summary": "Montar comportamento juntando peças pequenas costuma ser mais flexível que criar hierarquias de classes.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-inheritance-extends"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "map-set",
+      "title": "Map e Set",
+      "description": "Usar Map e Set quando um objeto ou array comum não é a melhor estrutura.",
+      "concepts": [
+        {
+          "id": "js-map",
+          "title": "Map",
+          "summary": "Uma coleção de pares chave e valor em que a chave pode ser de qualquer tipo, inclusive objetos.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-objects"
+          ]
+        },
+        {
+          "id": "js-set",
+          "title": "Set",
+          "summary": "Uma coleção de valores sem repetição, com verificação rápida de pertencimento usando has.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-arrays"
+          ]
+        },
+        {
+          "id": "js-set-dedupe",
+          "title": "Remover duplicados com Set",
+          "summary": "Transformar uma lista em Set e de volta em array para ficar só com os valores únicos.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-set",
+            "js-destructuring-spread"
+          ]
+        },
+        {
+          "id": "js-map-vs-object",
+          "title": "Map ou objeto?",
+          "summary": "Quando preferir Map, por exemplo com chaves dinâmicas ou muitas inserções, e quando um objeto basta.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-map"
+          ]
+        },
+        {
+          "id": "js-set-methods",
+          "title": "Operações de conjunto",
+          "summary": "União, interseção e diferença entre Sets com os métodos union, intersection e difference.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-set"
+          ]
+        },
+        {
+          "id": "js-weakmap-weakset",
+          "title": "WeakMap e WeakSet",
+          "summary": "Coleções que não impedem a coleta de lixo das chaves, úteis para guardar dados associados a objetos.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-map",
+            "js-set"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "title": "Datas",
+      "description": "Criar, calcular e exibir datas e horários sem cair nas armadilhas comuns.",
+      "concepts": [
+        {
+          "id": "js-date-basics",
+          "title": "Criar datas com Date",
+          "summary": "Criar um Date para agora ou para um momento específico e ler dele o dia, o mês, o ano e a hora.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-objects"
+          ]
+        },
+        {
+          "id": "js-date-months-zero",
+          "title": "Meses começam em zero",
+          "summary": "No Date, janeiro é o mês 0 e dezembro é o 11, fonte clássica de erros de um mês.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-date-basics"
+          ]
+        },
+        {
+          "id": "js-timestamps",
+          "title": "Timestamps e Date.now",
+          "summary": "Representar um momento como milissegundos desde 1970, útil para comparar e calcular diferenças.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-date-basics"
+          ]
+        },
+        {
+          "id": "js-date-iso",
+          "title": "Datas em ISO 8601",
+          "summary": "O formato \"2026-12-05T14:30:00Z\" usado em APIs e por que ele evita ambiguidades.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-date-basics"
+          ]
+        },
+        {
+          "id": "js-date-timezones",
+          "title": "Fusos horários e UTC",
+          "summary": "Um Date guarda um instante em UTC e é exibido no fuso local, o que confunde datas sem horário.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-date-iso"
+          ]
+        },
+        {
+          "id": "js-intl-datetime",
+          "title": "Formatar datas com Intl.DateTimeFormat",
+          "summary": "Exibir datas no formato brasileiro, por extenso ou com horário, sem montar a string na mão.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-date-basics"
+          ]
+        },
+        {
+          "id": "js-temporal",
+          "title": "Temporal: a nova API de datas",
+          "summary": "A API moderna que separa datas, horários e fusos em tipos claros e imutáveis, corrigindo o Date.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-date-timezones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "json",
+      "title": "JSON",
+      "description": "Converter dados para texto JSON e de volta, como fazem as APIs.",
+      "concepts": [
+        {
+          "id": "web-json",
+          "title": "JSON",
+          "summary": "O formato de texto mais usado para trocar dados entre sistemas.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-objects"
+          ]
+        },
+        {
+          "id": "js-json-stringify",
+          "title": "JSON.stringify",
+          "summary": "Transformar objetos e arrays em texto JSON para enviar ou guardar, com opção de indentação.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-json"
+          ]
+        },
+        {
+          "id": "js-json-parse",
+          "title": "JSON.parse",
+          "summary": "Transformar um texto JSON de volta em objetos e arrays que o código consegue usar.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-json"
+          ]
+        },
+        {
+          "id": "js-json-limits",
+          "title": "O que o JSON não guarda",
+          "summary": "Funções, undefined, Map, Set e datas não sobrevivem do jeito esperado a uma ida e volta pelo JSON.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-json-stringify",
+            "js-json-parse"
+          ]
+        },
+        {
+          "id": "js-json-invalid",
+          "title": "JSON inválido",
+          "summary": "Erros comuns como aspas simples e vírgula sobrando, e por que JSON.parse lança erro com eles.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-json-parse"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errors",
+      "title": "Tratamento de erros",
+      "description": "Lançar, capturar e tratar erros sem esconder os problemas.",
+      "concepts": [
+        {
+          "id": "js-errors",
+          "title": "Tratamento de erros",
+          "summary": "Lançar e capturar erros com throw, try e catch sem esconder o problema.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-functions"
+          ]
+        },
+        {
+          "id": "js-error-object",
+          "title": "O objeto Error",
+          "summary": "Todo erro carrega uma message e um stack que mostram o que deu errado e onde aconteceu.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-errors"
+          ]
+        },
+        {
+          "id": "js-error-types",
+          "title": "Tipos de erro nativos",
+          "summary": "Reconhecer TypeError, ReferenceError, SyntaxError e RangeError e o que cada um costuma indicar.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-error-object"
+          ]
+        },
+        {
+          "id": "js-finally",
+          "title": "finally",
+          "summary": "Um bloco que roda sempre, com ou sem erro, ideal para liberar recursos ou encerrar um carregamento.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-errors"
+          ]
+        },
+        {
+          "id": "js-when-to-catch",
+          "title": "Quando capturar e quando deixar subir",
+          "summary": "Capturar só onde dá para fazer algo útil com o erro e deixar o resto chegar a quem sabe tratar.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-errors"
+          ]
+        },
+        {
+          "id": "js-custom-errors",
+          "title": "Erros personalizados",
+          "summary": "Criar classes de erro próprias com extends Error para distinguir as falhas do seu domínio.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-error-object",
+            "js-inheritance-extends"
+          ]
+        },
+        {
+          "id": "js-error-cause",
+          "title": "Encadear erros com cause",
+          "summary": "Lançar um erro novo e mais claro sem perder o erro original, usando a opção cause.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-error-object"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "callbacks",
+      "title": "Callbacks",
+      "description": "Passar funções para serem chamadas depois, a base da programação assíncrona.",
+      "concepts": [
+        {
+          "id": "js-callbacks",
+          "title": "Callbacks",
+          "summary": "Uma função passada como argumento para outra, que decide quando e com quais valores chamá-la.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-first-class-functions"
+          ]
+        },
+        {
+          "id": "js-async-callbacks",
+          "title": "Callbacks assíncronos com setTimeout",
+          "summary": "Agendar código para rodar depois e perceber que o resto do programa não espera por ele.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-callbacks"
+          ]
+        },
+        {
+          "id": "js-callback-hell",
+          "title": "Callback hell",
+          "summary": "O aninhamento de callbacks dentro de callbacks que deixa o código difícil de ler, e que as Promises resolvem.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-async-callbacks"
+          ]
+        },
+        {
+          "id": "js-error-first-callbacks",
+          "title": "Callbacks com erro primeiro",
+          "summary": "O padrão antigo do Node.js em que o callback recebe (erro, resultado), ainda visto em código legado.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-callbacks",
+            "js-errors"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "promises",
+      "title": "Promises",
+      "description": "Representar resultados futuros e encadear o que fazer com eles.",
+      "concepts": [
+        {
+          "id": "js-promises",
+          "title": "Promises",
+          "summary": "Representar um resultado que chega depois e encadear o que fazer quando ele chegar.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-functions",
+            "js-errors"
+          ]
+        },
+        {
+          "id": "js-promise-states",
+          "title": "Estados de uma Promise",
+          "summary": "Uma Promise começa pendente e termina uma única vez: cumprida com um valor ou rejeitada com um erro.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-promises"
+          ]
+        },
+        {
+          "id": "js-then-catch",
+          "title": "then, catch e finally",
+          "summary": "Registrar o que fazer quando a Promise der certo, der errado ou terminar de qualquer jeito.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-promise-states"
+          ]
+        },
+        {
+          "id": "js-promise-chaining",
+          "title": "Encadear Promises",
+          "summary": "Cada then devolve uma Promise nova, o que permite uma sequência de passos sem aninhamento.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-then-catch"
+          ]
+        },
+        {
+          "id": "js-creating-promises",
+          "title": "Criar uma Promise com new Promise",
+          "summary": "Embrulhar uma API baseada em callback numa Promise usando resolve e reject.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-promise-states",
+            "js-callbacks"
+          ]
+        },
+        {
+          "id": "js-promise-all",
+          "title": "Promise.all",
+          "summary": "Esperar várias Promises ao mesmo tempo e receber todos os resultados, ou falhar no primeiro erro.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-then-catch"
+          ]
+        },
+        {
+          "id": "js-promise-allsettled-race-any",
+          "title": "Promise.allSettled, race e any",
+          "summary": "Combinar Promises de outros jeitos: esperar todas sem falhar, pegar a primeira a terminar ou a primeira a dar certo.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-promise-all"
+          ]
+        },
+        {
+          "id": "js-unhandled-rejections",
+          "title": "Rejeições não tratadas",
+          "summary": "O que acontece quando uma Promise falha e ninguém trata o erro, e por que isso esconde bugs.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-then-catch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "async-await",
+      "title": "Async/await",
+      "description": "Escrever código assíncrono legível com async e await.",
+      "concepts": [
+        {
+          "id": "js-async-await",
+          "title": "async e await",
+          "summary": "Escrever código assíncrono que se lê de cima para baixo, como se fosse em sequência.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-promises"
+          ]
+        },
+        {
+          "id": "js-async-returns-promise",
+          "title": "Funções async sempre devolvem Promise",
+          "summary": "Mesmo devolvendo um valor simples, uma função async entrega uma Promise para quem a chamou.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-async-await"
+          ]
+        },
+        {
+          "id": "js-async-try-catch",
+          "title": "Erros com try/catch em async",
+          "summary": "Tratar a rejeição de um await com try e catch, do mesmo jeito que um erro comum.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-async-await",
+            "js-errors"
+          ]
+        },
+        {
+          "id": "js-sequential-vs-parallel",
+          "title": "await em sequência ou em paralelo",
+          "summary": "Awaits um depois do outro somam os tempos; com Promise.all as tarefas independentes rodam juntas.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-async-await",
+            "js-promise-all"
+          ]
+        },
+        {
+          "id": "js-await-in-loops",
+          "title": "await dentro de laços",
+          "summary": "Por que forEach não espera o await e quando usar for...of ou Promise.all no lugar dele.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-sequential-vs-parallel"
+          ]
+        },
+        {
+          "id": "js-abort-controller",
+          "title": "Cancelar com AbortController",
+          "summary": "Interromper uma operação assíncrona, como um fetch, quando o resultado não é mais necessário.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-async-await"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event-loop",
+      "title": "Event loop",
+      "description": "Entender como o JavaScript executa uma coisa por vez sem travar a página.",
+      "concepts": [
+        {
+          "id": "js-call-stack",
+          "title": "Pilha de chamadas (call stack)",
+          "summary": "Como o JavaScript empilha cada função chamada e a desempilha quando ela termina.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-functions"
+          ]
+        },
+        {
+          "id": "js-single-thread",
+          "title": "Uma única thread",
+          "summary": "O JavaScript executa uma coisa por vez, por isso tarefas longas atrasam todo o resto.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-call-stack"
+          ]
+        },
+        {
+          "id": "js-event-loop",
+          "title": "Event loop",
+          "summary": "Como o JavaScript faz uma coisa de cada vez e ainda assim espera sem travar a página.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-async-await"
+          ]
+        },
+        {
+          "id": "js-task-queue",
+          "title": "Fila de tarefas (macrotasks)",
+          "summary": "Onde ficam esperando os callbacks de timers e eventos até a pilha de chamadas ficar vazia.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-event-loop"
+          ]
+        },
+        {
+          "id": "js-microtasks",
+          "title": "Microtasks",
+          "summary": "Callbacks de Promises rodam numa fila própria, antes da próxima tarefa, o que explica a ordem dos logs.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-task-queue"
+          ]
+        },
+        {
+          "id": "js-blocking-code",
+          "title": "Código que bloqueia a página",
+          "summary": "Por que um cálculo pesado congela a interface e formas de evitar, como dividir o trabalho ou usar workers.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-single-thread",
+            "js-event-loop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modules",
+      "title": "Módulos",
+      "description": "Dividir o código em arquivos que se importam e exportam.",
+      "concepts": [
+        {
+          "id": "js-modules",
+          "title": "Módulos",
+          "summary": "Dividir o código em arquivos que se conectam com import e export.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-functions"
+          ]
+        },
+        {
+          "id": "js-named-default-exports",
+          "title": "Exports nomeados e default",
+          "summary": "A diferença entre export const x e export default, e como importar cada um deles.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-modules"
+          ]
+        },
+        {
+          "id": "js-module-scope",
+          "title": "Cada módulo tem seu escopo",
+          "summary": "Variáveis de um módulo não vazam para os outros: só o que é exportado fica visível.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-modules",
+            "js-scope"
+          ]
+        },
+        {
+          "id": "js-import-paths",
+          "title": "Caminhos de import e pacotes",
+          "summary": "Importar arquivos do projeto com caminhos relativos e pacotes instalados pelo nome.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-modules"
+          ]
+        },
+        {
+          "id": "js-dynamic-import",
+          "title": "import() dinâmico",
+          "summary": "Carregar um módulo só quando ele for necessário, recebendo uma Promise com o que ele exporta.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-modules",
+            "js-promises"
+          ]
+        },
+        {
+          "id": "js-top-level-await",
+          "title": "await no topo do módulo",
+          "summary": "Usar await fora de funções async dentro de módulos, e o efeito disso em quem importa o módulo.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-modules",
+            "js-async-await"
+          ]
+        },
+        {
+          "id": "js-esm-vs-commonjs",
+          "title": "ES modules e CommonJS",
+          "summary": "import/export é o padrão atual; require e module.exports ainda aparecem em código Node.js mais antigo.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-named-default-exports"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iterators-generators",
+      "title": "Iteradores e geradores",
+      "description": "Entender o que torna algo percorrível e criar sequências sob demanda.",
+      "concepts": [
+        {
+          "id": "js-iterables",
+          "title": "Iteráveis",
+          "summary": "Arrays, strings, Map e Set são iteráveis: funcionam com for...of, spread e desestruturação.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-for-of-vs-for-in",
+            "js-map",
+            "js-set"
+          ]
+        },
+        {
+          "id": "js-iteration-protocol",
+          "title": "Protocolo de iteração",
+          "summary": "Como Symbol.iterator e o método next() fazem um objeto qualquer funcionar com for...of.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-iterables",
+            "js-bigint-symbol"
+          ]
+        },
+        {
+          "id": "js-generators",
+          "title": "Funções geradoras (function*)",
+          "summary": "Funções que pausam com yield e entregam valores um de cada vez, sob demanda.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-iteration-protocol"
+          ]
+        },
+        {
+          "id": "js-iterator-helpers",
+          "title": "Iterator helpers",
+          "summary": "Métodos como map, filter e take direto em iteradores, sem transformar tudo em array antes.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-iteration-protocol",
+            "js-array-methods"
+          ]
+        },
+        {
+          "id": "js-async-iteration",
+          "title": "for await...of",
+          "summary": "Percorrer fontes de dados assíncronas, como respostas que chegam em partes, esperando cada item.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-generators",
+            "js-async-await"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regex",
+      "title": "Expressões regulares",
+      "description": "Buscar e validar padrões em textos com expressões regulares.",
+      "concepts": [
+        {
+          "id": "js-regex-basics",
+          "title": "O que é uma expressão regular",
+          "summary": "Um padrão escrito entre barras que descreve textos, usado para buscar, validar e substituir.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-strings"
+          ]
+        },
+        {
+          "id": "js-regex-test-match",
+          "title": "test, match e matchAll",
+          "summary": "Verificar se um texto combina com o padrão e extrair os trechos encontrados.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-regex-basics"
+          ]
+        },
+        {
+          "id": "js-regex-classes-quantifiers",
+          "title": "Classes de caracteres e quantificadores",
+          "summary": "Descrever \"um dígito\", \"uma letra\" ou \"um ou mais\" com \\d, \\w, [a-z], + e {n}.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-regex-basics"
+          ]
+        },
+        {
+          "id": "js-regex-anchors-flags",
+          "title": "Âncoras e flags",
+          "summary": "Prender o padrão ao início ou ao fim com ^ e $, e mudar o comportamento com flags como g e i.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-regex-classes-quantifiers"
+          ]
+        },
+        {
+          "id": "js-regex-groups",
+          "title": "Grupos de captura",
+          "summary": "Separar partes do texto encontrado com parênteses, inclusive usando grupos com nome.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-regex-test-match"
+          ]
+        },
+        {
+          "id": "js-regex-replace",
+          "title": "Substituir com regex",
+          "summary": "Usar uma expressão regular no replace para trocar todos os trechos de um padrão de uma vez.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-regex-test-match",
+            "js-string-replace"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recursion",
+      "title": "Recursão",
+      "description": "Resolver problemas com funções que chamam a si mesmas.",
+      "concepts": [
+        {
+          "id": "js-recursion",
+          "title": "Recursão",
+          "summary": "Uma função que resolve um problema chamando a si mesma com uma versão menor dele.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-functions"
+          ]
+        },
+        {
+          "id": "js-base-case",
+          "title": "Caso base",
+          "summary": "A condição que faz a recursão parar, sem a qual a função chama a si mesma para sempre.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-recursion"
+          ]
+        },
+        {
+          "id": "js-recursion-nested-data",
+          "title": "Percorrer estruturas aninhadas",
+          "summary": "Usar recursão para andar por árvores, como menus, comentários com respostas ou pastas.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-base-case",
+            "js-arrays-of-objects"
+          ]
+        },
+        {
+          "id": "js-stack-overflow",
+          "title": "Estouro de pilha",
+          "summary": "Por que recursão profunda demais gera \"Maximum call stack size exceeded\" e quando trocar por um laço.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-base-case",
+            "js-call-stack"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "functional",
+      "title": "Programação funcional",
+      "description": "Escrever código com funções pequenas, combináveis e previsíveis.",
+      "concepts": [
+        {
+          "id": "js-higher-order-functions",
+          "title": "Funções de ordem superior",
+          "summary": "Funções que recebem ou devolvem outras funções, como map, filter e os seus próprios utilitários.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-first-class-functions",
+            "js-array-methods"
+          ]
+        },
+        {
+          "id": "js-declarative-vs-imperative",
+          "title": "Estilo declarativo e imperativo",
+          "summary": "Descrever o que se quer obter, com map e filter, em vez de cada passo de como obter, com laços.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-higher-order-functions"
+          ]
+        },
+        {
+          "id": "js-side-effects",
+          "title": "Efeitos colaterais",
+          "summary": "O que uma função muda fora dela, como variáveis externas, a tela ou a rede, e por que isolar isso.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-functions",
+            "js-references"
+          ]
+        },
+        {
+          "id": "js-function-composition",
+          "title": "Compor funções",
+          "summary": "Montar uma transformação maior ligando funções pequenas, em que a saída de uma é a entrada da outra.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-higher-order-functions"
+          ]
+        },
+        {
+          "id": "js-currying",
+          "title": "Currying e aplicação parcial",
+          "summary": "Transformar uma função de vários argumentos em funções que recebem um de cada vez, ou fixar alguns deles.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-function-factories"
+          ]
+        },
+        {
+          "id": "js-memoization",
+          "title": "Memoização",
+          "summary": "Guardar o resultado de chamadas caras para devolvê-lo na hora quando os mesmos argumentos voltarem.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-closure-private-state",
+            "js-map"
+          ]
+        },
+        {
+          "id": "js-debounce-throttle",
+          "title": "debounce e throttle",
+          "summary": "Limitar quantas vezes uma função roda em eventos rápidos, como digitação na busca ou rolagem.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-closures",
+            "js-async-callbacks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy",
+      "title": "Legado: var e hoisting",
+      "description": "Reconhecer var, hoisting e outros jeitos antigos que ainda aparecem em código existente.",
+      "concepts": [
+        {
+          "id": "js-var",
+          "title": "var e por que evitar",
+          "summary": "var tem escopo de função e permite redeclarar, o que causa bugs que let e const evitam.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-block-scope"
+          ]
+        },
+        {
+          "id": "js-hoisting",
+          "title": "Hoisting",
+          "summary": "Declarações são processadas antes do código rodar, por isso funções podem ser chamadas antes de escritas.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-var",
+            "js-function-expressions"
+          ]
+        },
+        {
+          "id": "js-tdz",
+          "title": "Temporal dead zone",
+          "summary": "Por que usar uma variável let ou const antes da declaração gera erro em vez de devolver undefined.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-hoisting"
+          ]
+        },
+        {
+          "id": "js-arguments-object",
+          "title": "O objeto arguments",
+          "summary": "A forma antiga de acessar todos os argumentos de uma função, hoje substituída por parâmetros rest.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-rest-parameters"
+          ]
+        },
+        {
+          "id": "js-iife",
+          "title": "IIFE",
+          "summary": "Funções executadas na hora em que são criadas, usadas antes dos módulos para isolar variáveis.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-function-expressions",
+            "js-module-scope"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modern-js",
+      "title": "JavaScript moderno (ECMAScript)",
+      "description": "Acompanhar a evolução anual da linguagem e usar os recursos novos com segurança.",
+      "concepts": [
+        {
+          "id": "js-ecmascript-versions",
+          "title": "ECMAScript e as versões anuais",
+          "summary": "ECMAScript é a especificação do JavaScript, atualizada todo ano com recursos novos.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-what-is-javascript"
+          ]
+        },
+        {
+          "id": "js-browser-compatibility",
+          "title": "Compatibilidade: Baseline e polyfills",
+          "summary": "Checar se um recurso novo já roda nos navegadores do seu público e o que fazer quando ainda não roda.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-ecmascript-versions"
+          ]
+        },
+        {
+          "id": "js-logical-assignment",
+          "title": "Atribuição lógica: ||=, &&= e ??=",
+          "summary": "Atalhos que atribuem um valor só quando a variável atual é falsy, truthy ou nula.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-assignment-operators",
+            "js-nullish-coalescing"
+          ]
+        },
+        {
+          "id": "js-immutable-array-methods",
+          "title": "toSorted, toReversed, toSpliced e with",
+          "summary": "Versões dos métodos de array que devolvem um array novo em vez de alterar o original.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-mutating-methods"
+          ]
+        },
+        {
+          "id": "js-array-findlast",
+          "title": "findLast e findLastIndex",
+          "summary": "Procurar a partir do fim da lista o último item que atende uma condição.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-find-findindex"
+          ]
+        },
+        {
+          "id": "js-numeric-separators",
+          "title": "Separadores numéricos",
+          "summary": "Escrever números grandes de forma legível, como 1_000_000, sem mudar o valor do número.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-numbers"
+          ]
+        },
+        {
+          "id": "js-promise-withresolvers",
+          "title": "Promise.withResolvers",
+          "summary": "Criar uma Promise e receber resolve e reject separados, sem precisar escrever um callback.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-creating-promises"
+          ]
+        }
+      ]
+    }
+  ]
+}

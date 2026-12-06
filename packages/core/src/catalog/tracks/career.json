@@ -1,0 +1,634 @@
+{
+  "id": "career",
+  "title": "Carreira",
+  "description": "Como buscar uma vaga de dev, mostrar seu trabalho, passar pelas entrevistas e crescer no emprego.",
+  "icon": "Briefcase",
+  "chapters": [
+    {
+      "id": "hiring-process",
+      "title": "Como funciona um processo seletivo",
+      "description": "As etapas comuns de uma seleção para dev e o que cada uma procura.",
+      "concepts": [
+        {
+          "id": "career-hiring-stages",
+          "title": "Etapas de um processo seletivo",
+          "summary": "Triagem, conversa com recrutador, etapa técnica e conversa final: o que costuma acontecer em cada uma.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "career-reading-job-posts",
+          "title": "Ler uma vaga",
+          "summary": "Separar o que é essencial do que é desejável e perceber o dia a dia real por trás da descrição.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-hiring-stages"
+          ]
+        },
+        {
+          "id": "career-recruiter-screen",
+          "title": "Conversa com recrutador",
+          "summary": "Uma conversa curta sobre trajetória, interesse e condições; vale preparar respostas e perguntas.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-hiring-stages"
+          ]
+        },
+        {
+          "id": "career-salary-conversation",
+          "title": "Falar de pretensão salarial",
+          "summary": "Pesquisar faixas antes, dar um intervalo com segurança e perguntar sobre benefícios e modelo de trabalho.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-recruiter-screen"
+          ]
+        },
+        {
+          "id": "career-handling-outcomes",
+          "title": "Lidar com respostas e silêncio",
+          "summary": "Organizar as candidaturas, pedir retorno educadamente e usar cada negativa como informação.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-hiring-stages"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resume",
+      "title": "Currículo de dev",
+      "description": "Um currículo curto e claro que mostra o que você sabe fazer.",
+      "concepts": [
+        {
+          "id": "career-resume-structure",
+          "title": "Estrutura do currículo de dev",
+          "summary": "Resumo, habilidades, projetos, experiência e formação, em uma ou duas páginas fáceis de ler.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "career-resume-impact",
+          "title": "Experiências com resultado",
+          "summary": "Descrever o que fez e o efeito disso, com verbo de ação e número quando houver, em vez de listar tarefas.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-resume-structure"
+          ]
+        },
+        {
+          "id": "career-resume-projects",
+          "title": "Projetos no currículo",
+          "summary": "Para cada projeto, dizer o problema, as tecnologias e o link, destacando o que você construiu.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-resume-structure"
+          ]
+        },
+        {
+          "id": "career-resume-ats",
+          "title": "Currículo e sistemas de triagem (ATS)",
+          "summary": "Formato simples e palavras da vaga ajudam o currículo a ser lido por sistemas automáticos.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-resume-structure"
+          ]
+        },
+        {
+          "id": "career-resume-tailoring",
+          "title": "Adaptar o currículo à vaga",
+          "summary": "Reordenar e ajustar destaques para cada vaga, mostrando primeiro o que ela pede.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-resume-impact",
+            "career-reading-job-posts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portfolio",
+      "title": "Portfólio e projetos próprios",
+      "description": "Projetos próprios que mostram, na prática, como você trabalha.",
+      "concepts": [
+        {
+          "id": "career-portfolio-purpose",
+          "title": "Para que serve um portfólio",
+          "summary": "Mostrar código e produto funcionando dá a quem avalia evidências concretas do que você faz.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "career-project-choice",
+          "title": "Escolher bons projetos",
+          "summary": "Poucos projetos completos, com problema real, dados de verdade e cuidado nos detalhes, valem mais que muitos tutoriais.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-portfolio-purpose"
+          ]
+        },
+        {
+          "id": "career-project-deploy",
+          "title": "Projeto no ar, com link",
+          "summary": "Publicar o projeto para que qualquer pessoa abra e use em segundos, sem precisar instalar nada.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-project-choice"
+          ]
+        },
+        {
+          "id": "career-project-story",
+          "title": "Contar a história do projeto",
+          "summary": "Explicar o problema, as decisões, as dificuldades e o que faria diferente da próxima vez.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-project-choice"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "github-showcase",
+      "title": "GitHub como vitrine",
+      "description": "Deixar o GitHub fácil de explorar para quem quer conhecer seu código.",
+      "concepts": [
+        {
+          "id": "career-github-profile",
+          "title": "Perfil do GitHub",
+          "summary": "Foto, bio curta, README de perfil e repositórios fixados guiam quem visita para o melhor trabalho.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-remote"
+          ]
+        },
+        {
+          "id": "career-repo-readme",
+          "title": "README de projeto",
+          "summary": "Descrição, imagem, link no ar, como rodar e decisões técnicas transformam um repositório em vitrine.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-github-profile"
+          ]
+        },
+        {
+          "id": "career-commit-history",
+          "title": "Histórico de commits legível",
+          "summary": "Commits pequenos com mensagens claras mostram como você pensa e organiza o trabalho.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-commit"
+          ]
+        },
+        {
+          "id": "career-open-source",
+          "title": "Contribuir com open source",
+          "summary": "Começar por documentação ou issues marcadas como good first issue e seguir o guia de contribuição.",
+          "depth": "deep",
+          "prerequisites": [
+            "git-pull-requests"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "linkedin-network",
+      "title": "LinkedIn e rede de contatos",
+      "description": "Construir presença profissional e relações que abrem portas.",
+      "concepts": [
+        {
+          "id": "career-linkedin-profile",
+          "title": "Perfil do LinkedIn",
+          "summary": "Título claro, resumo sobre o que você constrói e projetos em destaque ajudam a ser encontrado.",
+          "depth": "essential",
+          "prerequisites": []
+        },
+        {
+          "id": "career-networking",
+          "title": "Rede de contatos",
+          "summary": "Conversar com pessoas da área, em eventos e comunidades, gera aprendizado e oportunidades com o tempo.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-linkedin-profile"
+          ]
+        },
+        {
+          "id": "career-sharing-learning",
+          "title": "Compartilhar o que aprende",
+          "summary": "Posts curtos sobre um problema resolvido mostram seu raciocínio e ajudam outras pessoas.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-linkedin-profile"
+          ]
+        },
+        {
+          "id": "career-referrals",
+          "title": "Indicações",
+          "summary": "Uma indicação leva o currículo direto à equipe; pedir com contexto e facilitar o trabalho de quem indica.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-networking"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behavioral-interview",
+      "title": "Entrevista comportamental",
+      "description": "Contar sua trajetória e experiências com exemplos concretos.",
+      "concepts": [
+        {
+          "id": "career-tell-me-about-yourself",
+          "title": "Fale sobre você",
+          "summary": "Uma resposta de um a dois minutos que liga sua trajetória ao que você quer fazer nessa vaga.",
+          "depth": "essential",
+          "prerequisites": []
+        },
+        {
+          "id": "career-star-method",
+          "title": "Método STAR",
+          "summary": "Situação, tarefa, ação e resultado: um roteiro para contar uma experiência de forma clara.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "career-story-bank",
+          "title": "Banco de histórias",
+          "summary": "Preparar antes algumas situações reais, como um desafio, um conflito e um erro, para usar em várias perguntas.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-star-method"
+          ]
+        },
+        {
+          "id": "career-talking-about-mistakes",
+          "title": "Falar de erros e dificuldades",
+          "summary": "Contar um erro com honestidade, o que fez para corrigir e o que mudou no seu jeito de trabalhar.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-star-method"
+          ]
+        },
+        {
+          "id": "career-questions-to-ask",
+          "title": "Perguntas para fazer à empresa",
+          "summary": "Perguntar sobre equipe, rotina, onboarding e como o trabalho é avaliado mostra interesse e ajuda a decidir.",
+          "depth": "essential",
+          "prerequisites": []
+        }
+      ]
+    },
+    {
+      "id": "technical-interview",
+      "title": "Entrevista técnica",
+      "description": "Mostrar como você raciocina num problema técnico, não só a resposta final.",
+      "concepts": [
+        {
+          "id": "career-think-aloud",
+          "title": "Pensar em voz alta",
+          "summary": "Narrar o que está considerando deixa quem entrevista acompanhar e ajudar o seu raciocínio.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "career-clarifying-questions",
+          "title": "Perguntas de esclarecimento",
+          "summary": "Confirmar entradas, saídas e casos de borda antes de começar evita resolver o problema errado.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-think-aloud"
+          ]
+        },
+        {
+          "id": "career-when-you-dont-know",
+          "title": "Quando não sabe a resposta",
+          "summary": "Dizer o que sabe, como descobriria o resto e raciocinar a partir disso vale mais que inventar.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-think-aloud"
+          ]
+        },
+        {
+          "id": "career-explain-own-project",
+          "title": "Explicar um projeto seu tecnicamente",
+          "summary": "Descrever arquitetura, fluxo de dados e uma decisão difícil de um projeto que você construiu.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-think-aloud",
+            "craft-explaining-choices"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "js-questions",
+      "title": "Perguntas clássicas de JavaScript",
+      "description": "Perguntas de JavaScript que aparecem muito e como explicá-las com exemplos.",
+      "concepts": [
+        {
+          "id": "career-js-q-var-let-const",
+          "title": "var, let e const",
+          "summary": "Explicar escopo de bloco, reatribuição e por que var quase não se usa mais.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-variables",
+            "js-scope"
+          ]
+        },
+        {
+          "id": "career-js-q-equality",
+          "title": "== vs ===",
+          "summary": "Explicar a conversão de tipos do == e por que o === é o padrão no código atual.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-operators"
+          ]
+        },
+        {
+          "id": "career-js-q-closures",
+          "title": "Explicar closures",
+          "summary": "Mostrar com um exemplo curto como uma função lembra as variáveis de onde foi criada.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-closures"
+          ]
+        },
+        {
+          "id": "career-js-q-value-reference",
+          "title": "Valor vs referência",
+          "summary": "Explicar por que copiar um objeto com = não cria outro e como fazer uma cópia de verdade.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-references"
+          ]
+        },
+        {
+          "id": "career-js-q-event-loop",
+          "title": "Explicar o event loop",
+          "summary": "Dizer em que ordem rodam código síncrono, microtasks e setTimeout, com um exemplo.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-event-loop"
+          ]
+        },
+        {
+          "id": "career-js-q-promises-async",
+          "title": "Promises e async/await",
+          "summary": "Explicar estados de uma promise, encadeamento e como async/await simplifica a leitura.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-async-await"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "react-questions",
+      "title": "Perguntas clássicas de React",
+      "description": "Perguntas de React que aparecem muito e como respondê-las com clareza.",
+      "concepts": [
+        {
+          "id": "career-react-q-props-state",
+          "title": "Props vs state",
+          "summary": "Props vêm de fora e são só de leitura; state pertence ao componente e muda com set.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-props",
+            "react-state"
+          ]
+        },
+        {
+          "id": "career-react-q-rerender",
+          "title": "Quando um componente renderiza",
+          "summary": "Mudança de state, de props ou de context faz o componente rodar de novo, junto com os filhos.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-state"
+          ]
+        },
+        {
+          "id": "career-react-q-keys",
+          "title": "Por que keys em listas",
+          "summary": "Explicar como a key ajuda o React a saber qual item mudou e por que o índice pode dar problema.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-lists-keys"
+          ]
+        },
+        {
+          "id": "career-react-q-useeffect",
+          "title": "Quando usar useEffect",
+          "summary": "Explicar que useEffect sincroniza com algo externo e quando ele não é necessário.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-effects"
+          ]
+        },
+        {
+          "id": "career-react-q-controlled",
+          "title": "Componentes controlados",
+          "summary": "Explicar a diferença entre um input controlado pelo state e um que guarda o próprio valor.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-forms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live-coding",
+      "title": "Desafios de código ao vivo",
+      "description": "Um roteiro para resolver exercícios ao vivo com calma e método.",
+      "concepts": [
+        {
+          "id": "career-live-coding-approach",
+          "title": "Roteiro para desafio ao vivo",
+          "summary": "Entender, dar exemplos, planejar, codar e testar: seguir as etapas evita travar no meio.",
+          "depth": "foundation",
+          "prerequisites": [
+            "career-think-aloud"
+          ]
+        },
+        {
+          "id": "career-start-simple",
+          "title": "Começar pela solução simples",
+          "summary": "Uma solução direta que funciona vem antes da otimizada; depois se discute como melhorar.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-live-coding-approach"
+          ]
+        },
+        {
+          "id": "career-test-with-examples",
+          "title": "Testar com exemplos e casos de borda",
+          "summary": "Rodar a solução à mão com lista vazia, um item e valores repetidos antes de dizer que terminou.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-start-simple"
+          ]
+        },
+        {
+          "id": "career-pattern-counting",
+          "title": "Padrão: contar com objeto ou Map",
+          "summary": "Muitos exercícios, como anagramas e itens repetidos, viram uma contagem por chave em um laço.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-live-coding-approach",
+            "js-objects"
+          ]
+        },
+        {
+          "id": "career-pattern-two-pointers",
+          "title": "Padrão: dois ponteiros",
+          "summary": "Percorrer um array com dois índices, das pontas ou em velocidades diferentes, evita laços aninhados.",
+          "depth": "deep",
+          "prerequisites": [
+            "career-live-coding-approach",
+            "js-arrays"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "take-home",
+      "title": "Take-home e projetos de teste",
+      "description": "Entregar um projeto de teste que mostra cuidado, clareza e bom senso.",
+      "concepts": [
+        {
+          "id": "career-take-home-scope",
+          "title": "Ler o enunciado e definir escopo",
+          "summary": "Listar o que é obrigatório, o que é bônus e o que ficou ambíguo, e perguntar quando necessário.",
+          "depth": "essential",
+          "prerequisites": []
+        },
+        {
+          "id": "career-take-home-time",
+          "title": "Gerenciar o tempo do take-home",
+          "summary": "Entregar primeiro o essencial funcionando e só depois os extras, dentro do prazo combinado.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-take-home-scope"
+          ]
+        },
+        {
+          "id": "career-take-home-tests",
+          "title": "Testes na entrega",
+          "summary": "Alguns testes nas partes principais mostram cuidado e facilitam a avaliação de quem lê.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-take-home-scope",
+            "craft-testing"
+          ]
+        },
+        {
+          "id": "career-take-home-readme",
+          "title": "README da entrega",
+          "summary": "Como rodar, decisões tomadas, o que ficou de fora e o que faria com mais tempo.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-take-home-scope"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first-months",
+      "title": "Primeiros meses no trabalho",
+      "description": "Como se situar num emprego novo e começar a contribuir.",
+      "concepts": [
+        {
+          "id": "career-onboarding",
+          "title": "Aproveitar o onboarding",
+          "summary": "Rodar o projeto, ler a documentação e anotar dúvidas nas primeiras semanas, sem pressa de impressionar.",
+          "depth": "essential",
+          "prerequisites": []
+        },
+        {
+          "id": "career-understanding-business",
+          "title": "Entender o negócio",
+          "summary": "Saber quem usa o produto e qual problema ele resolve ajuda a tomar boas decisões técnicas.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-onboarding"
+          ]
+        },
+        {
+          "id": "career-first-tasks",
+          "title": "Primeiras tarefas",
+          "summary": "Tarefas pequenas ensinam o fluxo da equipe: branch, PR, review, deploy e como validar.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-onboarding",
+            "git-pull-requests"
+          ]
+        },
+        {
+          "id": "career-asking-at-work",
+          "title": "Perguntar no trabalho",
+          "summary": "Juntar dúvidas, mostrar o que já tentou e perguntar no canal certo acelera sem atrapalhar.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-first-tasks",
+            "craft-asking-for-help"
+          ]
+        },
+        {
+          "id": "career-work-journal",
+          "title": "Diário de trabalho",
+          "summary": "Anotar o que fez, aprendeu e entregou ajuda em reuniões, em avaliações e na memória.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-onboarding"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feedback-growth",
+      "title": "Feedback e crescimento",
+      "description": "Receber e dar feedback e planejar o próprio crescimento no trabalho.",
+      "concepts": [
+        {
+          "id": "career-receiving-feedback",
+          "title": "Receber feedback",
+          "summary": "Ouvir até o fim, pedir exemplos e transformar o que foi dito em uma ação concreta.",
+          "depth": "essential",
+          "prerequisites": []
+        },
+        {
+          "id": "career-giving-feedback",
+          "title": "Dar feedback",
+          "summary": "Falar de uma situação específica, do efeito que ela teve e de uma sugestão, com respeito.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-receiving-feedback"
+          ]
+        },
+        {
+          "id": "career-one-on-one",
+          "title": "Reuniões 1:1",
+          "summary": "Levar pauta própria para a conversa com a liderança: bloqueios, interesses e pedidos de retorno.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-receiving-feedback"
+          ]
+        },
+        {
+          "id": "career-growth-plan",
+          "title": "Plano de desenvolvimento",
+          "summary": "Escolher poucas habilidades para desenvolver, com ações e prazos, e revisar de tempos em tempos.",
+          "depth": "essential",
+          "prerequisites": [
+            "career-one-on-one",
+            "career-work-journal"
+          ]
+        },
+        {
+          "id": "career-sustainable-pace",
+          "title": "Ritmo sustentável",
+          "summary": "Cuidar de sono, pausas e limites mantém o aprendizado e a qualidade do trabalho ao longo dos anos.",
+          "depth": "essential",
+          "prerequisites": []
+        }
+      ]
+    }
+  ]
+}

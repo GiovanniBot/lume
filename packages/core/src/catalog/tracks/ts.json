@@ -1,0 +1,1056 @@
+{
+  "id": "ts",
+  "title": "TypeScript",
+  "description": "Escrever JavaScript com tipos: modelar dados, pegar erros cedo e usar TypeScript no dia a dia com React.",
+  "icon": "FileCode2",
+  "chapters": [
+    {
+      "id": "why",
+      "title": "Por que TypeScript",
+      "description": "O que o TypeScript acrescenta ao JavaScript e o que ele não faz.",
+      "concepts": [
+        {
+          "id": "ts-why",
+          "title": "Por que TypeScript",
+          "summary": "Tipos que apontam erros antes de o código rodar e deixam o editor completar, navegar e refatorar com segurança.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-types"
+          ]
+        },
+        {
+          "id": "ts-type-erasure",
+          "title": "Os tipos somem em runtime",
+          "summary": "O TypeScript vira JavaScript comum e os tipos são apagados, então eles não validam dados enquanto o código roda.",
+          "depth": "foundation",
+          "prerequisites": [
+            "ts-why"
+          ]
+        },
+        {
+          "id": "ts-reading-type-errors",
+          "title": "Ler erros do TypeScript",
+          "summary": "Entender mensagens como \"Type X is not assignable to type Y\", lendo de baixo para cima até achar a causa.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-why"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "title": "Configuração (tsconfig, strict)",
+      "description": "Configurar um projeto TypeScript e ligar as checagens que valem a pena.",
+      "concepts": [
+        {
+          "id": "ts-tsconfig",
+          "title": "tsconfig.json",
+          "summary": "O arquivo que diz ao TypeScript quais arquivos checar e com quais regras, como target, lib e include.",
+          "depth": "foundation",
+          "prerequisites": [
+            "ts-why"
+          ]
+        },
+        {
+          "id": "ts-strict-mode",
+          "title": "Modo strict",
+          "summary": "A opção strict liga as checagens mais importantes, como strictNullChecks e noImplicitAny; projetos novos começam com ela.",
+          "depth": "foundation",
+          "prerequisites": [
+            "ts-tsconfig"
+          ]
+        },
+        {
+          "id": "ts-tsc-noemit",
+          "title": "Checar tipos com tsc --noEmit",
+          "summary": "Em projetos com Vite o bundler só remove os tipos; quem acusa os erros é o tsc --noEmit, rodado no editor e no CI.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-tsconfig",
+            "ts-type-erasure"
+          ]
+        },
+        {
+          "id": "ts-module-resolution",
+          "title": "module e moduleResolution",
+          "summary": "Como as opções module e moduleResolution (\"bundler\", \"nodenext\") decidem a forma de achar e emitir imports.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-tsconfig",
+            "js-modules"
+          ]
+        },
+        {
+          "id": "ts-node-type-stripping",
+          "title": "Rodar .ts direto no Node",
+          "summary": "O Node atual executa arquivos .ts removendo os tipos, desde que você use só sintaxe apagável (erasableSyntaxOnly).",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-type-erasure",
+            "ts-tsconfig"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "primitives-annotations",
+      "title": "Tipos primitivos e anotações",
+      "description": "Os tipos básicos e como escrever o tipo de variáveis, parâmetros e retornos.",
+      "concepts": [
+        {
+          "id": "ts-primitive-types",
+          "title": "Tipos primitivos",
+          "summary": "Os tipos string, number, boolean, null, undefined e bigint, sempre em minúsculas, e por que não usar String ou Number.",
+          "depth": "foundation",
+          "prerequisites": [
+            "ts-why",
+            "js-types"
+          ]
+        },
+        {
+          "id": "ts-annotations",
+          "title": "Anotações e inferência",
+          "summary": "Dizer o tipo de variáveis, parâmetros e retornos com dois-pontos e deixar a inferência fazer o resto.",
+          "depth": "foundation",
+          "prerequisites": [
+            "ts-primitive-types"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inference",
+      "title": "Inferência",
+      "description": "Como o TypeScript descobre tipos sozinho e quando vale escrever o tipo à mão.",
+      "concepts": [
+        {
+          "id": "ts-return-inference",
+          "title": "Inferência de retorno",
+          "summary": "O TypeScript deduz o tipo que uma função devolve; anotar o retorno à mão ajuda em funções públicas e grandes.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-annotations",
+            "js-functions"
+          ]
+        },
+        {
+          "id": "ts-contextual-typing",
+          "title": "Tipagem contextual",
+          "summary": "Em callbacks como arr.map(x => ...) o tipo do parâmetro vem do contexto, sem precisar anotar.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-annotations",
+            "js-array-methods"
+          ]
+        },
+        {
+          "id": "ts-widening",
+          "title": "Widening: let e const",
+          "summary": "const x = \"a\" tem o tipo literal \"a\", mas let x = \"a\" vira string, porque o valor ainda pode mudar.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-annotations"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arrays-tuples",
+      "title": "Arrays e tuplas",
+      "description": "Tipar listas de tamanho livre e listas de posições fixas.",
+      "concepts": [
+        {
+          "id": "ts-array-types",
+          "title": "Tipos de array",
+          "summary": "Escrever arrays como string[] ou Array<string> e ver o que acontece com arrays de tipos misturados.",
+          "depth": "foundation",
+          "prerequisites": [
+            "ts-annotations",
+            "js-arrays"
+          ]
+        },
+        {
+          "id": "ts-tuples",
+          "title": "Tuplas",
+          "summary": "Arrays de tamanho e posições fixas, como [string, number], usados em retornos como o de useState.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-array-types"
+          ]
+        },
+        {
+          "id": "ts-unchecked-index-access",
+          "title": "Acesso por índice pode ser undefined",
+          "summary": "Com noUncheckedIndexedAccess, arr[i] passa a ser T | undefined, refletindo que o índice pode não existir.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-array-types",
+            "ts-strict-mode"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "object-types",
+      "title": "Objetos, type alias e interfaces",
+      "description": "Descrever o formato dos objetos e combinar formatos entre si.",
+      "concepts": [
+        {
+          "id": "ts-object-types",
+          "title": "type e interface",
+          "summary": "Descrever o formato de um objeto, nomeando seus campos e tipos, com type ou interface.",
+          "depth": "foundation",
+          "prerequisites": [
+            "ts-annotations",
+            "js-objects"
+          ]
+        },
+        {
+          "id": "ts-interface-extends",
+          "title": "Estender interfaces",
+          "summary": "Criar um tipo a partir de outro com extends, reaproveitando campos em vez de repeti-los.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-object-types"
+          ]
+        },
+        {
+          "id": "ts-intersection-types",
+          "title": "Intersection types (&)",
+          "summary": "Juntar dois tipos em um com &, obtendo um objeto que tem todos os campos dos dois.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-object-types"
+          ]
+        },
+        {
+          "id": "ts-type-vs-interface",
+          "title": "Quando usar type ou interface",
+          "summary": "As diferenças reais, como declaration merging e uniões, e por que escolher um padrão e manter importa mais.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-interface-extends",
+            "ts-intersection-types"
+          ]
+        },
+        {
+          "id": "ts-index-signatures",
+          "title": "Index signatures",
+          "summary": "Tipar objetos usados como dicionário, com chaves desconhecidas, usando { [chave: string]: number }.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-object-types"
+          ]
+        },
+        {
+          "id": "ts-excess-property-checks",
+          "title": "Checagem de propriedades extras",
+          "summary": "Por que um objeto literal com campo a mais dá erro, mas o mesmo objeto guardado numa variável passa.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-object-types"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "optional-readonly",
+      "title": "Campos opcionais e readonly",
+      "description": "Marcar campos que podem faltar e campos que não devem mudar.",
+      "concepts": [
+        {
+          "id": "ts-optional-properties",
+          "title": "Propriedades opcionais",
+          "summary": "Marcar com ? um campo que pode não existir e tratar o undefined que vem junto ao lê-lo.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-object-types"
+          ]
+        },
+        {
+          "id": "ts-readonly-properties",
+          "title": "Propriedades readonly",
+          "summary": "Impedir que um campo seja reatribuído depois de criado, lembrando que a proteção só existe na checagem.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-object-types"
+          ]
+        },
+        {
+          "id": "ts-readonly-arrays",
+          "title": "Arrays readonly",
+          "summary": "readonly string[] proíbe push, sort e afins, deixando claro que a função não altera a lista recebida.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-readonly-properties",
+            "ts-array-types"
+          ]
+        },
+        {
+          "id": "ts-exact-optional-properties",
+          "title": "Opcional não é o mesmo que undefined",
+          "summary": "Com exactOptionalPropertyTypes, campo?: string deixa de aceitar undefined explícito; ausente e undefined viram coisas distintas.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-optional-properties",
+            "ts-strict-mode"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unions-literals",
+      "title": "Union e literal types",
+      "description": "Valores que podem ser uma coisa ou outra, e tipos que aceitam só valores exatos.",
+      "concepts": [
+        {
+          "id": "ts-unions",
+          "title": "Uniões e tipos literais",
+          "summary": "Um valor que pode ser uma coisa ou outra, como string | number, ou só valores exatos, como \"pendente\" | \"pago\".",
+          "depth": "foundation",
+          "prerequisites": [
+            "ts-annotations"
+          ]
+        },
+        {
+          "id": "ts-as-const",
+          "title": "as const",
+          "summary": "Congelar um valor no seu tipo mais exato: strings viram literais, arrays viram tuplas readonly.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-unions",
+            "ts-widening"
+          ]
+        },
+        {
+          "id": "ts-satisfies",
+          "title": "O operador satisfies",
+          "summary": "Conferir que um valor segue um tipo sem perder o tipo mais preciso que foi inferido para ele.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-as-const"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "narrowing",
+      "title": "Narrowing",
+      "description": "Como o TypeScript estreita um tipo conforme as checagens que o código faz.",
+      "concepts": [
+        {
+          "id": "ts-narrowing",
+          "title": "Narrowing",
+          "summary": "Como o TypeScript estreita um tipo depois de um if com typeof, instanceof, in ou uma comparação.",
+          "depth": "foundation",
+          "prerequisites": [
+            "ts-unions",
+            "js-conditionals"
+          ]
+        },
+        {
+          "id": "ts-null-safety",
+          "title": "null e undefined com segurança",
+          "summary": "Tratar a ausência de valor com o modo strict, checagens, ?. e ?? em vez de esperar um erro em runtime.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-narrowing",
+            "ts-strict-mode"
+          ]
+        },
+        {
+          "id": "ts-non-null-assertion",
+          "title": "Non-null assertion (!)",
+          "summary": "O ! diz ao TypeScript que um valor não é null; ele não checa nada, então o erro aparece em runtime se você errar.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-null-safety"
+          ]
+        },
+        {
+          "id": "ts-type-assertions",
+          "title": "Type assertions (as)",
+          "summary": "Forçar um tipo com as quando você sabe mais que o compilador, e por que isso desliga a proteção.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-narrowing"
+          ]
+        },
+        {
+          "id": "ts-type-predicates",
+          "title": "Type predicates (x is T)",
+          "summary": "Funções que retornam valor is Tipo ensinam o TypeScript a estreitar o tipo onde forem usadas, até em filter.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-narrowing"
+          ]
+        },
+        {
+          "id": "ts-assertion-functions",
+          "title": "Assertion functions",
+          "summary": "Funções com asserts valor is Tipo lançam erro se a checagem falhar e estreitam o tipo dali em diante.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-type-predicates",
+            "js-errors"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "discriminated-unions",
+      "title": "Discriminated unions",
+      "description": "Modelar estados e variações com um campo que diz qual é qual.",
+      "concepts": [
+        {
+          "id": "ts-discriminated-unions",
+          "title": "Discriminated unions",
+          "summary": "Uniões de objetos com um campo comum, como kind ou status, que permite ao TypeScript saber qual variante é.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-narrowing",
+            "ts-object-types"
+          ]
+        },
+        {
+          "id": "ts-exhaustiveness-check",
+          "title": "Checagem exaustiva",
+          "summary": "Usar never no default de um switch para o compilador avisar quando uma variante nova não foi tratada.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-discriminated-unions"
+          ]
+        },
+        {
+          "id": "ts-impossible-states",
+          "title": "Tornar estados impossíveis impossíveis",
+          "summary": "Trocar vários booleanos soltos por uma união de estados, como carregando, erro e sucesso com seus dados.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-discriminated-unions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "functions",
+      "title": "Funções",
+      "description": "Tipar parâmetros, retornos e funções passadas de um lado para outro.",
+      "concepts": [
+        {
+          "id": "ts-functions",
+          "title": "Tipando funções",
+          "summary": "Tipos de parâmetros e de retorno, e o erro de chamar a função com argumentos a mais, a menos ou do tipo errado.",
+          "depth": "foundation",
+          "prerequisites": [
+            "ts-annotations",
+            "js-functions"
+          ]
+        },
+        {
+          "id": "ts-optional-default-params",
+          "title": "Parâmetros opcionais e padrão",
+          "summary": "Marcar parâmetros com ? ou dar um valor padrão, e como isso muda o tipo dentro da função.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-functions"
+          ]
+        },
+        {
+          "id": "ts-void-return",
+          "title": "Retorno void",
+          "summary": "void indica que o retorno não deve ser usado, e por que callbacks tipados como void podem devolver algo.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-functions"
+          ]
+        },
+        {
+          "id": "ts-function-types",
+          "title": "Tipos de função",
+          "summary": "Descrever uma função como tipo, como type Handler = (e: Event) => void, para callbacks e props.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-functions"
+          ]
+        },
+        {
+          "id": "ts-function-overloads",
+          "title": "Overloads",
+          "summary": "Declarar várias assinaturas para uma função cujo retorno depende dos argumentos, e quando uma união basta.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-function-types",
+            "ts-unions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generics",
+      "title": "Generics",
+      "description": "Escrever funções e tipos que funcionam para vários tipos sem perder precisão.",
+      "concepts": [
+        {
+          "id": "ts-generics",
+          "title": "Generics",
+          "summary": "Funções e tipos com um parâmetro de tipo, como <T>, que servem para vários tipos sem perder qual é qual.",
+          "depth": "foundation",
+          "prerequisites": [
+            "ts-functions"
+          ]
+        },
+        {
+          "id": "ts-generic-types",
+          "title": "Tipos e interfaces genéricos",
+          "summary": "Criar tipos reutilizáveis como ApiResponse<T> ou Box<T>, preenchidos com o tipo certo em cada uso.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-generics",
+            "ts-object-types"
+          ]
+        },
+        {
+          "id": "ts-generic-constraints",
+          "title": "Restrições com extends",
+          "summary": "Limitar o que um generic aceita com <T extends { id: string }> para poder usar os campos dele.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-generics"
+          ]
+        },
+        {
+          "id": "ts-generic-defaults",
+          "title": "Valores padrão em generics",
+          "summary": "Dar um tipo padrão a um parâmetro genérico, como <T = unknown>, para quem não quiser informar.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-generic-types"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "utility-types",
+      "title": "Utility types",
+      "description": "Tipos prontos do TypeScript para derivar tipos novos dos que já existem.",
+      "concepts": [
+        {
+          "id": "ts-utility-types",
+          "title": "Partial, Pick, Omit e Record",
+          "summary": "Criar tipos novos a partir dos existentes: tudo opcional, só alguns campos, todos menos alguns, ou um dicionário.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-generics",
+            "ts-object-types"
+          ]
+        },
+        {
+          "id": "ts-required-readonly-utility",
+          "title": "Required e Readonly",
+          "summary": "O inverso de Partial, deixando todos os campos obrigatórios, e a versão que torna todos somente leitura.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-utility-types"
+          ]
+        },
+        {
+          "id": "ts-exclude-extract",
+          "title": "Exclude, Extract e NonNullable",
+          "summary": "Filtrar membros de uma união: tirar alguns, ficar só com alguns, ou remover null e undefined.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-utility-types",
+            "ts-unions"
+          ]
+        },
+        {
+          "id": "ts-returntype-parameters",
+          "title": "ReturnType e Parameters",
+          "summary": "Extrair o tipo de retorno ou a lista de parâmetros de uma função existente em vez de reescrever.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-utility-types",
+            "ts-function-types"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keyof-typeof",
+      "title": "keyof, typeof e indexed access",
+      "description": "Operadores que leem tipos a partir de valores e de outros tipos.",
+      "concepts": [
+        {
+          "id": "ts-keyof",
+          "title": "keyof",
+          "summary": "Obter a união das chaves de um tipo, como keyof User virando \"id\" | \"name\", para funções que recebem campos.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-object-types",
+            "ts-unions"
+          ]
+        },
+        {
+          "id": "ts-typeof-type",
+          "title": "typeof em tipos",
+          "summary": "Pegar o tipo de um valor existente com typeof, evitando escrever à mão o tipo de configs e constantes.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-annotations"
+          ]
+        },
+        {
+          "id": "ts-indexed-access",
+          "title": "Indexed access types",
+          "summary": "Ler o tipo de um campo com User[\"address\"], ou de um item com Lista[number].",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-keyof"
+          ]
+        },
+        {
+          "id": "ts-values-from-const",
+          "title": "Tipo a partir de uma lista de valores",
+          "summary": "Derivar uma união de um array ou objeto as const com typeof e indexed access, numa única fonte de verdade.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-indexed-access",
+            "ts-typeof-type",
+            "ts-as-const"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mapped-conditional",
+      "title": "Mapped e conditional types",
+      "description": "Transformar tipos com regras, como as bibliotecas e os utility types fazem.",
+      "concepts": [
+        {
+          "id": "ts-mapped-types",
+          "title": "Mapped types",
+          "summary": "Criar um tipo percorrendo as chaves de outro com [K in keyof T], que é como Partial e Readonly são feitos.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-keyof",
+            "ts-generics"
+          ]
+        },
+        {
+          "id": "ts-conditional-types",
+          "title": "Conditional types",
+          "summary": "Tipos que escolhem um resultado conforme uma condição, como T extends string ? \"texto\" : \"outro\".",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-generic-constraints"
+          ]
+        },
+        {
+          "id": "ts-infer",
+          "title": "infer",
+          "summary": "Capturar uma parte de um tipo dentro de um conditional type, como o tipo que uma Promise resolve.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-conditional-types"
+          ]
+        },
+        {
+          "id": "ts-distributive-conditional",
+          "title": "Conditional types distributivos",
+          "summary": "Aplicado a uma união, um conditional type age em cada membro separado, o que explica o Exclude.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-conditional-types",
+            "ts-exclude-extract"
+          ]
+        },
+        {
+          "id": "ts-template-literal-types",
+          "title": "Template literal types",
+          "summary": "Montar tipos de string a partir de outros, como `on${Capitalize<Evento>}`, para nomes derivados.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-unions",
+            "ts-mapped-types"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "any-unknown-never",
+      "title": "any, unknown e never",
+      "description": "Os tipos de escape e de impossibilidade, e como lidar com dados de fora.",
+      "concepts": [
+        {
+          "id": "ts-unknown-any",
+          "title": "any, unknown e validação",
+          "summary": "Por que evitar any, que desliga as checagens, e preferir unknown, que obriga a verificar antes de usar.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-narrowing"
+          ]
+        },
+        {
+          "id": "ts-catch-unknown",
+          "title": "Erros em catch são unknown",
+          "summary": "O valor pego num catch pode ser qualquer coisa; checar com instanceof Error antes de ler message.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-unknown-any",
+            "js-errors"
+          ]
+        },
+        {
+          "id": "ts-never",
+          "title": "never",
+          "summary": "O tipo de algo que nunca acontece: funções que sempre lançam, ramos impossíveis e uniões vazias.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-unknown-any",
+            "ts-exhaustiveness-check"
+          ]
+        },
+        {
+          "id": "ts-schema-validation",
+          "title": "Validar dados com schemas (Zod)",
+          "summary": "Descrever o formato esperado num schema que valida dados em runtime e gera o tipo TypeScript junto.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-unknown-any",
+            "ts-object-types"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classes",
+      "title": "Classes e OOP",
+      "description": "Os recursos que o TypeScript acrescenta às classes do JavaScript.",
+      "concepts": [
+        {
+          "id": "ts-class-fields",
+          "title": "Campos de classe tipados",
+          "summary": "Declarar os campos de uma classe com seus tipos e inicializá-los, como o strict exige.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-object-types",
+            "ts-strict-mode"
+          ]
+        },
+        {
+          "id": "ts-access-modifiers",
+          "title": "public, private e #privado",
+          "summary": "Os modificadores do TypeScript somem em runtime; campos com # são privados de verdade no JavaScript.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-class-fields",
+            "ts-type-erasure"
+          ]
+        },
+        {
+          "id": "ts-implements",
+          "title": "implements",
+          "summary": "Fazer uma classe prometer seguir uma interface, com o compilador conferindo cada método e campo.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-class-fields",
+            "ts-interface-extends"
+          ]
+        },
+        {
+          "id": "ts-abstract-classes",
+          "title": "Classes abstratas",
+          "summary": "Classes que não podem ser instanciadas e definem métodos que as subclasses são obrigadas a implementar.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-implements"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modules-declarations",
+      "title": "Módulos e arquivos de declaração",
+      "description": "Importar tipos entre arquivos e tipar código JavaScript que não foi escrito em TS.",
+      "concepts": [
+        {
+          "id": "ts-import-type",
+          "title": "import type e export type",
+          "summary": "Importar só tipos com import type, que some no JavaScript gerado e deixa claro o que é só checagem.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-type-erasure",
+            "js-modules"
+          ]
+        },
+        {
+          "id": "ts-declaration-files",
+          "title": "Arquivos .d.ts",
+          "summary": "Arquivos que só descrevem tipos de um código JavaScript, que é como bibliotecas publicadas são tipadas.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-import-type"
+          ]
+        },
+        {
+          "id": "ts-types-packages",
+          "title": "Pacotes @types",
+          "summary": "Instalar os tipos de uma biblioteca sem tipos próprios pelo projeto DefinitelyTyped, como @types/node.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-declaration-files"
+          ]
+        },
+        {
+          "id": "ts-module-augmentation",
+          "title": "declare module e declare global",
+          "summary": "Acrescentar tipos a um módulo de terceiros ou ao escopo global, como tipar import.meta.env ou arquivos .svg.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-declaration-files"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dom-types",
+      "title": "Tipos do DOM",
+      "description": "Os tipos que o TypeScript usa para elementos, eventos e APIs do navegador.",
+      "concepts": [
+        {
+          "id": "ts-dom-element-types",
+          "title": "Tipos de elementos",
+          "summary": "HTMLElement, HTMLInputElement e afins: cada elemento tem um tipo com os campos que ele realmente oferece.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-annotations",
+            "web-dom"
+          ]
+        },
+        {
+          "id": "ts-query-selector-types",
+          "title": "querySelector tipado",
+          "summary": "querySelector devolve Element | null; tratar o null e indicar o tipo certo com generic ou instanceof.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-dom-element-types",
+            "ts-null-safety"
+          ]
+        },
+        {
+          "id": "ts-dom-event-types",
+          "title": "Tipos de eventos do DOM",
+          "summary": "MouseEvent, KeyboardEvent e SubmitEvent, e por que event.target precisa ser estreitado antes do uso.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-dom-element-types",
+            "web-events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "async-types",
+      "title": "Tipos com Promises e fetch",
+      "description": "Tipar código assíncrono e as respostas que chegam de APIs.",
+      "concepts": [
+        {
+          "id": "ts-promise-type",
+          "title": "O tipo Promise<T>",
+          "summary": "Promise<T> descreve uma promessa que entrega um T; await desembrulha e devolve o T.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-generics",
+            "js-promises"
+          ]
+        },
+        {
+          "id": "ts-async-function-return",
+          "title": "Retorno de funções async",
+          "summary": "Uma função async sempre devolve Promise<T>, mesmo quando o return é um valor comum.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-promise-type",
+            "js-async-await"
+          ]
+        },
+        {
+          "id": "ts-typing-fetch",
+          "title": "Tipar respostas de fetch",
+          "summary": "response.json() devolve any; dizer o tipo esperado ajuda, mas só validar garante que o dado tem aquele formato.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-async-function-return",
+            "web-fetch",
+            "ts-unknown-any"
+          ]
+        },
+        {
+          "id": "ts-awaited",
+          "title": "Awaited",
+          "summary": "Obter o tipo que uma Promise entrega, mesmo aninhada, como faz o await, com Awaited<T>.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-promise-type",
+            "ts-utility-types"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enums",
+      "title": "Enums e alternativas",
+      "description": "O que são enums, seus problemas e as alternativas mais usadas hoje.",
+      "concepts": [
+        {
+          "id": "ts-enums",
+          "title": "Enums",
+          "summary": "Um conjunto nomeado de constantes, com enum, que gera código em runtime e tem comportamentos surpreendentes.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-unions"
+          ]
+        },
+        {
+          "id": "ts-enum-alternatives",
+          "title": "Alternativas a enum",
+          "summary": "Usar uniões de literais ou um objeto as const, que somem no build e funcionam com erasableSyntaxOnly.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-enums",
+            "ts-as-const"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "structural-typing",
+      "title": "Sistema de tipos estrutural",
+      "description": "Como o TypeScript decide se um tipo cabe no outro olhando o formato.",
+      "concepts": [
+        {
+          "id": "ts-structural-typing",
+          "title": "Tipagem estrutural",
+          "summary": "Dois tipos são compatíveis se têm o mesmo formato, não o mesmo nome: se tem os campos certos, serve.",
+          "depth": "foundation",
+          "prerequisites": [
+            "ts-object-types"
+          ]
+        },
+        {
+          "id": "ts-assignability",
+          "title": "Atribuição e subtipos",
+          "summary": "Um objeto com mais campos cabe onde se espera menos; entender isso explica muitos erros de \"not assignable\".",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-structural-typing"
+          ]
+        },
+        {
+          "id": "ts-branded-types",
+          "title": "Branded types",
+          "summary": "Marcar tipos iguais na forma, como UserId e OrderId, para o compilador não deixar trocar um pelo outro.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-assignability",
+            "ts-intersection-types"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "migrating",
+      "title": "Migrar de JS para TS",
+      "description": "Trazer um projeto JavaScript para o TypeScript aos poucos e sem parar tudo.",
+      "concepts": [
+        {
+          "id": "ts-migrate-incremental",
+          "title": "Migração arquivo por arquivo",
+          "summary": "Usar allowJs para JavaScript e TypeScript conviverem e converter os arquivos aos poucos, começando pelas bordas.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-tsconfig"
+          ]
+        },
+        {
+          "id": "ts-jsdoc-types",
+          "title": "Tipos com JSDoc e checkJs",
+          "summary": "Ganhar checagem em arquivos .js com comentários JSDoc e checkJs, sem trocar a extensão dos arquivos.",
+          "depth": "deep",
+          "prerequisites": [
+            "ts-migrate-incremental"
+          ]
+        },
+        {
+          "id": "ts-gradual-strictness",
+          "title": "Ligar o strict aos poucos",
+          "summary": "Ativar as opções do strict uma de cada vez e tratar os erros por partes em vez de encarar todos juntos.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-migrate-incremental",
+            "ts-strict-mode"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ts-react",
+      "title": "TypeScript com React",
+      "description": "Tipar componentes, props, state, eventos e refs em projetos React.",
+      "concepts": [
+        {
+          "id": "ts-react-props",
+          "title": "Tipar props",
+          "summary": "Descrever as props de um componente com type ou interface e desestruturá-las já tipadas na assinatura.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-object-types",
+            "react-props"
+          ]
+        },
+        {
+          "id": "ts-react-children",
+          "title": "children e ReactNode",
+          "summary": "Tipar children com React.ReactNode para aceitar texto, elementos, listas e null.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-react-props"
+          ]
+        },
+        {
+          "id": "ts-react-state",
+          "title": "Tipar useState",
+          "summary": "Quando a inferência basta e quando informar o tipo, como useState<User | null>(null).",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-generics",
+            "react-state",
+            "ts-null-safety"
+          ]
+        },
+        {
+          "id": "ts-react-events",
+          "title": "Tipar eventos no React",
+          "summary": "Usar tipos como React.ChangeEvent<HTMLInputElement> e React.FormEvent nos handlers de eventos.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-dom-event-types",
+            "react-events"
+          ]
+        },
+        {
+          "id": "ts-react-refs",
+          "title": "Tipar useRef",
+          "summary": "useRef<HTMLInputElement>(null) para referências a elementos e o null que precisa ser tratado antes do uso.",
+          "depth": "essential",
+          "prerequisites": [
+            "ts-dom-element-types",
+            "ts-react-state"
+          ]
+        }
+      ]
+    }
+  ]
+}

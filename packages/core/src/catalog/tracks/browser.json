@@ -1,0 +1,928 @@
+{
+  "id": "browser",
+  "title": "JavaScript no navegador",
+  "description": "Usar JavaScript para mexer na página, reagir ao usuário, falar com APIs e usar os recursos do navegador.",
+  "icon": "AppWindow",
+  "chapters": [
+    {
+      "id": "dom",
+      "title": "O DOM",
+      "description": "Entender a página como uma árvore de objetos que o JavaScript pode ler e mudar.",
+      "concepts": [
+        {
+          "id": "web-dom",
+          "title": "DOM",
+          "summary": "A árvore de objetos que o navegador monta a partir do HTML e que o JavaScript lê e altera para mudar a página.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-html",
+            "js-objects"
+          ]
+        },
+        {
+          "id": "browser-dom-vs-html",
+          "title": "DOM não é o HTML",
+          "summary": "O DOM é o que o navegador montou e corrigiu a partir do HTML, e muda enquanto a página roda; o arquivo fonte não.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-dom"
+          ]
+        },
+        {
+          "id": "browser-node-types",
+          "title": "Nós, elementos e texto",
+          "summary": "Na árvore há nós de elemento, de texto e de comentário; saber a diferença explica por que children e childNodes divergem.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-dom"
+          ]
+        },
+        {
+          "id": "browser-dom-traversal",
+          "title": "Navegar pela árvore",
+          "summary": "Ir de um elemento ao pai, aos filhos e aos irmãos com parentElement, children e nextElementSibling.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-node-types"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "selecting",
+      "title": "Selecionar elementos",
+      "description": "Encontrar os elementos da página que você quer ler ou mudar.",
+      "concepts": [
+        {
+          "id": "browser-query-selector",
+          "title": "querySelector e querySelectorAll",
+          "summary": "Buscar o primeiro elemento, ou todos, que combinam com um seletor CSS como \".card > button\".",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-dom",
+            "web-css-basics"
+          ]
+        },
+        {
+          "id": "browser-get-element-by-id",
+          "title": "getElementById e afins",
+          "summary": "Os métodos antigos de busca por id, classe e tag, e quando ainda fazem sentido diante do querySelector.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-query-selector"
+          ]
+        },
+        {
+          "id": "browser-nodelist-collections",
+          "title": "NodeList e HTMLCollection",
+          "summary": "O que essas listas devolvem, por que algumas se atualizam sozinhas e como transformá-las em array.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-query-selector",
+            "js-arrays"
+          ]
+        },
+        {
+          "id": "browser-closest-matches",
+          "title": "closest e matches",
+          "summary": "Subir da posição atual até o ancestral que combina com um seletor, ou testar se um elemento combina com ele.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-query-selector"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "creating-changing",
+      "title": "Criar e alterar elementos",
+      "description": "Criar, inserir, trocar e remover elementos e o conteúdo deles.",
+      "concepts": [
+        {
+          "id": "browser-textcontent-innerhtml",
+          "title": "textContent e innerHTML",
+          "summary": "Trocar o texto de um elemento com textContent e entender por que innerHTML com dados do usuário abre brecha para XSS.",
+          "depth": "foundation",
+          "prerequisites": [
+            "browser-query-selector"
+          ]
+        },
+        {
+          "id": "browser-create-element",
+          "title": "Criar elementos",
+          "summary": "Montar um elemento novo com document.createElement e preencher texto e atributos antes de colocá-lo na página.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-textcontent-innerhtml"
+          ]
+        },
+        {
+          "id": "browser-insert-elements",
+          "title": "Inserir e mover elementos",
+          "summary": "Colocar elementos na página com append, prepend, before, after e replaceWith, e ver que inserir de novo move.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-create-element"
+          ]
+        },
+        {
+          "id": "browser-remove-elements",
+          "title": "Remover elementos",
+          "summary": "Tirar um elemento da página com remove() e limpar todos os filhos de um contêiner com replaceChildren().",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-insert-elements"
+          ]
+        },
+        {
+          "id": "browser-attributes-properties",
+          "title": "Atributos e propriedades",
+          "summary": "A diferença entre o atributo escrito no HTML (getAttribute) e a propriedade viva do objeto (input.value).",
+          "depth": "essential",
+          "prerequisites": [
+            "web-dom"
+          ]
+        },
+        {
+          "id": "browser-dataset",
+          "title": "Atributos data-* e dataset",
+          "summary": "Guardar dados próprios em um elemento com data-id e lê-los no JavaScript pelo objeto dataset.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-attributes-properties"
+          ]
+        },
+        {
+          "id": "browser-document-fragment",
+          "title": "DocumentFragment",
+          "summary": "Montar muitos elementos fora da página e inseri-los de uma vez, evitando várias atualizações seguidas.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-insert-elements"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classes-styles",
+      "title": "Classes e estilos",
+      "description": "Mudar a aparência dos elementos pelo JavaScript sem bagunçar o CSS.",
+      "concepts": [
+        {
+          "id": "browser-classlist",
+          "title": "classList",
+          "summary": "Adicionar, remover e alternar classes com classList.add, remove e toggle, deixando o visual a cargo do CSS.",
+          "depth": "foundation",
+          "prerequisites": [
+            "browser-query-selector"
+          ]
+        },
+        {
+          "id": "browser-inline-style",
+          "title": "Estilo inline com style",
+          "summary": "Mudar uma propriedade de estilo direto no elemento com element.style, e por que isso deve ser exceção.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-classlist"
+          ]
+        },
+        {
+          "id": "browser-css-variables-js",
+          "title": "Variáveis CSS pelo JavaScript",
+          "summary": "Ler e mudar custom properties com getPropertyValue e setProperty para trocar temas e valores dinâmicos.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-inline-style"
+          ]
+        },
+        {
+          "id": "browser-computed-style",
+          "title": "getComputedStyle",
+          "summary": "Descobrir o estilo final que o navegador aplicou a um elemento depois da cascata, não só o que está inline.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-inline-style"
+          ]
+        },
+        {
+          "id": "browser-element-geometry",
+          "title": "Tamanho e posição de elementos",
+          "summary": "Medir largura, altura e posição na tela com getBoundingClientRect, offsetWidth e scrollTop.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-box-model",
+            "web-dom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "title": "Eventos",
+      "description": "Reagir ao que o usuário e o navegador fazem na página.",
+      "concepts": [
+        {
+          "id": "web-events",
+          "title": "Eventos do navegador",
+          "summary": "Reagir a cliques, teclas e envios registrando funções com addEventListener.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-dom",
+            "js-functions"
+          ]
+        },
+        {
+          "id": "browser-event-object",
+          "title": "O objeto do evento",
+          "summary": "O parâmetro que o listener recebe traz o tipo do evento, o elemento alvo e detalhes como a tecla ou a posição.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-events"
+          ]
+        },
+        {
+          "id": "browser-prevent-default",
+          "title": "preventDefault",
+          "summary": "Impedir a ação padrão do navegador, como recarregar a página ao enviar um formulário ou seguir um link.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-event-object"
+          ]
+        },
+        {
+          "id": "browser-remove-event-listener",
+          "title": "Remover listeners",
+          "summary": "Parar de ouvir um evento com removeEventListener, que exige a mesma referência de função usada ao registrar.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-events",
+            "js-references"
+          ]
+        },
+        {
+          "id": "browser-listener-options",
+          "title": "Opções do addEventListener",
+          "summary": "Usar once, passive e signal para ouvir uma vez só, melhorar a rolagem e cancelar vários listeners juntos.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-remove-event-listener"
+          ]
+        },
+        {
+          "id": "browser-custom-events",
+          "title": "Eventos personalizados",
+          "summary": "Criar e disparar eventos próprios com CustomEvent e dispatchEvent para partes da página conversarem.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-event-object"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "propagation-delegation",
+      "title": "Propagação e delegação",
+      "description": "Como um evento viaja pela árvore e como aproveitar isso com um único listener.",
+      "concepts": [
+        {
+          "id": "browser-event-bubbling",
+          "title": "Bubbling",
+          "summary": "Um evento disparado num elemento sobe pelos ancestrais, e cada um deles pode reagir a ele.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-events",
+            "browser-dom-traversal"
+          ]
+        },
+        {
+          "id": "browser-target-currenttarget",
+          "title": "target e currentTarget",
+          "summary": "target é onde o evento nasceu; currentTarget é o elemento cujo listener está rodando agora.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-event-bubbling"
+          ]
+        },
+        {
+          "id": "browser-stop-propagation",
+          "title": "stopPropagation",
+          "summary": "Interromper a subida de um evento, e por que fazer isso costuma esconder problemas em vez de resolvê-los.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-event-bubbling"
+          ]
+        },
+        {
+          "id": "browser-event-capturing",
+          "title": "Fase de captura",
+          "summary": "Antes de subir, o evento desce da raiz até o alvo; com capture: true um listener reage nessa descida.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-event-bubbling"
+          ]
+        },
+        {
+          "id": "browser-event-delegation",
+          "title": "Event delegation",
+          "summary": "Ouvir eventos num contêiner e descobrir o item clicado com closest, funcionando até para itens criados depois.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-target-currenttarget",
+            "browser-closest-matches"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forms-validation",
+      "title": "Formulários e validação",
+      "description": "Ler o que a pessoa digitou, validar e enviar formulários pelo JavaScript.",
+      "concepts": [
+        {
+          "id": "browser-form-submit",
+          "title": "O evento submit",
+          "summary": "Tratar o envio no evento submit do formulário, que cobre clique no botão e Enter, em vez do click do botão.",
+          "depth": "foundation",
+          "prerequisites": [
+            "browser-prevent-default"
+          ]
+        },
+        {
+          "id": "browser-form-values",
+          "title": "Ler valores de campos",
+          "summary": "Pegar o valor de inputs, selects, checkboxes e radios com value e checked, lembrando que value é sempre string.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-attributes-properties"
+          ]
+        },
+        {
+          "id": "browser-form-data",
+          "title": "FormData",
+          "summary": "Coletar todos os campos de um formulário de uma vez pelo atributo name, pronto para enviar ou virar objeto.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-form-submit",
+            "browser-form-values"
+          ]
+        },
+        {
+          "id": "browser-input-change-events",
+          "title": "Eventos input e change",
+          "summary": "input dispara a cada tecla digitada; change, quando o valor é confirmado. Escolher certo muda a experiência.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-events"
+          ]
+        },
+        {
+          "id": "browser-html-validation",
+          "title": "Validação nativa do HTML",
+          "summary": "Usar required, type, min, max e pattern para o navegador barrar dados inválidos antes de qualquer código.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-html"
+          ]
+        },
+        {
+          "id": "browser-constraint-validation",
+          "title": "Constraint Validation API",
+          "summary": "Checar campos com checkValidity, ler validity e criar mensagens próprias com setCustomValidity.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-html-validation",
+            "browser-form-submit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keyboard-pointer",
+      "title": "Teclado, mouse e ponteiro",
+      "description": "Responder a teclado, mouse, toque e foco de um jeito que funcione para todos.",
+      "concepts": [
+        {
+          "id": "browser-keyboard-events",
+          "title": "Eventos de teclado",
+          "summary": "Usar keydown e keyup e ler event.key (o caractere) ou event.code (a tecla física) para atalhos e campos.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-event-object"
+          ]
+        },
+        {
+          "id": "browser-mouse-events",
+          "title": "Eventos de mouse",
+          "summary": "Os eventos click, dblclick, mouseenter, mouseleave e contextmenu, e as coordenadas que eles trazem.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-event-object"
+          ]
+        },
+        {
+          "id": "browser-pointer-events",
+          "title": "Pointer events",
+          "summary": "Eventos pointerdown, pointermove e pointerup tratam mouse, toque e caneta com o mesmo código.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-mouse-events"
+          ]
+        },
+        {
+          "id": "browser-focus-events",
+          "title": "Foco: focus, blur e focusin",
+          "summary": "Saber quando um campo ganha ou perde o foco e mover o foco com element.focus() para guiar quem usa teclado.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-events",
+            "web-accessibility"
+          ]
+        },
+        {
+          "id": "browser-drag-and-drop",
+          "title": "Arrastar e soltar",
+          "summary": "Implementar arrastar com pointer events ou com a API nativa de drag and drop, e os limites de cada uma.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-pointer-events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fetch",
+      "title": "Fetch e APIs",
+      "description": "Buscar e enviar dados para servidores com fetch e tratar as respostas.",
+      "concepts": [
+        {
+          "id": "web-fetch",
+          "title": "fetch e APIs",
+          "summary": "Buscar e enviar dados para um servidor a partir do navegador com fetch, sem recarregar a página.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-http",
+            "web-json",
+            "js-async-await"
+          ]
+        },
+        {
+          "id": "browser-fetch-response",
+          "title": "O objeto Response",
+          "summary": "Ler status, ok e headers da resposta e extrair o corpo com response.json() ou response.text().",
+          "depth": "essential",
+          "prerequisites": [
+            "web-fetch"
+          ]
+        },
+        {
+          "id": "browser-fetch-http-errors",
+          "title": "fetch não falha em 404",
+          "summary": "A promise do fetch só rejeita em falha de rede; erros HTTP como 404 e 500 precisam ser checados com response.ok.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-fetch-response",
+            "js-errors"
+          ]
+        },
+        {
+          "id": "browser-fetch-post-json",
+          "title": "Enviar JSON com POST",
+          "summary": "Configurar method, headers com Content-Type e body com JSON.stringify para criar ou atualizar dados.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-fetch"
+          ]
+        },
+        {
+          "id": "browser-abort-controller",
+          "title": "Cancelar requisições",
+          "summary": "Usar AbortController e AbortSignal.timeout para cancelar um fetch que demorou ou deixou de ser necessário.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-fetch"
+          ]
+        },
+        {
+          "id": "browser-cors-errors",
+          "title": "Erros de CORS no navegador",
+          "summary": "Por que o navegador bloqueia a resposta de outra origem e por que a correção fica no servidor, não no front.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-fetch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "real-apis",
+      "title": "Trabalhando com APIs reais",
+      "description": "O que muda quando a API é de verdade: documentação, autenticação, estados e limites.",
+      "concepts": [
+        {
+          "id": "browser-reading-api-docs",
+          "title": "Ler documentação de API",
+          "summary": "Encontrar na documentação a URL base, os endpoints, os parâmetros e o formato da resposta antes de codar.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-fetch"
+          ]
+        },
+        {
+          "id": "browser-urlsearchparams",
+          "title": "Query strings com URLSearchParams",
+          "summary": "Montar parâmetros como ?q=café&page=2 com URLSearchParams, que cuida da codificação dos caracteres.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-fetch"
+          ]
+        },
+        {
+          "id": "browser-auth-headers",
+          "title": "Tokens no header Authorization",
+          "summary": "Enviar uma chave ou token Bearer no header e saber por que segredos nunca devem ficar no código do front.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-fetch-post-json"
+          ]
+        },
+        {
+          "id": "browser-loading-error-states",
+          "title": "Estados de carregando, erro e vazio",
+          "summary": "Mostrar na tela o que está acontecendo durante a requisição, quando ela falha e quando não há resultados.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-fetch-http-errors"
+          ]
+        },
+        {
+          "id": "browser-pagination",
+          "title": "Paginação",
+          "summary": "Buscar dados em partes com page e limit ou com cursor, em vez de pedir tudo de uma vez.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-urlsearchparams"
+          ]
+        },
+        {
+          "id": "browser-retry-rate-limit",
+          "title": "Limites de uso e novas tentativas",
+          "summary": "Tratar respostas 429, respeitar Retry-After e tentar de novo com espera crescente sem sobrecarregar a API.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-fetch-http-errors"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "title": "Armazenamento",
+      "description": "Guardar dados no aparelho da pessoa e escolher o lugar certo para cada caso.",
+      "concepts": [
+        {
+          "id": "web-storage",
+          "title": "Armazenamento no navegador",
+          "summary": "As opções para guardar dados no aparelho, como localStorage, cookies e IndexedDB, e quando usar cada uma.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-dom",
+            "web-json"
+          ]
+        },
+        {
+          "id": "browser-localstorage",
+          "title": "localStorage com JSON",
+          "summary": "Salvar e ler dados com setItem e getItem, convertendo objetos com JSON.stringify e JSON.parse.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-storage"
+          ]
+        },
+        {
+          "id": "browser-sessionstorage",
+          "title": "sessionStorage",
+          "summary": "Guardar dados que valem só enquanto a aba estiver aberta, com a mesma API do localStorage.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-localstorage"
+          ]
+        },
+        {
+          "id": "browser-storage-event",
+          "title": "O evento storage",
+          "summary": "Ser avisado quando outra aba do mesmo site muda o localStorage, para manter as abas sincronizadas.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-localstorage"
+          ]
+        },
+        {
+          "id": "browser-cookies",
+          "title": "Cookies vistos do navegador",
+          "summary": "O que são cookies, como document.cookie os lê e por que cookies HttpOnly ficam fora do alcance do JavaScript.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-storage",
+            "web-http"
+          ]
+        },
+        {
+          "id": "browser-indexeddb",
+          "title": "IndexedDB",
+          "summary": "Um banco de dados no navegador para muitos dados ou arquivos, usado em apps offline, em geral com uma biblioteca.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-storage",
+            "js-promises"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "timers",
+      "title": "Temporizadores",
+      "description": "Agendar código para depois, repetir tarefas e controlar a frequência de eventos.",
+      "concepts": [
+        {
+          "id": "browser-settimeout",
+          "title": "setTimeout",
+          "summary": "Rodar uma função depois de um tempo, sabendo que o atraso é mínimo e não garantido por causa do event loop.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-functions",
+            "js-event-loop"
+          ]
+        },
+        {
+          "id": "browser-setinterval",
+          "title": "setInterval",
+          "summary": "Repetir uma função em intervalos e os cuidados para não acumular chamadas quando a tarefa demora.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-settimeout"
+          ]
+        },
+        {
+          "id": "browser-clear-timers",
+          "title": "Cancelar timers",
+          "summary": "Guardar o id devolvido e parar o agendamento com clearTimeout ou clearInterval na hora certa.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-setinterval"
+          ]
+        },
+        {
+          "id": "browser-debounce",
+          "title": "Debounce",
+          "summary": "Esperar a pessoa parar de digitar antes de agir, como buscar sugestões só depois de uma pausa.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-clear-timers",
+            "js-closures"
+          ]
+        },
+        {
+          "id": "browser-throttle",
+          "title": "Throttle",
+          "summary": "Limitar uma função a no máximo uma execução por intervalo, útil em eventos de rolagem e redimensionamento.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-debounce"
+          ]
+        },
+        {
+          "id": "browser-request-animation-frame",
+          "title": "requestAnimationFrame",
+          "summary": "Agendar mudanças visuais para o próximo quadro de desenho, deixando animações suaves e econômicas.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-settimeout"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "window-url-history",
+      "title": "Window, URL e histórico",
+      "description": "Ler o endereço da página, navegar e mudar a URL sem recarregar.",
+      "concepts": [
+        {
+          "id": "browser-window-object",
+          "title": "O objeto window",
+          "summary": "O objeto global do navegador, que guarda o tamanho da janela, a rolagem e APIs como location e history.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-dom"
+          ]
+        },
+        {
+          "id": "browser-location",
+          "title": "location",
+          "summary": "Ler partes da URL atual como pathname, search e hash, e redirecionar com location.assign ou href.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-window-object"
+          ]
+        },
+        {
+          "id": "browser-url-object",
+          "title": "A classe URL",
+          "summary": "Interpretar e montar endereços com new URL, acessando partes e searchParams sem cortar strings à mão.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-location",
+            "browser-urlsearchparams"
+          ]
+        },
+        {
+          "id": "browser-history-pushstate",
+          "title": "history.pushState",
+          "summary": "Mudar a URL e criar uma entrada no histórico sem recarregar a página, a base dos roteadores de SPA.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-location"
+          ]
+        },
+        {
+          "id": "browser-popstate",
+          "title": "O evento popstate",
+          "summary": "Reagir aos botões voltar e avançar para mostrar o conteúdo certo quando o histórico muda.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-history-pushstate"
+          ]
+        },
+        {
+          "id": "browser-client-side-routing",
+          "title": "Roteamento no cliente",
+          "summary": "Como uma SPA troca de tela olhando a URL, intercepta links e mantém o histórico, sem pedir HTML novo.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-popstate",
+            "browser-event-delegation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "script-loading",
+      "title": "Carregamento de scripts",
+      "description": "Como e quando o navegador carrega e executa o seu JavaScript.",
+      "concepts": [
+        {
+          "id": "browser-script-tag",
+          "title": "A tag script",
+          "summary": "Incluir JavaScript com script src e entender por que um script comum bloqueia a leitura do HTML.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-html"
+          ]
+        },
+        {
+          "id": "browser-defer-async",
+          "title": "defer e async",
+          "summary": "defer roda o script depois do HTML lido e na ordem; async roda assim que baixar, em qualquer ordem.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-script-tag"
+          ]
+        },
+        {
+          "id": "browser-module-scripts",
+          "title": "Scripts type=\"module\"",
+          "summary": "Usar import e export direto no navegador com script type=\"module\", que já se comporta como defer.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-defer-async",
+            "js-modules"
+          ]
+        },
+        {
+          "id": "browser-domcontentloaded-load",
+          "title": "DOMContentLoaded e load",
+          "summary": "DOMContentLoaded avisa que o HTML foi lido; load, que imagens e o resto também carregaram.",
+          "depth": "essential",
+          "prerequisites": [
+            "browser-script-tag",
+            "web-events"
+          ]
+        },
+        {
+          "id": "browser-dynamic-import",
+          "title": "import() dinâmico",
+          "summary": "Carregar um módulo só quando ele for necessário, deixando o carregamento inicial da página mais leve.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-module-scripts",
+            "js-promises"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-apis",
+      "title": "Web APIs úteis",
+      "description": "APIs do navegador que resolvem problemas comuns sem biblioteca nenhuma.",
+      "concepts": [
+        {
+          "id": "browser-intersection-observer",
+          "title": "Intersection Observer",
+          "summary": "Saber quando um elemento entra ou sai da tela, para carregar imagens sob demanda ou animar ao rolar.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-dom",
+            "js-functions"
+          ]
+        },
+        {
+          "id": "browser-resize-observer",
+          "title": "Resize Observer",
+          "summary": "Reagir quando um elemento muda de tamanho, mesmo sem a janela mudar, para ajustar gráficos e layouts.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-intersection-observer"
+          ]
+        },
+        {
+          "id": "browser-mutation-observer",
+          "title": "Mutation Observer",
+          "summary": "Ser avisado quando elementos, atributos ou textos mudam no DOM, útil ao integrar com código de terceiros.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-intersection-observer"
+          ]
+        },
+        {
+          "id": "browser-match-media",
+          "title": "matchMedia",
+          "summary": "Testar media queries no JavaScript, como tela estreita ou tema escuro, e reagir quando elas mudam.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-responsive"
+          ]
+        },
+        {
+          "id": "browser-clipboard-api",
+          "title": "Clipboard API",
+          "summary": "Copiar e colar texto com navigator.clipboard, que é assíncrona e pede contexto seguro e ação do usuário.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-promises"
+          ]
+        },
+        {
+          "id": "browser-web-workers",
+          "title": "Web Workers",
+          "summary": "Rodar cálculos pesados em outra thread e trocar mensagens com a página, sem travar a interface.",
+          "depth": "deep",
+          "prerequisites": [
+            "js-event-loop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-components",
+      "title": "Web Components",
+      "description": "Criar elementos HTML próprios e reutilizáveis com as APIs nativas do navegador.",
+      "concepts": [
+        {
+          "id": "browser-custom-elements",
+          "title": "Custom elements",
+          "summary": "Registrar uma tag própria, como <meu-botao>, com customElements.define e uma classe que estende HTMLElement.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-dom"
+          ]
+        },
+        {
+          "id": "browser-custom-element-lifecycle",
+          "title": "Ciclo de vida de custom elements",
+          "summary": "Os métodos connectedCallback, disconnectedCallback e attributeChangedCallback e quando cada um roda.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-custom-elements"
+          ]
+        },
+        {
+          "id": "browser-shadow-dom",
+          "title": "Shadow DOM",
+          "summary": "Uma árvore escondida dentro do componente, com estilos isolados que não vazam para fora nem entram de fora.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-custom-elements"
+          ]
+        },
+        {
+          "id": "browser-template-slot",
+          "title": "template e slot",
+          "summary": "Guardar marcação inerte com template e deixar quem usa o componente preencher partes dele com slot.",
+          "depth": "deep",
+          "prerequisites": [
+            "browser-shadow-dom"
+          ]
+        }
+      ]
+    }
+  ]
+}

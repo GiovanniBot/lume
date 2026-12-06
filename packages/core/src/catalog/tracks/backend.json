@@ -1,0 +1,1156 @@
+{
+  "id": "backend",
+  "title": "Back-end essencial",
+  "description": "Como construir o lado do servidor: HTTP, APIs, Node, SQL, autenticação, segurança e dados.",
+  "icon": "Server",
+  "chapters": [
+    {
+      "id": "client-server",
+      "title": "Cliente e servidor",
+      "description": "O que acontece entre o navegador e o servidor, e o papel de cada um.",
+      "concepts": [
+        {
+          "id": "backend-client-server",
+          "title": "Cliente e servidor",
+          "summary": "O navegador pede, o servidor processa e responde: essa divisão de papéis está por trás de toda aplicação web.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-how-it-works"
+          ]
+        },
+        {
+          "id": "backend-frontend-vs-backend",
+          "title": "Front-end e back-end",
+          "summary": "O que roda no navegador e o que roda no servidor, e por que regras de negócio e segredos ficam do lado do servidor.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-client-server"
+          ]
+        },
+        {
+          "id": "backend-request-response",
+          "title": "Ciclo de requisição e resposta",
+          "summary": "Cada interação vira uma requisição que chega ao servidor, passa pelo código e volta como uma resposta completa.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-client-server",
+            "web-http"
+          ]
+        },
+        {
+          "id": "backend-stateless",
+          "title": "Servidor sem estado (stateless)",
+          "summary": "Cada requisição traz tudo de que precisa, o que permite rodar várias cópias do servidor sem confusão.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-request-response"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "http",
+      "title": "HTTP a fundo",
+      "description": "Métodos, códigos de status e headers que você usa ao criar uma API.",
+      "concepts": [
+        {
+          "id": "backend-http-methods",
+          "title": "Métodos HTTP",
+          "summary": "GET, POST, PUT, PATCH e DELETE dizem ao servidor que tipo de ação o cliente quer fazer.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-request-response"
+          ]
+        },
+        {
+          "id": "backend-safe-idempotent",
+          "title": "Métodos seguros e idempotentes",
+          "summary": "GET não muda nada e PUT ou DELETE repetidos dão o mesmo resultado, o que torna retentativas seguras.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-http-methods"
+          ]
+        },
+        {
+          "id": "backend-status-codes",
+          "title": "Códigos de status",
+          "summary": "Os números 2xx, 3xx, 4xx e 5xx contam ao cliente se deu certo, se ele errou ou se o servidor falhou.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-request-response"
+          ]
+        },
+        {
+          "id": "backend-http-headers",
+          "title": "Headers HTTP",
+          "summary": "Metadados da requisição e da resposta, como tipo de conteúdo, autorização e cache, enviados antes do corpo.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-request-response"
+          ]
+        },
+        {
+          "id": "backend-content-type",
+          "title": "Content-Type e corpo",
+          "summary": "O header Content-Type diz como ler o corpo, por exemplo application/json ou dados de formulário.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-http-headers",
+            "web-json"
+          ]
+        },
+        {
+          "id": "backend-path-query-params",
+          "title": "Path params e query string",
+          "summary": "Em /users/42?sort=name, o 42 identifica o recurso e o sort ajusta a busca: cada um tem seu papel.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-http-methods"
+          ]
+        },
+        {
+          "id": "backend-http-cookies",
+          "title": "Cookies no HTTP",
+          "summary": "O servidor manda Set-Cookie e o navegador devolve o cookie nas próximas requisições para o mesmo site.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-http-headers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rest",
+      "title": "APIs REST",
+      "description": "Como desenhar uma API previsível em torno de recursos e verbos HTTP.",
+      "concepts": [
+        {
+          "id": "backend-rest-resources",
+          "title": "Recursos e URLs no REST",
+          "summary": "Uma API REST organiza as URLs em torno de substantivos, como /orders e /orders/7, e não de ações.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-http-methods"
+          ]
+        },
+        {
+          "id": "backend-rest-crud",
+          "title": "CRUD com verbos HTTP",
+          "summary": "Criar, ler, atualizar e apagar viram POST, GET, PATCH ou PUT e DELETE sobre o mesmo recurso.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-rest-resources"
+          ]
+        },
+        {
+          "id": "backend-rest-status-choice",
+          "title": "Escolher o status certo",
+          "summary": "Responder 201 ao criar, 204 sem corpo, 404 quando não existe e 422 quando os dados vêm inválidos.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-rest-crud",
+            "backend-status-codes"
+          ]
+        },
+        {
+          "id": "backend-rest-errors",
+          "title": "Respostas de erro consistentes",
+          "summary": "Um formato único de erro, com código e mensagem, deixa o front-end tratar falhas sem adivinhar.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-rest-status-choice"
+          ]
+        },
+        {
+          "id": "backend-pagination",
+          "title": "Paginação",
+          "summary": "Devolver listas grandes em páginas, por offset ou por cursor, para não pesar no banco nem na rede.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-rest-crud"
+          ]
+        },
+        {
+          "id": "backend-api-versioning",
+          "title": "Versionamento de API",
+          "summary": "Mudar uma API sem quebrar quem já a usa, com /v2 ou mudanças só compatíveis.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-rest-resources"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "node-server",
+      "title": "Node.js no servidor",
+      "description": "Node.js como ambiente para rodar JavaScript no servidor.",
+      "concepts": [
+        {
+          "id": "backend-node-runtime",
+          "title": "Node.js fora do navegador",
+          "summary": "Node roda JavaScript no servidor, sem DOM e sem window, mas com acesso a arquivos, rede e processos.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-modules"
+          ]
+        },
+        {
+          "id": "backend-node-http-module",
+          "title": "Servidor com node:http",
+          "summary": "Criar um servidor mínimo com createServer ajuda a ver o que os frameworks fazem por baixo.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-node-runtime",
+            "backend-request-response"
+          ]
+        },
+        {
+          "id": "backend-env-config",
+          "title": "Configuração com process.env",
+          "summary": "Porta, URL do banco e chaves vêm de variáveis de ambiente, para o mesmo código rodar em qualquer lugar.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-node-runtime"
+          ]
+        },
+        {
+          "id": "backend-node-fs",
+          "title": "Arquivos com fs/promises",
+          "summary": "Ler e gravar arquivos no servidor com await, sem travar as outras requisições.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-node-runtime",
+            "js-async-await"
+          ]
+        },
+        {
+          "id": "backend-node-async-io",
+          "title": "I/O não bloqueante no Node",
+          "summary": "Uma única thread atende muitas requisições porque espera rede e disco sem ficar parada.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-node-runtime",
+            "js-event-loop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "express-fastify",
+      "title": "Um servidor com Express/Fastify",
+      "description": "Montar uma API de verdade com um framework web para Node.",
+      "concepts": [
+        {
+          "id": "backend-express-app",
+          "title": "Criar um app com Express",
+          "summary": "Instalar, criar o app, registrar uma rota e chamar listen: o esqueleto de quase toda API em Node.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-node-http-module"
+          ]
+        },
+        {
+          "id": "backend-route-handlers",
+          "title": "Handlers de rota (req e res)",
+          "summary": "A função de cada rota recebe a requisição, lê o que precisa e envia a resposta com status e corpo.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-express-app"
+          ]
+        },
+        {
+          "id": "backend-json-body",
+          "title": "Ler JSON do corpo",
+          "summary": "Ativar o parser de JSON para que req.body chegue como objeto pronto para usar.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-route-handlers",
+            "backend-content-type"
+          ]
+        },
+        {
+          "id": "backend-async-handlers",
+          "title": "Erros em handlers async",
+          "summary": "Uma promise rejeitada dentro da rota precisa chegar ao tratamento de erro, ou a requisição fica pendurada.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-route-handlers",
+            "js-async-await"
+          ]
+        },
+        {
+          "id": "backend-fastify",
+          "title": "Fastify e rotas com schema",
+          "summary": "Fastify declara o formato da entrada e da saída de cada rota, ganhando validação e velocidade.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-route-handlers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "routes-middleware",
+      "title": "Rotas, middlewares e validação",
+      "description": "Organizar rotas, encadear middlewares e nunca confiar na entrada.",
+      "concepts": [
+        {
+          "id": "backend-middleware",
+          "title": "Middleware",
+          "summary": "Funções que rodam em sequência antes da rota, para logar, autenticar ou preparar a requisição.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-route-handlers"
+          ]
+        },
+        {
+          "id": "backend-router-modules",
+          "title": "Organizar rotas em módulos",
+          "summary": "Separar as rotas por recurso em routers próprios evita um arquivo gigante com tudo.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-middleware"
+          ]
+        },
+        {
+          "id": "backend-error-middleware",
+          "title": "Middleware de erro",
+          "summary": "Um ponto central que captura erros, registra e responde com status e formato consistentes.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-middleware",
+            "backend-rest-errors"
+          ]
+        },
+        {
+          "id": "backend-input-validation",
+          "title": "Validar a entrada",
+          "summary": "Todo dado que vem do cliente pode estar errado ou ser malicioso, então o servidor confere antes de usar.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-json-body"
+          ]
+        },
+        {
+          "id": "backend-zod-schemas",
+          "title": "Validação com schemas (Zod)",
+          "summary": "Descrever o formato esperado num schema que valida a entrada e já gera o tipo TypeScript.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-input-validation",
+            "ts-why"
+          ]
+        },
+        {
+          "id": "backend-request-logging",
+          "title": "Logs de requisição",
+          "summary": "Registrar método, rota, status e duração de cada requisição para investigar problemas depois.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-middleware"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sql-basics",
+      "title": "Bancos relacionais e SQL",
+      "description": "O que é um banco relacional e como os dados ficam guardados em tabelas.",
+      "concepts": [
+        {
+          "id": "backend-relational-db",
+          "title": "Banco de dados relacional",
+          "summary": "Um banco como PostgreSQL guarda dados em tabelas relacionadas e garante regras sobre eles.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-client-server"
+          ]
+        },
+        {
+          "id": "backend-tables-rows-columns",
+          "title": "Tabelas, linhas e colunas",
+          "summary": "Cada tabela é um tipo de coisa, cada linha é um registro e cada coluna é um campo com tipo.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-relational-db"
+          ]
+        },
+        {
+          "id": "backend-sql-types",
+          "title": "Tipos de coluna",
+          "summary": "integer, text, boolean, timestamptz, numeric e uuid: escolher o tipo certo evita dados estranhos.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-tables-rows-columns"
+          ]
+        },
+        {
+          "id": "backend-primary-key",
+          "title": "Chave primária",
+          "summary": "A coluna que identifica cada linha de forma única, como um id serial ou um uuid.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-tables-rows-columns"
+          ]
+        },
+        {
+          "id": "backend-create-table",
+          "title": "CREATE TABLE",
+          "summary": "O comando que cria uma tabela com suas colunas, tipos e chave primária.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-sql-types",
+            "backend-primary-key"
+          ]
+        },
+        {
+          "id": "backend-sql-null",
+          "title": "NULL no SQL",
+          "summary": "NULL significa valor ausente e não é igual a nada, nem a outro NULL, por isso se testa com IS NULL.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-tables-rows-columns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "title": "SELECT, filtros e ordenação",
+      "description": "Ler dados do banco escolhendo colunas, filtrando linhas e ordenando o resultado.",
+      "concepts": [
+        {
+          "id": "backend-select",
+          "title": "SELECT e FROM",
+          "summary": "Escolher quais colunas ler e de qual tabela, a consulta mais básica do SQL.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-tables-rows-columns"
+          ]
+        },
+        {
+          "id": "backend-where",
+          "title": "Filtrar com WHERE",
+          "summary": "Manter só as linhas que atendem a uma condição, combinando comparações com AND e OR.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-select"
+          ]
+        },
+        {
+          "id": "backend-in-like-between",
+          "title": "IN, LIKE e BETWEEN",
+          "summary": "Filtrar por lista de valores, por padrão de texto ou por intervalo, sem encadear muitos OR.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-where"
+          ]
+        },
+        {
+          "id": "backend-order-limit",
+          "title": "ORDER BY, LIMIT e OFFSET",
+          "summary": "Ordenar o resultado e pegar só uma parte dele, base para listas e paginação.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-select"
+          ]
+        },
+        {
+          "id": "backend-aggregates",
+          "title": "Funções de agregação",
+          "summary": "COUNT, SUM, AVG, MIN e MAX resumem muitas linhas em um único valor.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-select"
+          ]
+        },
+        {
+          "id": "backend-group-by",
+          "title": "GROUP BY e HAVING",
+          "summary": "Agrupar linhas por uma coluna para calcular totais por grupo e filtrar os grupos.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-aggregates"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "joins",
+      "title": "JOINs",
+      "description": "Combinar dados de tabelas relacionadas em uma única consulta.",
+      "concepts": [
+        {
+          "id": "backend-foreign-key",
+          "title": "Chave estrangeira",
+          "summary": "Uma coluna que aponta para a chave primária de outra tabela e liga os registros entre si.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-primary-key"
+          ]
+        },
+        {
+          "id": "backend-inner-join",
+          "title": "INNER JOIN",
+          "summary": "Juntar linhas de duas tabelas quando a ligação existe dos dois lados.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-foreign-key",
+            "backend-where"
+          ]
+        },
+        {
+          "id": "backend-left-join",
+          "title": "LEFT JOIN",
+          "summary": "Manter todas as linhas da tabela da esquerda, mesmo sem par na outra, com NULL no lugar.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-inner-join",
+            "backend-sql-null"
+          ]
+        },
+        {
+          "id": "backend-multi-join-aliases",
+          "title": "Vários JOINs e aliases",
+          "summary": "Encadear JOINs e dar apelidos curtos às tabelas para consultas longas continuarem legíveis.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-inner-join"
+          ]
+        },
+        {
+          "id": "backend-subqueries",
+          "title": "Subconsultas",
+          "summary": "Usar o resultado de um SELECT dentro de outro, por exemplo em WHERE id IN (SELECT ...).",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-inner-join"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-modeling",
+      "title": "Modelagem de dados",
+      "description": "Decidir quais tabelas existem, como se relacionam e quais regras protegem os dados.",
+      "concepts": [
+        {
+          "id": "backend-one-to-many",
+          "title": "Relação um-para-muitos",
+          "summary": "Um cliente tem muitos pedidos: a chave estrangeira fica do lado dos muitos.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-foreign-key"
+          ]
+        },
+        {
+          "id": "backend-many-to-many",
+          "title": "Relação muitos-para-muitos",
+          "summary": "Alunos e cursos se ligam por uma tabela intermediária com as duas chaves estrangeiras.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-one-to-many"
+          ]
+        },
+        {
+          "id": "backend-normalization",
+          "title": "Normalização",
+          "summary": "Guardar cada informação em um só lugar para evitar dados duplicados que ficam inconsistentes.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-one-to-many"
+          ]
+        },
+        {
+          "id": "backend-constraints",
+          "title": "Constraints",
+          "summary": "NOT NULL, UNIQUE, CHECK e FOREIGN KEY fazem o próprio banco recusar dados inválidos.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-create-table",
+            "backend-foreign-key"
+          ]
+        },
+        {
+          "id": "backend-indexes",
+          "title": "Índices",
+          "summary": "Estruturas que deixam buscas por uma coluna rápidas, ao custo de espaço e de escritas mais lentas.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-where"
+          ]
+        },
+        {
+          "id": "backend-migrations",
+          "title": "Migrations",
+          "summary": "Arquivos versionados que mudam o esquema do banco passo a passo, iguais em todos os ambientes.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-create-table"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "writes-transactions",
+      "title": "INSERT, UPDATE, DELETE e transações",
+      "description": "Criar, alterar e apagar dados com segurança, sem deixar nada pela metade.",
+      "concepts": [
+        {
+          "id": "backend-insert",
+          "title": "INSERT",
+          "summary": "Inserir uma ou várias linhas, e usar RETURNING para receber de volta o id gerado.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-create-table"
+          ]
+        },
+        {
+          "id": "backend-update",
+          "title": "UPDATE com WHERE",
+          "summary": "Alterar colunas das linhas que atendem ao filtro; sem WHERE, a tabela inteira muda.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-where"
+          ]
+        },
+        {
+          "id": "backend-delete",
+          "title": "DELETE",
+          "summary": "Apagar linhas com filtro e entender o que acontece com os registros que apontavam para elas.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-where",
+            "backend-foreign-key"
+          ]
+        },
+        {
+          "id": "backend-soft-delete",
+          "title": "Exclusão lógica (soft delete)",
+          "summary": "Marcar a linha com deleted_at em vez de apagar, para poder recuperar e manter o histórico.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-delete"
+          ]
+        },
+        {
+          "id": "backend-upsert",
+          "title": "Upsert com ON CONFLICT",
+          "summary": "Inserir ou, se a chave já existir, atualizar, em um único comando atômico.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-insert",
+            "backend-constraints"
+          ]
+        },
+        {
+          "id": "backend-parameterized-queries",
+          "title": "Consultas parametrizadas",
+          "summary": "Passar valores como parâmetros ($1, $2) em vez de montar o SQL concatenando texto.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-where"
+          ]
+        },
+        {
+          "id": "backend-transactions",
+          "title": "Transações",
+          "summary": "BEGIN, COMMIT e ROLLBACK agrupam várias escritas para que todas aconteçam ou nenhuma.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-insert",
+            "backend-update"
+          ]
+        },
+        {
+          "id": "backend-acid",
+          "title": "ACID",
+          "summary": "Atomicidade, consistência, isolamento e durabilidade: as garantias que uma transação oferece.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-transactions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orm-prisma",
+      "title": "ORMs (Prisma)",
+      "description": "Acessar o banco com tipos e menos SQL escrito à mão, sabendo o que acontece por baixo.",
+      "concepts": [
+        {
+          "id": "backend-orm-why",
+          "title": "O que é um ORM",
+          "summary": "Uma biblioteca que mapeia tabelas para objetos e gera o SQL, com vantagens e custos.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-select",
+            "backend-insert"
+          ]
+        },
+        {
+          "id": "backend-prisma-schema",
+          "title": "Schema do Prisma",
+          "summary": "O arquivo schema.prisma descreve modelos, campos e relações e é a fonte dos tipos gerados.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-orm-why",
+            "backend-one-to-many"
+          ]
+        },
+        {
+          "id": "backend-prisma-client",
+          "title": "Consultas com Prisma Client",
+          "summary": "findMany, findUnique, create, update e delete com filtros tipados no lugar do SQL.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-prisma-schema",
+            "js-async-await"
+          ]
+        },
+        {
+          "id": "backend-prisma-relations",
+          "title": "Relações com include e select",
+          "summary": "Trazer dados relacionados e escolher só os campos necessários numa consulta do Prisma.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-prisma-client"
+          ]
+        },
+        {
+          "id": "backend-prisma-migrate",
+          "title": "Prisma Migrate",
+          "summary": "Gerar e aplicar migrations a partir das mudanças no schema do Prisma.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-prisma-schema",
+            "backend-migrations"
+          ]
+        },
+        {
+          "id": "backend-orm-vs-sql",
+          "title": "ORM, query builder ou SQL puro",
+          "summary": "Quando vale o ORM, quando um query builder como Kysely ou Drizzle, e quando escrever SQL direto.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-orm-why"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "authentication",
+      "title": "Autenticação e sessões",
+      "description": "Saber quem está fazendo a requisição, guardando senhas e sessões com cuidado.",
+      "concepts": [
+        {
+          "id": "backend-authn-vs-authz",
+          "title": "Autenticação vs autorização",
+          "summary": "Autenticar é saber quem é a pessoa; autorizar é decidir o que ela pode fazer.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-request-response"
+          ]
+        },
+        {
+          "id": "backend-password-hashing",
+          "title": "Hash de senha",
+          "summary": "Guardar só o hash da senha com bcrypt ou argon2, nunca a senha em texto, nem com hash rápido.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-authn-vs-authz"
+          ]
+        },
+        {
+          "id": "backend-sessions",
+          "title": "Sessões com cookie",
+          "summary": "Depois do login, o servidor guarda a sessão e manda um cookie com o id dela ao navegador.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-authn-vs-authz",
+            "backend-http-cookies"
+          ]
+        },
+        {
+          "id": "backend-cookie-flags",
+          "title": "Cookies HttpOnly, Secure e SameSite",
+          "summary": "Flags que escondem o cookie do JavaScript, exigem HTTPS e limitam envios de outros sites.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-sessions"
+          ]
+        },
+        {
+          "id": "backend-jwt",
+          "title": "JWT",
+          "summary": "Um token assinado que carrega dados do usuário e pode ser verificado sem consultar o banco.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-authn-vs-authz",
+            "web-json"
+          ]
+        },
+        {
+          "id": "backend-refresh-tokens",
+          "title": "Access e refresh tokens",
+          "summary": "Um token curto para cada requisição e outro longo para renová-lo, limitando o estrago de um vazamento.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-jwt"
+          ]
+        },
+        {
+          "id": "backend-oauth",
+          "title": "Login social com OAuth",
+          "summary": "Entrar com Google ou GitHub: o provedor confirma a identidade e o seu servidor recebe o resultado.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-sessions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "authorization",
+      "title": "Autorização",
+      "description": "Decidir o que cada pessoa autenticada pode ver e fazer.",
+      "concepts": [
+        {
+          "id": "backend-401-vs-403",
+          "title": "401 vs 403",
+          "summary": "401 diz que falta se identificar; 403 diz que a pessoa é conhecida mas não tem permissão.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-authn-vs-authz",
+            "backend-status-codes"
+          ]
+        },
+        {
+          "id": "backend-authz-middleware",
+          "title": "Autorização em middleware",
+          "summary": "Um middleware que bloqueia a rota antes do handler quando o usuário não tem acesso.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-middleware",
+            "backend-authn-vs-authz"
+          ]
+        },
+        {
+          "id": "backend-rbac",
+          "title": "Papéis e permissões (RBAC)",
+          "summary": "Agrupar permissões em papéis como admin e membro, e checar o papel em cada ação.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-authz-middleware"
+          ]
+        },
+        {
+          "id": "backend-resource-ownership",
+          "title": "Checar o dono do recurso",
+          "summary": "Não basta estar logado: o pedido 7 só pode ser lido por quem é dono dele.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-authz-middleware"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Segurança (OWASP básico)",
+      "description": "As falhas mais comuns em aplicações web e como o servidor se protege delas.",
+      "concepts": [
+        {
+          "id": "backend-owasp-top10",
+          "title": "OWASP Top 10",
+          "summary": "A lista das falhas de segurança mais frequentes na web, um bom roteiro do que revisar.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-request-response"
+          ]
+        },
+        {
+          "id": "backend-sql-injection",
+          "title": "SQL injection",
+          "summary": "Entrada do usuário que vira parte do SQL pode ler ou apagar o banco; parâmetros evitam isso.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-parameterized-queries"
+          ]
+        },
+        {
+          "id": "backend-xss",
+          "title": "XSS",
+          "summary": "Script injetado em conteúdo exibido a outros usuários; escapar a saída e usar CSP protege.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-owasp-top10",
+            "web-html"
+          ]
+        },
+        {
+          "id": "backend-csrf",
+          "title": "CSRF",
+          "summary": "Outro site faz o navegador enviar uma requisição com o cookie do usuário; SameSite e tokens ajudam.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-cookie-flags"
+          ]
+        },
+        {
+          "id": "backend-idor",
+          "title": "Acesso indevido por id (IDOR)",
+          "summary": "Trocar o id na URL e ver dados de outra pessoa, falha comum quando falta checar o dono.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-resource-ownership"
+          ]
+        },
+        {
+          "id": "backend-secrets",
+          "title": "Segredos fora do código",
+          "summary": "Chaves e senhas ficam em variáveis de ambiente ou cofres, nunca no repositório.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-env-config"
+          ]
+        },
+        {
+          "id": "backend-rate-limiting",
+          "title": "Rate limiting",
+          "summary": "Limitar quantas requisições um cliente faz por minuto, contra abuso e força bruta no login.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-middleware"
+          ]
+        },
+        {
+          "id": "backend-least-privilege",
+          "title": "Menor privilégio",
+          "summary": "Cada usuário, serviço e conexão de banco recebe só as permissões de que realmente precisa.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-rbac"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cors",
+      "title": "CORS",
+      "description": "Por que o navegador bloqueia chamadas entre origens e como o servidor libera.",
+      "concepts": [
+        {
+          "id": "backend-same-origin",
+          "title": "Same-origin policy",
+          "summary": "O navegador impede que um site leia respostas de outra origem, protegendo os dados do usuário.",
+          "depth": "foundation",
+          "prerequisites": [
+            "backend-client-server",
+            "web-fetch"
+          ]
+        },
+        {
+          "id": "backend-cors-headers",
+          "title": "Headers de CORS",
+          "summary": "Access-Control-Allow-Origin e companhia dizem ao navegador quais origens podem ler a resposta.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-same-origin",
+            "backend-http-headers"
+          ]
+        },
+        {
+          "id": "backend-cors-preflight",
+          "title": "Requisição preflight",
+          "summary": "Antes de certas requisições, o navegador manda um OPTIONS para perguntar se pode seguir.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-cors-headers"
+          ]
+        },
+        {
+          "id": "backend-cors-credentials",
+          "title": "CORS com credenciais",
+          "summary": "Para enviar cookies entre origens, o servidor precisa de Allow-Credentials e uma origem explícita.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-cors-headers",
+            "backend-http-cookies"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multi-tenant",
+      "title": "Multi-tenant e isolamento de dados",
+      "description": "Servir várias empresas no mesmo sistema sem que uma veja os dados da outra.",
+      "concepts": [
+        {
+          "id": "backend-multi-tenant",
+          "title": "O que é multi-tenant",
+          "summary": "Uma só aplicação atende vários clientes (tenants), cada um com seus próprios dados.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-relational-db"
+          ]
+        },
+        {
+          "id": "backend-tenant-id",
+          "title": "Filtrar por tenant_id",
+          "summary": "Cada tabela guarda a qual tenant a linha pertence, e toda consulta filtra por ele.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-multi-tenant",
+            "backend-where"
+          ]
+        },
+        {
+          "id": "backend-tenant-strategies",
+          "title": "Banco, schema ou coluna por tenant",
+          "summary": "As três formas de separar tenants e o que cada uma custa em isolamento e operação.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-tenant-id"
+          ]
+        },
+        {
+          "id": "backend-row-level-security",
+          "title": "Row Level Security (RLS)",
+          "summary": "Políticas no PostgreSQL que filtram linhas por tenant no próprio banco, mesmo se o código esquecer.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-tenant-id"
+          ]
+        },
+        {
+          "id": "backend-tenant-isolation-tests",
+          "title": "Testar o isolamento entre tenants",
+          "summary": "Testes que tentam ler dados de outro tenant e precisam falhar, para pegar vazamentos cedo.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-tenant-id",
+            "craft-testing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cache-performance",
+      "title": "Cache e desempenho",
+      "description": "Achar o que deixa a API lenta e evitar trabalho repetido.",
+      "concepts": [
+        {
+          "id": "backend-n-plus-one",
+          "title": "Problema N+1",
+          "summary": "Buscar uma lista e depois uma consulta por item multiplica as idas ao banco; um JOIN resolve.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-inner-join"
+          ]
+        },
+        {
+          "id": "backend-explain",
+          "title": "EXPLAIN",
+          "summary": "Ver o plano que o banco usa para uma consulta e descobrir se falta índice.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-indexes"
+          ]
+        },
+        {
+          "id": "backend-connection-pool",
+          "title": "Pool de conexões",
+          "summary": "Reaproveitar um grupo de conexões com o banco em vez de abrir uma nova a cada requisição.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-relational-db",
+            "backend-node-async-io"
+          ]
+        },
+        {
+          "id": "backend-http-caching",
+          "title": "Cache HTTP",
+          "summary": "Cache-Control e ETag deixam navegador e CDN reaproveitarem respostas sem chamar o servidor.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-http-headers"
+          ]
+        },
+        {
+          "id": "backend-app-cache",
+          "title": "Cache na aplicação e Redis",
+          "summary": "Guardar resultados caros em memória ou no Redis, com tempo de expiração.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-http-caching"
+          ]
+        },
+        {
+          "id": "backend-cache-invalidation",
+          "title": "Invalidação de cache",
+          "summary": "Decidir quando um dado em cache ficou velho e precisa sair, uma das partes mais difíceis.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-app-cache"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "webhooks-queues",
+      "title": "Webhooks e filas",
+      "description": "Trabalho que acontece fora da requisição: avisos entre sistemas e tarefas em fila.",
+      "concepts": [
+        {
+          "id": "backend-webhooks",
+          "title": "Webhooks",
+          "summary": "Outro sistema chama uma URL sua quando algo acontece, como um pagamento aprovado.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-route-handlers"
+          ]
+        },
+        {
+          "id": "backend-webhook-signature",
+          "title": "Verificar assinatura de webhook",
+          "summary": "Conferir a assinatura HMAC do envio para ter certeza de que veio mesmo do serviço esperado.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-webhooks",
+            "backend-secrets"
+          ]
+        },
+        {
+          "id": "backend-background-jobs",
+          "title": "Tarefas em segundo plano",
+          "summary": "Responder logo e deixar trabalhos lentos, como enviar e-mail, para depois da requisição.",
+          "depth": "essential",
+          "prerequisites": [
+            "backend-request-response"
+          ]
+        },
+        {
+          "id": "backend-queues",
+          "title": "Filas de mensagens",
+          "summary": "Um produtor coloca tarefas numa fila e workers as processam no próprio ritmo.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-background-jobs"
+          ]
+        },
+        {
+          "id": "backend-retries-idempotency",
+          "title": "Retentativas e idempotência",
+          "summary": "Processar a mesma mensagem duas vezes sem efeito duplicado, usando chaves de idempotência.",
+          "depth": "deep",
+          "prerequisites": [
+            "backend-queues",
+            "backend-safe-idempotent"
+          ]
+        }
+      ]
+    }
+  ]
+}

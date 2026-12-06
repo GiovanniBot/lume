@@ -1,0 +1,816 @@
+{
+  "id": "css",
+  "title": "CSS",
+  "description": "Estilizar e montar layouts com CSS moderno: cascata, box model, flexbox, grid e responsividade.",
+  "icon": "Paintbrush",
+  "chapters": [
+    {
+      "id": "how-css-works",
+      "title": "Como o CSS funciona",
+      "description": "Seletores, cascata, especificidade e herança: como o navegador decide o estilo de cada elemento.",
+      "concepts": [
+        {
+          "id": "css-adding-css",
+          "title": "Três jeitos de aplicar CSS",
+          "summary": "Atributo style, tag style e arquivo externo com link, e por que o arquivo externo costuma ser o melhor.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-html"
+          ]
+        },
+        {
+          "id": "css-rule-syntax",
+          "title": "Regra, seletor, propriedade e valor",
+          "summary": "A anatomia de uma regra CSS: quem ela atinge e quais declarações aplica a esses elementos.",
+          "depth": "foundation",
+          "prerequisites": [
+            "css-adding-css"
+          ]
+        },
+        {
+          "id": "css-basic-selectors",
+          "title": "Seletores de tipo, classe e id",
+          "summary": "Escolher elementos pela tag, pela classe ou pelo id, e por que classes são as mais usadas.",
+          "depth": "foundation",
+          "prerequisites": [
+            "css-rule-syntax"
+          ]
+        },
+        {
+          "id": "css-combinators",
+          "title": "Combinadores: descendente, filho e irmão",
+          "summary": "Selecionar elementos pela posição em relação a outros, com espaço, >, + e ~.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-basic-selectors"
+          ]
+        },
+        {
+          "id": "css-attribute-selectors",
+          "title": "Seletores de atributo",
+          "summary": "Selecionar elementos por atributos e seus valores, como [type=\"email\"] ou [href^=\"https\"].",
+          "depth": "deep",
+          "prerequisites": [
+            "css-basic-selectors"
+          ]
+        },
+        {
+          "id": "web-css-basics",
+          "title": "Cascata: qual regra vence",
+          "summary": "Entender qual regra vence quando duas valem para o mesmo elemento: origem, especificidade e ordem.",
+          "depth": "foundation",
+          "prerequisites": [
+            "css-basic-selectors"
+          ]
+        },
+        {
+          "id": "css-specificity",
+          "title": "Especificidade",
+          "summary": "Como o navegador pontua id, classe e tag para decidir entre seletores que disputam o mesmo elemento.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-css-basics",
+            "css-combinators"
+          ]
+        },
+        {
+          "id": "css-inheritance",
+          "title": "Herança",
+          "summary": "Por que cor e fonte passam do pai para os filhos, mas borda e margem não, e o papel de inherit.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-css-basics"
+          ]
+        },
+        {
+          "id": "css-important",
+          "title": "!important e por que evitar",
+          "summary": "Como !important fura a cascata e por que usá-lo vira uma guerra difícil de manter.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-specificity"
+          ]
+        },
+        {
+          "id": "css-user-agent-styles",
+          "title": "Estilos padrão do navegador e reset",
+          "summary": "As margens e fontes que o navegador já aplica sozinho, e como um reset deixa tudo previsível.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-css-basics"
+          ]
+        },
+        {
+          "id": "css-cascade-layers",
+          "title": "Camadas de cascata com @layer",
+          "summary": "Organizar o CSS em camadas cuja ordem vale mais que a especificidade dos seletores.",
+          "depth": "deep",
+          "prerequisites": [
+            "css-specificity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "box-model",
+      "title": "Box model",
+      "description": "Toda caixa tem conteúdo, padding, borda e margem; entender isso resolve metade dos layouts.",
+      "concepts": [
+        {
+          "id": "web-box-model",
+          "title": "Box model",
+          "summary": "Conteúdo, padding, borda e margem: como o tamanho e o espaço de um elemento são calculados.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-css-basics"
+          ]
+        },
+        {
+          "id": "css-box-sizing",
+          "title": "box-sizing: border-box",
+          "summary": "Fazer width incluir padding e borda, para que o tamanho declarado seja o tamanho real da caixa.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-box-model"
+          ]
+        },
+        {
+          "id": "css-min-max-size",
+          "title": "min-width, max-width e afins",
+          "summary": "Limitar quanto uma caixa pode crescer ou encolher em vez de fixar um tamanho exato.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-box-model"
+          ]
+        },
+        {
+          "id": "css-overflow",
+          "title": "overflow: conteúdo que transborda",
+          "summary": "O que acontece quando o conteúdo não cabe na caixa: visível, cortado ou com rolagem.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-box-model"
+          ]
+        },
+        {
+          "id": "css-margin-collapse",
+          "title": "Colapso de margens",
+          "summary": "Por que duas margens verticais encostadas viram uma só, e quando isso não acontece.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-box-model"
+          ]
+        },
+        {
+          "id": "css-logical-properties",
+          "title": "Propriedades lógicas",
+          "summary": "margin-inline, padding-block e afins seguem a direção do texto em vez de esquerda e direita fixas.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-box-model"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "units-values",
+      "title": "Unidades e valores",
+      "description": "px, rem, %, vw e companhia: escolher a unidade certa para cada medida.",
+      "concepts": [
+        {
+          "id": "css-px-units",
+          "title": "px e unidades absolutas",
+          "summary": "O que é um pixel no CSS e por que ele não corresponde a um pixel físico da tela.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-box-model"
+          ]
+        },
+        {
+          "id": "css-rem-em",
+          "title": "rem e em",
+          "summary": "Medidas relativas à fonte da raiz ou do elemento, que respeitam o tamanho de texto escolhido pelo usuário.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-px-units",
+            "css-inheritance"
+          ]
+        },
+        {
+          "id": "css-percentages",
+          "title": "Porcentagens",
+          "summary": "Valores em % são relativos a algo, quase sempre ao elemento pai, e cada propriedade define a quê.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-px-units"
+          ]
+        },
+        {
+          "id": "css-viewport-units",
+          "title": "Unidades de viewport: vw, vh e dvh",
+          "summary": "Medidas relativas à janela, e por que dvh resolve o problema da barra do navegador no celular.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-percentages"
+          ]
+        },
+        {
+          "id": "css-shorthand",
+          "title": "Propriedades abreviadas",
+          "summary": "Como margin, padding, border e font juntam várias propriedades numa só, e a ordem dos valores.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-box-model"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "colors-typography",
+      "title": "Cores e tipografia",
+      "description": "Definir cores, fundos e fontes que deixam o texto legível e a página com identidade.",
+      "concepts": [
+        {
+          "id": "css-color-formats",
+          "title": "Formatos de cor: hex, rgb, hsl e oklch",
+          "summary": "Jeitos diferentes de escrever a mesma cor, com transparência, e por que oklch facilita criar paletas.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-rule-syntax"
+          ]
+        },
+        {
+          "id": "css-backgrounds",
+          "title": "Fundos: cor, imagem e gradiente",
+          "summary": "background-color, background-image e gradientes lineares e radiais.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-color-formats"
+          ]
+        },
+        {
+          "id": "css-font-family",
+          "title": "font-family e pilhas de fontes",
+          "summary": "Listar fontes em ordem de preferência, terminando numa família genérica como sans-serif.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-inheritance"
+          ]
+        },
+        {
+          "id": "css-web-fonts",
+          "title": "Web fonts com @font-face",
+          "summary": "Carregar fontes próprias, escolher formatos como woff2 e evitar texto invisível com font-display.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-font-family"
+          ]
+        },
+        {
+          "id": "css-font-size-weight",
+          "title": "Tamanho, peso e altura de linha",
+          "summary": "font-size, font-weight e line-height: o trio que mais influencia a leitura de um texto.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-font-family",
+            "css-rem-em"
+          ]
+        },
+        {
+          "id": "css-text-properties",
+          "title": "Alinhamento e espaçamento de texto",
+          "summary": "text-align, letter-spacing, text-transform e text-decoration para ajustar o texto sem mudar o HTML.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-font-size-weight"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "display-position",
+      "title": "Display e posicionamento",
+      "description": "Como as caixas fluem na página e como tirá-las do fluxo quando for preciso.",
+      "concepts": [
+        {
+          "id": "css-display",
+          "title": "display: block, inline e inline-block",
+          "summary": "Como cada valor de display faz a caixa ocupar a linha toda, fluir com o texto ou ficar entre os dois.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-box-model"
+          ]
+        },
+        {
+          "id": "css-hiding-elements",
+          "title": "display: none x visibility: hidden",
+          "summary": "Formas de esconder um elemento e o que cada uma faz com o espaço dele e com leitores de tela.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-display"
+          ]
+        },
+        {
+          "id": "css-position",
+          "title": "position: relative e absolute",
+          "summary": "Deslocar um elemento ou posicioná-lo em relação ao ancestral posicionado mais próximo.",
+          "depth": "foundation",
+          "prerequisites": [
+            "css-display"
+          ]
+        },
+        {
+          "id": "css-fixed-sticky",
+          "title": "position: fixed e sticky",
+          "summary": "Prender um elemento na janela ou deixá-lo grudar ao rolar, como um cabeçalho que acompanha a página.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-position"
+          ]
+        },
+        {
+          "id": "css-z-index",
+          "title": "z-index e contexto de empilhamento",
+          "summary": "Quem fica por cima de quem, e por que um z-index alto às vezes não funciona.",
+          "depth": "deep",
+          "prerequisites": [
+            "css-position"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flexbox",
+      "title": "Flexbox",
+      "description": "Alinhar e distribuir itens numa direção, o layout mais usado no dia a dia.",
+      "concepts": [
+        {
+          "id": "web-flexbox",
+          "title": "Flexbox",
+          "summary": "Alinhar e distribuir itens numa linha ou numa coluna com display: flex no container.",
+          "depth": "foundation",
+          "prerequisites": [
+            "css-display"
+          ]
+        },
+        {
+          "id": "css-flex-axes",
+          "title": "Eixo principal e eixo cruzado",
+          "summary": "Como flex-direction define os dois eixos, e por que tudo no flexbox depende deles.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-flexbox"
+          ]
+        },
+        {
+          "id": "css-justify-align",
+          "title": "justify-content e align-items",
+          "summary": "Distribuir os itens no eixo principal e alinhá-los no cruzado, inclusive para centralizar.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-flex-axes"
+          ]
+        },
+        {
+          "id": "css-gap",
+          "title": "gap: espaço entre itens",
+          "summary": "Espaçar itens de flex e grid sem margens, sem sobrar espaço nas pontas.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-flexbox"
+          ]
+        },
+        {
+          "id": "css-flex-wrap",
+          "title": "flex-wrap: quebrar em várias linhas",
+          "summary": "Deixar os itens passarem para a linha seguinte quando não cabem, em vez de espremê-los.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-flex-axes"
+          ]
+        },
+        {
+          "id": "css-flex-grow-shrink-basis",
+          "title": "flex-grow, flex-shrink e flex-basis",
+          "summary": "Como cada item cresce, encolhe e define seu tamanho inicial, e o atalho flex: 1.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-flex-axes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grid",
+      "title": "Grid",
+      "description": "Layouts em duas dimensões, com linhas e colunas controladas pelo container.",
+      "concepts": [
+        {
+          "id": "web-grid",
+          "title": "CSS Grid",
+          "summary": "Montar layouts com linhas e colunas ao mesmo tempo usando display: grid.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-flexbox"
+          ]
+        },
+        {
+          "id": "css-grid-template",
+          "title": "grid-template-columns e a unidade fr",
+          "summary": "Definir as colunas do grid e dividir o espaço livre em frações com fr.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-grid"
+          ]
+        },
+        {
+          "id": "css-grid-placement",
+          "title": "Posicionar itens pelas linhas do grid",
+          "summary": "grid-column e grid-row fazem um item começar numa linha e ocupar várias células.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-grid-template"
+          ]
+        },
+        {
+          "id": "css-grid-areas",
+          "title": "grid-template-areas",
+          "summary": "Dar nomes às regiões do layout e desenhá-lo como um mapa de texto no CSS.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-grid-placement"
+          ]
+        },
+        {
+          "id": "css-grid-repeat-minmax",
+          "title": "repeat, minmax e auto-fit",
+          "summary": "Criar grids que ajustam o número de colunas sozinhos, sem nenhuma media query.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-grid-template"
+          ]
+        },
+        {
+          "id": "css-flex-vs-grid",
+          "title": "Flexbox ou Grid?",
+          "summary": "Flexbox para distribuir numa direção, Grid para controlar linhas e colunas juntas, e como combinar os dois.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-grid",
+            "css-justify-align"
+          ]
+        },
+        {
+          "id": "css-subgrid",
+          "title": "subgrid",
+          "summary": "Fazer um grid interno herdar as linhas do grid pai para alinhar conteúdos de cartões vizinhos.",
+          "depth": "deep",
+          "prerequisites": [
+            "css-grid-placement"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "responsive",
+      "title": "Design responsivo",
+      "description": "Páginas que funcionam bem de um celular pequeno até um monitor largo.",
+      "concepts": [
+        {
+          "id": "web-responsive",
+          "title": "Design responsivo",
+          "summary": "Adaptar a página a telas de tamanhos diferentes com layouts flexíveis, unidades relativas e media queries.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-flexbox"
+          ]
+        },
+        {
+          "id": "css-media-queries",
+          "title": "Media queries",
+          "summary": "Aplicar regras só quando a tela tem certa largura, com @media e breakpoints.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-responsive"
+          ]
+        },
+        {
+          "id": "css-mobile-first",
+          "title": "Mobile first",
+          "summary": "Escrever o estilo da tela pequena primeiro e acrescentar regras com min-width para telas maiores.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-media-queries"
+          ]
+        },
+        {
+          "id": "css-object-fit-aspect-ratio",
+          "title": "object-fit e aspect-ratio",
+          "summary": "Fazer imagens e vídeos preencherem uma caixa sem distorcer e manter proporções fixas.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-responsive"
+          ]
+        },
+        {
+          "id": "css-user-preference-queries",
+          "title": "prefers-color-scheme e prefers-reduced-motion",
+          "summary": "Media queries que respeitam o tema escuro e o pedido de menos animação feitos no sistema.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-media-queries"
+          ]
+        },
+        {
+          "id": "css-container-queries",
+          "title": "Container queries",
+          "summary": "Adaptar um componente ao tamanho do container dele em vez do tamanho da janela inteira.",
+          "depth": "deep",
+          "prerequisites": [
+            "css-media-queries"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "variables-functions",
+      "title": "Variáveis e funções",
+      "description": "Reaproveitar valores com custom properties e calcular medidas com funções do CSS.",
+      "concepts": [
+        {
+          "id": "css-custom-properties",
+          "title": "Custom properties (variáveis CSS)",
+          "summary": "Guardar valores como --cor-primaria uma vez e reutilizá-los com var() em todo o CSS.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-inheritance"
+          ]
+        },
+        {
+          "id": "css-variable-scope",
+          "title": "Escopo e fallback das variáveis",
+          "summary": "Variáveis são herdadas e podem ser redefinidas num componente, e var() aceita um valor reserva.",
+          "depth": "deep",
+          "prerequisites": [
+            "css-custom-properties"
+          ]
+        },
+        {
+          "id": "css-calc",
+          "title": "calc()",
+          "summary": "Fazer contas com unidades diferentes, como 100% - 2rem, direto no CSS.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-percentages",
+            "css-rem-em"
+          ]
+        },
+        {
+          "id": "css-min-max-clamp",
+          "title": "min(), max() e clamp()",
+          "summary": "Escolher valores entre limites, como uma fonte que cresce com a tela mas nunca passa de um tamanho.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-calc",
+            "css-viewport-units"
+          ]
+        },
+        {
+          "id": "css-dark-theme",
+          "title": "Tema escuro com variáveis",
+          "summary": "Trocar as cores da página inteira redefinindo variáveis, seguindo o sistema ou uma escolha do usuário.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-custom-properties",
+            "css-user-preference-queries"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pseudo-classes",
+      "title": "Pseudo-classes e pseudo-elementos",
+      "description": "Estilizar estados e partes de elementos sem mudar o HTML.",
+      "concepts": [
+        {
+          "id": "css-pseudo-classes",
+          "title": "Pseudo-classes de estado: :hover e :active",
+          "summary": "Estilizar um elemento conforme a interação, como quando o mouse passa por cima ou ele é clicado.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-basic-selectors"
+          ]
+        },
+        {
+          "id": "css-focus-visible",
+          "title": ":focus e :focus-visible",
+          "summary": "Mostrar o foco claramente para quem usa teclado sem incomodar quem clica com o mouse.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-pseudo-classes",
+            "web-accessibility"
+          ]
+        },
+        {
+          "id": "css-form-state-pseudo",
+          "title": "Estados de formulário: :checked, :disabled, :invalid",
+          "summary": "Estilizar campos marcados, desabilitados ou inválidos usando o estado que o navegador já conhece.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-pseudo-classes"
+          ]
+        },
+        {
+          "id": "css-structural-pseudo",
+          "title": ":nth-child e pseudo-classes estruturais",
+          "summary": "Selecionar o primeiro, o último ou cada n-ésimo item, como linhas alternadas numa tabela.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-pseudo-classes"
+          ]
+        },
+        {
+          "id": "css-is-where-not",
+          "title": ":is(), :where() e :not()",
+          "summary": "Agrupar ou excluir seletores, e por que :where() tem especificidade zero.",
+          "depth": "deep",
+          "prerequisites": [
+            "css-structural-pseudo",
+            "css-specificity"
+          ]
+        },
+        {
+          "id": "css-has",
+          "title": ":has(), o seletor de pai",
+          "summary": "Estilizar um elemento conforme o que existe dentro dele, como um cartão que contém uma imagem.",
+          "depth": "deep",
+          "prerequisites": [
+            "css-is-where-not"
+          ]
+        },
+        {
+          "id": "css-pseudo-elements",
+          "title": "Pseudo-elementos ::before e ::after",
+          "summary": "Criar conteúdo decorativo antes ou depois de um elemento usando a propriedade content.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-pseudo-classes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transitions-animations",
+      "title": "Transições e animações",
+      "description": "Dar movimento à interface de forma suave, leve e respeitando quem prefere menos animação.",
+      "concepts": [
+        {
+          "id": "css-transform",
+          "title": "transform: mover, girar e escalar",
+          "summary": "translate, rotate e scale mudam a aparência do elemento sem mexer no layout ao redor.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-position"
+          ]
+        },
+        {
+          "id": "css-transitions",
+          "title": "Transições",
+          "summary": "Animar a mudança de uma propriedade entre dois estados, com duração e curva de aceleração.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-pseudo-classes"
+          ]
+        },
+        {
+          "id": "css-keyframes",
+          "title": "Animações com @keyframes",
+          "summary": "Descrever etapas de uma animação e controlar duração, repetição e direção com animation.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-transitions",
+            "css-transform"
+          ]
+        },
+        {
+          "id": "css-animation-performance",
+          "title": "Animar sem travar: transform e opacity",
+          "summary": "Por que animar transform e opacity é fluido, enquanto animar width ou top força recálculo de layout.",
+          "depth": "deep",
+          "prerequisites": [
+            "css-keyframes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Organização e arquitetura de CSS",
+      "description": "Manter o CSS previsível quando o projeto cresce e várias pessoas mexem nele.",
+      "concepts": [
+        {
+          "id": "css-naming-bem",
+          "title": "Nomear classes com BEM",
+          "summary": "O padrão bloco__elemento--modificador para dar nomes claros e evitar colisões entre estilos.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-specificity"
+          ]
+        },
+        {
+          "id": "css-low-specificity",
+          "title": "Manter a especificidade baixa",
+          "summary": "Preferir classes simples a ids e seletores longos, para que sobrescrever um estilo continue fácil.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-naming-bem",
+            "css-important"
+          ]
+        },
+        {
+          "id": "css-nesting",
+          "title": "Aninhamento nativo de CSS",
+          "summary": "Escrever regras dentro de regras com & direto no CSS, sem precisar de Sass.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-combinators"
+          ]
+        },
+        {
+          "id": "css-modules",
+          "title": "CSS Modules",
+          "summary": "Arquivos de CSS cujas classes ganham nomes únicos por componente, evitando conflitos entre telas.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-naming-bem",
+            "js-modules"
+          ]
+        },
+        {
+          "id": "css-design-tokens",
+          "title": "Design tokens",
+          "summary": "Cores, espaçamentos e fontes com nomes fixos, para que a interface inteira siga as mesmas escolhas.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-custom-properties"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tailwind",
+      "title": "Tailwind e utilitários",
+      "description": "Estilizar direto no HTML com classes utilitárias pequenas, do jeito do Tailwind.",
+      "concepts": [
+        {
+          "id": "css-utility-first",
+          "title": "CSS utilitário (utility-first)",
+          "summary": "Compor o visual com muitas classes pequenas de uma função só, e o que se ganha e perde com isso.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-low-specificity"
+          ]
+        },
+        {
+          "id": "css-tailwind-basics",
+          "title": "Classes do Tailwind",
+          "summary": "Ler e escrever classes como p-4, flex, text-lg e bg-blue-500, e a escala de espaçamento por trás delas.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-utility-first",
+            "web-flexbox"
+          ]
+        },
+        {
+          "id": "css-tailwind-variants",
+          "title": "Variantes: hover:, md: e dark:",
+          "summary": "Prefixos que aplicam uma classe só num estado, a partir de um breakpoint ou no tema escuro.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-tailwind-basics",
+            "css-mobile-first"
+          ]
+        },
+        {
+          "id": "css-tailwind-reuse",
+          "title": "Evitar repetição no Tailwind",
+          "summary": "Extrair componentes em vez de copiar listas de classes, e quando @apply faz sentido.",
+          "depth": "essential",
+          "prerequisites": [
+            "css-tailwind-basics"
+          ]
+        },
+        {
+          "id": "css-tailwind-theme",
+          "title": "Personalizar o tema com @theme",
+          "summary": "Definir as cores, fontes e espaçamentos do projeto no Tailwind 4 usando variáveis CSS.",
+          "depth": "deep",
+          "prerequisites": [
+            "css-tailwind-basics",
+            "css-design-tokens"
+          ]
+        }
+      ]
+    }
+  ]
+}

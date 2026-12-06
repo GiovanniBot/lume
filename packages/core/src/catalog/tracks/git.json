@@ -1,0 +1,676 @@
+{
+  "id": "git",
+  "title": "Git e GitHub",
+  "description": "Versionar código com Git e colaborar no GitHub, do primeiro commit aos pull requests em equipe.",
+  "icon": "GitBranch",
+  "chapters": [
+    {
+      "id": "why",
+      "title": "Por que versionar",
+      "description": "Por que guardar o histórico do código e o que o Git resolve no dia a dia.",
+      "concepts": [
+        {
+          "id": "git-why",
+          "title": "Por que versionar",
+          "summary": "Guardar o histórico do código para poder voltar atrás, entender mudanças e trabalhar em equipe.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "git-what-is-git",
+          "title": "O que é o Git",
+          "summary": "Um sistema de controle de versão distribuído: cada cópia do repositório tem o histórico completo.",
+          "depth": "foundation",
+          "prerequisites": [
+            "git-why"
+          ]
+        },
+        {
+          "id": "git-repository",
+          "title": "Repositório e git init",
+          "summary": "Criar um repositório com git init e entender a pasta .git, onde o Git guarda todo o histórico.",
+          "depth": "foundation",
+          "prerequisites": [
+            "git-what-is-git"
+          ]
+        },
+        {
+          "id": "git-config",
+          "title": "Configurar nome e e-mail",
+          "summary": "Definir user.name e user.email com git config para que cada commit registre quem o fez.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-repository"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first-commits",
+      "title": "Primeiros commits",
+      "description": "Preparar mudanças no staging e salvá-las em commits.",
+      "concepts": [
+        {
+          "id": "git-three-areas",
+          "title": "Working directory, staging e repositório",
+          "summary": "As três áreas do Git: onde você edita, onde prepara o próximo commit e onde o histórico fica guardado.",
+          "depth": "foundation",
+          "prerequisites": [
+            "git-repository"
+          ]
+        },
+        {
+          "id": "git-commit",
+          "title": "Commits",
+          "summary": "Salvar um conjunto de mudanças com git add e git commit, com uma mensagem que explica o porquê.",
+          "depth": "foundation",
+          "prerequisites": [
+            "git-why",
+            "git-three-areas"
+          ]
+        },
+        {
+          "id": "git-staging-partial",
+          "title": "Adicionar só parte das mudanças",
+          "summary": "Usar git add com arquivos específicos ou git add -p para montar commits pequenos e focados.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-commit"
+          ]
+        },
+        {
+          "id": "git-commit-anatomy",
+          "title": "O que é um commit por dentro",
+          "summary": "Cada commit é um snapshot com autor, data, mensagem e um ponteiro para o pai, identificado por um hash.",
+          "depth": "deep",
+          "prerequisites": [
+            "git-commit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "status-diff-log",
+      "title": "Status, diff e log",
+      "description": "Ver o estado do repositório, comparar mudanças e navegar no histórico.",
+      "concepts": [
+        {
+          "id": "git-status-diff",
+          "title": "status, diff e log",
+          "summary": "Ver o que mudou, o que vai entrar no próximo commit e o histórico do projeto.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-commit"
+          ]
+        },
+        {
+          "id": "git-diff-staged",
+          "title": "diff do que está no staging",
+          "summary": "Comparar com git diff --staged o que já foi adicionado e vai entrar no próximo commit.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-status-diff"
+          ]
+        },
+        {
+          "id": "git-log-options",
+          "title": "Navegar no histórico com log",
+          "summary": "Usar git log --oneline, --graph e filtros por autor ou arquivo para encontrar mudanças no histórico.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-status-diff"
+          ]
+        },
+        {
+          "id": "git-show-blame",
+          "title": "git show e git blame",
+          "summary": "Ver o conteúdo de um commit específico e descobrir qual commit mudou cada linha de um arquivo.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-log-options"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "branches",
+      "title": "Branches",
+      "description": "Criar linhas de trabalho paralelas e entender para onde o HEAD aponta.",
+      "concepts": [
+        {
+          "id": "git-branches",
+          "title": "Branches",
+          "summary": "Trabalhar numa linha separada do código sem mexer no que já está funcionando.",
+          "depth": "foundation",
+          "prerequisites": [
+            "git-commit"
+          ]
+        },
+        {
+          "id": "git-head",
+          "title": "HEAD",
+          "summary": "O ponteiro que indica em qual branch ou commit você está agora, e o que muda quando ele se move.",
+          "depth": "foundation",
+          "prerequisites": [
+            "git-branches"
+          ]
+        },
+        {
+          "id": "git-switch",
+          "title": "Criar e trocar de branch",
+          "summary": "Usar git switch e git switch -c para criar e mudar de branch, e o que acontece com mudanças não salvas.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-branches"
+          ]
+        },
+        {
+          "id": "git-branch-cleanup",
+          "title": "Apagar e renomear branches",
+          "summary": "Limpar branches já juntadas com git branch -d e renomear uma branch com git branch -m.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-switch"
+          ]
+        },
+        {
+          "id": "git-detached-head",
+          "title": "Detached HEAD",
+          "summary": "O estado em que HEAD aponta direto para um commit, e como não perder o trabalho feito nele.",
+          "depth": "deep",
+          "prerequisites": [
+            "git-head"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "merge-conflicts",
+      "title": "Merge e conflitos",
+      "description": "Juntar branches e resolver conflitos sem medo.",
+      "concepts": [
+        {
+          "id": "git-merge",
+          "title": "Merge e conflitos",
+          "summary": "Juntar branches com git merge e resolver quando os dois lados mudaram a mesma linha.",
+          "depth": "foundation",
+          "prerequisites": [
+            "git-branches"
+          ]
+        },
+        {
+          "id": "git-fast-forward",
+          "title": "Fast-forward e merge commit",
+          "summary": "Quando o Git só avança o ponteiro da branch e quando cria um commit de merge com dois pais.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-merge"
+          ]
+        },
+        {
+          "id": "git-conflict-markers",
+          "title": "Ler marcadores de conflito",
+          "summary": "Entender <<<<<<<, ======= e >>>>>>> e decidir qual versão, ou combinação, fica no arquivo.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-merge"
+          ]
+        },
+        {
+          "id": "git-merge-abort",
+          "title": "Abortar um merge",
+          "summary": "Voltar ao estado anterior com git merge --abort quando um conflito ficou confuso demais.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-conflict-markers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rebase",
+      "title": "Rebase",
+      "description": "Reaplicar commits sobre outra base e reescrever o histórico local com cuidado.",
+      "concepts": [
+        {
+          "id": "git-rebase",
+          "title": "Rebase",
+          "summary": "Reaplicar seus commits em cima de outra base para ter um histórico linear, sem commit de merge.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-merge"
+          ]
+        },
+        {
+          "id": "git-rebase-vs-merge",
+          "title": "Rebase ou merge",
+          "summary": "Quando cada um faz sentido e a regra de ouro: não reescrever commits que outras pessoas já usam.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-rebase"
+          ]
+        },
+        {
+          "id": "git-rebase-conflicts",
+          "title": "Conflitos durante o rebase",
+          "summary": "Resolver conflitos commit a commit e seguir com git rebase --continue, ou desistir com --abort.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-rebase",
+            "git-conflict-markers"
+          ]
+        },
+        {
+          "id": "git-interactive-rebase",
+          "title": "Rebase interativo",
+          "summary": "Usar git rebase -i para juntar, reordenar, editar ou renomear commits antes de compartilhar.",
+          "depth": "deep",
+          "prerequisites": [
+            "git-rebase"
+          ]
+        },
+        {
+          "id": "git-cherry-pick",
+          "title": "cherry-pick",
+          "summary": "Copiar um commit específico de outra branch para a branch atual com git cherry-pick.",
+          "depth": "deep",
+          "prerequisites": [
+            "git-rebase"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "undo",
+      "title": "Desfazer",
+      "description": "Desfazer enganos com o comando certo para cada situação.",
+      "concepts": [
+        {
+          "id": "git-undo",
+          "title": "Desfazer com segurança",
+          "summary": "restore, revert e reset: qual usar para cada tipo de engano, sem perder trabalho.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-status-diff"
+          ]
+        },
+        {
+          "id": "git-restore",
+          "title": "Descartar mudanças com restore",
+          "summary": "Usar git restore para desfazer edições num arquivo e git restore --staged para tirá-lo do staging.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-undo"
+          ]
+        },
+        {
+          "id": "git-amend",
+          "title": "Corrigir o último commit",
+          "summary": "Usar git commit --amend para ajustar a mensagem ou incluir um arquivo esquecido no último commit.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-undo"
+          ]
+        },
+        {
+          "id": "git-revert",
+          "title": "Reverter um commit",
+          "summary": "Criar com git revert um novo commit que desfaz outro, sem reescrever o histórico já compartilhado.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-undo"
+          ]
+        },
+        {
+          "id": "git-reset",
+          "title": "reset: soft, mixed e hard",
+          "summary": "Mover a branch para outro commit e entender o que cada modo faz com o staging e com seus arquivos.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-undo",
+            "git-head"
+          ]
+        },
+        {
+          "id": "git-stash",
+          "title": "Guardar mudanças com stash",
+          "summary": "Guardar edições inacabadas temporariamente para trocar de branch e trazê-las de volta depois.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-switch"
+          ]
+        },
+        {
+          "id": "git-reflog",
+          "title": "Recuperar trabalho com reflog",
+          "summary": "O reflog registra por onde o HEAD passou e permite recuperar commits que pareciam perdidos.",
+          "depth": "deep",
+          "prerequisites": [
+            "git-reset"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "remotes",
+      "title": "Remotos",
+      "description": "Sincronizar o repositório local com o GitHub usando clone, push, pull e fetch.",
+      "concepts": [
+        {
+          "id": "git-clone",
+          "title": "Clonar um repositório",
+          "summary": "Baixar um repositório inteiro, com todo o histórico, usando git clone.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-repository"
+          ]
+        },
+        {
+          "id": "git-remote",
+          "title": "Repositórios remotos",
+          "summary": "Enviar e buscar mudanças entre o seu computador e o servidor com push, pull e fetch.",
+          "depth": "foundation",
+          "prerequisites": [
+            "git-branches",
+            "git-clone"
+          ]
+        },
+        {
+          "id": "git-ssh-auth",
+          "title": "Autenticar com SSH ou token",
+          "summary": "Configurar uma chave SSH ou um token de acesso para enviar código ao GitHub sem usar senha.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-remote"
+          ]
+        },
+        {
+          "id": "git-upstream",
+          "title": "origin e branches de rastreamento",
+          "summary": "O que são origin e origin/main, e como uma branch local acompanha a remota pelo upstream.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-remote"
+          ]
+        },
+        {
+          "id": "git-fetch-vs-pull",
+          "title": "fetch ou pull",
+          "summary": "fetch só baixa as novidades do remoto; pull baixa e junta na branch atual com merge ou rebase.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-upstream"
+          ]
+        },
+        {
+          "id": "git-push-rejected",
+          "title": "Push rejeitado",
+          "summary": "Por que o push é recusado quando o remoto tem commits novos e como resolver trazendo-os antes.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-fetch-vs-pull"
+          ]
+        },
+        {
+          "id": "git-force-push",
+          "title": "Force push com cuidado",
+          "summary": "Quando reescrever a branch remota é necessário e por que preferir git push --force-with-lease.",
+          "depth": "deep",
+          "prerequisites": [
+            "git-push-rejected",
+            "git-rebase"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pull-requests",
+      "title": "Pull requests e code review",
+      "description": "Propor mudanças, revisar código e conversar sobre ele antes de juntar.",
+      "concepts": [
+        {
+          "id": "git-pull-requests",
+          "title": "Pull requests",
+          "summary": "Propor uma mudança, receber revisão e conversar sobre o código antes de juntá-lo à main.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-remote"
+          ]
+        },
+        {
+          "id": "git-pr-description",
+          "title": "Descrever um pull request",
+          "summary": "Escrever título e descrição que explicam o que muda, por quê e como testar a mudança.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-pull-requests"
+          ]
+        },
+        {
+          "id": "git-pr-feedback",
+          "title": "Responder a comentários de revisão",
+          "summary": "Receber sugestões, conversar com respeito e enviar novos commits para a mesma branch do PR.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-pull-requests"
+          ]
+        },
+        {
+          "id": "git-reviewing-pr",
+          "title": "Revisar o PR de outra pessoa",
+          "summary": "Ler o diff no GitHub, testar localmente, comentar linhas e aprovar ou pedir mudanças.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-pull-requests",
+            "craft-code-review"
+          ]
+        },
+        {
+          "id": "git-pr-merge-options",
+          "title": "Merge, squash e rebase no PR",
+          "summary": "As três formas de o GitHub juntar um pull request e como cada uma deixa o histórico da main.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-pull-requests",
+            "git-rebase"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commit-messages",
+      "title": "Boas mensagens de commit",
+      "description": "Escrever commits que contam a história do projeto com clareza.",
+      "concepts": [
+        {
+          "id": "git-commit-message",
+          "title": "Mensagem de commit clara",
+          "summary": "Um assunto curto no imperativo e um corpo que explica o porquê da mudança, não só o quê.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-commit"
+          ]
+        },
+        {
+          "id": "git-atomic-commits",
+          "title": "Commits atômicos",
+          "summary": "Cada commit faz uma coisa só, o que facilita revisar, reverter e entender o histórico depois.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-commit-message",
+            "git-staging-partial"
+          ]
+        },
+        {
+          "id": "git-conventional-commits",
+          "title": "Conventional Commits",
+          "summary": "O padrão de prefixos como feat:, fix: e chore: que deixa o histórico legível e permite gerar changelogs.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-commit-message"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gitignore",
+      "title": ".gitignore",
+      "description": "Escolher o que fica fora do repositório e proteger segredos.",
+      "concepts": [
+        {
+          "id": "git-gitignore",
+          "title": ".gitignore",
+          "summary": "Dizer ao Git quais arquivos não versionar, como node_modules, pastas de build e arquivos .env.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-commit"
+          ]
+        },
+        {
+          "id": "git-gitignore-patterns",
+          "title": "Padrões do .gitignore",
+          "summary": "Escrever regras com *, **, / e ! para ignorar pastas inteiras ou abrir exceções.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-gitignore"
+          ]
+        },
+        {
+          "id": "git-untrack-file",
+          "title": "Parar de versionar um arquivo",
+          "summary": "Usar git rm --cached quando um arquivo já commitado deveria estar no .gitignore.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-gitignore"
+          ]
+        },
+        {
+          "id": "git-leaked-secret",
+          "title": "Segredo commitado por engano",
+          "summary": "Por que uma chave enviada ao remoto deve ser revogada, mesmo depois de apagada do histórico.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-untrack-file",
+            "git-remote"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team-workflows",
+      "title": "Fluxos de trabalho em equipe",
+      "description": "Como times organizam branches, revisões e versões no dia a dia.",
+      "concepts": [
+        {
+          "id": "git-feature-branch",
+          "title": "Feature branch",
+          "summary": "Cada tarefa ganha sua própria branch curta, que volta para a main por meio de um pull request.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-branches",
+            "git-pull-requests"
+          ]
+        },
+        {
+          "id": "git-sync-branch",
+          "title": "Manter a branch atualizada",
+          "summary": "Trazer as novidades da main para sua branch com merge ou rebase, evitando conflitos grandes no fim.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-feature-branch",
+            "git-rebase-vs-merge"
+          ]
+        },
+        {
+          "id": "git-branch-protection",
+          "title": "Proteção de branch",
+          "summary": "Regras que exigem revisão e checks verdes antes de qualquer mudança entrar na main.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-pull-requests"
+          ]
+        },
+        {
+          "id": "git-trunk-based",
+          "title": "Trunk-based development",
+          "summary": "Integrar na main várias vezes por dia com branches curtas, mantendo a main sempre funcionando.",
+          "depth": "deep",
+          "prerequisites": [
+            "git-feature-branch"
+          ]
+        },
+        {
+          "id": "git-gitflow",
+          "title": "Git Flow",
+          "summary": "O fluxo com develop, release e hotfix, e por que muitos times hoje preferem algo mais simples.",
+          "depth": "deep",
+          "prerequisites": [
+            "git-feature-branch"
+          ]
+        },
+        {
+          "id": "git-tags-releases",
+          "title": "Tags e releases",
+          "summary": "Marcar versões com git tag e publicar releases no GitHub com notas do que mudou.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-commit",
+            "git-remote"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "title": "GitHub no dia a dia",
+      "description": "Usar issues, forks, README e automações do GitHub no trabalho real.",
+      "concepts": [
+        {
+          "id": "git-readme",
+          "title": "README",
+          "summary": "O arquivo que apresenta o projeto: o que ele faz, como instalar, como rodar e como contribuir.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-remote"
+          ]
+        },
+        {
+          "id": "git-issues",
+          "title": "Issues",
+          "summary": "Registrar bugs e tarefas, discutir soluções e ligar uma issue ao pull request que a resolve.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-pull-requests"
+          ]
+        },
+        {
+          "id": "git-fork",
+          "title": "Fork e contribuição open source",
+          "summary": "Copiar o repositório de outra pessoa para sua conta e propor mudanças com um PR a partir do fork.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-pull-requests"
+          ]
+        },
+        {
+          "id": "git-actions",
+          "title": "GitHub Actions",
+          "summary": "Workflows em YAML que rodam testes, lint ou deploy automaticamente a cada push ou pull request.",
+          "depth": "essential",
+          "prerequisites": [
+            "git-pull-requests"
+          ]
+        },
+        {
+          "id": "git-gh-cli",
+          "title": "GitHub CLI (gh)",
+          "summary": "Abrir pull requests, ver checks e clonar repositórios pelo terminal com o comando gh.",
+          "depth": "deep",
+          "prerequisites": [
+            "git-pull-requests"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,643 @@
+{
+  "id": "web",
+  "title": "Fundamentos da web",
+  "description": "Como a web funciona e como escrever HTML semântico, acessível, rápido e seguro.",
+  "icon": "Globe",
+  "chapters": [
+    {
+      "id": "how-internet-works",
+      "title": "Como a internet funciona",
+      "description": "O caminho de um pedido do navegador até o servidor e de volta, passando por URL, DNS e HTTP.",
+      "concepts": [
+        {
+          "id": "web-how-it-works",
+          "title": "Como a web funciona",
+          "summary": "Navegador, servidor e URL: o caminho de um pedido até a página aparecer na tela.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "web-urls",
+          "title": "Anatomia de uma URL",
+          "summary": "Protocolo, domínio, porta, caminho, query string e fragmento: o que cada parte de uma URL indica.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-how-it-works"
+          ]
+        },
+        {
+          "id": "web-dns",
+          "title": "DNS: do nome ao endereço IP",
+          "summary": "Como o navegador descobre em qual servidor está um domínio antes de fazer o pedido.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-urls"
+          ]
+        },
+        {
+          "id": "web-http",
+          "title": "HTTP: métodos e status",
+          "summary": "GET, POST e companhia, e o que dizem códigos de resposta como 200, 404 e 500.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-how-it-works"
+          ]
+        },
+        {
+          "id": "web-https",
+          "title": "HTTPS e TLS",
+          "summary": "Por que o cadeado importa: a conexão cifrada que impede terceiros de ler ou alterar o tráfego.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-http"
+          ]
+        },
+        {
+          "id": "web-domains-hosting",
+          "title": "Domínio e hospedagem",
+          "summary": "A diferença entre registrar um domínio e hospedar os arquivos, e como os dois se ligam.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-dns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "browser-devtools",
+      "title": "Navegador e DevTools",
+      "description": "O que o navegador faz com o código e como inspecionar tudo com as ferramentas de desenvolvedor.",
+      "concepts": [
+        {
+          "id": "web-browser-rendering",
+          "title": "Como o navegador desenha a página",
+          "summary": "Do HTML e CSS baixados até os pixels: montar o DOM, calcular estilos, fazer layout e pintar.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-how-it-works"
+          ]
+        },
+        {
+          "id": "web-devtools-elements",
+          "title": "DevTools: painel Elements",
+          "summary": "Inspecionar um elemento, ver os estilos que se aplicam a ele e testar mudanças ao vivo.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-browser-rendering"
+          ]
+        },
+        {
+          "id": "web-devtools-console",
+          "title": "DevTools: Console",
+          "summary": "Ler erros e avisos da página e executar JavaScript direto no contexto dela.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-browser-rendering"
+          ]
+        },
+        {
+          "id": "web-devtools-network",
+          "title": "DevTools: painel Network",
+          "summary": "Ver cada pedido que a página faz, com método, status, tamanho e tempo de resposta.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-http",
+            "web-devtools-console"
+          ]
+        },
+        {
+          "id": "web-source-vs-dom",
+          "title": "Código-fonte x DOM ao vivo",
+          "summary": "Por que \"ver código-fonte\" mostra o HTML recebido, enquanto o Elements mostra a página já alterada.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-devtools-elements"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "html-document",
+      "title": "HTML: estrutura do documento",
+      "description": "As peças de um documento HTML e o esqueleto mínimo que toda página precisa ter.",
+      "concepts": [
+        {
+          "id": "web-html-elements",
+          "title": "Elementos, tags e atributos",
+          "summary": "Como uma tag de abertura, o conteúdo e a tag de fechamento formam um elemento, e para que servem atributos.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-how-it-works"
+          ]
+        },
+        {
+          "id": "web-html-boilerplate",
+          "title": "Esqueleto: doctype, html, head e body",
+          "summary": "A estrutura mínima de uma página válida e o papel de cada uma dessas partes.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-html-elements"
+          ]
+        },
+        {
+          "id": "web-html-head",
+          "title": "O que vai no head",
+          "summary": "Charset, viewport, title e links para CSS: informações que configuram a página sem aparecer nela.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-html-boilerplate"
+          ]
+        },
+        {
+          "id": "web-block-inline-elements",
+          "title": "Elementos de bloco e em linha",
+          "summary": "Por que um parágrafo ocupa a linha inteira e um link fica no meio do texto.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-html-elements"
+          ]
+        },
+        {
+          "id": "web-html-validation",
+          "title": "Validar o HTML",
+          "summary": "Achar tags mal fechadas e aninhamentos inválidos com um validador antes que virem bugs estranhos.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-html-boilerplate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "semantic-html",
+      "title": "HTML semântico",
+      "description": "Escolher a tag pelo significado do conteúdo, e não pela aparência que ela tem.",
+      "concepts": [
+        {
+          "id": "web-html",
+          "title": "HTML semântico",
+          "summary": "Estruturar o conteúdo com as tags que dizem o que cada parte significa, e não só como ela aparece.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-html-boilerplate"
+          ]
+        },
+        {
+          "id": "web-landmarks",
+          "title": "Landmarks: header, nav, main e footer",
+          "summary": "As grandes regiões da página, que leitores de tela usam para pular direto ao que interessa.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-html"
+          ]
+        },
+        {
+          "id": "web-headings",
+          "title": "Hierarquia de títulos (h1 a h6)",
+          "summary": "Usar os títulos em ordem, como um sumário da página, e não para deixar o texto maior.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-html"
+          ]
+        },
+        {
+          "id": "web-article-section-aside",
+          "title": "article, section e aside",
+          "summary": "Quando um bloco é conteúdo independente, uma seção temática ou um conteúdo lateral.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-landmarks"
+          ]
+        },
+        {
+          "id": "web-div-span",
+          "title": "Quando usar div e span",
+          "summary": "Caixas sem significado, úteis para estilo e layout quando nenhuma tag semântica serve.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "text-links-images",
+      "title": "Texto, links e imagens",
+      "description": "Marcar textos, ligar páginas entre si e colocar imagens e mídia do jeito certo.",
+      "concepts": [
+        {
+          "id": "web-text-elements",
+          "title": "Parágrafos e ênfase: p, strong e em",
+          "summary": "Marcar parágrafos, importância e ênfase com as tags certas em vez de usar b e i para tudo.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-html-elements"
+          ]
+        },
+        {
+          "id": "web-links",
+          "title": "Links com a",
+          "summary": "O atributo href, links para outras páginas, âncoras dentro da página, e-mail e telefone.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-html-elements",
+            "web-urls"
+          ]
+        },
+        {
+          "id": "web-relative-absolute-paths",
+          "title": "Caminhos relativos e absolutos",
+          "summary": "Como apontar para arquivos do próprio site sem quebrar links quando a página muda de pasta.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-links"
+          ]
+        },
+        {
+          "id": "web-images",
+          "title": "Imagens e texto alternativo",
+          "summary": "A tag img, os atributos src, width e height, e como escrever um alt que realmente descreve.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-relative-absolute-paths"
+          ]
+        },
+        {
+          "id": "web-image-formats",
+          "title": "Formatos de imagem",
+          "summary": "Quando usar JPEG, PNG, SVG, WebP ou AVIF, pensando em qualidade, transparência e peso.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-images"
+          ]
+        },
+        {
+          "id": "web-responsive-images",
+          "title": "Imagens responsivas: srcset e sizes",
+          "summary": "Deixar o navegador escolher a versão da imagem certa para o tamanho e a densidade da tela.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-image-formats"
+          ]
+        },
+        {
+          "id": "web-audio-video",
+          "title": "Áudio e vídeo nativos",
+          "summary": "As tags audio e video, com controles, legendas e múltiplas fontes, sem precisar de plugin.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-images"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lists-tables",
+      "title": "Listas e tabelas",
+      "description": "Organizar itens em listas e dados em tabelas que qualquer pessoa consegue ler.",
+      "concepts": [
+        {
+          "id": "web-lists",
+          "title": "Listas: ul, ol e dl",
+          "summary": "Listas sem ordem, ordenadas e de definições, e por que menus de navegação costumam ser listas.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-html"
+          ]
+        },
+        {
+          "id": "web-tables",
+          "title": "Tabelas para dados",
+          "summary": "Montar tabelas com table, tr, th e td para dados tabulares, e nunca para fazer layout.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-html"
+          ]
+        },
+        {
+          "id": "web-table-structure",
+          "title": "Cabeçalhos, caption e scope em tabelas",
+          "summary": "thead, tbody, caption e scope deixam a tabela compreensível para leitores de tela.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-tables"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "html-forms",
+      "title": "Formulários em HTML",
+      "description": "Coletar dados com formulários nativos, rotulados e validados antes de qualquer JavaScript.",
+      "concepts": [
+        {
+          "id": "web-form-element",
+          "title": "O elemento form: action e method",
+          "summary": "Para onde e como os dados vão quando o formulário é enviado, e o papel do atributo name.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-html",
+            "web-http"
+          ]
+        },
+        {
+          "id": "web-labels",
+          "title": "Rótulos com label",
+          "summary": "Ligar cada campo ao seu rótulo com for e id, para clicar no texto e para leitores de tela.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-form-element"
+          ]
+        },
+        {
+          "id": "web-input-types",
+          "title": "Tipos de input",
+          "summary": "text, email, number, date, checkbox, radio e outros: o teclado e o controle certos para cada dado.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-form-element"
+          ]
+        },
+        {
+          "id": "web-form-controls",
+          "title": "select, textarea e button",
+          "summary": "Os outros controles de formulário: listas de opções, textos longos e botões.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-input-types"
+          ]
+        },
+        {
+          "id": "web-button-types",
+          "title": "Tipos de botão: submit, button e reset",
+          "summary": "Por que um botão dentro de um form envia o formulário por padrão e como evitar isso.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-form-controls"
+          ]
+        },
+        {
+          "id": "web-native-validation",
+          "title": "Validação nativa: required, pattern, min",
+          "summary": "Atributos que fazem o navegador checar os campos antes de enviar, sem escrever JavaScript.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-input-types"
+          ]
+        },
+        {
+          "id": "web-fieldset-legend",
+          "title": "Agrupar campos com fieldset e legend",
+          "summary": "Dar um título comum a campos relacionados, como um grupo de opções de rádio.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-labels"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Acessibilidade",
+      "description": "Fazer páginas que qualquer pessoa usa: com teclado, leitor de tela, zoom ou pouca visão.",
+      "concepts": [
+        {
+          "id": "web-accessibility",
+          "title": "Acessibilidade",
+          "summary": "Fazer páginas que funcionam com teclado, leitor de tela, zoom e bom contraste, para todo mundo.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-html"
+          ]
+        },
+        {
+          "id": "web-keyboard-navigation",
+          "title": "Navegação por teclado e foco",
+          "summary": "Tab, ordem de foco e tabindex: garantir que tudo que é clicável também funciona sem mouse.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-accessibility"
+          ]
+        },
+        {
+          "id": "web-accessible-name",
+          "title": "Leitores de tela e nome acessível",
+          "summary": "Como um leitor de tela anuncia cada elemento e de onde vem o nome que ele lê em voz alta.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-accessibility",
+            "web-labels"
+          ]
+        },
+        {
+          "id": "web-color-contrast",
+          "title": "Contraste de cor",
+          "summary": "A razão mínima de contraste entre texto e fundo, e não passar informação só pela cor.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-accessibility"
+          ]
+        },
+        {
+          "id": "web-aria",
+          "title": "ARIA: quando usar e quando não usar",
+          "summary": "Atributos role e aria-* completam o HTML, mas a primeira regra é preferir a tag nativa.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-accessible-name"
+          ]
+        },
+        {
+          "id": "web-wcag",
+          "title": "WCAG: as diretrizes de acessibilidade",
+          "summary": "O padrão que define o que é uma página acessível, organizado em perceptível, operável, compreensível e robusto.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-color-contrast",
+            "web-keyboard-navigation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seo-metadata",
+      "title": "SEO e metadados",
+      "description": "Ajudar buscadores e redes sociais a entender, mostrar e encontrar as suas páginas.",
+      "concepts": [
+        {
+          "id": "web-seo-basics",
+          "title": "Como buscadores leem uma página",
+          "summary": "Rastreamento e indexação: por que HTML semântico e conteúdo real pesam mais que truques.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-html"
+          ]
+        },
+        {
+          "id": "web-title-description",
+          "title": "Title e meta description",
+          "summary": "O título e o resumo que aparecem no resultado da busca e na aba do navegador.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-html-head",
+            "web-seo-basics"
+          ]
+        },
+        {
+          "id": "web-open-graph",
+          "title": "Open Graph e cartões de compartilhamento",
+          "summary": "As metatags og: que definem título, imagem e descrição quando um link é colado numa rede social.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-title-description"
+          ]
+        },
+        {
+          "id": "web-canonical-url",
+          "title": "URL canônica",
+          "summary": "Dizer aos buscadores qual é o endereço oficial quando o mesmo conteúdo existe em várias URLs.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-title-description"
+          ]
+        },
+        {
+          "id": "web-robots-sitemap",
+          "title": "robots.txt e sitemap",
+          "summary": "Arquivos que dizem aos robôs o que podem rastrear e quais páginas o site tem.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-seo-basics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "performance-basics",
+      "title": "Desempenho básico",
+      "description": "Medir e reduzir o que deixa uma página lenta para abrir ou para responder.",
+      "concepts": [
+        {
+          "id": "web-page-weight",
+          "title": "O peso da página",
+          "summary": "Quantos bytes e quantos pedidos uma página faz, e por que isso pesa mais em celular e rede lenta.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-devtools-network"
+          ]
+        },
+        {
+          "id": "web-core-web-vitals",
+          "title": "Core Web Vitals: LCP, INP e CLS",
+          "summary": "As três métricas que medem carregamento, resposta a interações e estabilidade visual da página.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-page-weight"
+          ]
+        },
+        {
+          "id": "web-lighthouse",
+          "title": "Medir com Lighthouse",
+          "summary": "Rodar uma auditoria no DevTools e ler o relatório de desempenho, acessibilidade e SEO.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-core-web-vitals"
+          ]
+        },
+        {
+          "id": "web-lazy-loading",
+          "title": "Lazy loading de imagens e iframes",
+          "summary": "Com loading=\"lazy\", o navegador só baixa o que está perto de aparecer na tela.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-images",
+            "web-page-weight"
+          ]
+        },
+        {
+          "id": "web-compression-minification",
+          "title": "Compressão e minificação",
+          "summary": "Diminuir arquivos removendo espaços e comprimindo com gzip ou Brotli antes de enviá-los.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-page-weight"
+          ]
+        },
+        {
+          "id": "web-browser-cache",
+          "title": "Cache do navegador",
+          "summary": "Como cabeçalhos como Cache-Control evitam baixar de novo arquivos que não mudaram.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-http",
+            "web-page-weight"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security-basics",
+      "title": "Segurança básica na web",
+      "description": "Os ataques mais comuns contra páginas web e os cuidados simples que evitam a maioria deles.",
+      "concepts": [
+        {
+          "id": "web-no-secrets-frontend",
+          "title": "Nada secreto no front-end",
+          "summary": "Tudo que vai para o navegador pode ser lido por qualquer pessoa, inclusive chaves de API.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-source-vs-dom"
+          ]
+        },
+        {
+          "id": "web-same-origin",
+          "title": "Política de mesma origem",
+          "summary": "A regra do navegador que impede um site de ler dados de outro, base para entender CORS.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-urls"
+          ]
+        },
+        {
+          "id": "web-xss",
+          "title": "XSS: injeção de script",
+          "summary": "Quando texto vindo do usuário vira código na página, e como escapar a saída para evitar isso.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-html",
+            "web-no-secrets-frontend"
+          ]
+        },
+        {
+          "id": "web-csrf",
+          "title": "CSRF: pedidos forjados",
+          "summary": "Como outro site pode disparar ações em seu nome usando os seus cookies, e as defesas comuns.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-same-origin",
+            "web-form-element"
+          ]
+        },
+        {
+          "id": "web-secure-cookies",
+          "title": "Cookies seguros: HttpOnly, Secure e SameSite",
+          "summary": "Atributos que protegem cookies de sessão contra roubo por script e envio entre sites.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-https",
+            "web-xss"
+          ]
+        },
+        {
+          "id": "web-csp",
+          "title": "Content Security Policy",
+          "summary": "Um cabeçalho que lista de onde a página pode carregar scripts, reduzindo o estrago de um XSS.",
+          "depth": "deep",
+          "prerequisites": [
+            "web-xss"
+          ]
+        }
+      ]
+    }
+  ]
+}

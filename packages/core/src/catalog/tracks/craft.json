@@ -1,0 +1,767 @@
+{
+  "id": "craft",
+  "title": "Ofício",
+  "description": "Os hábitos do dia a dia de quem programa: ler, nomear, depurar, revisar, planejar e seguir aprendendo.",
+  "icon": "Hammer",
+  "chapters": [
+    {
+      "id": "reading-code",
+      "title": "Ler código dos outros",
+      "description": "Como se orientar num código que você não escreveu.",
+      "concepts": [
+        {
+          "id": "craft-reading-code",
+          "title": "Ler código",
+          "summary": "Entender um trecho desconhecido seguindo os dados, os nomes e as chamadas entre funções.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-functions"
+          ]
+        },
+        {
+          "id": "craft-entry-points",
+          "title": "Começar pelo ponto de entrada",
+          "summary": "Achar onde o programa começa, como main, a rota ou o componente raiz, e descer a partir dali.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-reading-code"
+          ]
+        },
+        {
+          "id": "craft-tracing-data",
+          "title": "Seguir o caminho de um dado",
+          "summary": "Escolher um valor e acompanhar de onde ele vem e por onde passa até aparecer na tela.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-reading-code"
+          ]
+        },
+        {
+          "id": "craft-reading-tests",
+          "title": "Ler testes para entender o código",
+          "summary": "Os testes mostram exemplos de uso e o comportamento esperado, muitas vezes melhor que a documentação.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-reading-code"
+          ]
+        },
+        {
+          "id": "craft-git-history",
+          "title": "Entender pelo histórico do git",
+          "summary": "git log e git blame contam quando e por que uma linha mudou, junto com o PR que a trouxe.",
+          "depth": "deep",
+          "prerequisites": [
+            "craft-reading-code",
+            "git-commit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "naming",
+      "title": "Dar bons nomes",
+      "description": "Nomes que dizem o que as coisas são e deixam o código se explicar.",
+      "concepts": [
+        {
+          "id": "craft-naming",
+          "title": "Bons nomes",
+          "summary": "Escolher nomes que dizem o que a coisa é ou faz, para o código se explicar sozinho.",
+          "depth": "foundation",
+          "prerequisites": [
+            "craft-reading-code"
+          ]
+        },
+        {
+          "id": "craft-naming-conventions",
+          "title": "Convenções de nome",
+          "summary": "camelCase para variáveis, PascalCase para componentes e classes, e seguir o padrão do projeto.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-naming"
+          ]
+        },
+        {
+          "id": "craft-naming-booleans-functions",
+          "title": "Nomes de booleanos e funções",
+          "summary": "Booleanos como perguntas (isOpen, hasItems) e funções como verbos (loadUser, formatPrice).",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-naming"
+          ]
+        },
+        {
+          "id": "craft-magic-numbers",
+          "title": "Números mágicos e constantes",
+          "summary": "Trocar um 86400 solto por uma constante com nome, como SECONDS_PER_DAY, deixa a intenção clara.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-naming"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "small-pure-functions",
+      "title": "Funções pequenas e puras",
+      "description": "Funções curtas, focadas e previsíveis, fáceis de testar e de mudar.",
+      "concepts": [
+        {
+          "id": "craft-small-functions",
+          "title": "Funções pequenas e focadas",
+          "summary": "Cada função faz uma coisa só, o que deixa o código mais fácil de ler, testar e mudar.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-functions",
+            "craft-naming"
+          ]
+        },
+        {
+          "id": "craft-pure-functions",
+          "title": "Funções puras e efeitos colaterais",
+          "summary": "Separar o cálculo, que só depende da entrada, daquilo que mexe no mundo, como rede, tela e armazenamento.",
+          "depth": "foundation",
+          "prerequisites": [
+            "craft-small-functions",
+            "js-references"
+          ]
+        },
+        {
+          "id": "craft-early-return",
+          "title": "Retorno antecipado",
+          "summary": "Tratar os casos de saída no início da função evita ifs aninhados e deixa o caminho principal reto.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-small-functions",
+            "js-conditionals"
+          ]
+        },
+        {
+          "id": "craft-function-parameters",
+          "title": "Poucos parâmetros",
+          "summary": "Muitos parâmetros posicionais confundem; um objeto com nomes deixa cada chamada legível.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-small-functions",
+            "js-destructuring-spread"
+          ]
+        },
+        {
+          "id": "craft-dry-tradeoffs",
+          "title": "DRY com moderação",
+          "summary": "Evitar repetição ajuda, mas juntar cedo demais coisas só parecidas cria abstrações que atrapalham.",
+          "depth": "deep",
+          "prerequisites": [
+            "craft-small-functions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "separation",
+      "title": "Separação de responsabilidades",
+      "description": "Dividir o sistema em partes com papéis claros que conversam por interfaces simples.",
+      "concepts": [
+        {
+          "id": "craft-separation",
+          "title": "Separação de responsabilidades",
+          "summary": "Manter tela, regras e acesso a dados em partes separadas, que conversam por interfaces claras.",
+          "depth": "foundation",
+          "prerequisites": [
+            "craft-small-functions",
+            "js-modules"
+          ]
+        },
+        {
+          "id": "craft-layers",
+          "title": "Camadas: interface, domínio e dados",
+          "summary": "Organizar o código em camadas para que uma regra de negócio não dependa de como a tela é desenhada.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-separation"
+          ]
+        },
+        {
+          "id": "craft-coupling-cohesion",
+          "title": "Acoplamento e coesão",
+          "summary": "Juntar o que muda junto e separar o que muda por motivos diferentes deixa mudanças menores.",
+          "depth": "deep",
+          "prerequisites": [
+            "craft-separation"
+          ]
+        },
+        {
+          "id": "craft-dependency-injection",
+          "title": "Receber dependências por parâmetro",
+          "summary": "Passar o cliente de API ou o banco como argumento torna a função fácil de testar e de trocar.",
+          "depth": "deep",
+          "prerequisites": [
+            "craft-separation",
+            "craft-pure-functions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reading-errors",
+      "title": "Ler mensagens de erro",
+      "description": "Tirar de uma mensagem de erro o máximo de pistas antes de mexer no código.",
+      "concepts": [
+        {
+          "id": "craft-reading-errors",
+          "title": "Ler mensagens de erro",
+          "summary": "Ler a mensagem inteira com calma, pois ela costuma dizer o que deu errado e onde.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-errors"
+          ]
+        },
+        {
+          "id": "craft-common-error-types",
+          "title": "Erros comuns do JavaScript",
+          "summary": "TypeError, ReferenceError e SyntaxError apontam para causas típicas, como ler propriedade de undefined.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-reading-errors"
+          ]
+        },
+        {
+          "id": "craft-stack-trace",
+          "title": "Ler um stack trace",
+          "summary": "A pilha de chamadas mostra o caminho até o erro; a primeira linha do seu código costuma ser a pista.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-reading-errors"
+          ]
+        },
+        {
+          "id": "craft-searching-errors",
+          "title": "Pesquisar um erro",
+          "summary": "Buscar a parte genérica da mensagem, sem nomes do seu projeto, e conferir data e versão das respostas.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-reading-errors"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "debugging-method",
+      "title": "Depurar com método",
+      "description": "Achar a causa de um bug com hipóteses e passos pequenos, em vez de tentativa e erro.",
+      "concepts": [
+        {
+          "id": "craft-reproduce-bug",
+          "title": "Reproduzir o bug",
+          "summary": "Achar os passos exatos que fazem o problema aparecer sempre é o primeiro passo para corrigi-lo.",
+          "depth": "foundation",
+          "prerequisites": [
+            "craft-reading-errors"
+          ]
+        },
+        {
+          "id": "craft-debugging",
+          "title": "Depurar com hipóteses",
+          "summary": "Achar a causa de um bug com hipóteses, console.log e o depurador, testando uma ideia de cada vez.",
+          "depth": "foundation",
+          "prerequisites": [
+            "craft-reproduce-bug"
+          ]
+        },
+        {
+          "id": "craft-breakpoints",
+          "title": "Breakpoints e o depurador",
+          "summary": "Pausar o código numa linha para olhar variáveis e avançar passo a passo, sem encher de console.log.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-debugging"
+          ]
+        },
+        {
+          "id": "craft-bisecting",
+          "title": "Dividir para achar",
+          "summary": "Cortar o problema ao meio, no código ou nos commits com git bisect, até sobrar o trecho culpado.",
+          "depth": "deep",
+          "prerequisites": [
+            "craft-debugging"
+          ]
+        },
+        {
+          "id": "craft-rubber-duck",
+          "title": "Explicar para o pato de borracha",
+          "summary": "Descrever o problema em voz alta, linha por linha, muitas vezes revela a falha sem ajuda de ninguém.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-debugging"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refactoring",
+      "title": "Refatorar com segurança",
+      "description": "Melhorar a estrutura do código sem mudar o que ele faz.",
+      "concepts": [
+        {
+          "id": "craft-refactoring",
+          "title": "O que é refatorar",
+          "summary": "Mudar a estrutura do código mantendo o comportamento igual, para facilitar a próxima mudança.",
+          "depth": "foundation",
+          "prerequisites": [
+            "craft-small-functions"
+          ]
+        },
+        {
+          "id": "craft-code-smells",
+          "title": "Code smells",
+          "summary": "Sinais de que algo pede melhoria, como função enorme, nome vago, duplicação ou muitos parâmetros.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-refactoring"
+          ]
+        },
+        {
+          "id": "craft-tests-safety-net",
+          "title": "Testes como rede de proteção",
+          "summary": "Ter testes antes de refatorar mostra na hora se algum comportamento mudou sem querer.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-refactoring",
+            "craft-testing"
+          ]
+        },
+        {
+          "id": "craft-small-steps",
+          "title": "Refatorar em passos pequenos",
+          "summary": "Mudar um pouco, rodar os testes e fazer commit, para nunca ficar longe de um código que funciona.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-tests-safety-net"
+          ]
+        },
+        {
+          "id": "craft-extract-function",
+          "title": "Extrair função",
+          "summary": "Transformar um trecho com propósito claro numa função com nome, a refatoração mais usada.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-refactoring",
+            "craft-naming"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "code-review",
+      "title": "Code review",
+      "description": "Revisar e ser revisado de um jeito que melhora o código e ajuda a equipe.",
+      "concepts": [
+        {
+          "id": "craft-code-review",
+          "title": "Revisão de código",
+          "summary": "Ler o código de outra pessoa com atenção e comentar de forma útil, específica e gentil.",
+          "depth": "foundation",
+          "prerequisites": [
+            "craft-reading-code",
+            "git-pull-requests"
+          ]
+        },
+        {
+          "id": "craft-review-checklist",
+          "title": "O que olhar num review",
+          "summary": "Comportamento, casos de borda, nomes, testes e segurança importam mais que estilo, que o lint cuida.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-code-review"
+          ]
+        },
+        {
+          "id": "craft-small-prs",
+          "title": "PRs pequenos e bem descritos",
+          "summary": "Um PR curto, com contexto e passos para testar, é revisado mais rápido e com mais cuidado.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-code-review"
+          ]
+        },
+        {
+          "id": "craft-receiving-review",
+          "title": "Receber review",
+          "summary": "Tratar comentários como conversa sobre o código, perguntar quando não entender e responder cada ponto.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-code-review"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "documenting",
+      "title": "Documentar",
+      "description": "Deixar registrado o que alguém precisa saber para usar e mudar o código.",
+      "concepts": [
+        {
+          "id": "craft-readme",
+          "title": "Um bom README",
+          "summary": "Dizer o que o projeto faz, como rodar, como testar e onde estão as partes principais.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-reading-code"
+          ]
+        },
+        {
+          "id": "craft-comments-why",
+          "title": "Comentários que explicam o porquê",
+          "summary": "O código mostra o que faz; o comentário bom conta por que foi feito assim.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-naming"
+          ]
+        },
+        {
+          "id": "craft-jsdoc-types",
+          "title": "JSDoc e tipos como documentação",
+          "summary": "Descrever parâmetros e retorno com JSDoc ou TypeScript faz o editor explicar a função para você.",
+          "depth": "deep",
+          "prerequisites": [
+            "craft-comments-why",
+            "ts-annotations"
+          ]
+        },
+        {
+          "id": "craft-adr",
+          "title": "Registro de decisões (ADR)",
+          "summary": "Um texto curto com contexto, decisão e consequências, para ninguém precisar adivinhar depois.",
+          "depth": "deep",
+          "prerequisites": [
+            "craft-readme"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asking-help",
+      "title": "Pedir ajuda bem",
+      "description": "Pedir ajuda de um jeito que facilita a resposta e respeita o tempo de quem ajuda.",
+      "concepts": [
+        {
+          "id": "craft-asking-for-help",
+          "title": "Pedir ajuda bem",
+          "summary": "Contar o que tentou, o que esperava e o que aconteceu, com a mensagem de erro completa.",
+          "depth": "foundation",
+          "prerequisites": [
+            "craft-debugging"
+          ]
+        },
+        {
+          "id": "craft-minimal-repro",
+          "title": "Exemplo mínimo reproduzível",
+          "summary": "Reduzir o problema ao menor código que ainda falha; muitas vezes você acha a causa no caminho.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-asking-for-help"
+          ]
+        },
+        {
+          "id": "craft-when-to-ask",
+          "title": "Quando pedir ajuda",
+          "summary": "Tentar sozinho por um tempo combinado e então perguntar, sem travar por horas nem perguntar cedo demais.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-asking-for-help"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "estimating",
+      "title": "Estimar e quebrar tarefas",
+      "description": "Transformar um pedido grande em passos pequenos e prever o esforço com honestidade.",
+      "concepts": [
+        {
+          "id": "craft-break-tasks",
+          "title": "Quebrar tarefas",
+          "summary": "Dividir um pedido em passos pequenos que cabem em horas e podem ser entregues um de cada vez.",
+          "depth": "foundation",
+          "prerequisites": [
+            "craft-separation"
+          ]
+        },
+        {
+          "id": "craft-vertical-slices",
+          "title": "Entregar em fatias verticais",
+          "summary": "Cada entrega atravessa tela, API e banco numa versão simples, em vez de uma camada inteira por vez.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-break-tasks"
+          ]
+        },
+        {
+          "id": "craft-definition-of-done",
+          "title": "Definição de pronto",
+          "summary": "Combinar antes o que significa terminar: funcionando, testado, revisado e no ar.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-break-tasks"
+          ]
+        },
+        {
+          "id": "craft-estimating",
+          "title": "Estimar com incerteza",
+          "summary": "Estimar por partes, dizer o que ainda é desconhecido e avisar cedo quando a previsão mudar.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-break-tasks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teamwork",
+      "title": "Trabalhar em equipe",
+      "description": "Como equipes de software organizam o trabalho e se comunicam.",
+      "concepts": [
+        {
+          "id": "craft-agile",
+          "title": "Desenvolvimento ágil",
+          "summary": "Entregar em ciclos curtos, mostrar o resultado e ajustar o plano com o que se aprendeu.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "craft-kanban",
+          "title": "Kanban",
+          "summary": "Um quadro com colunas como a fazer, fazendo e feito, e um limite de tarefas em andamento.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-agile"
+          ]
+        },
+        {
+          "id": "craft-scrum",
+          "title": "Scrum: sprint, daily e retro",
+          "summary": "Ciclos de uma a duas semanas com planejamento, conversa diária curta e retrospectiva no fim.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-agile"
+          ]
+        },
+        {
+          "id": "craft-status-updates",
+          "title": "Comunicar andamento e bloqueios",
+          "summary": "Dizer o que fez, o que vai fazer e o que está travando, cedo e por escrito.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-agile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explaining-choices",
+      "title": "Explicar escolhas técnicas",
+      "description": "Contar por que uma solução foi escolhida, com clareza e sem jargão desnecessário.",
+      "concepts": [
+        {
+          "id": "craft-tradeoffs",
+          "title": "Trade-offs",
+          "summary": "Toda escolha técnica ganha algo e perde algo; nomear os dois lados torna a decisão honesta.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-separation"
+          ]
+        },
+        {
+          "id": "craft-explaining-choices",
+          "title": "Explicar escolhas técnicas",
+          "summary": "Contar o problema, as opções e por que escolheu uma delas, em poucas frases.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-tradeoffs"
+          ]
+        },
+        {
+          "id": "craft-technical-writing",
+          "title": "Escrever mensagens técnicas claras",
+          "summary": "Começar pela conclusão, dar o contexto mínimo e deixar claro o que precisa da outra pessoa.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-explaining-choices"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-structures",
+      "title": "Estruturas de dados essenciais",
+      "description": "As estruturas que aparecem todo dia e quando escolher cada uma.",
+      "concepts": [
+        {
+          "id": "craft-ds-array",
+          "title": "Array como lista ordenada",
+          "summary": "Acesso rápido por índice e ordem garantida, mas buscar um item exige percorrer a lista.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-arrays"
+          ]
+        },
+        {
+          "id": "craft-ds-hash-map",
+          "title": "Mapa de chave e valor",
+          "summary": "Objetos e Map acham um valor pela chave quase instantaneamente, ideal para índices e contagens.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-objects"
+          ]
+        },
+        {
+          "id": "craft-ds-set",
+          "title": "Set para valores únicos",
+          "summary": "Guardar itens sem repetição e perguntar se algo existe de forma rápida.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-ds-hash-map"
+          ]
+        },
+        {
+          "id": "craft-ds-stack-queue",
+          "title": "Pilha e fila",
+          "summary": "Pilha tira o último que entrou, fila tira o primeiro: base de desfazer, histórico e processamento em ordem.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-ds-array"
+          ]
+        },
+        {
+          "id": "craft-ds-tree",
+          "title": "Árvores",
+          "summary": "Estruturas com pai e filhos, como o DOM, pastas e menus, percorridas com recursão.",
+          "depth": "deep",
+          "prerequisites": [
+            "craft-ds-array"
+          ]
+        },
+        {
+          "id": "craft-ds-graph",
+          "title": "Grafos",
+          "summary": "Nós ligados por arestas, para modelar redes, rotas e dependências entre tarefas.",
+          "depth": "deep",
+          "prerequisites": [
+            "craft-ds-tree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "big-o",
+      "title": "Complexidade (Big O) na prática",
+      "description": "Perceber quando um código fica lento conforme os dados crescem.",
+      "concepts": [
+        {
+          "id": "craft-big-o",
+          "title": "O que é Big O",
+          "summary": "Uma forma de descrever como o tempo de um algoritmo cresce quando a entrada cresce.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-loops"
+          ]
+        },
+        {
+          "id": "craft-big-o-classes",
+          "title": "O(1), O(log n), O(n) e O(n²)",
+          "summary": "As classes de crescimento mais comuns e exemplos do dia a dia de cada uma.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-big-o"
+          ]
+        },
+        {
+          "id": "craft-nested-loops",
+          "title": "Laços aninhados",
+          "summary": "Um laço dentro de outro sobre a mesma lista costuma ser O(n²) e pesa com milhares de itens.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-big-o-classes"
+          ]
+        },
+        {
+          "id": "craft-lookup-with-map",
+          "title": "Trocar busca linear por Map",
+          "summary": "Montar um Map por id uma vez evita chamar find dentro de um laço.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-nested-loops",
+            "craft-ds-hash-map"
+          ]
+        },
+        {
+          "id": "craft-space-complexity",
+          "title": "Complexidade de espaço",
+          "summary": "Quanta memória extra o algoritmo usa, e quando vale trocar memória por velocidade.",
+          "depth": "deep",
+          "prerequisites": [
+            "craft-big-o-classes"
+          ]
+        },
+        {
+          "id": "craft-measure-first",
+          "title": "Medir antes de otimizar",
+          "summary": "Otimizar só o que uma medição mostrou ser lento, porque o gargalo raramente está onde se imagina.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-big-o"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "learning-to-learn",
+      "title": "Aprender a aprender",
+      "description": "Hábitos que fazem o estudo render e continuar por anos.",
+      "concepts": [
+        {
+          "id": "craft-reading-docs",
+          "title": "Ler documentação",
+          "summary": "Saber navegar por guias, referência e exemplos de uma doc oficial como MDN ou react.dev.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "craft-deliberate-practice",
+          "title": "Prática deliberada",
+          "summary": "Treinar com foco no que ainda é difícil, com objetivo claro e retorno rápido sobre o resultado.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-reading-docs"
+          ]
+        },
+        {
+          "id": "craft-spaced-repetition",
+          "title": "Revisão espaçada",
+          "summary": "Revisar um assunto em intervalos crescentes faz a memória durar muito mais que reler tudo de uma vez.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-deliberate-practice"
+          ]
+        },
+        {
+          "id": "craft-build-to-learn",
+          "title": "Aprender construindo",
+          "summary": "Fazer um projeto pequeno com o que acabou de estudar revela as lacunas que a leitura esconde.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-deliberate-practice"
+          ]
+        },
+        {
+          "id": "craft-ai-to-learn",
+          "title": "Usar IA para aprender",
+          "summary": "Pedir explicações e revisões à IA, mas escrever e entender o código você mesmo e conferir o que ela diz.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-reading-docs"
+          ]
+        }
+      ]
+    }
+  ]
+}

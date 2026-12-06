@@ -1,0 +1,803 @@
+{
+  "id": "tools",
+  "title": "Ferramentas",
+  "description": "As ferramentas do dia a dia: terminal, npm, Vite, lint, depuração, deploy, CI e IA usada com critério.",
+  "icon": "Wrench",
+  "chapters": [
+    {
+      "id": "terminal",
+      "title": "Terminal",
+      "description": "Usar a linha de comando para navegar, mexer em arquivos e rodar programas.",
+      "concepts": [
+        {
+          "id": "tools-terminal-basics",
+          "title": "O que é o terminal",
+          "summary": "Uma janela onde você digita comandos para o computador, usada por quase toda ferramenta de desenvolvimento.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "tools-command-anatomy",
+          "title": "Comandos, argumentos e flags",
+          "summary": "Ler um comando como npm install -D vite: o programa, seus argumentos e as opções com - ou --.",
+          "depth": "foundation",
+          "prerequisites": [
+            "tools-terminal-basics"
+          ]
+        },
+        {
+          "id": "tools-navigation",
+          "title": "Navegar entre pastas",
+          "summary": "Usar pwd, ls e cd para saber em que pasta você está e se mover pelo sistema de arquivos.",
+          "depth": "foundation",
+          "prerequisites": [
+            "tools-command-anatomy"
+          ]
+        },
+        {
+          "id": "tools-paths",
+          "title": "Caminhos absolutos e relativos",
+          "summary": "A diferença entre /home/ana/projeto e ./src, e o que significam . e .. dentro de um caminho.",
+          "depth": "foundation",
+          "prerequisites": [
+            "tools-navigation"
+          ]
+        },
+        {
+          "id": "tools-file-commands",
+          "title": "Criar, mover e apagar arquivos",
+          "summary": "Usar mkdir, cp, mv e rm sabendo que o rm apaga de vez, sem passar pela lixeira.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-paths"
+          ]
+        },
+        {
+          "id": "tools-path-variable",
+          "title": "A variável PATH",
+          "summary": "Como o terminal encontra o programa quando você digita node ou git, e por que surge \"command not found\".",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-command-anatomy"
+          ]
+        },
+        {
+          "id": "tools-pipes-redirect",
+          "title": "Pipes e redirecionamento",
+          "summary": "Encadear comandos com | e salvar a saída de um comando em arquivo com > e >>.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-command-anatomy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "node-npm",
+      "title": "Node.js e npm",
+      "description": "Rodar JavaScript fora do navegador e instalar pacotes com npm.",
+      "concepts": [
+        {
+          "id": "tools-node-what",
+          "title": "O que é o Node.js",
+          "summary": "Um ambiente que roda JavaScript fora do navegador, usado por ferramentas como Vite e ESLint e por servidores.",
+          "depth": "foundation",
+          "prerequisites": [
+            "tools-terminal-basics"
+          ]
+        },
+        {
+          "id": "tools-node-run-file",
+          "title": "Rodar um arquivo com node",
+          "summary": "Executar um script com node arquivo.js e ver a saída do console.log direto no terminal.",
+          "depth": "foundation",
+          "prerequisites": [
+            "tools-node-what"
+          ]
+        },
+        {
+          "id": "tools-node-versions",
+          "title": "Versões do Node e LTS",
+          "summary": "Escolher uma versão LTS do Node e alternar entre versões com um gerenciador como nvm ou fnm.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-node-what"
+          ]
+        },
+        {
+          "id": "tools-npm-what",
+          "title": "npm e o registro de pacotes",
+          "summary": "O npm baixa bibliotecas publicadas por outras pessoas a partir do registro público npmjs.com.",
+          "depth": "foundation",
+          "prerequisites": [
+            "tools-node-what"
+          ]
+        },
+        {
+          "id": "tools-npm-install",
+          "title": "Instalar pacotes",
+          "summary": "Usar npm install para adicionar dependências e entender o que vai parar na pasta node_modules.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-npm-what"
+          ]
+        },
+        {
+          "id": "tools-npx",
+          "title": "npx",
+          "summary": "Executar o binário de um pacote sem instalá-lo globalmente, como em npx eslint ou npx playwright.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-npm-install"
+          ]
+        },
+        {
+          "id": "tools-package-managers",
+          "title": "pnpm, yarn e bun",
+          "summary": "Alternativas ao npm que mudam velocidade e uso de disco, mas usam o mesmo package.json.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-npm-install"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "package-json",
+      "title": "package.json e versionamento semântico",
+      "description": "Entender o package.json, scripts, dependências e como as versões são escolhidas.",
+      "concepts": [
+        {
+          "id": "tools-package-json",
+          "title": "package.json",
+          "summary": "O arquivo que descreve o projeto: nome, scripts, dependências e configurações de algumas ferramentas.",
+          "depth": "foundation",
+          "prerequisites": [
+            "tools-npm-what",
+            "web-json"
+          ]
+        },
+        {
+          "id": "tools-npm-scripts",
+          "title": "Scripts do npm",
+          "summary": "Definir comandos como dev, build e test no campo scripts e rodá-los com npm run.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-package-json"
+          ]
+        },
+        {
+          "id": "tools-deps-vs-devdeps",
+          "title": "dependencies e devDependencies",
+          "summary": "Separar o que o app precisa para funcionar do que só serve para desenvolver, como testes e lint.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-package-json",
+            "tools-npm-install"
+          ]
+        },
+        {
+          "id": "tools-module-type",
+          "title": "\"type\": \"module\"",
+          "summary": "O campo do package.json que faz o Node tratar arquivos .js como ES modules em vez de CommonJS.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-package-json",
+            "js-modules"
+          ]
+        },
+        {
+          "id": "tools-semver",
+          "title": "Versionamento semântico",
+          "summary": "Ler versões MAJOR.MINOR.PATCH e saber que tipo de mudança cada número indica.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-package-json"
+          ]
+        },
+        {
+          "id": "tools-version-ranges",
+          "title": "Faixas de versão (^ e ~)",
+          "summary": "O que ^1.2.3 e ~1.2.3 permitem instalar e por que isso afeta quem instala o projeto depois.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-semver"
+          ]
+        },
+        {
+          "id": "tools-lockfile",
+          "title": "Lockfile",
+          "summary": "O package-lock.json fixa as versões exatas instaladas para que todo mundo tenha as mesmas dependências.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-version-ranges"
+          ]
+        },
+        {
+          "id": "tools-npm-ci",
+          "title": "npm ci",
+          "summary": "Instalar de forma limpa exatamente o que está no lockfile, como se faz em servidores de CI.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-lockfile"
+          ]
+        },
+        {
+          "id": "tools-npm-audit",
+          "title": "Vulnerabilidades e npm audit",
+          "summary": "Verificar dependências com falhas de segurança conhecidas e decidir como atualizá-las.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-lockfile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bundlers-vite",
+      "title": "Bundlers e Vite",
+      "description": "Como o Vite transforma e empacota o código para o navegador.",
+      "concepts": [
+        {
+          "id": "tools-why-bundler",
+          "title": "Por que usar um bundler",
+          "summary": "Juntar módulos, otimizar arquivos e transformar código moderno para o navegador carregar rápido.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-modules",
+            "tools-npm-install"
+          ]
+        },
+        {
+          "id": "tools-vite-create",
+          "title": "Criar um projeto com Vite",
+          "summary": "Começar um app React ou JavaScript puro com npm create vite e entender a estrutura gerada.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-why-bundler"
+          ]
+        },
+        {
+          "id": "tools-dev-server-hmr",
+          "title": "Servidor de desenvolvimento e HMR",
+          "summary": "O servidor do Vite atualiza só o módulo alterado na tela, sem recarregar a página nem perder o estado.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-vite-create"
+          ]
+        },
+        {
+          "id": "tools-vite-build",
+          "title": "Build de produção",
+          "summary": "Gerar com vite build uma pasta dist com arquivos minificados e com hash no nome, prontos para publicar.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-vite-create"
+          ]
+        },
+        {
+          "id": "tools-static-assets",
+          "title": "Arquivos estáticos e a pasta public",
+          "summary": "Quando importar uma imagem no código e quando colocá-la em public para servi-la pelo caminho.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-vite-build"
+          ]
+        },
+        {
+          "id": "tools-vite-config",
+          "title": "vite.config",
+          "summary": "Ajustar plugins, aliases de caminho e proxy para a API no arquivo de configuração do Vite.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-vite-create"
+          ]
+        },
+        {
+          "id": "tools-transpiling",
+          "title": "Transpilação",
+          "summary": "Converter TypeScript, JSX e sintaxe nova em JavaScript que o navegador entende, com esbuild ou SWC.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-why-bundler"
+          ]
+        },
+        {
+          "id": "tools-code-splitting",
+          "title": "Code splitting",
+          "summary": "Dividir o bundle em pedaços carregados sob demanda com import() dinâmico, deixando a primeira tela mais leve.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-vite-build"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eslint-prettier",
+      "title": "ESLint e Prettier",
+      "description": "Deixar o código consistente e pegar erros cedo com lint e formatação automática.",
+      "concepts": [
+        {
+          "id": "tools-linter",
+          "title": "O que é um linter",
+          "summary": "Uma ferramenta que analisa o código sem executá-lo e aponta erros prováveis e más práticas.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "tools-eslint-config",
+          "title": "Configurar o ESLint",
+          "summary": "Usar o eslint.config.js (flat config) para escolher regras e plugins, como os de React e TypeScript.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-linter",
+            "tools-npm-scripts"
+          ]
+        },
+        {
+          "id": "tools-prettier",
+          "title": "Prettier",
+          "summary": "Um formatador que padroniza aspas, quebras e indentação automaticamente e encerra discussões de estilo.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-npm-install"
+          ]
+        },
+        {
+          "id": "tools-lint-vs-format",
+          "title": "Linter e formatador: papéis diferentes",
+          "summary": "O ESLint cuida da qualidade e o Prettier da aparência; dá para configurar os dois sem que briguem.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-eslint-config",
+            "tools-prettier"
+          ]
+        },
+        {
+          "id": "tools-editor-integration",
+          "title": "Lint e formatação no editor",
+          "summary": "Ligar ESLint e Prettier no VS Code para ver erros enquanto digita e formatar a cada salvamento.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-lint-vs-format"
+          ]
+        },
+        {
+          "id": "tools-pre-commit-hooks",
+          "title": "Hooks de pre-commit",
+          "summary": "Rodar lint e formatação antes de cada commit com ferramentas como husky e lint-staged.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-lint-vs-format",
+            "git-commit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "env-vars",
+      "title": "Variáveis de ambiente",
+      "description": "Configurar o app por ambiente sem colocar segredos no código.",
+      "concepts": [
+        {
+          "id": "tools-env-what",
+          "title": "O que são variáveis de ambiente",
+          "summary": "Valores de configuração que vêm de fora do código, como URLs de API e chaves, e mudam por ambiente.",
+          "depth": "foundation",
+          "prerequisites": [
+            "tools-terminal-basics"
+          ]
+        },
+        {
+          "id": "tools-dotenv",
+          "title": "Arquivos .env",
+          "summary": "Guardar variáveis locais num .env fora do Git e manter um .env.example para documentar quais existem.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-env-what"
+          ]
+        },
+        {
+          "id": "tools-process-env",
+          "title": "process.env no Node",
+          "summary": "Ler variáveis de ambiente no servidor com process.env e carregar um .env com node --env-file.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-dotenv",
+            "tools-node-run-file"
+          ]
+        },
+        {
+          "id": "tools-vite-env",
+          "title": "Variáveis no Vite (import.meta.env)",
+          "summary": "Ler variáveis com import.meta.env e entender por que só as com prefixo VITE_ chegam ao navegador.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-dotenv",
+            "tools-vite-create"
+          ]
+        },
+        {
+          "id": "tools-no-secrets-frontend",
+          "title": "Segredos não vão para o front-end",
+          "summary": "Tudo o que entra no bundle pode ser lido por qualquer pessoa, então chaves secretas ficam só no servidor.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-vite-env"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "debugging",
+      "title": "Depuração",
+      "description": "Pausar o código e inspecionar o que está acontecendo, em vez de adivinhar.",
+      "concepts": [
+        {
+          "id": "tools-console-methods",
+          "title": "Além do console.log",
+          "summary": "Usar console.table, console.error, console.dir e console.trace para inspecionar valores com mais clareza.",
+          "depth": "essential",
+          "prerequisites": [
+            "js-functions"
+          ]
+        },
+        {
+          "id": "tools-debugger-statement",
+          "title": "A instrução debugger",
+          "summary": "Pausar a execução numa linha exata com a instrução debugger quando as DevTools estão abertas.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-debugging"
+          ]
+        },
+        {
+          "id": "tools-breakpoints",
+          "title": "Breakpoints",
+          "summary": "Marcar linhas no painel Sources para pausar o código e inspecionar as variáveis naquele momento.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-debugger-statement"
+          ]
+        },
+        {
+          "id": "tools-step-through",
+          "title": "Executar passo a passo",
+          "summary": "Usar step over, step into e step out para seguir o caminho do código linha a linha.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-breakpoints"
+          ]
+        },
+        {
+          "id": "tools-call-stack-watch",
+          "title": "Call stack, scope e watch",
+          "summary": "Ver qual função chamou qual, os valores no escopo atual e expressões vigiadas enquanto o código está pausado.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-step-through"
+          ]
+        },
+        {
+          "id": "tools-conditional-breakpoints",
+          "title": "Breakpoints condicionais e logpoints",
+          "summary": "Pausar só quando uma condição é verdadeira ou registrar valores no console sem editar o código.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-breakpoints"
+          ]
+        },
+        {
+          "id": "tools-source-maps",
+          "title": "Source maps",
+          "summary": "Arquivos que ligam o código gerado ao original, para depurar o TypeScript que você escreveu e não o bundle.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-breakpoints",
+            "tools-transpiling"
+          ]
+        },
+        {
+          "id": "tools-debug-vscode",
+          "title": "Depurar no VS Code",
+          "summary": "Usar o depurador do VS Code para pausar código Node ou testes com breakpoints direto no editor.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-breakpoints",
+            "tools-node-run-file"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "devtools-deep",
+      "title": "DevTools a fundo",
+      "description": "Usar os painéis das DevTools para entender rede, layout, armazenamento e desempenho.",
+      "concepts": [
+        {
+          "id": "tools-elements-panel",
+          "title": "Painel Elements",
+          "summary": "Inspecionar e editar HTML e CSS ao vivo e ver os estilos calculados de um elemento.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-html",
+            "web-css-basics"
+          ]
+        },
+        {
+          "id": "tools-device-mode",
+          "title": "Modo dispositivo",
+          "summary": "Simular telas de celular e toque para conferir o layout responsivo sem sair do computador.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-elements-panel",
+            "web-responsive"
+          ]
+        },
+        {
+          "id": "tools-network-panel",
+          "title": "Painel Network",
+          "summary": "Ver cada requisição com status, headers, corpo e tempo para entender o que o app pede ao servidor.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-http"
+          ]
+        },
+        {
+          "id": "tools-network-throttling",
+          "title": "Simular rede lenta e sem cache",
+          "summary": "Testar o app com rede lenta e cache desativado para sentir o que a pessoa usuária vai sentir.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-network-panel"
+          ]
+        },
+        {
+          "id": "tools-application-panel",
+          "title": "Painel Application",
+          "summary": "Ver e apagar localStorage, cookies e service workers do site que você está desenvolvendo.",
+          "depth": "essential",
+          "prerequisites": [
+            "web-storage"
+          ]
+        },
+        {
+          "id": "tools-lighthouse",
+          "title": "Lighthouse",
+          "summary": "Gerar um relatório de desempenho, acessibilidade e boas práticas com sugestões do que corrigir.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-network-panel"
+          ]
+        },
+        {
+          "id": "tools-performance-panel",
+          "title": "Painel Performance",
+          "summary": "Gravar a página em uso e encontrar tarefas longas que travam a interface.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-network-panel",
+            "js-event-loop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deploy",
+      "title": "Deploy e hospedagem",
+      "description": "Publicar o app na internet, com domínio, variáveis e deploys de preview.",
+      "concepts": [
+        {
+          "id": "tools-deploy-what",
+          "title": "O que é deploy",
+          "summary": "Colocar o app num servidor acessível pela internet, a partir do código e de um processo de build.",
+          "depth": "foundation",
+          "prerequisites": [
+            "web-how-it-works"
+          ]
+        },
+        {
+          "id": "tools-static-hosting",
+          "title": "Hospedar um site estático",
+          "summary": "Publicar a pasta dist em serviços como Vercel, Netlify, Cloudflare Pages ou GitHub Pages.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-deploy-what",
+            "tools-vite-build"
+          ]
+        },
+        {
+          "id": "tools-env-in-hosting",
+          "title": "Variáveis de ambiente na hospedagem",
+          "summary": "Configurar no painel da hospedagem as variáveis que o arquivo .env fornecia na sua máquina.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-static-hosting",
+            "tools-dotenv"
+          ]
+        },
+        {
+          "id": "tools-preview-deploys",
+          "title": "Deploys de preview",
+          "summary": "Cada pull request ganha uma URL própria para testar a mudança antes de ela ir para produção.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-static-hosting",
+            "git-pull-requests"
+          ]
+        },
+        {
+          "id": "tools-domain-dns",
+          "title": "Domínio e DNS",
+          "summary": "Apontar um domínio próprio para a hospedagem com registros DNS e ter HTTPS configurado.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-static-hosting"
+          ]
+        },
+        {
+          "id": "tools-spa-fallback",
+          "title": "SPA e fallback para index.html",
+          "summary": "Configurar a hospedagem para devolver o index.html em qualquer rota e evitar 404 ao recarregar a página.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-static-hosting"
+          ]
+        },
+        {
+          "id": "tools-server-hosting",
+          "title": "Hospedar um back-end",
+          "summary": "Onde rodar um servidor Node ou um banco de dados, como Render, Railway, Fly.io ou uma VPS.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-deploy-what"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ci-cd",
+      "title": "CI/CD básico",
+      "description": "Automatizar verificações e publicação a cada mudança no repositório.",
+      "concepts": [
+        {
+          "id": "tools-ci-what",
+          "title": "O que é integração contínua",
+          "summary": "Rodar testes e verificações automaticamente a cada push, para pegar problemas antes de juntar o código.",
+          "depth": "foundation",
+          "prerequisites": [
+            "git-remote"
+          ]
+        },
+        {
+          "id": "tools-ci-pipeline",
+          "title": "Etapas de um pipeline",
+          "summary": "Instalar dependências, rodar lint, testes e build em sequência, parando na primeira etapa que falhar.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-ci-what",
+            "tools-npm-scripts"
+          ]
+        },
+        {
+          "id": "tools-ci-workflow-file",
+          "title": "Um workflow de CI no GitHub Actions",
+          "summary": "Ler e escrever um arquivo .yml com gatilho, job e passos que rodam npm ci e npm test.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-ci-pipeline",
+            "tools-npm-ci"
+          ]
+        },
+        {
+          "id": "tools-ci-failing",
+          "title": "Ler um CI que falhou",
+          "summary": "Abrir o log da etapa que quebrou, reproduzir o erro localmente e corrigir sem tentar no escuro.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-ci-workflow-file",
+            "craft-reading-errors"
+          ]
+        },
+        {
+          "id": "tools-ci-secrets",
+          "title": "Segredos no CI",
+          "summary": "Guardar tokens como secrets do repositório e usá-los no workflow sem expô-los no código.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-ci-workflow-file"
+          ]
+        },
+        {
+          "id": "tools-ci-cache",
+          "title": "Cache no CI",
+          "summary": "Reaproveitar dependências entre execuções para que o pipeline rode mais rápido.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-ci-workflow-file"
+          ]
+        },
+        {
+          "id": "tools-cd-what",
+          "title": "Entrega contínua",
+          "summary": "Publicar automaticamente quando a main passa nos checks, deixando cada deploy pequeno e frequente.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-ci-pipeline",
+            "tools-deploy-what"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-assisted",
+      "title": "Usar IA para programar com critério",
+      "description": "Usar assistentes de IA para programar e aprender, sempre revisando o que eles produzem.",
+      "concepts": [
+        {
+          "id": "tools-ai-how-it-works",
+          "title": "Como assistentes de código funcionam",
+          "summary": "Modelos de linguagem geram texto a partir de padrões, por isso acertam muito e também erram com confiança.",
+          "depth": "foundation",
+          "prerequisites": []
+        },
+        {
+          "id": "tools-ai-prompting",
+          "title": "Pedir bem para a IA",
+          "summary": "Dar contexto, objetivo, restrições e exemplos para receber uma resposta útil e fácil de verificar.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-ai-how-it-works"
+          ]
+        },
+        {
+          "id": "tools-ai-review-output",
+          "title": "Revisar o código gerado",
+          "summary": "Ler, entender e testar cada trecho sugerido antes de aceitar, como faria com código de outra pessoa.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-ai-how-it-works",
+            "craft-reading-code"
+          ]
+        },
+        {
+          "id": "tools-ai-hallucinations",
+          "title": "Alucinações e APIs inventadas",
+          "summary": "Reconhecer funções, pacotes ou opções que não existem e conferir tudo na documentação oficial.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-ai-review-output"
+          ]
+        },
+        {
+          "id": "tools-ai-for-learning",
+          "title": "IA para aprender, não para pular etapas",
+          "summary": "Pedir explicações e dicas em vez da solução pronta quando o objetivo é entender o assunto.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-ai-prompting"
+          ]
+        },
+        {
+          "id": "tools-ai-privacy",
+          "title": "Privacidade e segredos com IA",
+          "summary": "Não colar chaves, dados pessoais ou código confidencial em ferramentas sem saber para onde eles vão.",
+          "depth": "essential",
+          "prerequisites": [
+            "tools-ai-how-it-works"
+          ]
+        },
+        {
+          "id": "tools-ai-agents",
+          "title": "Agentes de código",
+          "summary": "Ferramentas que editam arquivos e rodam comandos sozinhas, e como acompanhar e revisar o que fazem.",
+          "depth": "deep",
+          "prerequisites": [
+            "tools-ai-review-output"
+          ]
+        }
+      ]
+    }
+  ]
+}

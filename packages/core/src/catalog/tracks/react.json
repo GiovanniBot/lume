@@ -1,0 +1,1769 @@
+{
+  "id": "react",
+  "title": "React",
+  "description": "Como construir interfaces com React 19: componentes, state, hooks, dados, rotas e testes.",
+  "icon": "Atom",
+  "chapters": [
+    {
+      "id": "why",
+      "title": "Por que React",
+      "description": "O problema que o React resolve e como começar um projeto do zero.",
+      "concepts": [
+        {
+          "id": "react-why",
+          "title": "O que é React",
+          "summary": "Você descreve como a tela deve ficar para cada estado, e o React cuida de atualizar a página.",
+          "depth": "foundation",
+          "prerequisites": [
+            "js-functions",
+            "web-dom"
+          ]
+        },
+        {
+          "id": "react-declarative-ui",
+          "title": "Interface declarativa",
+          "summary": "Em vez de mexer no DOM passo a passo, você diz como a tela deve ser e o React calcula as mudanças.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-why"
+          ]
+        },
+        {
+          "id": "react-vite-setup",
+          "title": "Criar um projeto com Vite",
+          "summary": "Usar o Vite para criar um projeto React com servidor de desenvolvimento rápido e build pronto.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-why",
+            "js-modules"
+          ]
+        },
+        {
+          "id": "react-root-render",
+          "title": "createRoot e o ponto de entrada",
+          "summary": "O arquivo main cria a raiz com createRoot e renderiza o componente App dentro de um elemento do HTML.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-vite-setup"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jsx",
+      "title": "JSX",
+      "description": "A sintaxe parecida com HTML que descreve a interface dentro do JavaScript.",
+      "concepts": [
+        {
+          "id": "react-jsx",
+          "title": "JSX",
+          "summary": "Escrever a interface com uma sintaxe parecida com HTML dentro do JavaScript.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-why"
+          ]
+        },
+        {
+          "id": "react-jsx-expressions",
+          "title": "Expressões entre chaves",
+          "summary": "Usar chaves no JSX para inserir valores, chamadas de função e cálculos do JavaScript na tela.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-jsx"
+          ]
+        },
+        {
+          "id": "react-jsx-attributes",
+          "title": "Atributos no JSX: className e camelCase",
+          "summary": "No JSX, class vira className, for vira htmlFor e os atributos seguem camelCase, como onClick e tabIndex.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-jsx"
+          ]
+        },
+        {
+          "id": "react-jsx-fragments",
+          "title": "Um elemento raiz e Fragments",
+          "summary": "Um trecho de JSX devolve um único elemento; o Fragment (<>...</>) agrupa vários sem criar uma div a mais.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-jsx"
+          ]
+        },
+        {
+          "id": "react-jsx-compiles-to-js",
+          "title": "JSX vira chamadas de função",
+          "summary": "O compilador transforma cada tag JSX em uma chamada que cria um objeto descrevendo o elemento.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-jsx-expressions"
+          ]
+        },
+        {
+          "id": "react-jsx-escaping",
+          "title": "Texto escapado e dangerouslySetInnerHTML",
+          "summary": "O JSX escapa texto automaticamente contra XSS; inserir HTML cru exige dangerouslySetInnerHTML e muito cuidado.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-jsx-expressions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "components",
+      "title": "Componentes",
+      "description": "Funções que devolvem JSX e se combinam em uma árvore de peças reaproveitáveis.",
+      "concepts": [
+        {
+          "id": "react-components",
+          "title": "Componentes",
+          "summary": "Peças de interface reaproveitáveis, escritas como funções que devolvem JSX.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-jsx"
+          ]
+        },
+        {
+          "id": "react-component-naming",
+          "title": "Nomes com letra maiúscula",
+          "summary": "Componentes começam com maiúscula para o React diferenciá-los de tags HTML como div e button.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-components"
+          ]
+        },
+        {
+          "id": "react-component-tree",
+          "title": "Árvore de componentes",
+          "summary": "Componentes usam outros componentes, formando uma árvore com pais e filhos a partir do App.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-components"
+          ]
+        },
+        {
+          "id": "react-export-import-components",
+          "title": "Exportar e importar componentes",
+          "summary": "Separar componentes em arquivos e usá-los em outros com export e import, nomeados ou default.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-components",
+            "js-modules"
+          ]
+        },
+        {
+          "id": "react-component-purity",
+          "title": "Componentes puros",
+          "summary": "Com as mesmas entradas, um componente devolve o mesmo JSX e não altera nada fora dele durante a renderização.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-components",
+            "craft-pure-functions"
+          ]
+        },
+        {
+          "id": "react-no-nested-definitions",
+          "title": "Não definir componentes dentro de outros",
+          "summary": "Um componente declarado dentro de outro é recriado a cada renderização e perde seu state; declare no topo do arquivo.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-component-tree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "props",
+      "title": "Props",
+      "description": "Como um componente pai envia dados e funções para os filhos.",
+      "concepts": [
+        {
+          "id": "react-props",
+          "title": "Props",
+          "summary": "Passar dados de um componente pai para um componente filho, como atributos de uma tag.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-components"
+          ]
+        },
+        {
+          "id": "react-props-destructuring",
+          "title": "Desestruturar props e valores padrão",
+          "summary": "Ler as props direto nos parâmetros com desestruturação e definir valores padrão para as opcionais.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-props",
+            "js-destructuring-spread"
+          ]
+        },
+        {
+          "id": "react-props-readonly",
+          "title": "Props são somente leitura",
+          "summary": "O filho nunca altera as props que recebe; para mudar algo, ele pede ao pai ou usa seu próprio state.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-props"
+          ]
+        },
+        {
+          "id": "react-children",
+          "title": "A prop children",
+          "summary": "O conteúdo colocado entre as tags de um componente chega na prop children, útil para caixas e layouts.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-props"
+          ]
+        },
+        {
+          "id": "react-props-functions",
+          "title": "Passar funções como props",
+          "summary": "O pai passa uma função ao filho, e o filho a chama para avisar que algo aconteceu, como um clique.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-props"
+          ]
+        },
+        {
+          "id": "react-props-spread",
+          "title": "Repassar props com spread",
+          "summary": "Usar {...props} para repassar várias props a um elemento interno, com cuidado para não vazar props demais.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-props-destructuring"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conditional-rendering",
+      "title": "Renderização condicional",
+      "description": "Mostrar partes diferentes da interface conforme os dados.",
+      "concepts": [
+        {
+          "id": "react-conditional-rendering",
+          "title": "Renderização condicional",
+          "summary": "Mostrar ou esconder partes da tela de acordo com as props ou o estado do componente.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-props",
+            "js-conditionals"
+          ]
+        },
+        {
+          "id": "react-conditional-ternary",
+          "title": "Ternário no JSX",
+          "summary": "Escolher entre dois trechos de JSX dentro das chaves com condição ? a : b.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-conditional-rendering",
+            "react-jsx-expressions"
+          ]
+        },
+        {
+          "id": "react-conditional-and",
+          "title": "Operador && e o problema do 0",
+          "summary": "Usar && para mostrar algo só quando a condição é verdadeira, sabendo que um 0 à esquerda aparece na tela.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-conditional-rendering",
+            "js-truthy-falsy"
+          ]
+        },
+        {
+          "id": "react-return-null",
+          "title": "Retornar null e return antecipado",
+          "summary": "Um componente pode devolver null para não mostrar nada, ou sair cedo com return em casos especiais.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-conditional-rendering"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lists-keys",
+      "title": "Listas e keys",
+      "description": "Transformar arrays em elementos na tela e identificar cada item com uma key.",
+      "concepts": [
+        {
+          "id": "react-lists-keys",
+          "title": "Listas e keys",
+          "summary": "Renderizar listas com map e entender por que cada item precisa de uma key estável.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-components",
+            "js-array-methods"
+          ]
+        },
+        {
+          "id": "react-keys-index-pitfall",
+          "title": "Por que evitar o índice como key",
+          "summary": "Usar o índice como key quebra a lista quando itens são inseridos, removidos ou reordenados; prefira um id.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-lists-keys"
+          ]
+        },
+        {
+          "id": "react-filter-before-render",
+          "title": "Filtrar e ordenar antes de renderizar",
+          "summary": "Preparar os dados com filter, sort ou toSorted antes do map deixa o JSX simples e legível.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-lists-keys"
+          ]
+        },
+        {
+          "id": "react-list-item-component",
+          "title": "Extrair o item da lista em componente",
+          "summary": "Quando cada item tem muito JSX, criar um componente para ele e colocar a key no lugar onde o map acontece.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-lists-keys",
+            "react-props"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "title": "Eventos",
+      "description": "Responder às ações de quem usa a página, como cliques e digitação.",
+      "concepts": [
+        {
+          "id": "react-events",
+          "title": "Eventos",
+          "summary": "Responder a cliques, digitação e envio de formulários com props como onClick e onChange.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-components",
+            "web-events"
+          ]
+        },
+        {
+          "id": "react-event-handler-passing",
+          "title": "Passar a função, não chamá-la",
+          "summary": "onClick={handleClick} passa a função; onClick={handleClick()} a executa durante a renderização, o que é um erro comum.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-events",
+            "js-arrow-functions"
+          ]
+        },
+        {
+          "id": "react-event-object",
+          "title": "O objeto de evento",
+          "summary": "O handler recebe um evento com dados como e.target.value, numa versão que funciona igual em todos os navegadores.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-events"
+          ]
+        },
+        {
+          "id": "react-prevent-default",
+          "title": "preventDefault e stopPropagation",
+          "summary": "Impedir o comportamento padrão do navegador, como recarregar ao enviar, e parar o evento de subir aos pais.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-event-object"
+          ]
+        },
+        {
+          "id": "react-handler-naming",
+          "title": "Nomes de handlers: handleX e onX",
+          "summary": "Convenção de chamar as funções de handleClick e as props de evento de onClick, deixando claro quem faz o quê.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-events",
+            "react-props-functions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "title": "State",
+      "description": "A memória do componente: valores que mudam e fazem a tela atualizar.",
+      "concepts": [
+        {
+          "id": "react-state",
+          "title": "Estado com useState",
+          "summary": "Guardar valores que mudam e fazer a tela reagir quando eles mudam, usando o hook useState.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-props"
+          ]
+        },
+        {
+          "id": "react-state-vs-variable",
+          "title": "Por que uma variável comum não basta",
+          "summary": "Uma variável local é recriada a cada renderização e mudá-la não atualiza a tela; o state resolve as duas coisas.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-state"
+          ]
+        },
+        {
+          "id": "react-state-isolated",
+          "title": "Cada instância tem seu próprio state",
+          "summary": "Dois usos do mesmo componente guardam states separados; mudar um não afeta o outro.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-state"
+          ]
+        },
+        {
+          "id": "react-state-snapshot",
+          "title": "State como foto do momento",
+          "summary": "Dentro de uma renderização o valor do state é fixo; depois do setState ele só muda na próxima renderização.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-state-vs-variable"
+          ]
+        },
+        {
+          "id": "react-state-updater-function",
+          "title": "Função atualizadora (prev => ...)",
+          "summary": "Passar uma função ao setState, como setCount(c => c + 1), para calcular o novo valor a partir do mais recente.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-state-snapshot"
+          ]
+        },
+        {
+          "id": "react-state-batching",
+          "title": "Atualizações em lote",
+          "summary": "O React junta vários setState do mesmo evento e renderiza uma vez só no final.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-state-snapshot"
+          ]
+        },
+        {
+          "id": "react-derived-state",
+          "title": "Valores derivados não precisam de state",
+          "summary": "Se algo pode ser calculado a partir de props ou state, calcule durante a renderização em vez de guardar.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-state"
+          ]
+        },
+        {
+          "id": "react-state-structure",
+          "title": "Estruturar o state sem duplicação",
+          "summary": "Evitar states redundantes ou contraditórios, guardando o mínimo necessário, como um id em vez do objeto copiado.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-derived-state"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "immutable-state",
+      "title": "Imutabilidade no state",
+      "description": "Atualizar objetos e arrays no state criando cópias em vez de alterar o original.",
+      "concepts": [
+        {
+          "id": "react-immutable-updates",
+          "title": "Por que não mutar o state",
+          "summary": "O React compara referências; alterar o objeto original não avisa a mudança, então sempre crie um novo.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-state",
+            "js-references"
+          ]
+        },
+        {
+          "id": "react-update-objects",
+          "title": "Atualizar objetos no state",
+          "summary": "Criar um novo objeto com spread e trocar só o campo que mudou, como {...user, name: 'Ana'}.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-immutable-updates",
+            "js-destructuring-spread"
+          ]
+        },
+        {
+          "id": "react-update-nested",
+          "title": "Atualizar objetos aninhados",
+          "summary": "Copiar cada nível do caminho até o campo alterado, já que o spread só copia o primeiro nível.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-update-objects"
+          ]
+        },
+        {
+          "id": "react-update-arrays",
+          "title": "Adicionar, remover e trocar itens de arrays",
+          "summary": "Usar spread, filter e map para gerar arrays novos, em vez de push, splice ou atribuição por índice.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-immutable-updates",
+            "js-array-methods"
+          ]
+        },
+        {
+          "id": "react-immer",
+          "title": "Immer para atualizações complexas",
+          "summary": "A biblioteca Immer deixa escrever código que parece mutação e gera a cópia imutável por baixo.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-update-nested"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forms",
+      "title": "Formulários",
+      "description": "Ler, validar e enviar o que a pessoa digita nos campos.",
+      "concepts": [
+        {
+          "id": "react-forms",
+          "title": "Formulários controlados",
+          "summary": "Ligar os campos ao estado com value e onChange para validar e enviar os dados.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-events",
+            "react-state"
+          ]
+        },
+        {
+          "id": "react-controlled-vs-uncontrolled",
+          "title": "Campo controlado ou não controlado",
+          "summary": "No controlado o React guarda o valor; no não controlado o próprio DOM guarda, e você lê no envio ou com ref.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-forms"
+          ]
+        },
+        {
+          "id": "react-form-submit",
+          "title": "Enviar com onSubmit",
+          "summary": "Tratar o envio no onSubmit do form, com preventDefault, para que Enter e o botão funcionem do mesmo jeito.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-forms",
+            "react-prevent-default"
+          ]
+        },
+        {
+          "id": "react-form-input-types",
+          "title": "Checkbox, select e textarea",
+          "summary": "Cada tipo de campo tem seu jeito: checked para checkbox, value para select e textarea.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-forms"
+          ]
+        },
+        {
+          "id": "react-form-validation",
+          "title": "Validar e mostrar erros",
+          "summary": "Checar os valores antes de enviar e mostrar mensagens de erro perto do campo certo.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-form-submit"
+          ]
+        },
+        {
+          "id": "react-form-actions",
+          "title": "Actions de formulário no React 19",
+          "summary": "Passar uma função ao atributo action do form, que recebe um FormData e pode ser assíncrona.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-form-submit",
+            "js-async-await"
+          ]
+        },
+        {
+          "id": "react-use-action-state",
+          "title": "useActionState e useFormStatus",
+          "summary": "Hooks do React 19 que guardam o resultado de uma action e informam se o envio ainda está pendente.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-form-actions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lifting-state",
+      "title": "Levantar o state",
+      "description": "Compartilhar state entre componentes movendo-o para o pai em comum.",
+      "concepts": [
+        {
+          "id": "react-lifting-state",
+          "title": "Elevar o estado",
+          "summary": "Levar o estado para o componente pai quando dois filhos precisam dele.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-props",
+            "react-state"
+          ]
+        },
+        {
+          "id": "react-single-source-of-truth",
+          "title": "Fonte única da verdade",
+          "summary": "Cada dado deve ter um único dono no state; os outros componentes recebem por props.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-lifting-state"
+          ]
+        },
+        {
+          "id": "react-controlled-by-parent",
+          "title": "Componentes controlados pelo pai",
+          "summary": "Um filho que recebe o valor e a função de mudar por props vira controlado e pode ser coordenado pelo pai.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-lifting-state",
+            "react-props-functions"
+          ]
+        },
+        {
+          "id": "react-prop-drilling",
+          "title": "Prop drilling",
+          "summary": "Passar props por vários níveis que não as usam só para chegar ao neto; um sinal para repensar a estrutura.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-lifting-state"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hooks-rules",
+      "title": "Regras dos hooks",
+      "description": "O que são hooks e as regras que garantem que funcionem direito.",
+      "concepts": [
+        {
+          "id": "react-hooks-intro",
+          "title": "O que são hooks",
+          "summary": "Funções que começam com use e dão ao componente recursos do React, como state, efeitos e refs.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-state"
+          ]
+        },
+        {
+          "id": "react-hooks-rules",
+          "title": "Regras dos hooks",
+          "summary": "Chamar hooks só no topo de componentes ou de outros hooks, nunca dentro de if, laços ou funções internas.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-hooks-intro"
+          ]
+        },
+        {
+          "id": "react-hooks-call-order",
+          "title": "Por que a ordem das chamadas importa",
+          "summary": "O React identifica cada hook pela ordem em que é chamado; um hook dentro de um if bagunça essa ordem.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-hooks-rules"
+          ]
+        },
+        {
+          "id": "react-hooks-lint",
+          "title": "Plugin de lint dos hooks",
+          "summary": "O eslint-plugin-react-hooks aponta hooks chamados fora do lugar e dependências faltando nos efeitos.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-hooks-rules"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "use-effect",
+      "title": "useEffect",
+      "description": "Sincronizar o componente com sistemas de fora do React.",
+      "concepts": [
+        {
+          "id": "react-effects",
+          "title": "useEffect",
+          "summary": "Sincronizar o componente com algo de fora, como uma API ou um timer, e limpar depois.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-hooks-rules",
+            "js-async-await"
+          ]
+        },
+        {
+          "id": "react-effect-runs-after-render",
+          "title": "Efeitos rodam depois da renderização",
+          "summary": "O código do efeito roda depois que a tela é atualizada, por isso não deve calcular o que vai ser mostrado.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-effects"
+          ]
+        },
+        {
+          "id": "react-effect-dependencies",
+          "title": "Array de dependências",
+          "summary": "A lista no fim do useEffect diz quando ele roda de novo: sem lista, sempre; vazia, só ao montar; com valores, quando mudam.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-effects"
+          ]
+        },
+        {
+          "id": "react-you-might-not-need-effect",
+          "title": "Quando não usar useEffect",
+          "summary": "Cálculos e respostas a eventos não precisam de efeito; use efeito só para sincronizar com algo externo.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-effect-dependencies",
+            "react-derived-state"
+          ]
+        },
+        {
+          "id": "react-effect-object-deps",
+          "title": "Objetos e funções como dependências",
+          "summary": "Objetos e funções criados no componente mudam de referência a cada renderização e fazem o efeito rodar sempre.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-effect-dependencies",
+            "js-references"
+          ]
+        },
+        {
+          "id": "react-effect-stale-closure",
+          "title": "Closures velhas em efeitos",
+          "summary": "Um efeito ou timer pode continuar enxergando valores antigos de state se as dependências estiverem erradas.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-effect-dependencies",
+            "js-closures"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lifecycle-cleanup",
+      "title": "Ciclo de vida e limpeza",
+      "description": "Montar, atualizar e desmontar componentes, limpando o que os efeitos criaram.",
+      "concepts": [
+        {
+          "id": "react-component-lifecycle",
+          "title": "Montar, atualizar e desmontar",
+          "summary": "Um componente entra na tela, renderiza de novo quando algo muda e sai; os efeitos acompanham essas fases.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-effects"
+          ]
+        },
+        {
+          "id": "react-effect-cleanup",
+          "title": "Função de limpeza do efeito",
+          "summary": "A função devolvida pelo efeito roda antes da próxima execução e ao desmontar, desfazendo o que ele criou.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-component-lifecycle"
+          ]
+        },
+        {
+          "id": "react-cleanup-subscriptions",
+          "title": "Limpar timers, listeners e conexões",
+          "summary": "Cancelar setInterval, remover addEventListener e fechar conexões evita vazamentos e ações duplicadas.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-effect-cleanup"
+          ]
+        },
+        {
+          "id": "react-strict-mode-double-effect",
+          "title": "StrictMode roda efeitos duas vezes",
+          "summary": "Em desenvolvimento o StrictMode monta, desmonta e monta de novo para revelar efeitos sem limpeza.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-effect-cleanup"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "use-ref",
+      "title": "useRef",
+      "description": "Guardar valores que não afetam a tela e acessar elementos do DOM.",
+      "concepts": [
+        {
+          "id": "react-use-ref",
+          "title": "useRef",
+          "summary": "Uma caixa com .current que guarda um valor entre renderizações sem fazer a tela atualizar ao mudar.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-hooks-rules"
+          ]
+        },
+        {
+          "id": "react-ref-vs-state",
+          "title": "Ref ou state?",
+          "summary": "Use state para o que aparece na tela e ref para o que só a lógica precisa, como o id de um timer.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-use-ref",
+            "react-state"
+          ]
+        },
+        {
+          "id": "react-ref-dom",
+          "title": "Acessar elementos do DOM com ref",
+          "summary": "Ligar uma ref a um elemento com ref={minhaRef} para dar foco, rolar a tela ou medir tamanho.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-use-ref",
+            "web-dom"
+          ]
+        },
+        {
+          "id": "react-ref-as-prop",
+          "title": "ref como prop no React 19",
+          "summary": "No React 19 um componente recebe ref como prop comum e a repassa a um elemento, sem precisar de forwardRef.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-ref-dom"
+          ]
+        },
+        {
+          "id": "react-ref-callback",
+          "title": "Callback refs",
+          "summary": "Passar uma função em ref para agir quando o elemento entra ou sai da tela, útil em listas de elementos.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-ref-dom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "memo-callback",
+      "title": "useMemo e useCallback",
+      "description": "Reaproveitar cálculos e funções entre renderizações quando isso faz diferença.",
+      "concepts": [
+        {
+          "id": "react-referential-equality",
+          "title": "Igualdade por referência entre renderizações",
+          "summary": "Cada renderização cria objetos e funções novos, diferentes para o React mesmo com o mesmo conteúdo.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-hooks-intro",
+            "js-references"
+          ]
+        },
+        {
+          "id": "react-use-memo",
+          "title": "useMemo",
+          "summary": "Guardar o resultado de um cálculo caro e só refazê-lo quando as dependências mudam.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-referential-equality"
+          ]
+        },
+        {
+          "id": "react-use-callback",
+          "title": "useCallback",
+          "summary": "Manter a mesma função entre renderizações, útil quando ela é dependência de efeito ou prop de componente memorizado.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-referential-equality"
+          ]
+        },
+        {
+          "id": "react-memoize-when",
+          "title": "Quando memorizar vale a pena",
+          "summary": "Memorizar tudo deixa o código mais pesado de ler; meça antes e use só onde há custo real.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-use-memo",
+            "react-use-callback"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-hooks",
+      "title": "Hooks próprios",
+      "description": "Extrair lógica com state e efeitos para funções reaproveitáveis.",
+      "concepts": [
+        {
+          "id": "react-custom-hooks",
+          "title": "Hooks personalizados",
+          "summary": "Extrair lógica com estado para uma função use... e reaproveitá-la em vários componentes.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-effects"
+          ]
+        },
+        {
+          "id": "react-hooks-share-logic",
+          "title": "Hooks compartilham lógica, não state",
+          "summary": "Cada componente que chama o mesmo hook ganha seu próprio state; o que é reaproveitado é o comportamento.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-custom-hooks",
+            "react-state-isolated"
+          ]
+        },
+        {
+          "id": "react-custom-hook-api",
+          "title": "O que um hook deve receber e devolver",
+          "summary": "Desenhar a interface do hook: parâmetros claros e retorno em objeto ou array, como [valor, setValor].",
+          "depth": "deep",
+          "prerequisites": [
+            "react-custom-hooks"
+          ]
+        },
+        {
+          "id": "react-hook-debounce",
+          "title": "Hook de debounce",
+          "summary": "Um useDebounce espera a pessoa parar de digitar antes de buscar, exemplo clássico de hook com efeito e limpeza.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-custom-hooks",
+            "react-effect-cleanup"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "context",
+      "title": "Context",
+      "description": "Disponibilizar dados para uma parte inteira da árvore sem passar props.",
+      "concepts": [
+        {
+          "id": "react-context",
+          "title": "Context",
+          "summary": "Compartilhar dados com muitos componentes sem passar props nível por nível.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-lifting-state",
+            "react-prop-drilling"
+          ]
+        },
+        {
+          "id": "react-create-context-provider",
+          "title": "createContext e Provider",
+          "summary": "Criar um contexto com createContext e envolver parte da árvore com o provider, passando o valor em value.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-context"
+          ]
+        },
+        {
+          "id": "react-use-context",
+          "title": "Ler o contexto com useContext",
+          "summary": "Qualquer componente dentro do provider lê o valor mais próximo com useContext ou com use.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-create-context-provider"
+          ]
+        },
+        {
+          "id": "react-context-when",
+          "title": "Quando usar context",
+          "summary": "Context serve para dados realmente globais, como tema e usuário logado; para o resto, props ou composição.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-use-context"
+          ]
+        },
+        {
+          "id": "react-context-rerenders",
+          "title": "Context e novas renderizações",
+          "summary": "Quando o value muda, todos que leem o contexto renderizam de novo; dividir contextos ajuda a evitar isso.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-use-context",
+            "react-referential-equality"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "use-reducer",
+      "title": "useReducer",
+      "description": "Concentrar a lógica de atualização do state em uma função reducer.",
+      "concepts": [
+        {
+          "id": "react-use-reducer",
+          "title": "useReducer",
+          "summary": "Trocar vários setState espalhados por uma função reducer que recebe o state atual e uma ação.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-state",
+            "react-immutable-updates"
+          ]
+        },
+        {
+          "id": "react-reducer-actions",
+          "title": "Ações e dispatch",
+          "summary": "Componentes chamam dispatch({ type: 'added', ... }) e o reducer decide, num switch, como o state muda.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-use-reducer"
+          ]
+        },
+        {
+          "id": "react-reducer-pure",
+          "title": "Reducers precisam ser puros",
+          "summary": "O reducer só calcula o próximo state: sem requisições, timers ou mutação do state recebido.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-use-reducer",
+            "react-component-purity"
+          ]
+        },
+        {
+          "id": "react-reducer-vs-state",
+          "title": "useReducer ou useState?",
+          "summary": "useState basta para valores simples; useReducer ajuda quando muitas ações mexem no mesmo state.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-reducer-actions"
+          ]
+        },
+        {
+          "id": "react-context-reducer",
+          "title": "Context com reducer",
+          "summary": "Combinar useReducer e context para que componentes distantes leiam o state e disparem ações.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-reducer-actions",
+            "react-use-context"
+          ]
+        },
+        {
+          "id": "react-external-store",
+          "title": "Bibliotecas de state global",
+          "summary": "Ferramentas como Zustand guardam state fora dos componentes e deixam cada um assinar só o pedaço que usa.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-context-reducer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rendering",
+      "title": "Como o React renderiza",
+      "description": "O que acontece entre mudar o state e a tela atualizar: render, reconciliação e commit.",
+      "concepts": [
+        {
+          "id": "react-render-triggers",
+          "title": "O que causa uma nova renderização",
+          "summary": "Um componente renderiza de novo quando seu state muda ou quando o pai renderiza de novo.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-state",
+            "react-component-tree"
+          ]
+        },
+        {
+          "id": "react-render-commit",
+          "title": "Render e commit",
+          "summary": "Primeiro o React chama os componentes para calcular o JSX; depois aplica no DOM só o que mudou.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-render-triggers"
+          ]
+        },
+        {
+          "id": "react-virtual-dom",
+          "title": "Virtual DOM",
+          "summary": "A árvore de objetos que descreve a interface, comparada com a anterior para descobrir o que atualizar.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-render-commit",
+            "react-jsx-compiles-to-js"
+          ]
+        },
+        {
+          "id": "react-reconciliation",
+          "title": "Reconciliação",
+          "summary": "O algoritmo que compara as árvores: tipo diferente recria o elemento, mesmo tipo só atualiza atributos.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-virtual-dom"
+          ]
+        },
+        {
+          "id": "react-state-tree-position",
+          "title": "State preso à posição na árvore",
+          "summary": "O React guarda o state pela posição do componente na árvore; mudar a posição ou o tipo zera o state.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-reconciliation",
+            "react-state-isolated"
+          ]
+        },
+        {
+          "id": "react-key-reset",
+          "title": "Reiniciar um componente com key",
+          "summary": "Trocar a key de um componente faz o React tratá-lo como novo e começar o state do zero.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-state-tree-position",
+            "react-lists-keys"
+          ]
+        },
+        {
+          "id": "react-strict-mode",
+          "title": "StrictMode",
+          "summary": "Componente de desenvolvimento que renderiza duas vezes e faz checagens extras para revelar código impuro.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-render-commit",
+            "react-component-purity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "performance",
+      "title": "Desempenho",
+      "description": "Medir e reduzir trabalho desnecessário para manter a interface fluida.",
+      "concepts": [
+        {
+          "id": "react-profiler",
+          "title": "Medir com o Profiler do DevTools",
+          "summary": "O React DevTools mostra quais componentes renderizaram, quantas vezes e quanto tempo levaram.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-render-triggers"
+          ]
+        },
+        {
+          "id": "react-memo-component",
+          "title": "memo para pular renderizações",
+          "summary": "Envolver um componente em memo faz o React pular a renderização quando as props não mudaram.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-render-triggers",
+            "react-use-callback"
+          ]
+        },
+        {
+          "id": "react-state-colocation",
+          "title": "Manter o state perto de quem usa",
+          "summary": "Descer o state para o componente que precisa dele evita renderizar partes grandes da árvore à toa.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-render-triggers",
+            "react-lifting-state"
+          ]
+        },
+        {
+          "id": "react-compiler",
+          "title": "React Compiler",
+          "summary": "Ferramenta de build que memoriza componentes e valores automaticamente, reduzindo a necessidade de useMemo manual.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-memo-component",
+            "react-memoize-when"
+          ]
+        },
+        {
+          "id": "react-use-transition",
+          "title": "useTransition",
+          "summary": "Marcar uma atualização como não urgente para que digitação e cliques continuem rápidos enquanto ela acontece.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-render-commit"
+          ]
+        },
+        {
+          "id": "react-use-deferred-value",
+          "title": "useDeferredValue",
+          "summary": "Mostrar uma versão atrasada de um valor para que a parte lenta da tela não trave o resto.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-use-transition"
+          ]
+        },
+        {
+          "id": "react-list-virtualization",
+          "title": "Virtualização de listas longas",
+          "summary": "Renderizar só os itens visíveis de uma lista enorme, com bibliotecas como TanStack Virtual.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-lists-keys",
+            "react-profiler"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-fetching",
+      "title": "Busca de dados",
+      "description": "Trazer dados de uma API para a tela tratando carregamento e erros.",
+      "concepts": [
+        {
+          "id": "react-fetch-in-effect",
+          "title": "Buscar dados em um efeito",
+          "summary": "O jeito básico: chamar fetch dentro de um useEffect e guardar a resposta no state.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-effects",
+            "web-fetch"
+          ]
+        },
+        {
+          "id": "react-loading-error-states",
+          "title": "Estados de carregando, erro e sucesso",
+          "summary": "Toda busca tem pelo menos três situações na tela: esperando, deu erro e chegou o dado.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-fetch-in-effect",
+            "react-conditional-rendering"
+          ]
+        },
+        {
+          "id": "react-fetch-race-conditions",
+          "title": "Respostas fora de ordem e AbortController",
+          "summary": "Ignorar ou cancelar respostas antigas na limpeza do efeito para que uma busca lenta não sobrescreva a nova.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-fetch-in-effect",
+            "react-effect-cleanup"
+          ]
+        },
+        {
+          "id": "react-fetch-waterfalls",
+          "title": "Cascatas de requisições",
+          "summary": "Quando cada filho só busca depois que o pai terminou, as requisições ficam em fila e a tela demora.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-fetch-in-effect"
+          ]
+        },
+        {
+          "id": "react-use-promise",
+          "title": "Ler promises com use",
+          "summary": "No React 19, use(promise) lê o resultado de uma promise e suspende o componente até ela resolver.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-fetch-in-effect",
+            "js-promises"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tanstack-query",
+      "title": "TanStack Query",
+      "description": "Gerenciar dados do servidor com cache, atualização e mutações.",
+      "concepts": [
+        {
+          "id": "react-server-state",
+          "title": "State do servidor é diferente",
+          "summary": "Dados vindos de API ficam velhos, são compartilhados e precisam de cache, coisas que o useState não resolve.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-loading-error-states"
+          ]
+        },
+        {
+          "id": "react-use-query",
+          "title": "useQuery e query keys",
+          "summary": "useQuery busca, guarda em cache e devolve data, isPending e error; a query key identifica cada dado.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-server-state"
+          ]
+        },
+        {
+          "id": "react-query-cache-stale",
+          "title": "Cache, staleTime e refetch",
+          "summary": "Entender quando o dado é considerado velho e quando a biblioteca busca de novo, como ao voltar para a aba.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-use-query"
+          ]
+        },
+        {
+          "id": "react-use-mutation",
+          "title": "useMutation e invalidação",
+          "summary": "Enviar mudanças ao servidor com useMutation e invalidar as queries afetadas para buscá-las atualizadas.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-use-query"
+          ]
+        },
+        {
+          "id": "react-optimistic-updates",
+          "title": "Atualização otimista",
+          "summary": "Mostrar o resultado na tela antes do servidor confirmar e desfazer se der erro, com useOptimistic ou a biblioteca.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-use-mutation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "router",
+      "title": "React Router",
+      "description": "Várias páginas em uma aplicação React, cada uma com sua URL.",
+      "concepts": [
+        {
+          "id": "react-client-routing",
+          "title": "Roteamento no cliente",
+          "summary": "Numa SPA o JavaScript troca a tela conforme a URL sem recarregar a página inteira.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-components",
+            "web-how-it-works"
+          ]
+        },
+        {
+          "id": "react-router-routes",
+          "title": "Definir rotas",
+          "summary": "Associar cada caminho, como /produtos, ao componente que deve aparecer.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-client-routing"
+          ]
+        },
+        {
+          "id": "react-router-link",
+          "title": "Link e NavLink",
+          "summary": "Navegar sem recarregar com Link; NavLink sabe quando está ativo para destacar o menu.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-router-routes"
+          ]
+        },
+        {
+          "id": "react-router-params",
+          "title": "Parâmetros de rota",
+          "summary": "Ler partes variáveis da URL, como o id em /produtos/:id, com useParams.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-router-routes"
+          ]
+        },
+        {
+          "id": "react-router-nested-layouts",
+          "title": "Rotas aninhadas e Outlet",
+          "summary": "Uma rota pai define o layout comum e o Outlet marca onde as páginas filhas aparecem.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-router-routes"
+          ]
+        },
+        {
+          "id": "react-router-navigate",
+          "title": "Navegar por código com useNavigate",
+          "summary": "Mudar de página depois de uma ação, como redirecionar após salvar um formulário.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-router-link"
+          ]
+        },
+        {
+          "id": "react-router-search-params",
+          "title": "Search params na URL",
+          "summary": "Guardar filtros e página atual em ?busca=...&pagina=2 com useSearchParams, para o link poder ser compartilhado.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-router-params"
+          ]
+        },
+        {
+          "id": "react-router-not-found",
+          "title": "Página não encontrada e rotas protegidas",
+          "summary": "Tratar caminhos que não existem e redirecionar para o login quando a página exige estar autenticado.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-router-navigate"
+          ]
+        },
+        {
+          "id": "react-router-loaders",
+          "title": "Loaders e actions",
+          "summary": "Buscar os dados da rota antes de mostrá-la e tratar envios de formulário no próprio roteador.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-router-nested-layouts",
+            "react-fetch-waterfalls"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "styling",
+      "title": "Estilização em React",
+      "description": "Os jeitos mais comuns de aplicar CSS a componentes.",
+      "concepts": [
+        {
+          "id": "react-classname-conditional",
+          "title": "className e classes condicionais",
+          "summary": "Montar a string de classes conforme props e state, à mão ou com utilitários como clsx.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-jsx-attributes",
+            "web-css-basics"
+          ]
+        },
+        {
+          "id": "react-inline-styles",
+          "title": "Estilo inline com objeto",
+          "summary": "A prop style recebe um objeto com propriedades em camelCase, útil para valores calculados em tempo real.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-jsx-attributes"
+          ]
+        },
+        {
+          "id": "react-css-modules",
+          "title": "CSS Modules",
+          "summary": "Arquivos .module.css geram nomes de classe únicos, evitando que o estilo de um componente vaze para outro.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-classname-conditional"
+          ]
+        },
+        {
+          "id": "react-tailwind",
+          "title": "Tailwind CSS em componentes",
+          "summary": "Estilizar com classes utilitárias direto no JSX e usar o componente como unidade de reaproveitamento.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-classname-conditional"
+          ]
+        },
+        {
+          "id": "react-component-libraries",
+          "title": "Bibliotecas de componentes",
+          "summary": "Usar peças prontas e acessíveis, como Radix ou shadcn/ui, em vez de construir menus e diálogos do zero.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-tailwind"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Acessibilidade em React",
+      "description": "Componentes que funcionam com teclado, leitores de tela e outras tecnologias.",
+      "concepts": [
+        {
+          "id": "react-a11y-semantic-jsx",
+          "title": "HTML semântico no JSX",
+          "summary": "Usar button, nav, main e label no JSX dá acessibilidade de graça, sem precisar de ARIA.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-jsx",
+            "web-accessibility"
+          ]
+        },
+        {
+          "id": "react-a11y-real-buttons",
+          "title": "Botões de verdade em vez de div clicável",
+          "summary": "Uma div com onClick não recebe foco nem responde ao teclado; um button já faz tudo isso.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-a11y-semantic-jsx",
+            "react-events"
+          ]
+        },
+        {
+          "id": "react-a11y-labels-useid",
+          "title": "Rótulos com htmlFor e useId",
+          "summary": "Ligar label e campo com htmlFor e gerar ids únicos com useId, mesmo com o componente repetido na página.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-a11y-semantic-jsx",
+            "react-forms"
+          ]
+        },
+        {
+          "id": "react-a11y-focus-management",
+          "title": "Gerenciar o foco",
+          "summary": "Mover o foco ao abrir um diálogo ou trocar de página, com refs, para quem navega pelo teclado não se perder.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-ref-dom",
+            "react-a11y-semantic-jsx"
+          ]
+        },
+        {
+          "id": "react-a11y-live-regions",
+          "title": "Anunciar mudanças com aria-live",
+          "summary": "Avisar leitores de tela sobre mensagens que aparecem sozinhas, como \"salvo\" ou erros de envio.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-a11y-semantic-jsx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errors-suspense",
+      "title": "Erros e Suspense",
+      "description": "Mostrar algo útil enquanto carrega e quando uma parte da tela quebra.",
+      "concepts": [
+        {
+          "id": "react-error-boundaries",
+          "title": "Error boundaries",
+          "summary": "Um componente que captura erros de renderização dos filhos e mostra uma tela de erro em vez de tela branca.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-component-tree",
+            "js-errors"
+          ]
+        },
+        {
+          "id": "react-error-boundary-limits",
+          "title": "O que error boundaries não pegam",
+          "summary": "Erros em handlers de evento e em código assíncrono não chegam ao error boundary; trate com try/catch.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-error-boundaries"
+          ]
+        },
+        {
+          "id": "react-suspense",
+          "title": "Suspense e fallback",
+          "summary": "Envolver uma parte da tela em Suspense mostra um fallback, como um spinner, enquanto ela carrega.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-component-tree"
+          ]
+        },
+        {
+          "id": "react-suspense-placement",
+          "title": "Onde colocar os limites de Suspense",
+          "summary": "Escolher onde ficam os Suspense define quais partes da tela aparecem juntas e quais carregam por conta própria.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-suspense"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lazy-loading",
+      "title": "Lazy loading",
+      "description": "Carregar o código de partes da aplicação só quando forem usadas.",
+      "concepts": [
+        {
+          "id": "react-lazy",
+          "title": "lazy e import() dinâmico",
+          "summary": "lazy(() => import('./Pagina')) separa o componente em outro arquivo, baixado só quando aparece na tela.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-suspense",
+            "js-modules"
+          ]
+        },
+        {
+          "id": "react-route-code-splitting",
+          "title": "Dividir o código por rota",
+          "summary": "Carregar cada página sob demanda deixa o primeiro carregamento menor e mais rápido.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-lazy",
+            "react-router-routes"
+          ]
+        },
+        {
+          "id": "react-bundle-analysis",
+          "title": "Analisar o tamanho do bundle",
+          "summary": "Ver quais bibliotecas pesam mais no build do Vite para decidir o que carregar depois ou trocar.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-route-code-splitting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "project-structure",
+      "title": "Estrutura de projeto",
+      "description": "Organizar arquivos, componentes e configurações de um app React que cresce.",
+      "concepts": [
+        {
+          "id": "react-folder-structure",
+          "title": "Organizar pastas por funcionalidade",
+          "summary": "Agrupar componentes, hooks e testes de uma mesma funcionalidade juntos facilita achar e mudar o código.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-export-import-components"
+          ]
+        },
+        {
+          "id": "react-composition",
+          "title": "Composição em vez de muitas props",
+          "summary": "Montar componentes encaixando peças com children, em vez de um componente gigante cheio de opções.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-children"
+          ]
+        },
+        {
+          "id": "react-logic-presentation-split",
+          "title": "Separar lógica e apresentação",
+          "summary": "Deixar a lógica em hooks e os componentes visuais recebendo dados por props facilita testar e reaproveitar.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-custom-hooks",
+            "craft-separation"
+          ]
+        },
+        {
+          "id": "react-typescript-props",
+          "title": "Tipar props com TypeScript",
+          "summary": "Descrever as props de cada componente com um type para o editor avisar quando algo é passado errado.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-props",
+            "ts-object-types"
+          ]
+        },
+        {
+          "id": "react-vite-env",
+          "title": "Variáveis de ambiente no Vite",
+          "summary": "Ler configurações com import.meta.env e lembrar que tudo com prefixo VITE_ fica visível no navegador.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-vite-setup"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "server-components",
+      "title": "Server Components e Next.js",
+      "description": "Renderizar React no servidor e dividir o trabalho entre servidor e navegador.",
+      "concepts": [
+        {
+          "id": "react-csr-vs-ssr",
+          "title": "Renderizar no cliente ou no servidor",
+          "summary": "No CSR o navegador monta a tela; no SSR o servidor já envia o HTML pronto, o que acelera a primeira exibição.",
+          "depth": "foundation",
+          "prerequisites": [
+            "react-render-commit",
+            "web-http"
+          ]
+        },
+        {
+          "id": "react-hydration",
+          "title": "Hidratação",
+          "summary": "O navegador recebe o HTML do servidor e o React liga os eventos nele; diferenças entre os dois geram erros.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-csr-vs-ssr"
+          ]
+        },
+        {
+          "id": "react-server-components",
+          "title": "Server Components",
+          "summary": "Componentes que rodam só no servidor, podem ler dados direto e não mandam seu código para o navegador.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-csr-vs-ssr"
+          ]
+        },
+        {
+          "id": "react-use-client",
+          "title": "A diretiva 'use client'",
+          "summary": "Marca a fronteira onde começam os componentes do navegador, os únicos que podem usar state e eventos.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-server-components"
+          ]
+        },
+        {
+          "id": "react-server-functions",
+          "title": "Server Functions com 'use server'",
+          "summary": "Funções que rodam no servidor mas podem ser chamadas do cliente, como em actions de formulário.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-use-client",
+            "react-form-actions"
+          ]
+        },
+        {
+          "id": "react-nextjs-app-router",
+          "title": "Next.js e o App Router",
+          "summary": "Framework React em que pastas viram rotas, com layouts, Server Components e busca de dados no servidor.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-server-components",
+            "react-router-nested-layouts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "testing-components",
+      "title": "Testes de componentes",
+      "description": "Testar componentes do jeito que as pessoas os usam, do teste unitário ao navegador.",
+      "concepts": [
+        {
+          "id": "react-testing-library",
+          "title": "Testing Library com Vitest",
+          "summary": "Renderizar o componente num teste e verificar o que aparece na tela, não os detalhes internos.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-components",
+            "craft-testing"
+          ]
+        },
+        {
+          "id": "react-testing-by-role",
+          "title": "Buscar elementos por papel",
+          "summary": "Preferir getByRole e getByLabelText, que encontram elementos como quem usa a página e reforçam a acessibilidade.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-testing-library",
+            "react-a11y-semantic-jsx"
+          ]
+        },
+        {
+          "id": "react-testing-user-event",
+          "title": "Simular a pessoa com user-event",
+          "summary": "Clicar, digitar e usar o teclado no teste com user-event, que reproduz a sequência real de eventos.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-testing-library"
+          ]
+        },
+        {
+          "id": "react-testing-async",
+          "title": "Esperar mudanças com findBy",
+          "summary": "Usar findBy e waitFor para esperar algo aparecer depois de uma busca ou atualização assíncrona.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-testing-user-event",
+            "js-async-await"
+          ]
+        },
+        {
+          "id": "react-testing-mock-api",
+          "title": "Simular a API com MSW",
+          "summary": "O Mock Service Worker responde às requisições do teste com dados falsos, sem mudar o código do componente.",
+          "depth": "deep",
+          "prerequisites": [
+            "react-testing-async",
+            "react-fetch-in-effect"
+          ]
+        },
+        {
+          "id": "react-testing-e2e",
+          "title": "Testes ponta a ponta com Playwright",
+          "summary": "Abrir a aplicação num navegador de verdade e percorrer um fluxo completo, como cadastro e login.",
+          "depth": "essential",
+          "prerequisites": [
+            "react-testing-by-role"
+          ]
+        }
+      ]
+    }
+  ]
+}

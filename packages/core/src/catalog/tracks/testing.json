@@ -1,0 +1,601 @@
+{
+  "id": "testing",
+  "title": "Testes",
+  "description": "Escrever testes automatizados com Vitest, Testing Library e Playwright para mudar o código sem medo.",
+  "icon": "FlaskConical",
+  "chapters": [
+    {
+      "id": "why",
+      "title": "Por que testar",
+      "description": "Para que servem testes automatizados e como equilibrar os tipos de teste.",
+      "concepts": [
+        {
+          "id": "craft-testing",
+          "title": "Testes automatizados",
+          "summary": "Escrever código que confere o seu código, para poder mudá-lo sem medo de quebrar algo.",
+          "depth": "foundation",
+          "prerequisites": [
+            "craft-pure-functions"
+          ]
+        },
+        {
+          "id": "testing-manual-vs-auto",
+          "title": "Teste manual e automatizado",
+          "summary": "Clicar no app para conferir é lento e fácil de esquecer; um teste automatizado repete a checagem em segundos.",
+          "depth": "foundation",
+          "prerequisites": [
+            "craft-testing"
+          ]
+        },
+        {
+          "id": "testing-pyramid",
+          "title": "Pirâmide de testes",
+          "summary": "Muitos testes unitários, alguns de integração e poucos E2E: o equilíbrio entre velocidade e confiança.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-manual-vs-auto"
+          ]
+        },
+        {
+          "id": "testing-regression",
+          "title": "Teste de regressão",
+          "summary": "Escrever um teste que reproduz um bug antes de corrigi-lo, para que ele não volte sem ninguém perceber.",
+          "depth": "essential",
+          "prerequisites": [
+            "craft-testing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anatomy",
+      "title": "Anatomia de um teste",
+      "description": "As partes de um teste e como organizá-lo para ser claro e independente.",
+      "concepts": [
+        {
+          "id": "testing-structure",
+          "title": "describe, it e test",
+          "summary": "Agrupar casos em blocos describe e escrever cada caso com it ou test e um nome que descreve o comportamento.",
+          "depth": "foundation",
+          "prerequisites": [
+            "craft-testing",
+            "js-functions"
+          ]
+        },
+        {
+          "id": "testing-aaa",
+          "title": "Arrange, Act, Assert",
+          "summary": "Montar o cenário, executar a ação e verificar o resultado: a estrutura de quase todo teste.",
+          "depth": "foundation",
+          "prerequisites": [
+            "testing-structure"
+          ]
+        },
+        {
+          "id": "testing-test-names",
+          "title": "Nomes de teste que explicam",
+          "summary": "Um bom nome diz o comportamento esperado, e a falha já conta o que quebrou sem precisar abrir o código.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-structure"
+          ]
+        },
+        {
+          "id": "testing-see-it-fail",
+          "title": "Ver o teste falhar",
+          "summary": "Confirmar que o teste falha quando o código está errado, para ter certeza de que ele verifica alguma coisa.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-aaa"
+          ]
+        },
+        {
+          "id": "testing-setup-teardown",
+          "title": "beforeEach e afterEach",
+          "summary": "Preparar e limpar o cenário antes e depois de cada teste para que um não interfira no outro.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-structure"
+          ]
+        },
+        {
+          "id": "testing-isolation",
+          "title": "Testes independentes",
+          "summary": "Cada teste deve rodar sozinho e em qualquer ordem, sem depender do estado deixado por outro teste.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-setup-teardown"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vitest",
+      "title": "Testes unitários com Vitest",
+      "description": "Configurar e rodar testes unitários com Vitest no dia a dia.",
+      "concepts": [
+        {
+          "id": "testing-vitest-setup",
+          "title": "Configurar o Vitest",
+          "summary": "Instalar o Vitest num projeto Vite, criar arquivos .test.ts e rodar os testes com npm test.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-structure"
+          ]
+        },
+        {
+          "id": "testing-watch-mode",
+          "title": "Modo watch",
+          "summary": "Deixar o Vitest rodando e reexecutar só os testes afetados a cada arquivo salvo.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-vitest-setup"
+          ]
+        },
+        {
+          "id": "testing-only-skip",
+          "title": "Rodar só alguns testes",
+          "summary": "Usar .only, .skip e filtros por nome ou arquivo para focar no que você está investigando.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-vitest-setup"
+          ]
+        },
+        {
+          "id": "testing-each",
+          "title": "test.each",
+          "summary": "Rodar o mesmo teste com várias entradas e saídas descritas numa tabela, sem repetir código.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-vitest-setup"
+          ]
+        },
+        {
+          "id": "testing-coverage",
+          "title": "Cobertura de código",
+          "summary": "Medir quais linhas e ramos do código foram executados pelos testes, com o relatório de coverage do Vitest.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-vitest-setup"
+          ]
+        },
+        {
+          "id": "testing-environment",
+          "title": "Ambiente de teste (node e jsdom)",
+          "summary": "Escolher entre rodar os testes em Node puro ou num DOM simulado como jsdom ou happy-dom.",
+          "depth": "deep",
+          "prerequisites": [
+            "testing-vitest-setup",
+            "web-dom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "matchers",
+      "title": "Matchers e asserções",
+      "description": "Verificar resultados com expect e o matcher certo para cada caso.",
+      "concepts": [
+        {
+          "id": "testing-expect",
+          "title": "expect e matchers",
+          "summary": "Comparar o valor obtido com o esperado usando expect(valor) seguido de um matcher como toBe.",
+          "depth": "foundation",
+          "prerequisites": [
+            "testing-aaa"
+          ]
+        },
+        {
+          "id": "testing-tobe-vs-toequal",
+          "title": "toBe ou toEqual",
+          "summary": "toBe compara por identidade e toEqual compara a estrutura, o que faz diferença com objetos e arrays.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-expect",
+            "js-references"
+          ]
+        },
+        {
+          "id": "testing-common-matchers",
+          "title": "Matchers do dia a dia",
+          "summary": "toContain, toHaveLength, toBeNull, toBeTruthy, toMatch e .not para as checagens mais comuns.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-expect"
+          ]
+        },
+        {
+          "id": "testing-tothrow",
+          "title": "Testar erros com toThrow",
+          "summary": "Verificar que uma função lança erro passando a própria função para o expect, e não o resultado dela.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-expect",
+            "js-errors"
+          ]
+        },
+        {
+          "id": "testing-partial-matchers",
+          "title": "Matchers parciais",
+          "summary": "Usar expect.objectContaining e expect.any para conferir só a parte do objeto que importa no teste.",
+          "depth": "deep",
+          "prerequisites": [
+            "testing-tobe-vs-toequal"
+          ]
+        },
+        {
+          "id": "testing-snapshots",
+          "title": "Snapshots",
+          "summary": "Guardar uma saída e avisar quando ela mudar: útil em poucos casos e difícil de manter quando usado demais.",
+          "depth": "deep",
+          "prerequisites": [
+            "testing-expect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mocks-spies",
+      "title": "Mocks e spies",
+      "description": "Substituir dependências por versões controladas, sem perder o sentido do teste.",
+      "concepts": [
+        {
+          "id": "testing-test-doubles",
+          "title": "Dublês de teste",
+          "summary": "Substituir uma dependência real por uma versão controlada para testar uma parte do código isoladamente.",
+          "depth": "foundation",
+          "prerequisites": [
+            "testing-aaa"
+          ]
+        },
+        {
+          "id": "testing-vi-fn",
+          "title": "vi.fn",
+          "summary": "Criar uma função falsa que registra como foi chamada e devolve o valor que você quiser.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-test-doubles"
+          ]
+        },
+        {
+          "id": "testing-spyon",
+          "title": "vi.spyOn",
+          "summary": "Observar ou substituir um método que já existe e restaurá-lo ao final do teste.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-vi-fn"
+          ]
+        },
+        {
+          "id": "testing-vi-mock",
+          "title": "Mockar módulos com vi.mock",
+          "summary": "Trocar um módulo importado inteiro, como um cliente de API, por uma versão falsa durante o teste.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-vi-fn",
+            "js-modules"
+          ]
+        },
+        {
+          "id": "testing-msw",
+          "title": "Mockar a rede com MSW",
+          "summary": "Interceptar requisições fetch e devolver respostas falsas, sem mudar nada no código do app.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-test-doubles",
+            "web-fetch"
+          ]
+        },
+        {
+          "id": "testing-fake-timers",
+          "title": "Fake timers",
+          "summary": "Controlar setTimeout e a data atual com vi.useFakeTimers para testar código que depende de tempo.",
+          "depth": "deep",
+          "prerequisites": [
+            "testing-vi-fn"
+          ]
+        },
+        {
+          "id": "testing-over-mocking",
+          "title": "Cuidado com mocks demais",
+          "summary": "Mockar tudo faz o teste conferir a implementação e não o comportamento, e ele passa com o app quebrado.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-vi-mock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "async-tests",
+      "title": "Testar código assíncrono",
+      "description": "Testar Promises e código assíncrono sem falsos positivos.",
+      "concepts": [
+        {
+          "id": "testing-async-await",
+          "title": "Testes com async/await",
+          "summary": "Escrever o teste como função async e esperar a Promise terminar antes de verificar o resultado.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-expect",
+            "js-async-await"
+          ]
+        },
+        {
+          "id": "testing-resolves-rejects",
+          "title": "resolves e rejects",
+          "summary": "Usar expect(promise).resolves e .rejects para verificar o valor ou o erro de uma Promise.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-async-await",
+            "js-promises"
+          ]
+        },
+        {
+          "id": "testing-forgotten-await",
+          "title": "O await esquecido",
+          "summary": "Sem await, o teste termina antes da Promise e pode passar mesmo quando o código está errado.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-async-await"
+          ]
+        },
+        {
+          "id": "testing-flaky",
+          "title": "Testes instáveis (flaky)",
+          "summary": "Testes que passam ou falham ao acaso, geralmente por tempo, ordem ou rede, e como torná-los determinísticos.",
+          "depth": "deep",
+          "prerequisites": [
+            "testing-forgotten-await",
+            "testing-isolation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "testing-library",
+      "title": "Testing Library",
+      "description": "Testar componentes React do jeito que a pessoa usuária usa a tela.",
+      "concepts": [
+        {
+          "id": "testing-user-perspective",
+          "title": "Testar como o usuário usa",
+          "summary": "A ideia da Testing Library: verificar o que aparece na tela, e não detalhes internos do componente.",
+          "depth": "foundation",
+          "prerequisites": [
+            "testing-expect",
+            "react-components"
+          ]
+        },
+        {
+          "id": "testing-render-screen",
+          "title": "render e screen",
+          "summary": "Renderizar um componente no DOM de teste e buscar os elementos dele pelo objeto screen.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-user-perspective",
+            "testing-environment"
+          ]
+        },
+        {
+          "id": "testing-queries-by-role",
+          "title": "Queries por papel e texto",
+          "summary": "Preferir getByRole e getByLabelText, que refletem a acessibilidade, a buscar por classes ou test ids.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-render-screen",
+            "web-accessibility"
+          ]
+        },
+        {
+          "id": "testing-get-query-find",
+          "title": "getBy, queryBy e findBy",
+          "summary": "Quando a busca lança erro se não achar, quando devolve null e quando espera o elemento aparecer.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-queries-by-role"
+          ]
+        },
+        {
+          "id": "testing-jest-dom",
+          "title": "Matchers do jest-dom",
+          "summary": "toBeInTheDocument, toBeDisabled, toHaveValue e outros para verificar o DOM de forma clara.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-render-screen"
+          ]
+        },
+        {
+          "id": "testing-user-event",
+          "title": "user-event",
+          "summary": "Simular cliques e digitação como uma pessoa faria, com a biblioteca @testing-library/user-event.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-queries-by-role",
+            "react-events"
+          ]
+        },
+        {
+          "id": "testing-waitfor",
+          "title": "waitFor",
+          "summary": "Esperar uma condição ficar verdadeira quando a tela muda depois de algo assíncrono.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-get-query-find",
+            "testing-async-await"
+          ]
+        },
+        {
+          "id": "testing-render-hook",
+          "title": "Testar hooks próprios",
+          "summary": "Usar renderHook para testar um hook personalizado separado de qualquer componente.",
+          "depth": "deep",
+          "prerequisites": [
+            "testing-render-screen",
+            "react-custom-hooks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "integration-e2e",
+      "title": "Testes de integração e E2E",
+      "description": "Testar partes juntas e fluxos completos num navegador real com Playwright.",
+      "concepts": [
+        {
+          "id": "testing-integration",
+          "title": "Testes de integração",
+          "summary": "Testar várias partes juntas, como componente, estado e API mockada, para ver se elas se encaixam.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-pyramid",
+            "testing-msw"
+          ]
+        },
+        {
+          "id": "testing-e2e",
+          "title": "Testes end-to-end",
+          "summary": "Abrir o app num navegador real e percorrer um fluxo inteiro como uma pessoa usaria.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-pyramid"
+          ]
+        },
+        {
+          "id": "testing-playwright-first",
+          "title": "Primeiro teste com Playwright",
+          "summary": "Instalar o Playwright, abrir uma página com page.goto e verificar o que aparece nela.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-e2e"
+          ]
+        },
+        {
+          "id": "testing-playwright-locators",
+          "title": "Locators do Playwright",
+          "summary": "Encontrar elementos com getByRole e getByText, que esperam o elemento ficar pronto automaticamente.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-playwright-first"
+          ]
+        },
+        {
+          "id": "testing-playwright-assertions",
+          "title": "Asserções com espera automática",
+          "summary": "expect(locator).toBeVisible e similares repetem a checagem até passar, evitando esperas fixas.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-playwright-locators"
+          ]
+        },
+        {
+          "id": "testing-test-data",
+          "title": "Dados de teste",
+          "summary": "Preparar e limpar dados previsíveis para que os testes E2E não dependam do que já está no banco.",
+          "depth": "deep",
+          "prerequisites": [
+            "testing-e2e",
+            "testing-isolation"
+          ]
+        },
+        {
+          "id": "testing-playwright-debug",
+          "title": "Codegen e trace viewer",
+          "summary": "Gravar ações para gerar código de teste e investigar falhas passo a passo com o trace viewer.",
+          "depth": "deep",
+          "prerequisites": [
+            "testing-playwright-first"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what-to-test",
+      "title": "O que testar e o que não testar",
+      "description": "Escolher o que testar para ter confiança sem testes frágeis ou inúteis.",
+      "concepts": [
+        {
+          "id": "testing-behavior-not-implementation",
+          "title": "Comportamento, não implementação",
+          "summary": "Testar o que a função ou a tela entrega, para que o teste não quebre a cada refatoração.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-aaa"
+          ]
+        },
+        {
+          "id": "testing-edge-cases",
+          "title": "Casos de borda",
+          "summary": "Pensar em listas vazias, null, zero, textos longos e erros, que é onde os bugs costumam morar.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-aaa"
+          ]
+        },
+        {
+          "id": "testing-what-not-to-test",
+          "title": "O que não vale testar",
+          "summary": "Código de bibliotecas, detalhes de estilo e trechos triviais costumam custar mais para testar do que valem.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-behavior-not-implementation"
+          ]
+        },
+        {
+          "id": "testing-coverage-not-quality",
+          "title": "Cobertura não é qualidade",
+          "summary": "Cobertura de 100% não garante bons testes; o que importa é cobrir os caminhos que podem quebrar.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-coverage",
+            "testing-edge-cases"
+          ]
+        },
+        {
+          "id": "testing-testable-code",
+          "title": "Código fácil de testar",
+          "summary": "Funções puras e dependências recebidas por parâmetro deixam o código simples de testar sem mocks.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-test-doubles",
+            "craft-pure-functions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tdd",
+      "title": "TDD na prática",
+      "description": "Deixar os testes guiarem o código com o ciclo red, green, refactor.",
+      "concepts": [
+        {
+          "id": "testing-tdd-cycle",
+          "title": "Ciclo red, green, refactor",
+          "summary": "Escrever um teste que falha, fazê-lo passar com o mínimo de código e depois melhorar o código.",
+          "depth": "essential",
+          "prerequisites": [
+            "testing-see-it-fail"
+          ]
+        },
+        {
+          "id": "testing-tdd-small-steps",
+          "title": "Passos pequenos no TDD",
+          "summary": "Avançar um caso de cada vez, do mais simples ao mais complexo, deixando os testes guiarem o design.",
+          "depth": "deep",
+          "prerequisites": [
+            "testing-tdd-cycle"
+          ]
+        },
+        {
+          "id": "testing-tdd-when",
+          "title": "Quando o TDD ajuda",
+          "summary": "TDD rende muito em regras de negócio e bugs reproduzíveis, e pesa mais em protótipos e telas exploratórias.",
+          "depth": "deep",
+          "prerequisites": [
+            "testing-tdd-cycle"
+          ]
+        }
+      ]
+    }
+  ]
+}
