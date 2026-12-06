@@ -161,7 +161,7 @@ to 3 hints. The learner solves them in an editor in the app; the tests run in th
 A small chat about the open exercise, on the learner's own AI key. Nothing goes through Lume.
 
 - **Bring your own key, this device only.** Perfil → "IA no app" takes a provider (Anthropic, OpenAI, Google
-  Gemini), a key and a model. Key and settings live in a separate IndexedDB database, `lume-device`
+  Gemini), a key and a model. Key and settings live in a separate IndexedDB database, `lume-ai`
   (`apps/web/src/tutor/aiSettings.ts`), never in Supabase nor in the local-mode study database, so they are not
   in "Exportar meus dados". "Sair" and "Apagar meus dados" delete that database (key and conversations).
 - **Calls go from the browser straight to the provider** (all three allow CORS): Anthropic through
@@ -178,7 +178,7 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
 - **Context**, rebuilt for every message by `buildTutorContext` and put in the newest user turn: title, prompt,
   tests, the hints already opened (never the others), the code now, the last run (truncated) and a short note on
   the learner (name, learning profile, interests). The last 20 messages go with it (`buildTutorTurns`).
-- **History** per exercise in `lume-device` (newest 60 kept, never synced); "Limpar conversa" deletes it.
+- **History** per exercise in `lume-ai` (newest 60 kept, never synced); "Limpar conversa" deletes it.
 - **Without a key**, the main suggestion is the learner's own agent. Cloud mode: "ask your agent 'me ajuda no
   exercício que estou fazendo no Lume'"; it reads the exercise, the latest saved code and the last run through
   `listar_exercicios`, which points at the unsolved exercise run most recently (or, if none ran, the newest with

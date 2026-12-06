@@ -24,7 +24,8 @@ interface DeviceDB extends DBSchema {
   chats: { key: string; value: { exerciseId: string; turns: StoredTurn[]; updatedAt: string } };
 }
 
-export const DEVICE_DB_NAME = 'lume-device';
+/** Not `lume-device`: that one holds the reminder, which signing out must not delete. */
+export const DEVICE_DB_NAME = 'lume-ai';
 
 let opening: Promise<IDBPDatabase<DeviceDB>> | null = null;
 let openName = DEVICE_DB_NAME;

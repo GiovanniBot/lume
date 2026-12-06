@@ -1,7 +1,9 @@
 import { TUTOR_HISTORY_KEPT } from '@lume/core';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { readReminder, updateReminder } from '../reminder/deviceReminder';
 import {
   clearChat,
+  DEVICE_DB_NAME,
   clearTutorDeviceData,
   loadAiSettings,
   loadChat,
@@ -14,7 +16,7 @@ import {
 
 let run = 0;
 beforeEach(async () => {
-  await setDeviceDatabaseName(`lume-device-test-${++run}`);
+  await setDeviceDatabaseName(`lume-ai-test-${++run}`);
 });
 
 const turn = (text: string, role: StoredTurn['role'] = 'user'): StoredTurn => ({ role, text, at: '2026-12-06T10:00:00Z' });
@@ -52,5 +54,15 @@ describe('aiSettings', () => {
     await clearTutorDeviceData();
     expect(await loadAiSettings()).toBeNull();
     expect(await loadChat('e1')).toEqual([]);
+  });
+
+  it('keeps its own database, so signing out leaves the device reminder alone', async () => {
+    await setDeviceDatabaseName(DEVICE_DB_NAME);
+    await updateReminder({ enabled: true, reminderTime: '19:00' });
+    await saveAiSettings({ provider: 'anthropic', apiKey: 'sk-ant-test', model: 'claude-haiku-5-5' });
+    await saveChat('e1', [turn('oi')]);
+    await clearTutorDeviceData();
+    expect(await loadAiSettings()).toBeNull();
+    expect(await readReminder()).toMatchObject({ enabled: true, reminderTime: '19:00' });
   });
 });
