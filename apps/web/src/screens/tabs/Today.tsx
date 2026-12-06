@@ -115,9 +115,9 @@ export function Today() {
             ) : plan.sessionSize > 0 ? (
               <DueCard plan={plan} dailyGoal={profile.dailyGoal} quiet={quiet} />
             ) : plan.due > 0 ? (
-              <GoalMetCard plan={plan} dailyGoal={profile.dailyGoal} quiet={quiet} next={next} />
+              <GoalMetCard plan={plan} dailyGoal={profile.dailyGoal} quiet={quiet} />
             ) : (
-              <UpToDateCard plan={plan} dailyGoal={profile.dailyGoal} next={next} />
+              <UpToDateCard plan={plan} dailyGoal={profile.dailyGoal} />
             )}
           </motion.div>
 
@@ -403,7 +403,7 @@ function DueCard({ plan, dailyGoal, quiet }: { plan: TodayPlan; dailyGoal: numbe
   );
 }
 
-function GoalMetCard({ plan, dailyGoal, quiet, next }: { plan: TodayPlan; dailyGoal: number; quiet: boolean; next: Concept | undefined }) {
+function GoalMetCard({ plan, dailyGoal, quiet }: { plan: TodayPlan; dailyGoal: number; quiet: boolean }) {
   const navigate = useNavigate();
   return (
     <Card tone={quiet ? 'default' : 'glow'}>
@@ -417,7 +417,6 @@ function GoalMetCard({ plan, dailyGoal, quiet, next }: { plan: TodayPlan; dailyG
         </div>
         <GoalRing done={plan.done} goal={dailyGoal} />
       </div>
-      <Nudge concept={next} lead="Quer ir além? Peça ao seu agente perguntas sobre o próximo conceito:" />
       <Button className="w-full" variant="secondary" onClick={() => navigate('/revisao?mais=1')}>
         Revisar mais
       </Button>
@@ -425,7 +424,7 @@ function GoalMetCard({ plan, dailyGoal, quiet, next }: { plan: TodayPlan; dailyG
   );
 }
 
-function UpToDateCard({ plan, dailyGoal, next }: { plan: TodayPlan; dailyGoal: number; next: Concept | undefined }) {
+function UpToDateCard({ plan, dailyGoal }: { plan: TodayPlan; dailyGoal: number }) {
   const reviewed = plan.done > 0;
   const when = plan.nextReview ? `Próxima revisão ${relativeDay(plan.nextReview, plan.today)}.` : 'Nada marcado por enquanto.';
   return (
@@ -443,14 +442,6 @@ function UpToDateCard({ plan, dailyGoal, next }: { plan: TodayPlan; dailyGoal: n
           </IconDisc>
         )}
       </div>
-      <Nudge
-        concept={next}
-        lead={
-          reviewed
-            ? 'Sobrou tempo? Peça ao seu agente perguntas sobre o próximo conceito:'
-            : 'Um bom momento para aprender algo novo. Peça ao seu agente perguntas sobre o próximo conceito:'
-        }
-      />
     </Card>
   );
 }
