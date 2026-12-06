@@ -1,8 +1,11 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
+import { setMascotMotion, useMascotMotionSetting } from '../../components/mascot/mascotMotion';
 import { setAppearance, useAppearance, type Appearance } from '../../lib/appearance';
+import { useMediaQuery } from '../../lib/useMediaQuery';
 
 const APPEARANCES: { id: Appearance; label: string; icon: ReactNode }[] = [
   { id: 'system', label: 'Sistema', icon: <Monitor size={18} aria-hidden /> },
@@ -11,7 +14,7 @@ const APPEARANCES: { id: Appearance; label: string; icon: ReactNode }[] = [
 ];
 
 /** "Neste aparelho": settings kept only on this device (not in the account), applied at once. */
-export function DeviceCard({ children }: { children?: ReactNode }) {
+export function DeviceCard() {
   const appearance = useAppearance();
   return (
     <Card>
@@ -43,7 +46,29 @@ export function DeviceCard({ children }: { children?: ReactNode }) {
           {appearance === 'system' ? 'Segue o modo claro ou escuro do seu aparelho.' : 'Vale só para este aparelho.'}
         </p>
       </div>
-      {children}
+      <MascotMotionToggle />
     </Card>
+  );
+}
+
+/** "Animações do mascote": the global pause. Reduced motion on the device keeps them off. */
+function MascotMotionToggle() {
+  const switchId = useId();
+  const on = useMascotMotionSetting();
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={switchId} className="flex min-h-12 cursor-pointer items-center justify-between gap-3 has-disabled:cursor-default">
+        <span className="text-sm font-bold">Animações do mascote</span>
+        <Switch id={switchId} checked={on && !reduced} disabled={reduced} onCheckedChange={(checked) => setMascotMotion(checked)} />
+      </label>
+      <p className="text-sm text-muted-foreground">
+        {reduced
+          ? 'Desligadas: seu aparelho pede menos movimento.'
+          : on
+            ? 'O Lume reage às suas respostas. Desligue para ver o mascote sempre parado.'
+            : 'O mascote fica parado em todas as telas.'}
+      </p>
+    </div>
   );
 }

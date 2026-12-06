@@ -11,7 +11,9 @@ interface PeriodicSyncEvent extends ExtendableEvent {
 }
 
 // Offline app shell: every built file is cached; any page opens index.html and the router takes over.
-precacheAndRoute(self.__WB_MANIFEST);
+// The mascot's one-shot reactions are loaded as `…/svg/acerto.svg?e=<event>` so each event replays its animation:
+// the `e` parameter is ignored here, so they come from the precache too (offline included).
+precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^e$/] });
 cleanupOutdatedCaches();
 // The privacy and terms pages are plain HTML files, not app routes.
 registerRoute(
