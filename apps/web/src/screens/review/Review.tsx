@@ -10,31 +10,37 @@ import {
   type Box,
   type ReviewState,
 } from '@lume/core';
-import { X } from 'lucide-react';
+import { CalendarCheck, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { CodeBlock } from '../../components/CodeBlock';
+import { NoQuestions } from '../../components/NoQuestions';
 import { LoadError, Loading, Notice } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
 import { useStudyData } from '../../data/useStudyData';
-import { planToday, type StudyData } from '../../lib/today';
+import { relativeDay } from '../../lib/format';
+import { scrollBehavior } from '../../lib/motion';
+import { planToday, type StudyData, type TodayPlan } from '../../lib/today';
 import { useIsDesktop } from '../../lib/useMediaQuery';
 import { OptionButton } from './OptionButton';
 import { optionState } from './optionState';
+import { resultAnnouncement } from './resultAnnouncement';
+import { reviewKeyAction } from './reviewKeys';
 import { ReviewEnd } from './ReviewEnd';
 
 export function Review() {
   const data = useStudyData();
   if (data.status === 'loading') return <Loading />;
   if (data.status === 'error') return <LoadError onRetry={data.reload} />;
-  return <ReviewSession data={data.data} />;
+  return <ReviewSession data={data.data} onReload={data.reload} />;
 }
 
 /** Everything fixed when the session starts: the queue, the questions and the "before" picture. */
@@ -45,6 +51,7 @@ function useSessionSetup(data: StudyData, extraRound: boolean) {
     const limit = extraRound ? data.profile.dailyGoal : plan.sessionSize;
     const items = buildSession({ ...data, today: plan.today, dailyGoal: limit });
     return {
+      plan,
       items,
       questions: new Map(data.questions.map((question) => [question.id, question])),
       boxesBefore: new Map<string, Box>(data.mastery.map((row) => [row.conceptId, row.box])),
@@ -54,7 +61,7 @@ function useSessionSetup(data: StudyData, extraRound: boolean) {
   return setup;
 }
 
-function ReviewSession({ data }: { data: StudyData }) {
+function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => void }) {
   const store = useStore();
   const navigate = useNavigate();
   const desktop = useIsDesktop();
@@ -89,40 +96,39 @@ function ReviewSession({ data }: { data: StudyData }) {
   const feedbackRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (state.chosen === null) return;
-    const timer = window.setTimeout(() => feedbackRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150);
+    const timer = window.setTimeout(() => feedbackRef.current?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }), 150);
     return () => window.clearTimeout(timer);
   }, [state.chosen]);
 
   const waitForSaves = useCallback(() => saving.current, []);
   const next = useCallback(() => setState((current) => advance(current, setup.questions)), [setup.questions]);
 
-  // Keyboard: 1–5 select an option, Enter confirms, Enter again continues.
+  // Keyboard: 1–5 select an option, Enter confirms, Enter again continues, Escape leaves (answers are saved).
+  const reviewing = setup.items.length > 0 && !isFinished(state);
   useEffect(() => {
+    if (!reviewing) return;
     function onKey(event: KeyboardEvent) {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      const number = Number(event.key);
-      if (state.chosen === null && number >= 1 && number <= (state.options?.options.length ?? 0)) {
-        event.preventDefault();
-        select(number - 1);
-      } else if (event.key === 'Enter') {
-        // Handled here for every focus target, so a focused button is not also clicked.
-        event.preventDefault();
-        if (state.chosen !== null) next();
-        else confirm();
-      }
+      const action = reviewKeyAction({
+        key: event.key,
+        modifier: event.altKey || event.ctrlKey || event.metaKey,
+        onOwnControl: event.target instanceof Element && event.target.closest('header') !== null,
+        answered: state.chosen !== null,
+        optionCount: state.options?.options.length ?? 0,
+      });
+      if (!action) return;
+      // Enter is handled here for the options and the action button too, so a focused button is not also clicked.
+      event.preventDefault();
+      if (action.type === 'leave') navigate('/hoje');
+      else if (action.type === 'select') select(action.index);
+      else if (action.type === 'continue') next();
+      else confirm();
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [state, select, confirm, next]);
+  }, [reviewing, state, select, confirm, next, navigate]);
 
   if (setup.items.length === 0) {
-    return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center">
-        <h1>Nada para revisar agora</h1>
-        <p className="text-muted-foreground">Tudo o que estava marcado para hoje já foi feito.</p>
-        <Button onClick={() => navigate('/hoje')}>Voltar para Hoje</Button>
-      </div>
-    );
+    return <NothingToReview plan={setup.plan} onReload={onReload} />;
   }
 
   if (isFinished(state)) {
@@ -143,6 +149,9 @@ function ReviewSession({ data }: { data: StudyData }) {
   const total = state.queue.length;
   const options = state.options!;
   const concept = data.concepts.find((c) => c.id === item.conceptId);
+  const right = state.chosen === options.correctIndex;
+  // A first wrong answer puts the question back at the end of the queue (the counter grows by one).
+  const comesBack = state.chosen !== null && !right && !item.isRepeat;
 
   const action =
     state.chosen === null ? (
@@ -157,7 +166,12 @@ function ReviewSession({ data }: { data: StudyData }) {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-content flex-col md:max-w-[640px] lg:max-w-[720px]">
-      <header className="sticky top-0 z-5 flex items-center gap-3 bg-background px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:pt-6">
+      {/* Always in the DOM, so screen readers announce the result when it is filled in after "Confirmar". */}
+      <p className="sr-only" aria-live="polite">
+        {state.chosen !== null && resultAnnouncement({ right, correctText: options.options[options.correctIndex] ?? '', comesBack })}
+      </p>
+      {/* The fade under the header keeps scrolled content from being cut by a hard line. */}
+      <header className="sticky top-0 z-5 flex items-center gap-3 bg-background px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:from-background after:to-transparent lg:pt-6">
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -222,7 +236,8 @@ function ReviewSession({ data }: { data: StudyData }) {
                   <>
                     <Kbd>Enter</Kbd> para continuar
                   </>
-                )}
+                )}{' '}
+                · <Kbd>Esc</Kbd> para sair
               </p>
             </div>
           )}
@@ -234,15 +249,15 @@ function ReviewSession({ data }: { data: StudyData }) {
                 className={cn(
                   // scroll-margin: room for the sticky button when scrolled into view.
                   'flex scroll-mb-24 flex-col gap-2 rounded-xl border p-4',
-                  state.chosen === options.correctIndex ? 'border-mastery-green/35 bg-mastery-green/6' : 'border-mastery-red/35 bg-mastery-red/6',
+                  right ? 'border-mastery-green/35 bg-mastery-green/6' : 'border-mastery-red/35 bg-mastery-red/6',
                 )}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.22, delay: 0.12 }}
-                aria-live="polite"
               >
-                <h2 className="text-base leading-[1.3]">{state.chosen === options.correctIndex ? 'Isso mesmo!' : 'Quase. A certa está marcada em verde.'}</h2>
+                <h2 className="text-base leading-[1.3]">{right ? 'Isso mesmo!' : 'Quase. A certa está marcada em verde.'}</h2>
                 <p>{question.explanation}</p>
+                {comesBack && <p className="text-sm text-muted-foreground">Ela volta no fim da revisão, para fixar.</p>}
               </motion.section>
             )}
           </AnimatePresence>
@@ -256,6 +271,42 @@ function ReviewSession({ data }: { data: StudyData }) {
         <footer className="sticky bottom-0 min-h-[calc(48px+1.5rem)] bg-linear-to-t from-background from-70% to-transparent px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           {action}
         </footer>
+      )}
+    </div>
+  );
+}
+
+/** Opened with nothing in the queue: no questions yet, or nothing left for today. */
+function NothingToReview({ plan, onReload }: { plan: TodayPlan; onReload: () => void }) {
+  const store = useStore();
+  const navigate = useNavigate();
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-content flex-col justify-center gap-4 px-4 py-8 md:max-w-[640px]">
+      {plan.hasQuestions ? (
+        <Card tone="glow">
+          <span className="grid size-[52px] place-items-center rounded-full bg-accent text-primary" aria-hidden>
+            <CalendarCheck size={28} />
+          </span>
+          <h1 className="text-lg leading-[1.3]">Nada para revisar agora</h1>
+          <p className="text-muted-foreground">
+            {plan.done > 0
+              ? 'Tudo o que estava marcado para hoje já foi feito.'
+              : plan.nextReview
+                ? `Próxima revisão ${relativeDay(plan.nextReview, plan.today)}.`
+                : 'Nada marcado por enquanto.'}
+          </p>
+          <Button className="w-full" onClick={() => navigate('/hoje')}>
+            Voltar para Hoje
+          </Button>
+        </Card>
+      ) : (
+        <>
+          {/* Loading the sample questions reloads the data, and the review starts with them. */}
+          <NoQuestions store={store} onSampleLoaded={onReload} />
+          <Button variant="ghost" className="self-center" onClick={() => navigate('/hoje')}>
+            Voltar para Hoje
+          </Button>
+        </>
       )}
     </div>
   );
