@@ -1,12 +1,17 @@
-import { daysBetween, type Area, type Day, type MasteryColor } from '@lume/core';
+import { daysBetween, type Day, type Depth, type MasteryColor } from '@lume/core';
 
-export const AREA_LABELS: Record<Area, string> = {
-  js: 'JavaScript',
-  ts: 'TypeScript',
-  react: 'React',
-  web: 'Web',
-  git: 'Git',
-  craft: 'Ofício',
+/** How far a concept goes. It describes the concept, never the learner. */
+export const DEPTH_LABELS: Record<Depth, string> = {
+  foundation: 'Base',
+  essential: 'Essencial',
+  deep: 'A fundo',
+};
+
+/** What each depth means, in the concept sheet. */
+export const DEPTH_MEANING: Record<Depth, string> = {
+  foundation: 'Outras ideias se apoiam nesta.',
+  essential: 'Aparece o tempo todo em código de verdade.',
+  deep: 'Vai além: detalhes internos, casos raros, padrões avançados.',
 };
 
 /** "1 conceito", "3 conceitos". */

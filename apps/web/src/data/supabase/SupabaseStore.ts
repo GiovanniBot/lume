@@ -1,4 +1,4 @@
-import { CONCEPT_CATALOG, localDay, profileUpdateSchema, type ProfileUpdate } from '@lume/core';
+import { localDay, profileUpdateSchema, type ProfileUpdate } from '@lume/core';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database';
 import {
@@ -9,6 +9,7 @@ import {
   type ReviewInput,
   type SessionUser,
 } from '../DataStore';
+import { loadCatalog } from '../catalog';
 import { deviceTimeZone, nextMastery } from '../review';
 import { authError, dataError, unwrap } from './errors';
 import {
@@ -101,9 +102,13 @@ export class SupabaseStore implements CloudDataStore {
   // --- reads ---------------------------------------------------------------
 
   async listConcepts() {
-    const rows = unwrap(await this.client.from('concepts').select('*').order('position'));
-    // Fall back to the bundled catalog if the seed migration hasn't run yet.
-    return rows.length > 0 ? rows.map(toConcept) : [...CONCEPT_CATALOG];
+    // The global catalog ships with the app (and a select stops at 1000 rows), so only the learner's
+    // personal concepts come from the database.
+    const [{ CONCEPT_CATALOG }, rows] = await Promise.all([
+      loadCatalog(),
+      this.client.from('concepts').select('*').not('owner_id', 'is', null).order('position'),
+    ]);
+    return [...CONCEPT_CATALOG, ...unwrap(rows).map(toConcept)];
   }
 
   async listQuestions() {

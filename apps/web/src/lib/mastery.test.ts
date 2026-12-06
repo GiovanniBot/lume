@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { masteryCounts, upcomingReviews } from './mastery';
 
 const concept = (id: string): Concept =>
-  ({ id, ownerId: null, area: 'js', title: id.toUpperCase(), summary: 's', position: 0, prerequisites: [] }) as unknown as Concept;
+  ({ id, ownerId: null, track: 'js', chapter: 'c', title: id.toUpperCase(), summary: 's', depth: 'essential', position: 0, prerequisites: [] });
 const question = (conceptId: string): Question => ({ conceptId }) as Question;
 const row = (conceptId: string, box: number, dueOn: string): Mastery => ({ conceptId, box, dueOn }) as Mastery;
 

@@ -1,9 +1,9 @@
 import type {
   AgentToken,
   Answer,
-  Area,
   Box,
   Concept,
+  Depth,
   JournalEntry,
   JournalKind,
   Mastery,
@@ -12,6 +12,7 @@ import type {
   Question,
   QuestionSource,
   StudyDay,
+  Track,
 } from '@lume/core';
 
 // Row shapes as Postgres returns them (snake_case), and their mapping to the app's types.
@@ -21,9 +22,11 @@ import type {
 export type ConceptRow = {
   id: string;
   owner_id: string | null;
-  area: Area;
+  track: Track;
+  chapter: string;
   title: string;
   summary: string;
+  depth: Depth | null;
   position: number;
   prerequisites: string[];
 };
@@ -37,6 +40,8 @@ export type ProfileRow = {
   /** Postgres `time` comes back as `HH:MM:SS`. */
   reminder_time: string | null;
   timezone: string;
+  /** `null` until the learner answers (or skips) "O que você quer estudar?". */
+  study_tracks: Track[] | null;
 };
 
 export type QuestionRow = {
@@ -103,9 +108,11 @@ export type AgentTokenRow = {
 export const toConcept = (row: ConceptRow): Concept => ({
   id: row.id,
   ownerId: row.owner_id,
-  area: row.area,
+  track: row.track,
+  chapter: row.chapter,
   title: row.title,
   summary: row.summary,
+  depth: row.depth,
   position: row.position,
   prerequisites: row.prerequisites,
 });
@@ -118,6 +125,7 @@ export const toProfile = (row: ProfileRow): Profile => ({
   dailyGoal: row.daily_goal,
   reminderTime: row.reminder_time?.slice(0, 5) ?? null,
   timezone: row.timezone,
+  studyTracks: row.study_tracks ?? null,
 });
 
 /** Only the fields present in the update, so a partial update never clears the others. */
@@ -129,6 +137,7 @@ export function fromProfileUpdate(update: ProfileUpdate): Partial<ProfileRow> {
   if (update.dailyGoal !== undefined) row.daily_goal = update.dailyGoal;
   if (update.reminderTime !== undefined) row.reminder_time = update.reminderTime;
   if (update.timezone !== undefined) row.timezone = update.timezone;
+  if (update.studyTracks !== undefined) row.study_tracks = update.studyTracks;
   return row;
 }
 

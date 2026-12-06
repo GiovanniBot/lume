@@ -1,5 +1,6 @@
 import { format } from 'node:util';
-import { CONCEPT_CATALOG, questionPackSchema } from '@lume/core';
+import { questionPackSchema } from '@lume/core';
+import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import samplePack from './sample-pack.json';

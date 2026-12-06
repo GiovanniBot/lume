@@ -1,4 +1,5 @@
-import { CONCEPT_CATALOG, type Mastery, type Question } from '@lume/core';
+import type { Mastery, Question } from '@lume/core';
+import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import { describe, expect, it } from 'vitest';
 import { planToday, type StudyData } from './today';
 
@@ -29,7 +30,7 @@ const reviewed = (conceptId: string, at: string, dueOn: string): Mastery => ({
 
 function data(overrides: Partial<StudyData>): StudyData {
   return {
-    profile: { userId: 'u', displayName: '', learningProfile: '', interests: [], dailyGoal: 3, reminderTime: null, timezone: 'UTC' },
+    profile: { userId: 'u', displayName: '', learningProfile: '', interests: [], dailyGoal: 3, reminderTime: null, timezone: 'UTC', studyTracks: null },
     concepts: [...CONCEPT_CATALOG],
     questions: [],
     mastery: [],
