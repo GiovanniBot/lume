@@ -106,7 +106,7 @@ describe('conceptInputSchema', () => {
   });
 
   it('reads the legacy area of older packs as the track', () => {
-    const { track: _track, ...legacy } = concept;
+    const legacy = { slug: concept.slug, title: concept.title, summary: concept.summary };
     expect(conceptInputSchema.parse({ ...legacy, area: 'craft' })).toMatchObject({ track: 'craft' });
     expect(conceptInputSchema.parse({ ...legacy, area: 'web' })).not.toHaveProperty('area');
   });

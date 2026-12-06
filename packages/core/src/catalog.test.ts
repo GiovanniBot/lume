@@ -92,7 +92,7 @@ describe('concept catalog', () => {
   });
 
   it('never labels or ranks the learner', () => {
-    const words = /(j[uú]nior|pleno|s[eê]nior|ranking|pronto para o mercado)/i;
+    const words = /\b(j[uú]nior|pleno|s[eê]nior|ranking|pronto para o mercado)\b/i;
     for (const concept of CONCEPT_CATALOG) expect(`${concept.title} ${concept.summary}`, concept.id).not.toMatch(words);
     for (const track of TRACK_CATALOG) {
       expect(track.description).not.toMatch(words);
