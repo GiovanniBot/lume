@@ -36,6 +36,7 @@ flowchart LR
   Agent -. "sign in + consent<br/>/oauth/consentir" .-> Auth
   MCP -- "anon key + agent token" --> RPC
   MCP -. "local mode: pack file" .-> Pack["perguntas.lume-pack.json"]
+  Pack -. "Importar pacote" .-> Web
   Web -- "learner JWT" --> PG
   Web --> Auth
   Core["packages/core<br/>types · zod schemas · limits · SRS"] -.-> Web
@@ -65,10 +66,13 @@ npm run dev        # http://localhost:5180
 
 ### Local mode vs cloud mode
 
-- **Local mode** (no configuration): no account, everything stays in the browser (IndexedDB).
-  Connecting an agent needs an account, so the Agente tab only offers "Carregar perguntas de
-  exemplo", which fills the app with a sample pack. (The local MCP server still writes its pack
-  file, but the app no longer imports it.)
+The hosted Lume always runs in cloud mode and **requires an account**. Local mode exists only
+for self-hosting: a developer who clones this repository and runs it without Supabase.
+
+- **Local mode** (no configuration, self-hosting only): no account, everything stays in the browser
+  (IndexedDB). The agent uses the local MCP server, writes questions to a pack file on the computer
+  and the learner imports it in Agente → Importar pacote; the Agente tab builds the exact
+  command. "Carregar perguntas de exemplo" fills the app with a sample pack.
 - **Cloud mode**: copy `apps/web/.env.example` to `apps/web/.env.local` with the Supabase URL
   and anon key. Accounts (e-mail or Google), sync between devices, and the agent writes straight
   into the learner's review. Setup, step by step (in Portuguese):
@@ -99,9 +103,9 @@ The handler lives in `packages/mcp/src/remote.ts` and reaches Deno as a committe
 npm run build -w @lume/mcp           # → packages/mcp/dist/index.js
 ```
 
-The app no longer builds this command (it was the "Modo avançado"); write it by hand. In cloud
-mode it uses an agent key (created in the Agente tab, shown once, stored only as a SHA-256 hash,
-revocable):
+In local mode the Agente tab builds this command; in cloud mode the app no longer shows it, so
+write it by hand with an agent key (created in the Agente tab, shown once, stored only as a
+SHA-256 hash, revocable):
 
 ```sh
 claude mcp add --transport stdio --scope user \

@@ -347,7 +347,7 @@ Desktop layouts — use the space, never stretch a phone column:
   Code blocks fit normal snippets (≤ ~75 columns) without horizontal scroll.
 - **Agente / Perfil** (max 880): two columns where it helps (on Agente, the address card on the left and
   "Como conectar" on the right; on Perfil, settings on the left, data and account on the right); wide cards
-  (the local-mode card on Agente) span both.
+  (the pack card in local mode) span both.
 - **Entry screens** (and the OAuth consent screen): the centred card with the logo and its halo, 480 px.
 
 Desktop behaviour:
@@ -530,7 +530,8 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
   label ("Base", "Essencial", "A fundo") — it describes the concept, never the learner. A tile opens the concept
   sheet (track · chapter line, summary, depth badge with its meaning, mastery, facts, "Vem antes" chips that
   name the other track when they come from one; the chapter part is left out when it repeats the concept's
-  title; a grey concept adds one arrow link to where questions come from: "Abrir o Agente"). Desktop adds a sticky chapter index on the left that
+  title; a grey concept adds one arrow link to where questions come from: "Abrir o Agente" or, in local mode,
+  "Importar um pacote" to `/agente#pacote`). Desktop adds a sticky chapter index on the left that
   highlights the chapter in view and scrolls smoothly to the one clicked; below `lg` the same list opens from a
   secondary "Capítulos" button next to "Estudar esta trilha", in a `DetailSheet`, and picking a chapter closes
   it and scrolls there.
@@ -540,9 +541,10 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
   note where the plan or menu varies, and commands in a `Snippet`; then the hairline hint "Depois de conectar,
   peça…". Last, a quiet muted ghost link with a chevron, "Seu agente não aceita entrar com conta?"
   (`aria-expanded`), opens in place the agent keys (create as a secondary button, the new key shown once in its
-  highlighted box, list with "Revogar"); closed, nothing loads. No "Modo avançado", no packs. Local mode: one
-  glowing card spanning both columns, "Seu agente ensina quando você tem uma conta", two sentences and the
-  primary "Carregar perguntas de exemplo".
+  highlighted box, list with "Revogar"); closed, nothing loads. No "Modo avançado", no packs. Local mode (only
+  for developers self-hosting from the repository): one muted line ("Modo local: você roda o Lume pelo
+  repositório…"), then the "Como funciona" card (3 icon steps) and "Configurar o Claude" side by side, and the
+  pack card (`#pacote`, import / export / sample questions) spanning both columns. No account framing there.
 - **Consent (`/oauth/consentir`).** `AuthLayout` with "<app> quer acessar o seu Lume" as the title; one card:
   "Com o seu acesso, ele vai poder:" and a check list (24 px amber-tint discs), a hairline, a shield line in
   muted text for what it can't do, a small muted "Você volta para <host> depois.", then "Permitir" (primary)

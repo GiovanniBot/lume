@@ -53,10 +53,13 @@ the MCP server calls Postgres RPC functions as the learner.
 
 One `DataStore` interface (in `apps/web/src/data/`), two implementations:
 
-- `SupabaseStore` — used when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set. Requires login.
-- `LocalStore` — used when they are not set ("modo local"). Data in IndexedDB, no login, same screens.
-  Lets the app run today, before the Supabase project exists, and is the demo mode for the portfolio.
-  Local mode can **import / export a question pack** (JSON, validated with the same zod schema the agent RPC uses).
+- `SupabaseStore` — used when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set. Requires login. **The
+  hosted Lume always runs in this mode: an account is required**, and no screen offers a way into local mode.
+- `LocalStore` — used when they are not set ("modo local"). **Only for self-hosting: a developer who clones the
+  repository and runs the Lume without a Supabase project.** Data in IndexedDB, no login ("Experimentar sem
+  conta" appears only here), same screens. The agent connects through the local stdio MCP server, which writes a
+  pack file; the Agente tab shows that setup and can **import / export a question pack** (JSON, validated with the
+  same zod schema the agent RPC uses) or load the sample questions.
 
 ## Data model (Postgres)
 
@@ -117,7 +120,7 @@ random bytes, shown once, stored hashed.
 
 1. **Entrar / Criar conta** — e-mail and password, "Continuar com Google". In local mode: "Experimentar sem conta".
 2. **Hoje** — streak flame, "N conceitos para revisar hoje", **Começar**. Nothing due: "Tudo em dia" and when the
-   next review is. No questions at all: explains how to connect the agent (in local mode: load the sample questions).
+   next review is. No questions at all: explains how to connect the agent (in local mode: load the sample questions or import a pack).
 3. **Revisão** — progress bar; card with the prompt and an optional code block; 5 options; immediate animated
    feedback; explanation; **Continuar**. End: summary (acertos, sequência, concepts that moved up or down).
 4. **Mapa** — the list of tracks (chosen ones first); a track opens its map: chapters in order, concepts coloured by
@@ -126,8 +129,9 @@ random bytes, shown once, stored hashed.
 5. **Agente** — the address of the remote MCP server with a copy button, then steps per agent (ChatGPT, Claude,
    Claude Code). Below them, a quiet link "Seu agente não aceita entrar com conta?" opens the agent keys (create,
    shown once; list; revoke) for agents without OAuth. No pack import/export and no local stdio setup in the UI
-   (developer docs: `docs/SUPABASE_SETUP.md`). In local mode: one card saying the agent teaches when you have an
-   account, and "Carregar perguntas de exemplo" to try the app.
+   (developer docs: `docs/SUPABASE_SETUP.md`). In local mode (self-hosting): one muted line saying it is the
+   self-hosted mode, then "Como funciona" (3 steps), "Configurar o Claude" (the local stdio command / JSON with
+   the repository folder) and the pack card (import, export, sample questions; `#pacote`).
 6. **Consentimento** (`/oauth/consentir`, full screen) — "<app> quer acessar o seu Lume", what it will and won't be
    able to do, Permitir / Recusar. Signed out, the learner signs in first and comes back here.
 7. **Perfil** — name, daily goal, reminder time, sign out, export my data, delete my data.

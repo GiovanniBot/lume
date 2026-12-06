@@ -49,7 +49,8 @@ track, what they have consolidated and what comes next.
 - **Mapa:** the list of tracks (chosen ones first, nothing hidden or locked); each track opens its map; a
   concept opens a sheet with its summary, mastery and next review.
 - **Agente:** connecting the agent by address (ChatGPT, Claude, Claude Code; an agent key only for agents
-  that can't sign in), or, in local mode, a note that this works with an account plus the sample questions.
+  that can't sign in). The hosted Lume always requires an account; local mode exists only for developers
+  self-hosting from the repository, where Agente shows the local server setup and pack import / export.
 - **Perfil:** name, daily goal, reminder time, what to study, export or delete data.
 - **Register:** the product is used as a tool. Its surfaces are Operate surfaces (the review, the maps,
   settings) with Read moments inside them (the explanation after an answer, the concept sheet, the step-by-step
