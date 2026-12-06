@@ -251,7 +251,7 @@ of the current look.
   (`<p className="sr-only" aria-live="polite">{announcement}</p>`) and set its text on confirm: "Isso mesmo!" or
   "Quase. A certa é: {texto da opção certa}." Keep the visible section as is (drop its `aria-live`). Optionally add
   `aria-describedby` from "Continuar" to the feedback heading.
-- **Status:** open
+- **Status:** fixed (a4e941d: a persistent `sr-only` polite live region receives "Isso mesmo!" / "Quase. A certa é: …" after Confirmar, plus "Ela volta no fim da revisão." on a first miss; the visible section lost its `aria-live`)
 
 ### F2 — Unlit streak number is grey text at 2.29:1
 
@@ -261,7 +261,7 @@ of the current look.
   mastery-grey is "for dots and decoration, not for text". Visible in `phone-04-hoje-empty.png`.
 - **Fix:** unlit state uses `text-muted-foreground` (6.9:1 on card) for the number and the outline flame; the lit
   state is still clearly different through the fill, the amber and the glow.
-- **Status:** open
+- **Status:** fixed (539b726: unlit number and flame use `muted-foreground`, 6.93:1 on card)
 
 ### F3 — Input placeholders at 2.49:1
 
@@ -272,7 +272,7 @@ of the current look.
   2.49:1. "/caminho/para/lume" is barely readable in `phone-05-agente.png`; the time input's "--:--" likewise.
 - **Fix:** add a `--placeholder` token at `#8a837d` (5.08:1 on background, still clearly dimmer than typed text)
   and use `placeholder:text-placeholder`; document it in DESIGN.md's token table.
-- **Status:** open
+- **Status:** fixed (539b726: new `placeholder` token #8a837d, 5.08:1 on the input fill; documented in DESIGN.md)
 
 ### F4 — Code comments at 3.96:1
 
@@ -282,7 +282,7 @@ of the current look.
   3.96:1, at 14 px italic. Comments inside question code are part of what the learner must read.
 - **Fix:** `#8f8780` (5.37:1 on background, 4.95:1 on card) keeps it the quietest syntax colour; update the
   DESIGN.md table.
-- **Status:** open
+- **Status:** fixed (539b726: `code-comment` #8f8780, 5.37:1 on background, 4.95:1 on card; DESIGN.md updated)
 
 ### F5 — Review captures Enter everywhere; no Escape exit
 
@@ -294,7 +294,7 @@ of the current look.
 - **Fix:** return early when the event target is inside the header (`(event.target as Element).closest('header')`)
   so Enter/Space work natively on "Sair"; add `Escape` → `navigate('/hoje')` (answers are already saved, as the
   tooltip says). Mention "Esc para sair" in the desktop shortcut hint.
-- **Status:** open
+- **Status:** fixed (a4e941d: keys go through a tested `reviewKeyAction`; Enter/Space work natively on the header's "Sair", Escape leaves to Hoje, Enter still confirms/continues from the options and the action button; desktop hint adds "Esc para sair". The handler is also off on the end and empty screens, so their buttons answer Enter)
 
 ### F6 — Reminder switch: 52×32 target, label not clickable
 
@@ -304,7 +304,7 @@ of the current look.
   "Avisar neste aparelho" does nothing, so the only target is the 32 px tall track.
 - **Fix:** make the text a `<label htmlFor={switchId}>` and give the row `min-h-12` so the whole row toggles; the
   visual stays the same.
-- **Status:** open
+- **Status:** fixed (99c3fa5: the row is a `<label htmlFor>` 48 px tall; tapping the text toggles the switch)
 
 ### F7 — "Subiram" lists concepts that still read "Começando"
 
@@ -317,7 +317,7 @@ of the current look.
 - **Fix:** keep the list and the dot, but replace the right-hand label with when the concept comes back when the
   colour did not change ("volta amanhã", "volta em 3 dias", from the mastery row's `dueOn` via `relativeDay`),
   and show "Começando → Firmando" only when the colour actually changed.
-- **Status:** open
+- **Status:** fixed (2257b2d: tested `changeLabel` shows "Começando → Firmando" only when the colour changed, otherwise "volta amanhã" / "volta em 3 dias" from `dueOn`)
 
 ### F8 — `/revisao` with no questions says the day's review "já foi feito"
 
@@ -331,7 +331,7 @@ of the current look.
   Hoje's empty card (sample pack in local mode, "Conectar o agente" in cloud); with questions but nothing due,
   keep the current sentence. Wrap both in the glow card with the 52 px icon disc, as DESIGN.md's empty-state
   pattern says.
-- **Status:** open
+- **Status:** fixed (a4e941d, 948e068, 3289e69: no questions → the shared `NoQuestions` glow card (loading the samples starts the review) plus a ghost "Voltar para Hoje"; with questions → glow card with icon disc and the honest line: done today / next review / nothing scheduled)
 
 ### F9 — "Importar um pacote" lands far above the import button
 
@@ -341,7 +341,7 @@ of the current look.
   (`PackCard.tsx:122`) sits about 1,450 px down, below the intro, the three steps and the configuration card.
 - **Fix:** give the pack card `id="pacote"` and `scroll-mt-6`, link to `/agente#pacote`, and scroll it into view
   on arrival (respecting reduced motion). Cloud mode keeps linking to the top.
-- **Status:** open
+- **Status:** fixed (948e068: the pack card is `#pacote` with `scroll-mt-6`; local links go to `/agente#pacote` and scroll there after the page transition, honouring reduced motion)
 
 ### F10 — Grey concept sheet says "Peça ao seu agente" with no way there
 
@@ -352,7 +352,7 @@ of the current look.
   `ConceptDetails.tsx:279-285`) and nothing to act on. The glowing primary card therefore leads to a dead end.
 - **Fix:** in `ConceptDetails`, when `questions === 0`, add a ghost link under the status block: "Abrir o
   Agente" (cloud) / "Importar um pacote" (local, to `/agente#pacote`, see F9). One line, no new component.
-- **Status:** open
+- **Status:** fixed (85c1a5b: grey concepts get one arrow link, "Abrir o Agente" (cloud) or "Importar um pacote" to `/agente#pacote` (local))
 
 ### F11 — No chapter navigation below 1024 px on long track maps
 
@@ -363,7 +363,7 @@ of the current look.
 - **Fix:** below `lg`, add a secondary `sm` button "Capítulos" next to the progress card that opens the existing
   `DetailSheet` with the same ordered list (reuse `ChapterIndex`'s list markup and `jump()`; close the sheet,
   then scroll). Desktop unchanged.
-- **Status:** open
+- **Status:** fixed (1fa0802: secondary `sm` "Capítulos" button beside "Estudando" below `lg`, opening the same list (shared `ChapterList`) in `DetailSheet`; picking one closes the sheet without returning focus to the trigger, then scrolls and focuses the chapter heading)
 
 ### F12 — Track descriptions cut mid-phrase where the learner decides
 
@@ -373,7 +373,7 @@ of the current look.
   "flexbo…" — the exact moment the learner chooses what to study.
 - **Fix:** `line-clamp-3` (or no clamp) in the picker on phones; the descriptions are one sentence each, so cards
   grow by at most one line. Keep the 2-line clamp on Mapa's `TrackCard`, which also shows progress.
-- **Status:** open
+- **Status:** fixed (dfca485: no clamp in the picker; Mapa's `TrackCard` keeps its 2-line clamp)
 
 ### F13 — Touch targets under Lume's 44 px rule
 
@@ -385,7 +385,7 @@ of the current look.
   um pacote" link 173×24 (`Today.tsx:286`); "Ver o mapa" 94×21 on desktop (`Today.tsx:166`).
 - **Fix:** `sm: 'min-h-11 px-4'`, ghost compound `min-h-11`, tabs trigger `min-h-11`, close button `size-11`
   (keep its negative margins); give the arrow links `min-h-11 items-center`. A 4 px change, same look.
-- **Status:** open
+- **Status:** fixed (bc8cf16: `sm` and ghost buttons and tab triggers 44 px; 1fa0802: sheet close 44 px; 85c1a5b: "Vem antes" chips 44 px; 948e068 / c474d1f: arrow links `min-h-11`; a15df68: update banner close 44 px). Left on purpose: the desktop chapter index rows (36 px, pointer only, dense list)
 
 ### F14 — Hoje skips from h1 to h3
 
@@ -396,7 +396,7 @@ of the current look.
   section h2) and `InstallHint` (`h3`).
 - **Fix:** make the Hoje card titles `h2` with `text-base leading-[1.3]` so they look identical; give `DueCard`
   an `sr-only` `h2` ("Revisão de hoje").
-- **Status:** open
+- **Status:** fixed (c474d1f: Hoje card titles are `h2` styled as before; `DueCard` has an `sr-only` `h2` "Revisão de hoje")
 
 ### F15 — Explanation scroll ignores reduced motion
 
@@ -405,7 +405,7 @@ of the current look.
 - **Evidence:** `Review.tsx:92` always uses `behavior: 'smooth'`; `TrackMap.tsx:314` already checks
   `prefers-reduced-motion`.
 - **Fix:** same check as `TrackMap` (or a shared `scrollBehavior()` helper in `lib/`).
-- **Status:** open
+- **Status:** fixed (a4e941d: shared `scrollBehavior()` in `lib/motion.ts`, used by the review, the track map and the pack anchor)
 
 ### F16 — Hard-coded colours outside the tokens
 
@@ -417,7 +417,7 @@ of the current look.
 - **Fix:** add `--primary-light: #ffd08a` (also the logo gradient stop), `--success-foreground: #0f2418`,
   `--destructive-foreground: #2a0d0d`, and `--shadow-glow-select` / `--shadow-glow-dot` for the two repeated
   amber halos; replace the literals with the utilities. Values unchanged.
-- **Status:** open
+- **Status:** fixed (539b726 + 93fe5e8: tokens `primary-light`, `success-foreground`, `destructive-foreground`, `shadow-glow-select`, `shadow-glow-dot`, `shadow-glow-bar` and `@utility bg-halo`; values unchanged). Left: the end-of-session burst gradient and the cloud agent key card's halo keep their amber `rgb()` literals: single-use decorative values of the existing amber, not new hex values, and a token for each would be a one-off abstraction. The `Logo` SVG keeps its stops (it is the brand asset, mirrored by the PWA icon)
 
 ### F17 — Browser surfaces not themed
 
@@ -427,7 +427,7 @@ of the current look.
   scrolling the chapter index shows the browser's default blue/grey.
 - **Fix:** in `@layer base`: `::selection { background: rgb(255 179 71 / 0.3); color: var(--foreground) }`,
   `html { scrollbar-color: var(--border) transparent }`, `input { caret-color: var(--primary) }`.
-- **Status:** open
+- **Status:** fixed (539b726: amber `::selection`, amber caret on inputs and textareas, `scrollbar-color: var(--border) transparent`)
 
 ### F18 — Streak copy differs between places and appears with nothing to review
 
@@ -438,7 +438,7 @@ of the current look.
   cannot review.
 - **Fix:** one helper in `lib/format.ts` used by both; when `!plan.hasQuestions`, say "Sua sequência começa na
   primeira revisão."
-- **Status:** open
+- **Status:** fixed (c474d1f: tested `streakText(days, hasQuestions)` in `lib/format.ts` used by Hoje and the sidebar; with no questions: "Sua sequência começa na primeira revisão.")
 
 ### F19 — Session total grows from 8 to 9 after a miss, unexplained
 
@@ -448,7 +448,7 @@ of the current look.
   three sizes). The repeat is announced only later by the "De novo, para fixar" badge.
 - **Fix:** when the queue grows, briefly show the same badge text next to the counter ("+1 para fixar", 2 s fade)
   or add it to the wrong-answer panel: "Ela volta no fim da revisão." One line, existing badge style.
-- **Status:** open
+- **Status:** fixed (a4e941d: on a first miss the panel adds "Ela volta no fim da revisão, para fixar." and the announcement says it too)
 
 ### F20 — Sticky edges cut content with a hard line
 
@@ -461,7 +461,7 @@ of the current look.
   footer already uses a gradient for this.
 - **Fix:** mirror the footer treatment: a 12–16 px fade below the header (`after:` gradient from `background`)
   and a fade above the sheet footer (`bg-linear-to-t from-raised from-70% to-transparent pt-4`).
-- **Status:** open
+- **Status:** fixed (a4e941d: 16 px fade under the review header; 3034b29: the study sheet footer fades from `raised` with `pt-4`)
 
 ### F21 — Uppercase labels outside their headings; redundant chapter line
 
@@ -473,7 +473,7 @@ of the current look.
 - **Fix:** keep the look; move the label inside the heading (`<h2><span className="block …uppercase">Próximo
   passo<span className="sr-only">:</span></span>{title}</h2>`); in the sheet, omit the chapter part when
   `chapterTitle(...) === concept.title` (show only the track).
-- **Status:** open
+- **Status:** fixed (1fa0802: "Próximo passo" is a block span inside the `h2` with an `sr-only` colon; 85c1a5b: the sheet's chapter part is dropped when it equals the concept title)
 
 ### F22 — Tab skeleton ignores the desktop column
 
@@ -483,7 +483,7 @@ of the current look.
   centres at 880–1120 px with `lg:px-10 lg:pt-12`; the loaded page jumps from the left edge to the centre.
 - **Fix:** accept a `className` and use the same classes as `Screen` (`lg:mx-auto lg:max-w-[880px] lg:px-10
   lg:pt-12`), passing `lg:max-w-[1040px]` / `[1120px]` from Hoje and Mapa.
-- **Status:** open
+- **Status:** fixed (ee41a4f + c474d1f: `TabSkeleton` takes `className` and uses `Screen`'s desktop column; Hoje and Mapa pass their widths)
 
 ### F23 — Router warning on every cold load of a lazy route
 
@@ -493,7 +493,7 @@ of the current look.
   run (`app/router.tsx`, lazy routes opened directly).
 - **Fix:** add `HydrateFallback: Loading` (the breathing logo) on the root route; the warning goes and a direct
   load of `/mapa/js` shows the brand loader instead of a blank frame.
-- **Status:** open
+- **Status:** fixed (df304b0: `HydrateFallback: Loading` on the root route; no router warning in any run)
 
 ### F24 — Wrapped command breaks mid-word
 
@@ -502,4 +502,48 @@ of the current look.
 - **Evidence:** `Snippet.tsx:15` uses `break-all`, so the command splits "--scop" / "e user" and mid-path.
 - **Fix:** replace `break-all` with `wrap-anywhere` (overflow-wrap: anywhere) so lines break at spaces first and
   only split a token that cannot fit.
-- **Status:** open
+- **Status:** fixed (68c2f98: `wrap-anywhere` instead of `break-all`; lines break at spaces first. A line can still end after `--` because a hyphen is a normal break opportunity; only a path longer than the line is split)
+
+## 5. Polish
+
+Date: 2026-12-05 · after fixing F1–F24 · method: `reference/polish.md` and `reference/craft-floor.md` (launcher not
+installed, so no detector run; screenshots and probes by Playwright, as in section 1).
+
+### What it checked
+
+- **Whole path at 390×844, 820×1180 and 1440×900**, one fresh context each: Entrar → "Experimentar sem conta" →
+  `/comecar` (empty, "Usar sugestão") → Hoje empty → Agente → "Carregar perguntas de exemplo" → Hoje → Revisão (wrong,
+  right, code question, end of session) → Hoje → Mapa list → `/mapa/js` → "Capítulos" sheet (phone, tablet) and a jump
+  to "Closures" → "Ver conceito" on the next step (grey sheet) → coloured and "Closures" concept sheets → Perfil →
+  "O que estudar" sheet → "Apagar meus dados" dialog (Cancelar focused) → keyboard Tab on the track map.
+- **Extra states:** onboarding skipped; `/revisao` with no questions (all three sizes; loading the samples from there
+  starts the review); "Importar um pacote" from Hoje lands on the pack card; Agente "JSON" tab; text selection colour;
+  reduced motion context.
+- **Keyboard (desktop):** Tab to "Sair" + Enter leaves to `/hoje`; 1–5 + Enter confirms, focus lands on "Continuar";
+  the live region reads e.g. "Quase. A certa é: 7. Ela volta no fim da revisão."; Escape leaves the review.
+- **Probes on every screen:** no horizontal overflow at any size; heading order (Hoje now `h1 > h2…`, track map
+  `h2` "Próximo passo: O que é JavaScript", empty review has an `h1`); touch targets under 44 px on phone and tablet:
+  none left except the switch's 52×32 track (the whole 48 px row is its label now) and Radix's hidden bubble input;
+  desktop chapter index rows stay 36 px (pointer only).
+- **Contrast** of the changed tones computed (WCAG): placeholder 5.08:1, code comment 5.37:1 / 4.95:1, unlit streak
+  6.93:1.
+- **Console:** no errors or warnings in any run (the `HydrateFallback` warning is gone).
+- **Checks:** `npm run typecheck`, `npm run lint`, `npm test` (83 web + 118 + 45 + 81 tests), `npm run build` pass.
+
+### What it changed (beyond the findings)
+
+- The empty review got a visually hidden `h1` ("Revisão"), since its card title is an `h2` (3289e69).
+- The update banner's "Depois" button is 44 px, matching "Atualizar" now that `sm` is 44 px (a15df68).
+- Review keyboard handler is off on the end-of-session and empty screens, so "Voltar para Hoje" answers Enter there
+  (it was swallowed before; part of a4e941d).
+- `PackCard`: a stray closing `</p>` on the paragraph's last line was re-indented (948e068).
+- DESIGN.md records the new tokens, the 44 px sizes, the review's Escape and live region, the chapter sheet, the
+  sticky-edge fade and the heading-label pattern (539b726, a4aeb2e).
+
+### Seen and left as is
+
+- Desktop sidebar: the zero-streak line ("Revise hoje para acender sua sequência.") now takes three short lines next
+  to the flame instead of two; kept for one wording across Hoje and the sidebar (F18).
+- Tablet track map: "Estudando" and "Capítulos" stack in the header's right column at 820 px; aligned and readable,
+  so not reworked.
+- The update banner could not be shown live (it needs a new service worker); its change is a size class only.
