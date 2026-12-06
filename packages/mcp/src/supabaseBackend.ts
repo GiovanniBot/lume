@@ -1,11 +1,21 @@
-import type { ConceptInput, JournalEntryInput, QuestionInput } from '@lume/core';
-import { AgentError, type AgentConcept, type AgentContext, type AgentQuestion, type Backend, type ProfilePatch } from './backend';
+import type { ConceptInput, ExerciseInput, JournalEntryInput, QuestionInput } from '@lume/core';
+import {
+  AgentError,
+  type AgentConcept,
+  type AgentContext,
+  type AgentExercise,
+  type AgentQuestion,
+  type Backend,
+  type ProfilePatch,
+} from './backend';
 import { networkError, sessionExpired, translateDbError } from './errors';
 
 /** The one method of the Supabase client we use (also implemented by the PGlite test adapter). */
 export interface RpcClient {
   rpc(fn: string, args: Record<string, unknown>): PromiseLike<{ data: unknown; error: { message: string } | null }>;
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Talks to the learner's Lume through the `agent_*` RPCs. Two identities:
@@ -54,7 +64,7 @@ export class SupabaseBackend implements Backend {
   }
 
   async retireQuestion(questionId: string): Promise<void> {
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(questionId)) {
+    if (!UUID.test(questionId)) {
       throw new AgentError(`Id de pergunta inválido: ${questionId}. Veja os ids com listar_perguntas.`);
     }
     await this.call('agent_retire_question', { question_id: questionId });
@@ -74,5 +84,20 @@ export class SupabaseBackend implements Backend {
       interests: patch.interests ?? null,
       study_tracks: patch.studyTracks ?? null,
     });
+  }
+
+  listExercises(conceptId?: string): Promise<AgentExercise[]> {
+    return this.call<AgentExercise[]>('agent_list_exercises', { concept_id: conceptId ?? null });
+  }
+
+  createExercises(exercises: ExerciseInput[]): Promise<string[]> {
+    return this.call<string[]>('agent_create_exercises', { exercises });
+  }
+
+  async retireExercise(exerciseId: string): Promise<void> {
+    if (!UUID.test(exerciseId)) {
+      throw new AgentError(`Id de exercício inválido: ${exerciseId}. Veja os ids com listar_exercicios.`);
+    }
+    await this.call('agent_retire_exercise', { exercise_id: exerciseId });
   }
 }

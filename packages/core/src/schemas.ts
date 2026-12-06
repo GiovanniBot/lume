@@ -131,6 +131,12 @@ export const exerciseRunSchema = z
   .refine((run) => run.passed <= run.total, { message: 'Mais testes passaram do que existem.', path: ['passed'] });
 export type ExerciseRun = z.infer<typeof exerciseRunSchema>;
 
+/** In a pack, an exercise may also carry the id and creation time the local MCP server keeps; import ignores them. */
+export const packExerciseSchema = exerciseInputSchema.extend({
+  id: z.string().max(100).optional(),
+  createdAt: z.string().max(40).nullish(),
+});
+
 /**
  * A question pack: the file exchanged by "importar / exportar pacote" in local mode.
  * Personal concepts travel with the questions and exercises that use them.
@@ -141,7 +147,7 @@ export const questionPackSchema = z
     version: z.literal(1),
     concepts: z.array(conceptInputSchema).max(LIMITS.personalConceptsPerUser).default([]),
     questions: z.array(questionInputSchema).max(LIMITS.activeQuestionsPerUser).default([]),
-    exercises: z.array(exerciseInputSchema).max(LIMITS.activeExercisesPerUser).default([]),
+    exercises: z.array(packExerciseSchema).max(LIMITS.activeExercisesPerUser).default([]),
   })
   .refine((pack) => pack.questions.length > 0 || pack.exercises.length > 0, {
     message: 'O pacote não tem perguntas nem exercícios.',

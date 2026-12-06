@@ -4,7 +4,7 @@ import { createDb, createToken, createUser, userQuery } from '../../../supabase/
 import { runTool } from '../src/server';
 import { SupabaseBackend, type RpcClient } from '../src/supabaseBackend';
 import { createTools } from '../src/tools';
-import { validQuestion } from './fakeBackend';
+import { validExercise, validQuestion } from './fakeBackend';
 import { runRpc } from './pgliteRpc';
 
 /**
@@ -78,6 +78,31 @@ describe('tools against the real SQL RPCs (PGlite)', () => {
     expect((await call('aposentar_pergunta', { perguntaId: row!.id })).text).toContain('Pergunta não encontrada');
     expect((await call('criar_perguntas', { perguntas: [{ ...validQuestion, conceptId: 'nao-existe' }] })).text).toBe(
       'Pergunta 1 recusada: Conceito desconhecido: nao-existe. Veja os ids com listar_conceitos ou crie um com criar_conceito. Nada desta chamada foi salvo.',
+    );
+  });
+
+  it('criar_exercicio, listar_exercicios and aposentar_exercicio go through the exercise RPCs', async () => {
+    const created = await call('criar_exercicio', { exercicios: [validExercise] });
+    expect(created.isError, created.text).toBe(false);
+    const [row] = await userQuery<{ id: string; title: string; tests: unknown[] }>(db, userId, 'select id, title, tests from public.exercises');
+    expect(row).toMatchObject({ title: validExercise.title, tests: validExercise.tests });
+
+    // The learner works on it in the app; the agent then sees how it went.
+    await userQuery(
+      db,
+      userId,
+      `update public.exercises set code = 'function makeCounter() {}', attempts = 1, last_run_at = now(), last_passed = 0, last_total = 2 where id = $1`,
+      [row!.id],
+    );
+    const listed = await call('listar_exercicios', { conceito: 'js-closures' });
+    expect(listed.text).toContain('Situação: em andamento (1 execução, última: 0/2 testes passando)');
+    expect(listed.text).toContain('function makeCounter() {}');
+    expect((await call('ler_contexto')).text).toMatch(/- js-closures · .+: 1 exercício: 0 resolvidos, 1 em andamento, 0 não começados; última execução 0\/2 testes/);
+
+    expect((await call('aposentar_exercicio', { exercicioId: row!.id })).text).toContain('aposentado');
+    expect((await call('aposentar_exercicio', { exercicioId: row!.id })).text).toContain('Exercício não encontrado');
+    expect((await call('criar_exercicio', { exercicios: [{ ...validExercise, conceptId: 'nao-existe' }] })).text).toBe(
+      'Exercício 1 recusado: Conceito desconhecido: nao-existe. Veja os ids com listar_conceitos ou crie um com criar_conceito. Nada desta chamada foi salvo.',
     );
   });
 });

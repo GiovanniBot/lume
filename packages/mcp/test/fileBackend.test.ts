@@ -1,11 +1,11 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { LIMITS, PERSONAL_CHAPTER, TRACKS, questionInputSchema, questionPackSchema } from '@lume/core';
+import { LIMITS, PERSONAL_CHAPTER, TRACKS, exerciseInputSchema, questionInputSchema, questionPackSchema } from '@lume/core';
 import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FileBackend, sidecarPath } from '../src/fileBackend';
-import { validQuestion } from './fakeBackend';
+import { validExercise, validQuestion } from './fakeBackend';
 
 let dir: string;
 let packPath: string;
@@ -19,6 +19,7 @@ afterEach(() => rm(dir, { recursive: true, force: true }));
 
 const backend = () => new FileBackend(packPath, { newId: () => `q${++counter}`, now: () => new Date('2026-12-05T12:00:00Z') });
 const question = (overrides: Partial<typeof validQuestion> = {}) => questionInputSchema.parse({ ...validQuestion, ...overrides });
+const exercise = (overrides: Partial<typeof validExercise> = {}) => exerciseInputSchema.parse({ ...validExercise, ...overrides });
 const readPack = async () => JSON.parse(await readFile(packPath, 'utf8'));
 
 describe('FileBackend', () => {
@@ -139,5 +140,36 @@ describe('FileBackend', () => {
     await expect(store.listQuestions('js-closures')).rejects.toThrow(/não é um JSON válido/);
     await writeFile(packPath, JSON.stringify({ format: 'outro' }), 'utf8');
     await expect(store.createQuestions([question()])).rejects.toThrow(/não é um pacote do Lume válido/);
+  });
+
+  it('writes exercises into the pack the app imports, and lists and retires them', async () => {
+    const store = backend();
+    const ids = await store.createExercises([exercise(), exercise({ title: 'Outro contador' })]);
+    expect(ids).toHaveLength(2);
+
+    const file = await readPack();
+    expect(questionPackSchema.safeParse(file).success).toBe(true);
+    expect(file.exercises[0]).toMatchObject({ id: ids[0], conceptId: 'js-closures', createdAt: '2026-12-05T12:00:00.000Z' });
+
+    const listed = await store.listExercises('js-closures');
+    expect(listed.map((item) => item.id)).toEqual(ids);
+    expect(listed[0]).toMatchObject({ attempts: 0, passedAt: null, code: null });
+    expect(await store.listExercises('js-loops')).toEqual([]);
+    expect((await store.getContext()).exercises).toEqual([expect.objectContaining({ conceptId: 'js-closures', total: 2 })]);
+
+    await store.retireExercise(ids[0]!);
+    expect((await store.listExercises()).map((item) => item.id)).toEqual([ids[1]]);
+    await expect(store.retireExercise('nada')).rejects.toThrow(/Exercício não encontrado/);
+  });
+
+  it('checks exercises like the database: known concept, no repeats, per-concept limit, all or nothing', async () => {
+    const store = backend();
+    await expect(store.createExercises([exercise(), exercise({ conceptId: 'nao-existe' })])).rejects.toThrow(
+      /Exercício 2 recusado: conceito desconhecido: nao-existe.*Nada desta chamada foi salvo/,
+    );
+    await expect(store.createExercises([exercise(), exercise()])).rejects.toThrow(/já existe um exercício com esse título/);
+    expect(await store.listExercises()).toEqual([]);
+    const many = Array.from({ length: LIMITS.activeExercisesPerConcept + 1 }, (_, i) => exercise({ title: `Exercício ${i}` }));
+    await expect(store.createExercises(many)).rejects.toThrow(/no máximo 10 exercícios ativos por conceito/);
   });
 });

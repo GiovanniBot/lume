@@ -6,6 +6,7 @@ import {
   TRACKS,
   conceptIdSchema,
   conceptInputSchema,
+  exerciseInputSchema,
   journalEntryInputSchema,
   profileUpdateSchema,
   questionInputSchema,
@@ -15,11 +16,19 @@ import { TRACK_CATALOG } from '@lume/core/catalog';
 import { z } from 'zod';
 import { AgentError, type Backend } from './backend';
 import { formatIssues } from './errors';
-import { formatConcepts, formatContext, formatQuestions, trackLabel } from './format';
+import { formatConcepts, formatContext, formatExercises, formatQuestions, trackLabel } from './format';
 import { TEACHING_INSTRUCTIONS } from './teaching';
 
 /** At most this many questions per call (the database also caps creation per hour). */
 export const MAX_QUESTIONS_PER_CALL = 20;
+/** At most this many exercises per call (the database also caps creation per day). */
+export const MAX_EXERCISES_PER_CALL = 10;
+
+const createExercisesSchema = z.object({
+  exercicios: z.array(exerciseInputSchema).min(1).max(MAX_EXERCISES_PER_CALL),
+});
+const listExercisesSchema = z.object({ conceito: conceptIdSchema.optional() });
+const retireExerciseSchema = z.object({ exercicioId: z.string().min(1) });
 
 const createQuestionsSchema = z.object({
   perguntas: z.array(questionInputSchema).min(1).max(MAX_QUESTIONS_PER_CALL),
@@ -60,6 +69,41 @@ const questionShape = z.object({
   explanation: z.string().describe(`Por que a certa está certa e qual confusão desfaz, até ${TEXT_LIMITS.explanation} caracteres.`),
 });
 
+/**
+ * An exercise as the agent writes it. There is deliberately no field for a solution: Lume never hands
+ * out ready answers (and the core schema refuses unknown fields).
+ */
+const exerciseShape = z.object({
+  conceptId: z.string().describe('Id do conceito (de listar_conceitos), ex.: "js-functions".'),
+  title: z.string().describe(`Título curto do que a pessoa vai construir, até ${TEXT_LIMITS.exerciseTitle} caracteres.`),
+  prompt: z
+    .string()
+    .describe(
+      `Enunciado em português: o que a função faz, para que serve numa situação real e exemplos de entrada e saída. ` +
+        `Texto simples; \`código\` e blocos com três crases são permitidos. Até ${TEXT_LIMITS.exercisePrompt} caracteres.`,
+    ),
+  starterCode: z
+    .string()
+    .optional()
+    .describe(`Código inicial em inglês com a assinatura da função e um comentário onde escrever; nunca a solução. Até ${TEXT_LIMITS.starterCode} caracteres.`),
+  tests: z
+    .array(
+      z.object({
+        name: z.string().describe(`O comportamento esperado, em português, ex.: "soma dois números negativos". Até ${TEXT_LIMITS.exerciseTestName} caracteres.`),
+        code: z
+          .string()
+          .describe(
+            'Corpo de uma função async que recebe expect, ex.: "expect(sum(2, 3)).toBe(5);". expect tem toBe, toEqual, toBeTruthy, toBeFalsy, toContain, toHaveLength, toBeCloseTo, toThrow e .not.',
+          ),
+      }),
+    )
+    .describe(`De 3 a 8 testes, do caso simples aos casos de borda (o Lume aceita de ${COUNT_LIMITS.exerciseTestsMin} a ${COUNT_LIMITS.exerciseTestsMax}).`),
+  hints: z
+    .array(z.string())
+    .optional()
+    .describe(`Até ${COUNT_LIMITS.exerciseHintsMax} dicas, da mais leve à mais direta, que empurram sem entregar a resposta.`),
+});
+
 export interface ToolDefinition {
   name: string;
   title: string;
@@ -88,7 +132,7 @@ export function createTools(backend: Backend): ToolDefinition[] {
       name: 'como_ensinar',
       title: 'Como ensinar no Lume',
       description:
-        'Instruções de como ensinar e de como criar perguntas no Lume. Leia no começo de toda conversa de estudo, antes de ler_contexto.',
+        'Instruções de como ensinar e de como criar perguntas e exercícios de código no Lume. Leia no começo de toda conversa de estudo, antes de ler_contexto.',
       inputShape: {},
       readOnly: true,
       run: async () => TEACHING_INSTRUCTIONS,
@@ -165,6 +209,55 @@ export function createTools(backend: Backend): ToolDefinition[] {
         return local
           ? 'Pergunta removida do arquivo de pacote. Se a pessoa já tinha importado esse pacote, a pergunta continua no app até ela apagar os dados ou importar num aparelho novo.'
           : 'Pergunta aposentada: não aparece mais nas revisões.';
+      },
+    },
+    {
+      name: 'listar_exercicios',
+      title: 'Listar exercícios de código',
+      description:
+        'Os exercícios de código ativos (de um conceito, ou todos), completos e com id, e como a pessoa foi em cada um: resolvido, em andamento ' +
+        '(quantas execuções, quantos testes passaram na última) ou não começado, mais o último código dela quando ainda não resolveu. ' +
+        'Use para adaptar o ensino, para não repetir exercícios e para escolher o que aposentar.',
+      inputShape: { conceito: z.string().optional().describe('Id do conceito, ex.: "js-functions". Sem conceito, lista todos.') },
+      readOnly: true,
+      run: async (args) => {
+        const { conceito } = parse(listExercisesSchema, args);
+        return formatExercises(conceito, await backend.listExercises(conceito), backend.mode);
+      },
+    },
+    {
+      name: 'criar_exercicio',
+      title: 'Criar exercícios de código',
+      description:
+        'Salva um ou mais exercícios de código em JavaScript para a pessoa resolver no editor do Lume; os testes rodam no navegador dela. ' +
+        'Regras: tarefa pequena com um só objetivo, ligada a um uso real; código inicial com a assinatura da função; 3 a 8 testes do simples aos casos de borda, ' +
+        'com nomes em português que explicam o comportamento esperado; dicas que empurram sem entregar a resposta; código em inglês. ' +
+        'Nunca inclua a solução em lugar nenhum (nem no enunciado, nem no código inicial, nem nas dicas). Tudo ou nada: um erro recusa a chamada inteira.',
+      inputShape: {
+        exercicios: z.array(exerciseShape).describe(`De 1 a ${MAX_EXERCISES_PER_CALL} exercícios.`),
+      },
+      readOnly: false,
+      run: async (args) => {
+        const { exercicios } = parse(createExercisesSchema, args);
+        const ids = await backend.createExercises(exercicios);
+        const where = local
+          ? ' Estão no arquivo de pacote: peça para a pessoa importar no app (Agente → Importar pacote).'
+          : ' Já aparecem para a pessoa no conceito e na tela Hoje.';
+        return `${plural(ids.length, 'exercício criado', 'exercícios criados')}.${where}\nIds: ${ids.join(', ')}`;
+      },
+    },
+    {
+      name: 'aposentar_exercicio',
+      title: 'Aposentar um exercício de código',
+      description: 'Tira um exercício da lista da pessoa (já resolvido há tempo, repetido ou com defeito num teste).',
+      inputShape: { exercicioId: z.string().describe('Id do exercício (de listar_exercicios).') },
+      readOnly: false,
+      run: async (args) => {
+        const { exercicioId } = parse(retireExerciseSchema, args);
+        await backend.retireExercise(exercicioId);
+        return local
+          ? 'Exercício removido do arquivo de pacote. Se a pessoa já tinha importado esse pacote, ele continua no app.'
+          : 'Exercício aposentado: não aparece mais para a pessoa.';
       },
     },
     {

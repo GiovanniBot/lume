@@ -171,13 +171,16 @@ describe('MCP over HTTP', () => {
     expect(tools.map((tool) => tool.name).sort()).toEqual(
       [
         'anotar_no_diario',
+        'aposentar_exercicio',
         'aposentar_pergunta',
         'atualizar_perfil',
         'como_ensinar',
         'criar_conceito',
+        'criar_exercicio',
         'criar_perguntas',
         'ler_contexto',
         'listar_conceitos',
+        'listar_exercicios',
         'listar_perguntas',
       ].sort(),
     );

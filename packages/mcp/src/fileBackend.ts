@@ -7,10 +7,13 @@ import {
   PERSONAL_CHAPTER,
   TRACKS,
   conceptInputSchema,
+  exerciseInputSchema,
   normalizeOption,
   questionInputSchema,
+  summarizeExercises,
   trackSchema,
   type ConceptInput,
+  type ExerciseInput,
   type JournalEntryInput,
   type QuestionInput,
 } from '@lume/core';
@@ -20,6 +23,7 @@ import {
   AgentError,
   type AgentConcept,
   type AgentContext,
+  type AgentExercise,
   type AgentJournalEntry,
   type AgentQuestion,
   type Backend,
@@ -28,17 +32,19 @@ import {
 import { formatIssues } from './errors';
 
 /**
- * The pack file, in the format the app imports (Agente → Importar pacote). Questions also carry
- * an `id` and `createdAt` so the agent can list and retire them; the app ignores those fields.
+ * The pack file, in the format the app imports (Agente → Importar pacote). Questions and exercises also
+ * carry an `id` and `createdAt` so the agent can list and retire them; the app ignores those fields.
  */
 const storedQuestionSchema = questionInputSchema.and(
   z.object({ id: z.string(), createdAt: z.string().nullable().default(null) }),
 );
+const storedExerciseSchema = exerciseInputSchema.extend({ id: z.string(), createdAt: z.string().nullable().default(null) });
 const packFileSchema = z.object({
   format: z.literal('lume-pack'),
   version: z.literal(1),
   concepts: z.array(conceptInputSchema).default([]),
   questions: z.array(storedQuestionSchema).default([]),
+  exercises: z.array(storedExerciseSchema).default([]),
 });
 type PackFile = z.infer<typeof packFileSchema>;
 
@@ -66,6 +72,11 @@ type Sidecar = z.infer<typeof sidecarSchema>;
 export function sidecarPath(packPath: string): string {
   return packPath.endsWith('.lume-pack.json') ? packPath.replace(/\.lume-pack\.json$/, '.lume-agente.json') : `${packPath}.agente.json`;
 }
+
+const exerciseKey = (conceptId: string, title: string) => [conceptId, normalizeOption(title)].join('\u0000');
+
+/** Local mode never sees the learner's progress: it stays in the app. */
+const NO_PROGRESS = { code: null, attempts: 0, passedAt: null, lastRunAt: null, lastPassed: null, lastTotal: null } as const;
 
 const duplicateKey = (conceptId: string, prompt: string, answer: string) =>
   [conceptId, normalizeOption(prompt), normalizeOption(answer)].join('\u0000');
@@ -111,7 +122,7 @@ export class FileBackend implements Backend {
 
   private async readPack(): Promise<PackFile> {
     const raw = await readJson(this.packPath);
-    if (raw === undefined) return { format: 'lume-pack', version: 1, concepts: [], questions: [] };
+    if (raw === undefined) return { format: 'lume-pack', version: 1, concepts: [], questions: [], exercises: [] };
     const parsed = packFileSchema.safeParse(raw);
     if (!parsed.success) {
       throw new AgentError(`O arquivo ${this.packPath} não é um pacote do Lume válido:\n${formatIssues(parsed.error)}`);
@@ -181,6 +192,10 @@ export class FileBackend implements Backend {
       concepts,
       recentMistakes: [],
       journal: [...sidecar.journal].reverse().slice(0, 30) as AgentJournalEntry[],
+      // Results stay in the app; only how many exercises each concept has.
+      exercises: summarizeExercises(
+        (await this.readPack()).exercises.map((exercise) => ({ ...exercise, ...NO_PROGRESS, userId: 'local', retiredAt: null, createdAt: exercise.createdAt ?? '' })),
+      ),
       limits: { ...LIMITS },
     };
   }
@@ -272,6 +287,57 @@ export class FileBackend implements Backend {
     sidecar.journal = sidecar.journal.slice(-LIMITS.journalEntriesKept);
     await writeJson(sidecarPath(this.packPath), sidecar);
     return id;
+  }
+
+  async listExercises(conceptId?: string): Promise<AgentExercise[]> {
+    const pack = await this.readPack();
+    return pack.exercises
+      .filter((exercise) => conceptId === undefined || exercise.conceptId === conceptId)
+      .map((exercise) => ({ ...exercise, ...NO_PROGRESS }));
+  }
+
+  async createExercises(exercises: ExerciseInput[]): Promise<string[]> {
+    const pack = await this.readPack();
+    const known = new Set([...CONCEPT_CATALOG.map((concept) => concept.id), ...pack.concepts.map((concept) => concept.slug)]);
+    const seen = new Set(pack.exercises.map((e) => exerciseKey(e.conceptId, e.title)));
+    const perConcept = new Map<string, number>();
+    for (const exercise of pack.exercises) perConcept.set(exercise.conceptId, (perConcept.get(exercise.conceptId) ?? 0) + 1);
+
+    const created: PackFile['exercises'] = [];
+    for (const [index, exercise] of exercises.entries()) {
+      const reject = (reason: string) => new AgentError(`Exercício ${index + 1} recusado: ${reason} Nada desta chamada foi salvo.`);
+      if (!known.has(exercise.conceptId)) {
+        throw reject(`conceito desconhecido: ${exercise.conceptId}. Veja os ids com listar_conceitos ou crie um com criar_conceito.`);
+      }
+      const key = exerciseKey(exercise.conceptId, exercise.title);
+      if (seen.has(key)) throw reject('já existe um exercício com esse título nesse conceito.');
+      seen.add(key);
+      const count = (perConcept.get(exercise.conceptId) ?? 0) + 1;
+      if (count > LIMITS.activeExercisesPerConcept) {
+        throw reject(
+          `limite atingido: no máximo ${LIMITS.activeExercisesPerConcept} exercícios ativos por conceito (${exercise.conceptId}). Aposente os que a pessoa já resolveu com aposentar_exercicio.`,
+        );
+      }
+      perConcept.set(exercise.conceptId, count);
+      created.push({ ...exercise, id: this.newId(), createdAt: this.now().toISOString() });
+    }
+    if (pack.exercises.length + created.length > LIMITS.activeExercisesPerUser) {
+      throw new AgentError(
+        `Limite atingido: no máximo ${LIMITS.activeExercisesPerUser} exercícios no pacote. Aposente exercícios antes de criar outros. Nada desta chamada foi salvo.`,
+      );
+    }
+    pack.exercises.push(...created);
+    await writeJson(this.packPath, pack);
+    return created.map((exercise) => exercise.id);
+  }
+
+  async retireExercise(exerciseId: string): Promise<void> {
+    const pack = await this.readPack();
+    const remaining = pack.exercises.filter((exercise) => exercise.id !== exerciseId);
+    if (remaining.length === pack.exercises.length) {
+      throw new AgentError(`Exercício não encontrado no pacote: ${exerciseId}. Veja os ids com listar_exercicios.`);
+    }
+    await writeJson(this.packPath, { ...pack, exercises: remaining });
   }
 
   async updateProfile(patch: ProfilePatch): Promise<void> {

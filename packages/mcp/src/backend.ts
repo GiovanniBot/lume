@@ -1,4 +1,14 @@
-import type { Box, ConceptInput, Depth, JournalEntryInput, JournalKind, QuestionInput, Track } from '@lume/core';
+import type {
+  Box,
+  ConceptInput,
+  Depth,
+  ExerciseInput,
+  ExerciseSummary,
+  JournalEntryInput,
+  JournalKind,
+  QuestionInput,
+  Track,
+} from '@lume/core';
 
 /** A concept as the agent sees it: catalog or personal, with the learner's progress. */
 export interface AgentConcept {
@@ -52,12 +62,27 @@ export interface AgentProfile {
   studyTracks: Track[] | null;
 }
 
+/** A coding exercise as the agent sees it: what it wrote, plus how the learner is doing (never a solution). */
+export interface AgentExercise extends ExerciseInput {
+  id: string;
+  createdAt: string | null;
+  /** The learner's latest code; `null` until they change the starter code (and always in local mode). */
+  code: string | null;
+  attempts: number;
+  passedAt: string | null;
+  lastRunAt: string | null;
+  lastPassed: number | null;
+  lastTotal: number | null;
+}
+
 /** The shape `agent_get_context` returns (camelCase JSON), shared by both backends. */
 export interface AgentContext {
   profile: AgentProfile;
   concepts: AgentConcept[];
   recentMistakes: AgentMistake[];
   journal: AgentJournalEntry[];
+  /** Per concept with exercises. Missing from servers that predate exercises. */
+  exercises?: ExerciseSummary[];
   limits: Record<string, number>;
 }
 
@@ -83,6 +108,11 @@ export interface Backend {
   addConcept(concept: ConceptInput): Promise<string>;
   addJournal(entry: JournalEntryInput): Promise<string>;
   updateProfile(patch: ProfilePatch): Promise<void>;
+  /** Active exercises, of one concept or (without it) all of them, with the learner's progress. */
+  listExercises(conceptId?: string): Promise<AgentExercise[]>;
+  /** All or nothing. Returns the new exercise ids. */
+  createExercises(exercises: ExerciseInput[]): Promise<string[]>;
+  retireExercise(exerciseId: string): Promise<void>;
 }
 
 /** An error whose message is already written for the agent (Portuguese, says what to do). */

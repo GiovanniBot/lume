@@ -1,6 +1,6 @@
-import { TRACKS, TRACK_META, masteryColor, type Depth, type MasteryColor, type Track } from '@lume/core';
+import { TRACKS, TRACK_META, masteryColor, type Depth, type ExerciseSummary, type MasteryColor, type Track } from '@lume/core';
 import { chapterTitle } from '@lume/core/catalog';
-import type { AgentConcept, AgentContext, AgentQuestion } from './backend';
+import type { AgentConcept, AgentContext, AgentExercise, AgentQuestion } from './backend';
 
 /** `JavaScript (js)`: the title the learner sees plus the id the tools take. */
 export const trackLabel = (track: Track) => `${TRACK_META[track].title} (${track})`;
@@ -134,14 +134,79 @@ export function formatContext(context: AgentContext, mode: 'cloud' | 'local'): s
   }
   out.push('');
 
+  const exercises = context.exercises ?? [];
+  out.push('## Exercícios de código');
+  if (mode === 'local') out.push('Modo local: os resultados ficam só no app; aqui aparece só quantos exercícios cada conceito tem.');
+  if (exercises.length === 0) out.push('Nenhum ainda. Crie com criar_exercicio quando a pessoa quiser praticar escrevendo código.');
+  for (const summary of exercises) {
+    const title = concepts.find((concept) => concept.id === summary.conceptId)?.title;
+    out.push(`- ${summary.conceptId}${title ? ` · ${title}` : ''}: ${exerciseSummaryText(summary, mode)}`);
+  }
+  out.push('');
+
   const active = concepts.reduce((sum, concept) => sum + concept.activeQuestions, 0);
   const personal = concepts.filter((concept) => concept.personal).length;
+  const activeExercises = exercises.reduce((sum, summary) => sum + summary.total, 0);
   out.push('## Limites');
   out.push(`- Perguntas ativas: ${active} de ${limits.activeQuestionsPerUser} (no máximo ${limits.activeQuestionsPerConcept} por conceito)`);
   if (mode === 'cloud') out.push(`- Perguntas criadas por hora: no máximo ${limits.questionsCreatedPerHour}`);
+  if (limits.activeExercisesPerUser !== undefined) {
+    out.push(
+      `- Exercícios ativos: ${activeExercises} de ${limits.activeExercisesPerUser} (no máximo ${limits.activeExercisesPerConcept} por conceito)` +
+        (mode === 'cloud' ? `; criados por dia: no máximo ${limits.exercisesCreatedPerDay}` : ''),
+    );
+  }
   out.push(`- Conceitos pessoais: ${personal} de ${limits.personalConceptsPerUser}`);
   out.push(`- Anotações no diário por dia: no máximo ${limits.journalEntriesPerDay}`);
   return out.join('\n');
+}
+
+/** `3 exercícios: 1 resolvido, 1 em andamento, 1 não começado; última execução 1/2 testes`. */
+function exerciseSummaryText(summary: ExerciseSummary, mode: 'cloud' | 'local'): string {
+  const head = plural(summary.total, 'exercício', 'exercícios');
+  if (mode === 'local') return head;
+  const parts = [
+    plural(summary.solved, 'resolvido', 'resolvidos'),
+    `${summary.attempted} em andamento`,
+    plural(summary.notStarted, 'não começado', 'não começados'),
+  ];
+  const last = summary.lastTotal ? `; última execução ${summary.lastPassed}/${summary.lastTotal} testes` : '';
+  return `${head}: ${parts.join(', ')}${last}`;
+}
+
+/** The learner's code can be long; the agent gets the start of it. */
+const MAX_CODE_SHOWN = 1500;
+
+function exerciseState(exercise: AgentExercise): string {
+  const runs = plural(exercise.attempts, 'execução', 'execuções');
+  const last = exercise.lastTotal ? `, última: ${exercise.lastPassed}/${exercise.lastTotal} testes passando` : '';
+  if (exercise.passedAt) return `resolvido em ${exercise.passedAt.slice(0, 10)} (${runs}${last})`;
+  if (exercise.attempts > 0 || exercise.code !== null) return `em andamento (${runs}${last})`;
+  return 'ainda não começou';
+}
+
+/** `listar_exercicios`: each exercise in full (so the agent does not repeat itself) and how the learner did. */
+export function formatExercises(conceptId: string | undefined, exercises: readonly AgentExercise[], mode: 'cloud' | 'local'): string {
+  const scope = conceptId ? ` em ${conceptId}` : '';
+  if (exercises.length === 0) return `Nenhum exercício ativo${scope}.`;
+  const out = [`# ${plural(exercises.length, 'exercício ativo', 'exercícios ativos')}${scope}`, ''];
+  if (mode === 'local') out.push('> Modo local: os resultados ficam só no app, então aqui não aparece como a pessoa foi.', '');
+  for (const [index, exercise] of exercises.entries()) {
+    out.push(`## ${index + 1}. ${exercise.title} · id ${exercise.id}`);
+    out.push(`Conceito: ${exercise.conceptId}`);
+    if (mode === 'cloud') out.push(`Situação: ${exerciseState(exercise)}`);
+    out.push(`Enunciado: ${exercise.prompt}`);
+    if (exercise.starterCode.trim()) out.push('Código inicial:', '```js', exercise.starterCode, '```');
+    out.push(`Testes (${exercise.tests.length}):`);
+    for (const test of exercise.tests) out.push(`- ${test.name}: \`${test.code.replace(/\s*\n\s*/g, ' ')}\``);
+    if (exercise.hints.length) out.push(`Dicas: ${exercise.hints.map((hint) => `"${hint}"`).join(' | ')}`);
+    if (mode === 'cloud' && exercise.code !== null && !exercise.passedAt) {
+      const code = exercise.code.length > MAX_CODE_SHOWN ? `${exercise.code.slice(0, MAX_CODE_SHOWN)}\n// … (cortado)` : exercise.code;
+      out.push('Último código da pessoa (para entender onde travou; não corrija por ela):', '```js', code, '```');
+    }
+    out.push('');
+  }
+  return out.join('\n').trimEnd();
 }
 
 export interface ConceptFilter {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SupabaseBackend, type RpcClient } from '../src/supabaseBackend';
-import { validQuestion } from './fakeBackend';
+import { validExercise, validQuestion } from './fakeBackend';
 
 function mockClient(result: { data?: unknown; error?: { message: string } | null } = {}) {
   const rpc = vi.fn(async () => ({ data: result.data ?? null, error: result.error ?? null }));
@@ -39,6 +39,43 @@ describe('SupabaseBackend request shapes', () => {
     const { client, rpc } = mockClient();
     await expect(new SupabaseBackend(client, TOKEN).retireQuestion('abc')).rejects.toThrow(/Id de pergunta inválido/);
     expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe('SupabaseBackend exercises', () => {
+  it('sends the RPC arguments the exercise functions expect', async () => {
+    const { client, rpc } = mockClient({ data: [] });
+    const backend = new SupabaseBackend(client, TOKEN);
+    const exercise = { ...validExercise, language: 'javascript' as const };
+    await backend.listExercises('js-closures');
+    await backend.listExercises();
+    await backend.createExercises([exercise]);
+    await backend.retireExercise('00000000-0000-4000-8000-000000000000');
+    expect(rpc.mock.calls).toEqual([
+      ['agent_list_exercises', { token: TOKEN, concept_id: 'js-closures' }],
+      ['agent_list_exercises', { token: TOKEN, concept_id: null }],
+      ['agent_create_exercises', { token: TOKEN, exercises: [exercise] }],
+      ['agent_retire_exercise', { token: TOKEN, exercise_id: '00000000-0000-4000-8000-000000000000' }],
+    ]);
+  });
+
+  it('checks an exercise id before calling', async () => {
+    const { client, rpc } = mockClient();
+    await expect(new SupabaseBackend(client, TOKEN).retireExercise('abc')).rejects.toThrow(/Id de exercício inválido/);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('explains exercise limits and refused fields', async () => {
+    const cases: [string, RegExp][] = [
+      ['exercises[1] rejected: limit reached: at most 30 exercises created per day', /^Exercício 2 recusado: Limite atingido: no máximo 30 exercícios criados por dia\..*Nada desta chamada foi salvo\.$/],
+      ['exercises[0] rejected: limit reached: at most 10 active exercises per concept (js-loops)', /no máximo 10 exercícios ativos por conceito \(js-loops\)/],
+      ['exercises[0] rejected: unknown field: solution', /Campo desconhecido: solution.*nunca guarda a solução/],
+      ['exercise not found: 00000000-0000-4000-8000-000000000000', /Exercício não encontrado/],
+    ];
+    for (const [message, expected] of cases) {
+      const { client } = mockClient({ error: { message } });
+      await expect(new SupabaseBackend(client, TOKEN).createExercises([])).rejects.toThrow(expected);
+    }
   });
 });
 

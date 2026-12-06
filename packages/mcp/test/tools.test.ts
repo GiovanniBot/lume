@@ -1,9 +1,10 @@
+import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
 import { AgentError } from '../src/backend';
 import { runTool } from '../src/server';
 import { TEACHING_INSTRUCTIONS } from '../src/teaching';
-import { MAX_QUESTIONS_PER_CALL, createTools } from '../src/tools';
-import { concepts, context, fakeBackend, validQuestion } from './fakeBackend';
+import { MAX_EXERCISES_PER_CALL, MAX_QUESTIONS_PER_CALL, createTools } from '../src/tools';
+import { concepts, context, fakeBackend, validExercise, validQuestion } from './fakeBackend';
 
 const tools = (backend: ReturnType<typeof fakeBackend>) => new Map(createTools(backend).map((tool) => [tool.name, tool]));
 
@@ -28,6 +29,9 @@ describe('tool list', () => {
       'listar_perguntas',
       'criar_perguntas',
       'aposentar_pergunta',
+      'listar_exercicios',
+      'criar_exercicio',
+      'aposentar_exercicio',
       'criar_conceito',
       'anotar_no_diario',
       'atualizar_perfil',
@@ -245,5 +249,83 @@ describe('other tools', () => {
     const { call, backend } = setup();
     backend.getContext.mockRejectedValueOnce(new Error('boom'));
     expect(await call('ler_contexto')).toEqual({ text: expect.stringContaining('Erro inesperado no servidor do Lume: boom'), isError: true });
+  });
+});
+
+describe('exercises', () => {
+  it('criar_exercicio validates with the core schema and saves', async () => {
+    const { call, backend } = setup();
+    const { text, isError } = await call('criar_exercicio', { exercicios: [validExercise] });
+    expect(isError, text).toBe(false);
+    expect(text).toMatch(/^1 exercício criado\. Já aparecem para a pessoa/);
+    expect(backend.createExercises).toHaveBeenCalledWith([{ ...validExercise, language: 'javascript' }]);
+  });
+
+  it('criar_exercicio has no field for a solution, and refuses one', async () => {
+    const { call, tools, backend } = setup();
+    const shape = tools.get('criar_exercicio')!.inputShape.exercicios!;
+    const schema = z.toJSONSchema(shape as z.ZodType) as { items: { properties: Record<string, { items?: { properties: object } }> } };
+    expect(Object.keys(schema.items.properties)).toEqual(['conceptId', 'title', 'prompt', 'starterCode', 'tests', 'hints']);
+    expect(Object.keys(schema.items.properties.tests!.items!.properties)).toEqual(['name', 'code']);
+    const { text, isError } = await call('criar_exercicio', { exercicios: [{ ...validExercise, solution: 'return 1' }] });
+    expect(isError).toBe(true);
+    expect(text).toContain('exercicios[1]: campos desconhecidos: solution');
+    expect(backend.createExercises).not.toHaveBeenCalled();
+  });
+
+  it('criar_exercicio lists every problem and caps one call', async () => {
+    const { call } = setup();
+    const { text } = await call('criar_exercicio', { exercicios: [{ ...validExercise, tests: [], title: '' }] });
+    expect(text).toContain('exercicios[1].title: Precisa de pelo menos 1 caractere(s).');
+    expect(text).toContain('exercicios[1].tests: precisa de pelo menos 1 itens');
+    const many = await call('criar_exercicio', { exercicios: Array(MAX_EXERCISES_PER_CALL + 1).fill(validExercise) });
+    expect(many.text).toContain(`aceita no máximo ${MAX_EXERCISES_PER_CALL} itens`);
+  });
+
+  it('criar_exercicio tells the agent to have the pack imported in local mode', async () => {
+    const { call } = setup('local');
+    expect((await call('criar_exercicio', { exercicios: [validExercise] })).text).toContain('Importar pacote');
+  });
+
+  it('listar_exercicios shows each exercise in full with how the learner did and their latest code', async () => {
+    const { call, backend } = setup();
+    const { text } = await call('listar_exercicios', { conceito: 'js-closures' });
+    expect(backend.listExercises).toHaveBeenCalledWith('js-closures');
+    expect(text).toContain('# 1 exercício ativo em js-closures');
+    expect(text).toContain('## 1. Contador com closure · id ex-1');
+    expect(text).toContain('Situação: em andamento (2 execuções, última: 1/2 testes passando)');
+    expect(text).toContain('- a primeira chamada devolve 1: `const next = makeCounter(); expect(next()).toBe(1);`');
+    expect(text).toContain('Último código da pessoa');
+    expect(text).toContain('return () => n;');
+    expect((await call('listar_exercicios', { conceito: 'Não É Id' })).isError).toBe(true);
+  });
+
+  it('listar_exercicios says plainly what local mode cannot show', async () => {
+    const { call } = setup('local');
+    const { text } = await call('listar_exercicios', {});
+    expect(text).toContain('Modo local: os resultados ficam só no app');
+    expect(text).not.toContain('Situação:');
+  });
+
+  it('ler_contexto summarises exercises per concept, compactly', async () => {
+    const { call } = setup();
+    const { text } = await call('ler_contexto');
+    expect(text).toContain('## Exercícios de código');
+    expect(text).toMatch(/- js-closures · .+: 3 exercícios: 1 resolvido, 1 em andamento, 1 não começado; última execução 2\/4 testes/);
+    expect(text).toContain('Exercícios ativos: 3 de 300 (no máximo 10 por conceito); criados por dia: no máximo 30');
+  });
+
+  it('ler_contexto still works with a server that predates exercises', async () => {
+    const { call, backend } = setup();
+    const { exercises: _unused, ...older } = context;
+    void _unused;
+    backend.getContext.mockResolvedValueOnce(older);
+    expect((await call('ler_contexto')).text).toContain('Nenhum ainda. Crie com criar_exercicio');
+  });
+
+  it('aposentar_exercicio retires by id', async () => {
+    const { call, backend } = setup();
+    expect((await call('aposentar_exercicio', { exercicioId: 'ex-1' })).text).toContain('aposentado');
+    expect(backend.retireExercise).toHaveBeenCalledWith('ex-1');
   });
 });

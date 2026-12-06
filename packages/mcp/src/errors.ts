@@ -56,6 +56,24 @@ function translateMessage(message: string): string {
   if ((match = message.match(/at most (\d+) journal entries per day/))) {
     return `Limite atingido: no máximo ${match[1]} anotações no diário por dia. Guarde só o essencial e anote o resto amanhã.`;
   }
+  if ((match = message.match(/at most (\d+) exercises created per day/))) {
+    return `Limite atingido: no máximo ${match[1]} exercícios criados por dia. Crie o resto amanhã.`;
+  }
+  if ((match = message.match(/at most (\d+) active exercises per concept \(([^)]+)\)/))) {
+    return `Limite atingido: no máximo ${match[1]} exercícios ativos por conceito (${match[2]}). Aposente os que a pessoa já resolveu com aposentar_exercicio e tente de novo.`;
+  }
+  if ((match = message.match(/at most (\d+) active exercises/))) {
+    return `Limite atingido: no máximo ${match[1]} exercícios ativos no total. Aposente os que a pessoa já resolveu com aposentar_exercicio antes de criar outros.`;
+  }
+  if ((match = message.match(/exercise not found: (\S+)/))) {
+    return `Exercício não encontrado (ou já aposentado): ${match[1]}. Veja os ids com listar_exercicios.`;
+  }
+  if ((match = message.match(/unknown field: (\S+)/))) {
+    return `Campo desconhecido: ${match[1]}. Um exercício tem só conceptId, title, prompt, starterCode, tests e hints (o Lume nunca guarda a solução).`;
+  }
+  if (/exercise_tests_1_to_20_valid/.test(message)) {
+    return 'Os testes precisam ser de 1 a 20, cada um só com name (até 160 caracteres) e code (até 2000), nenhum vazio.';
+  }
   if ((match = message.match(/unknown concept: (\S+)/))) {
     return `Conceito desconhecido: ${match[1]}. Veja os ids com listar_conceitos ou crie um com criar_conceito.`;
   }
@@ -85,6 +103,10 @@ export function translateDbError(message: string): AgentError {
   const batch = message.match(/^questions\[(\d+)\] rejected: (.*)$/s);
   if (batch) {
     return new AgentError(`Pergunta ${Number(batch[1]) + 1} recusada: ${translateMessage(batch[2]!)} ${NOTHING_SAVED}`);
+  }
+  const exerciseBatch = message.match(/^exercises\[(\d+)\] rejected: (.*)$/s);
+  if (exerciseBatch) {
+    return new AgentError(`Exercício ${Number(exerciseBatch[1]) + 1} recusado: ${translateMessage(exerciseBatch[2]!)} ${NOTHING_SAVED}`);
   }
   return new AgentError(translateMessage(message));
 }
