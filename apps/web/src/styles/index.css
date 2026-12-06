@@ -123,6 +123,30 @@
   --default-transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --animate-breathe: breathe 4s ease-in-out infinite;
+  /* The tutor's "typing" dots and the caret at the end of a streaming reply. Both end visible, so under
+     reduced motion (one 1 ms run) they stay still and lit. */
+  --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
+  --animate-caret: caret 1s steps(1) infinite;
+
+  @keyframes typing-dot {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes caret {
+    0% {
+      opacity: 0;
+    }
+    50%,
+    100% {
+      opacity: 1;
+    }
+  }
 
   @keyframes breathe {
     0%,

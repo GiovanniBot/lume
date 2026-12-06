@@ -179,13 +179,14 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
   tests, the hints already opened (never the others), the code now, the last run (truncated) and a short note on
   the learner (name, learning profile, interests). The last 20 messages go with it (`buildTutorTurns`).
 - **History** per exercise in `lume-ai` (newest 60 kept, never synced); "Limpar conversa" deletes it.
-- **Without a key**, the main suggestion is the learner's own agent. Cloud mode: "ask your agent 'me ajuda no
-  exercício que estou fazendo no Lume'"; it reads the exercise, the latest saved code and the last run through
-  `listar_exercicios`, which points at the unsolved exercise run most recently (or, if none ran, the newest with
-  saved code; `currentExercise` in `packages/mcp/src/format.ts`), and "Copiar pedido para o agente" copies that
-  request with the title (`agentAskText`). Local mode: the agent sees nothing, so "Copiar texto para o agente"
-  copies the whole context (`agentHandoffText`). Second, a quiet "Ou converse aqui mesmo" pointing to Perfil →
-  "IA no app".
+- **Without a key** the chat still shows, with its composer disabled: one tutor bubble points to Perfil → "IA no
+  app", a second offers the learner's own agent with "Copiar pedido para o agente". Cloud mode copies a short
+  request with the title (`agentAskText`): the agent reads the exercise, the latest saved code and the last run
+  through `listar_exercicios`, which points at the unsolved exercise run most recently (or, if none ran, the newest
+  with saved code; `currentExercise` in `packages/mcp/src/format.ts`). Local mode: the agent sees nothing, so it
+  copies the whole context (`agentHandoffText`).
+- **From a failing test**, "Perguntar ao tutor" opens the chat and asks "Por que o teste '<name>' falha?" (without
+  a key it leaves the question in the composer).
 
 ## Screens (mobile first, bottom tab bar: Hoje · Mapa · Agente · Perfil)
 
@@ -214,8 +215,9 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
    and editor + tests on the right from 1024 px; stacked below that, with a button to hide the prompt. "Rodar
    testes" (also Ctrl/Cmd+Enter), "Dica" (one hint at a time), "Recomeçar" (back to the starter code, after a
    confirmation). Each test passing or failing with why, and the console. All passing: confetti (none under reduced
-   motion), "Exercício resolvido!" and "Voltar ao conceito"; the result is announced to screen readers. "Ajuda do
-   tutor" under the hints on desktop; "Pedir ajuda" in the header opens it in a sheet below 1024 px.
+   motion), "Exercício resolvido!" and "Voltar ao conceito"; the result is announced to screen readers. From 1024 px
+   the left column has two tabs, "Enunciado" and "Tutor" (the chat, full height); below that "Pedir ajuda" in the
+   header opens the chat in a sheet.
 
 ## Visual direction
 

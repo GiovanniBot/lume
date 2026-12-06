@@ -8,13 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { Disclosure } from '../../components/Disclosure';
-import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LoadError, Loading, Notice } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
 import { useIsDesktop } from '../../lib/useMediaQuery';
+import { useVisualViewport } from '../../lib/useVisualViewport';
 import { celebrate } from './celebrate';
 import { CodeEditor } from './CodeEditor';
 import { ExercisePrompt } from './ExercisePrompt';
@@ -78,6 +79,12 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   const [confirmReset, setConfirmReset] = useState(false);
   const [promptOpen, setPromptOpen] = useState(true);
   const [helpOpen, setHelpOpen] = useState(false);
+  // Desktop: the left column shows the prompt or the tutor.
+  const [tab, setTab] = useState<'enunciado' | 'tutor'>('enunciado');
+  // The composer's text lives here, so "Perguntar ao tutor" can fill it and closing the sheet keeps it.
+  const [draft, setDraft] = useState('');
+  // Bumped each time the chat is shown, to move the focus to its composer.
+  const [focusKey, setFocusKey] = useState(0);
   const backTo = conceptPath(concept);
 
   // One sandboxed runner for this screen; it goes away with it.
@@ -140,6 +147,29 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
     [exercise, hintsShown, result],
   );
   const tutor = useTutorChat(exercise.id, buildContext);
+  const chatVisible = desktop ? tab === 'tutor' : helpOpen;
+
+  // A reply that lands while the chat is hidden lights a dot on "Tutor" (or "Pedir ajuda") until it is seen.
+  const replies = tutor.turns.filter((turn) => turn.role === 'assistant').length;
+  const [seenReplies, setSeenReplies] = useState<number | null>(null);
+  if (tutor.settings !== undefined && (seenReplies === null || replies < seenReplies || (chatVisible && replies !== seenReplies))) {
+    setSeenReplies(replies);
+  }
+  const unread = seenReplies !== null && replies > seenReplies && !chatVisible;
+
+  function openChat() {
+    if (desktop) setTab('tutor');
+    else setHelpOpen(true);
+    setFocusKey((value) => value + 1);
+  }
+
+  // "Perguntar ao tutor" on a failing test: asks right away, or leaves the question ready without a key.
+  function askTutor(testName: string) {
+    const question = `Por que o teste '${testName}' falha?`;
+    openChat();
+    if (tutor.settings && tutor.streaming === null) tutor.send(question);
+    else setDraft(question);
+  }
   // A connected agent (cloud) reads the exercise and the saved code itself; in local mode it sees nothing, so the
   // text carries the exercise, the code and the last run.
   const agentSeesExercise = store.mode === 'cloud';
@@ -228,12 +258,6 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
       {hints.length > 0 && (
         <Hints hints={hints} shown={hintsShown} onShowNext={() => setHintsShown((value) => Math.min(value + 1, hints.length))} />
       )}
-      {/* Phones and tablets open the same chat from "Pedir ajuda" in the header. */}
-      {desktop && (
-        <Disclosure title="Ajuda do tutor" description="Converse sobre o exercício sem sair daqui." className="mt-2">
-          <TutorChat chat={tutor} handoffText={handoffText} agentSeesExercise={agentSeesExercise} />
-        </Disclosure>
-      )}
     </section>
   );
 
@@ -252,18 +276,53 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
         </Button>
         <span className="min-w-0 flex-1 truncate text-sm font-bold text-muted-foreground">Exercício de código</span>
         {!desktop && (
-          <Button variant="ghost" onClick={() => setHelpOpen(true)} icon={<MessageCircle size={18} aria-hidden />}>
+          <Button variant="ghost" onClick={openChat} icon={<MessageCircle size={18} aria-hidden />}>
             Pedir ajuda
+            {unread && <UnreadDot />}
           </Button>
         )}
       </header>
 
       <div className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-8 lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-0 lg:p-0">
-        <div className="lg:overflow-y-auto lg:border-r lg:border-border lg:px-8 lg:py-8">
-          <div className="mx-auto flex max-w-[640px] flex-col gap-6">{promptSection}</div>
-        </div>
+        {desktop ? (
+          <Tabs
+            value={tab}
+            onValueChange={(value) => {
+              setTab(value as 'enunciado' | 'tutor');
+              if (value === 'tutor') setFocusKey((key) => key + 1);
+            }}
+            className="min-h-0 gap-0 border-r border-border"
+          >
+            <div className="px-6 pt-5 pb-4">
+              <TabsList aria-label="Painel da esquerda">
+                <TabsTrigger value="enunciado">Enunciado</TabsTrigger>
+                <TabsTrigger value="tutor" className="inline-flex items-center justify-center gap-2">
+                  Tutor
+                  {unread && <UnreadDot />}
+                </TabsTrigger>
+              </TabsList>
+            </div>
+            {/* Both stay mounted, so the prompt keeps its scroll and a reply keeps streaming in the other tab. */}
+            <TabsContent value="enunciado" forceMount className="relative min-h-0 flex-1 overflow-y-auto px-8 pt-2 pb-8 data-[state=inactive]:hidden">
+              <div className="mx-auto flex max-w-[640px] flex-col gap-6">{promptSection}</div>
+            </TabsContent>
+            <TabsContent value="tutor" forceMount className="min-h-0 flex-1 px-6 pb-6 data-[state=inactive]:hidden">
+              <TutorChat
+                chat={tutor}
+                handoffText={handoffText}
+                draft={draft}
+                onDraftChange={setDraft}
+                focusKey={focusKey}
+                className="overflow-hidden rounded-2xl border border-border bg-card"
+              />
+            </TabsContent>
+          </Tabs>
+        ) : (
+          <div className="mx-auto flex w-full max-w-[640px] flex-col gap-6">{promptSection}</div>
+        )}
 
-        <div className="flex flex-col gap-4 *:shrink-0 lg:min-h-0 lg:overflow-y-auto lg:px-8 lg:py-8">
+        {/* `relative`: screen-reader-only text inside stays in this scroller instead of stretching the page. */}
+        <div className="flex flex-col gap-4 *:shrink-0 lg:relative lg:min-h-0 lg:overflow-y-auto lg:px-8 lg:py-8">
           <div className="flex flex-col overflow-hidden rounded-xl border border-border focus-within:border-primary/60">
             <div className="flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-2 text-sm">
               <span className="font-mono text-muted-foreground">seu-codigo.js</span>
@@ -316,33 +375,29 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
             )}
           </AnimatePresence>
 
-          <TestResults tests={exercise.tests} result={result} running={running} />
+          <TestResults tests={exercise.tests} result={result} running={running} onAskTutor={askTutor} />
           {result && <ConsoleOutput result={result} />}
         </div>
       </div>
 
       {!desktop && (
-        <Drawer open={helpOpen} onOpenChange={setHelpOpen}>
-          <DrawerContent>
-            <DrawerHeader>
-              <DrawerTitle>Ajuda do tutor</DrawerTitle>
+        <TutorSheet open={helpOpen} onOpenChange={setHelpOpen}>
+          <TutorChat
+            chat={tutor}
+            handoffText={handoffText}
+            draft={draft}
+            onDraftChange={setDraft}
+            focusKey={focusKey}
+            renderTitle={(title) => <DrawerTitle asChild>{title}</DrawerTitle>}
+            headerEnd={
               <DrawerClose asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className="-mt-2 -mr-3 size-11 rounded-full text-muted-foreground hover:not-disabled:bg-card hover:text-foreground"
-                  aria-label="Fechar"
-                >
+                <Button variant="ghost" size="icon" className="-mr-2 flex-none rounded-full text-muted-foreground" aria-label="Fechar">
                   <X size={20} />
                 </Button>
               </DrawerClose>
-            </DrawerHeader>
-            <DrawerDescription className="sr-only">Converse com o tutor sobre este exercício.</DrawerDescription>
-            <div className="overflow-y-auto overscroll-contain">
-              <TutorChat chat={tutor} handoffText={handoffText} agentSeesExercise={agentSeesExercise} listClassName="max-h-[42dvh]" />
-            </div>
-          </DrawerContent>
-        </Drawer>
+            }
+          />
+        </TutorSheet>
       )}
 
       <ConfirmDialog
@@ -387,6 +442,35 @@ function Hints({ hints, shown, onShowNext }: { hints: readonly string[]; shown: 
         </Button>
       )}
     </section>
+  );
+}
+
+/** A small amber dot: a tutor reply the learner has not seen yet. */
+function UnreadDot() {
+  return (
+    <>
+      <span className="size-2 flex-none rounded-full bg-primary shadow-glow-dot" aria-hidden />
+      <span className="sr-only"> (resposta nova)</span>
+    </>
+  );
+}
+
+/**
+ * The tutor on phones and tablets: a sheet about 92 % of the screen tall that stays above the on-screen
+ * keyboard (it follows the visual viewport), with the safe area under the composer.
+ */
+function TutorSheet({ open, onOpenChange, children }: { open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode }) {
+  const viewport = useVisualViewport();
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange} repositionInputs={false}>
+      <DrawerContent
+        className="h-[92dvh] max-h-none bg-card px-0 pb-[env(safe-area-inset-bottom)]"
+        style={viewport ? { height: `min(92dvh, ${viewport.height - 8}px)`, bottom: viewport.bottom } : undefined}
+      >
+        <DrawerDescription className="sr-only">Converse com o tutor sobre este exercício.</DrawerDescription>
+        <div className="min-h-0 flex-1">{children}</div>
+      </DrawerContent>
+    </Drawer>
   );
 }
 

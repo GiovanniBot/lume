@@ -1,5 +1,5 @@
 import { allPassed, type ExerciseTest, type RunResult } from '@lume/core';
-import { Check, Circle, X } from 'lucide-react';
+import { Check, Circle, MessageCircle, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { runHeadline } from './exerciseText';
 
@@ -7,13 +7,15 @@ interface TestResultsProps {
   tests: readonly ExerciseTest[];
   result: RunResult | null;
   running: boolean;
+  /** "Perguntar ao tutor" on a failing test. */
+  onAskTutor?: (testName: string) => void;
 }
 
 /**
  * The exercise's tests: before the first run, just their names; after, each one passing (green check) or
  * failing (red cross, with why), and the error that kept the code from reaching them.
  */
-export function TestResults({ tests, result, running }: TestResultsProps) {
+export function TestResults({ tests, result, running, onAskTutor }: TestResultsProps) {
   const solved = result !== null && allPassed(result);
   return (
     <section className="flex flex-col gap-3" aria-labelledby="exercise-tests" aria-busy={running}>
@@ -61,6 +63,17 @@ export function TestResults({ tests, result, running }: TestResultsProps) {
                 </span>
                 {outcome && !outcome.passed && outcome.message && (
                   <span className="font-mono text-sm wrap-anywhere whitespace-pre-wrap text-muted-foreground">{outcome.message}</span>
+                )}
+                {outcome && !outcome.passed && onAskTutor && (
+                  <button
+                    type="button"
+                    onClick={() => onAskTutor(test.name)}
+                    className="-ml-1 inline-flex min-h-9 items-center gap-1.5 self-start rounded-md px-1 text-sm font-bold text-primary hover:underline"
+                  >
+                    <MessageCircle size={16} aria-hidden />
+                    Perguntar ao tutor
+                    <span className="sr-only"> sobre o teste “{test.name}”</span>
+                  </button>
                 )}
               </div>
             </li>
