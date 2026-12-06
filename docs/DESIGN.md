@@ -1,8 +1,174 @@
-# Lume design system
+---
+name: Lume
+description: A small warm light. Dark, warm, calm study app with one glowing amber accent.
+colors:
+  background: "#12100e"
+  card: "#1c1917"
+  raised: "#262220"
+  border: "#37322e"
+  foreground: "#f5efe6"
+  muted-foreground: "#a8a29e"
+  primary: "#ffb347"
+  primary-strong: "#ff9f2e"
+  primary-foreground: "#1f1405"
+  accent: "rgb(255 179 71 / 0.14)"
+  accent-foreground: "#ffb347"
+  destructive: "#eb5757"
+  success: "#6fcf97"
+  mastery-green: "#6fcf97"
+  mastery-yellow: "#f2c94c"
+  mastery-red: "#eb5757"
+  mastery-grey: "#57534e"
+  code-keyword: "#f0a868"
+  code-string: "#a8d58a"
+  code-number: "#c9a8ff"
+  code-comment: "#78716c"
+typography:
+  screen-title:
+    fontFamily: "Nunito, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 800
+    lineHeight: 1.2
+    letterSpacing: "-0.02em"
+  section-title:
+    fontFamily: "Nunito, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 800
+    lineHeight: 1.3
+  small-title:
+    fontFamily: "Nunito, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 700
+    lineHeight: 1.5
+  question-prompt:
+    fontFamily: "Nunito, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 800
+    lineHeight: 1.3
+  entry-title:
+    fontFamily: "Nunito, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 800
+    lineHeight: 1.2
+  big-number:
+    fontFamily: "Nunito, system-ui, sans-serif"
+    fontSize: "3rem"
+    fontWeight: 800
+    lineHeight: 1
+  body:
+    fontFamily: "Nunito, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "Nunito, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 700
+    lineHeight: 1.5
+  pill:
+    fontFamily: "Nunito, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 800
+    lineHeight: 1.5
+    letterSpacing: "0.04em"
+  code:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.6
+rounded:
+  sm: "8px"
+  lg: "12px"
+  xl: "16px"
+  2xl: "24px"
+  full: "9999px"
+spacing:
+  "1": "4px"
+  "2": "8px"
+  "3": "12px"
+  "4": "16px"
+  "6": "24px"
+  "8": "32px"
+  "12": "48px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.lg}"
+    padding: "0 24px"
+    height: "48px"
+  button-primary-hover:
+    backgroundColor: "{colors.primary-strong}"
+  button-secondary:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.lg}"
+    padding: "0 24px"
+    height: "48px"
+  button-ghost:
+    textColor: "{colors.primary}"
+    rounded: "{rounded.lg}"
+    padding: "0 12px"
+    height: "40px"
+  button-ghost-hover:
+    backgroundColor: "{colors.accent}"
+  button-destructive:
+    textColor: "{colors.destructive}"
+    rounded: "{rounded.lg}"
+    padding: "0 24px"
+    height: "48px"
+  card:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.xl}"
+    padding: "24px"
+  card-raised:
+    backgroundColor: "{colors.raised}"
+    rounded: "{rounded.xl}"
+    padding: "24px"
+  input:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.lg}"
+    padding: "0 16px"
+    height: "48px"
+  option:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.lg}"
+    padding: "12px 16px"
+    height: "56px"
+  badge:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.primary}"
+    typography: "{typography.pill}"
+    rounded: "{rounded.full}"
+    padding: "2px 12px"
+  badge-outline:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.muted-foreground}"
+    typography: "{typography.pill}"
+    rounded: "{rounded.full}"
+    padding: "2px 12px"
+---
+
+# Design System: Lume
+
+Product context (users, purpose, voice): [`PRODUCT.md`](../PRODUCT.md). This file is visual only.
+
+## Overview
+
+**Creative North Star: "A Small Warm Light"**
 
 The rules every screen follows. Lume is **a small warm light**: dark, warm, calm, one glowing accent.
 Everything moves, but quickly. When a new screen or component is needed, build it from what is here; when
 something here is not enough, extend this document in the same change.
+
+Lume is a tool first: the review, the maps and the settings are working screens built from standard controls
+the learner already knows, and the explanation after an answer and the concept sheet are short reading
+moments inside them. The identity lives in precise details rather than decoration: the warm near-black ground,
+surfaces that step up in warm greys, and one amber light that marks the action, the progress and the streak.
+Density is generous on phones (one column, thumb-sized controls) and denser only where it helps, as in the
+grid of concept tiles on a track map.
 
 Source of truth in code:
 
@@ -13,80 +179,15 @@ Source of truth in code:
 There is **one styling system**: Tailwind CSS v4 utilities over the tokens below. No CSS modules, no inline
 colours, no new global CSS unless it is a token, a base element rule or a named `@utility`.
 
-## Tokens
+**Key Characteristics:**
 
-Names follow shadcn/ui so its components theme themselves; values are Lume's. Dark theme only (on `:root`).
+- Dark theme only, warm near-black ground; depth from surface steps, not grey shadows.
+- One accent, lume amber, reserved for what matters: the primary action, the flame, focus, progress, selection.
+- Mastery colours (grey, red, yellow, green) as the only other colour system, always with a label.
+- Nunito everywhere in the UI, JetBrains Mono for code; heavy weights (800) for titles.
+- Quick, purposeful motion (150–250 ms) that is never required to understand anything.
 
-| Token (Tailwind name) | Value | Meaning |
-|---|---|---|
-| `background` | `#12100e` | The page. Also the sunken fill of inputs, code and segmented tracks. |
-| `card` / `surface` | `#1c1917` | Cards and option buttons. |
-| `raised` (`popover`, `secondary`, `muted`) | `#262220` | One step up: raised cards, sheets, dialogs, secondary buttons, empty progress tracks. |
-| `border` (`input`) | `#37322e` | Every hairline. 1 px (options use 1.5 px). |
-| `foreground` | `#f5efe6` | Text. |
-| `muted-foreground` | `#a8a29e` | Secondary text, hints, inactive icons. |
-| `primary` | `#ffb347` | **Lume amber.** The primary action, the flame, focus rings, progress, the selected option. |
-| `primary-strong` | `#ff9f2e` | Hover of the primary button; start of progress gradients. |
-| `primary-foreground` | `#1f1405` | Text and icons on amber. |
-| `accent` | amber at 14 % | Soft amber tint: hover of ghost buttons, active tab highlight, icon discs, selected option. (shadcn calls hover tints "accent".) |
-| `accent-foreground` | `#ffb347` | Text on the tint. |
-| `destructive` | `#eb5757` | Destructive actions and error text. |
-| `success` | `#6fcf97` | Success text. |
-| `mastery-green / yellow / red / grey` | `#6fcf97 / #f2c94c / #eb5757 / #57534e` | Mastery of a concept (see Patterns). |
-| `code-keyword / string / number / comment` | `#f0a868 / #a8d58a / #c9a8ff / #78716c` | Syntax colours, code block only. |
-
-Use opacity modifiers for tints of these (`border-primary/35`, `bg-mastery-red/6`), never new hex values.
-
-## Typography
-
-- **Nunito** for everything in the UI, **JetBrains Mono** for code. Bundled (`@fontsource`, Latin subset,
-  weights 400/600/700/800 and mono 400). No font CDN.
-- Body: 16 px, line height 1.5. All size utilities keep 1.5; headings set a tighter one.
-
-| Role | Size | Weight | Line height | How |
-|---|---|---|---|---|
-| Screen title (`h1`) | 28 px (`text-xl`) | 800, -0.02em | 1.2 | the element |
-| Section / card title (`h2`) | 20 px (`text-lg`) | 800 | 1.3 | the element |
-| Small title (`h3`) | 16 px | 700 | 1.5 | the element |
-| Question prompt | 22 px | 800 | 1.3 | `text-[1.375rem] leading-[1.3]` |
-| Entry title | 24 px | 800 | 1.2 | `text-[1.5rem]` on `h1` |
-| Big numbers (today's count, score) | 48 px / 36 px | 800 | 1 / inherit | arbitrary size, `text-primary` |
-| Body | 16 px (`text-base`) | 400 | 1.5 | |
-| Labels, hints, meta | 14 px (`text-sm`) | 400–700 | 1.5 | labels bold |
-| Pills, tab labels, weekdays | 12 px (`text-xs`) | 700–800 | 1.5 | pills uppercase, tracking 0.04–0.08em |
-| Code | 14 px (snippets 13 px) | 400 | 1.6 | `font-mono` |
-
-A heading that gets a size utility must also get a `leading-*` utility (utilities beat the element rule).
-
-## Spacing and layout
-
-- 4 px grid (Tailwind's spacing scale): 4, 8, 12, 16, 24, 32, 48. Lume's old `--space-1…7` = `1, 2, 3, 4, 6, 8, 12`.
-- Screen padding 16 px sides, 32 px top. Cards: 24 px padding, 12 px between children, 16 px between cards.
-- Content column `max-w-content` (480 px) on phones; wider layouts in Responsive.
-
-## Radius
-
-| Use | Radius | Tailwind |
-|---|---|---|
-| Cards, dialogs, feedback panels, banners | 16 px | `rounded-xl` |
-| Buttons, inputs, options, code, tabs track | 12 px | `rounded-lg` |
-| Option number keys, tab triggers | 8 px | `rounded-sm` |
-| Bottom sheet top corners | 24 px | `rounded-t-2xl` |
-| Pills, chips, streak, progress, icon discs | full | `rounded-full` |
-
-## Elevation and glow
-
-Lume has almost no grey drop shadows; depth comes from surface steps (`background` → `card` → `raised`) and
-light comes from **amber glow**.
-
-- `shadow-glow` — the primary button: amber hairline + soft amber halo below.
-- `bg-glow` / `bg-glow-strong` — a radial amber wash at the top of a card holding the main call to action
-  (with `border-primary/35`). One glowing card per screen at most.
-- `shadow-glow-soft` — lit things: the streak pill when the streak is alive.
-- `shadow-glow-green` — the right answer the learner chose.
-- `shadow-sheet`, `shadow-float` — the only dark shadows: bottom sheet, floating banner, tooltip.
-
-## Motion
+### Motion
 
 - Quick: **150–250 ms** for state changes and transitions, ease-out `cubic-bezier(0.2, 0.8, 0.2, 1)`
   (`ease-lume`, also the default transition easing). Up to 600 ms only for progress fills and the
@@ -96,13 +197,245 @@ light comes from **amber glow**.
   right one pulses when revealed; the flame springs when the streak changes; the active-tab highlight
   glides (shared layout); progress bars fill from empty; the logo breathes while a full screen loads;
   buttons press to 97 % (options 98 %).
+- On desktop, page transitions are a fade with an 8 px rise (180 ms) instead of sliding the whole page
+  sideways under the sidebar. Questions in the review still slide.
 - `motion` (Framer Motion) for choreography and anything interruptible; CSS transitions / `tw-animate-css`
   for component states (dialog, sheet, tooltip, switch, hover).
 - **Reduced motion**: `MotionConfig reducedMotion="user"` turns off transforms in motion components, and a
   global rule shortens CSS animations and transitions to 1 ms. Nothing may depend on an animation to be
   understood.
 
+**The Quick Light Rule.** Every state change lands in 150–250 ms; only progress fills (600 ms) and the
+end-of-session glow burst (1.2 s) take longer, and `prefers-reduced-motion` is honoured everywhere.
+
+## Colors
+
+A warm near-black ground in three surface steps, warm off-white text, and one amber light. Dark theme only
+(tokens live on `:root`). Names follow shadcn/ui so its components theme themselves; values are Lume's. The
+Tailwind name of each token is in backticks.
+
+### Primary
+
+- **Lume Amber** (`primary`, #ffb347): the primary action, the flame, focus rings (`ring`), progress, the
+  selected option.
+- **Deep Amber** (`primary-strong`, #ff9f2e): hover of the primary button; start of progress gradients.
+- **Amber Ink** (`primary-foreground`, #1f1405): text and icons on amber.
+- **Amber Tint** (`accent`, amber at 14 %): soft amber tint: hover of ghost buttons, active tab highlight,
+  icon discs, selected option. (shadcn calls hover tints "accent".)
+- **Amber on Tint** (`accent-foreground`, #ffb347): text on the tint.
+
+### Neutral
+
+- **Ember Night** (`background`, #12100e): the page. Also the sunken fill of inputs, code and segmented tracks.
+- **Hearth Surface** (`card` / `surface`, #1c1917): cards and option buttons.
+- **Raised Stone** (`raised`, also `popover`, `secondary`, `muted`; #262220): one step up: raised cards,
+  sheets, dialogs, secondary buttons, empty progress tracks.
+- **Warm Hairline** (`border`, also `input`; #37322e): every hairline. 1 px (options use 1.5 px).
+- **Candle White** (`foreground`, #f5efe6): text.
+- **Ash** (`muted-foreground`, #a8a29e): secondary text, hints, inactive icons.
+
+### Feedback and mastery
+
+- **Destructive** (`destructive`, #eb5757): destructive actions and error text.
+- **Success** (`success`, #6fcf97): success text.
+- **Mastery** (`mastery-green` #6fcf97, `mastery-yellow` #f2c94c, `mastery-red` #eb5757, `mastery-grey`
+  #57534e): mastery of a concept (see Components → Screen patterns).
+
+### Code syntax
+
+- `code-keyword` #f0a868, `code-string` #a8d58a, `code-number` #c9a8ff, `code-comment` #78716c: syntax
+  colours, code block only.
+
+### Contrast
+
+- Body text on all surfaces ≥ 13:1; `muted-foreground` ≥ 6:1 on every surface; amber on `background`
+  ≈ 10.7:1, ink on amber ≈ 10:1. `mastery-grey` (2.5:1) is for dots and decoration, not for text.
+
+### Named Rules
+
+**The One Light Rule.** Amber is the only accent. It marks the primary action, the flame, focus, progress
+and selection, and nothing decorative.
+
+**The No New Hex Rule.** Use opacity modifiers for tints of these (`border-primary/35`, `bg-mastery-red/6`),
+never new hex values.
+
+**The Never Colour Alone Rule.** Mastery and right/wrong colours always come with a text label, a legend or
+an icon.
+
+## Typography
+
+**Display Font:** Nunito (with system-ui, sans-serif)
+**Body Font:** Nunito (with system-ui, sans-serif)
+**Label/Mono Font:** JetBrains Mono (with ui-monospace, monospace), for code only
+
+**Character:** One rounded, friendly sans for the whole UI, carried from regular body text to extra-bold
+titles and numbers; a quiet monospace sets code apart.
+
+- Bundled (`@fontsource`, Latin subset, weights 400/600/700/800 and mono 400). No font CDN.
+- Body: 16 px, line height 1.5. All size utilities keep 1.5; headings set a tighter one.
+
+### Hierarchy
+
+| Role | Size | Weight | Line height | How |
+|---|---|---|---|---|
+| Screen title (`h1`) | 28 px (`text-xl`) | 800, -0.02em | 1.2 | the element |
+| Section / card title (`h2`) | 20 px (`text-lg`) | 800 | 1.3 | the element |
+| Small title (`h3`) | 16 px | 700 | 1.5 | the element |
+| Question prompt | 22 px (26 px on desktop) | 800 | 1.3 | `text-[1.375rem] leading-[1.3]` |
+| Entry title | 24 px | 800 | 1.2 | `text-[1.5rem]` on `h1` |
+| Big numbers (today's count, score) | 48 px / 36 px | 800 | 1 / inherit | arbitrary size, `text-primary` |
+| Body | 16 px (`text-base`) | 400 | 1.5 | |
+| Labels, hints, meta | 14 px (`text-sm`) | 400–700 | 1.5 | labels bold |
+| Pills, tab labels, weekdays | 12 px (`text-xs`) | 700–800 | 1.5 | pills uppercase, tracking 0.04–0.08em |
+| Code | 14 px (snippets 13 px) | 400 | 1.6 | `font-mono` |
+
+### Named Rules
+
+**The Leading Pair Rule.** A heading that gets a size utility must also get a `leading-*` utility
+(utilities beat the element rule).
+
+## Layout
+
+- 4 px grid (Tailwind's spacing scale): 4, 8, 12, 16, 24, 32, 48. Lume's old `--space-1…7` = `1, 2, 3, 4, 6, 8, 12`.
+- Screen padding 16 px sides, 32 px top. Cards: 24 px padding, 12 px between children, 16 px between cards.
+- Content column `max-w-content` (480 px) on phones; wider layouts below.
+
+### Touch targets
+
+Touch targets ≥ 44 px (buttons 48, options 56, tab bar items full height, close buttons 40–44 with
+padding around).
+
+### Responsive
+
+Same routes at every size; the layout changes at two breakpoints (Tailwind `md` = 768 px, `lg` = 1024 px).
+In code, `useIsDesktop()` (`lib/useMediaQuery.ts`) mirrors `lg` for the few places that render differently.
+
+| Width | Navigation | Content |
+|---|---|---|
+| < 768 px (phones) | bottom tab bar | one column, max 480 px, safe-area insets respected |
+| 768–1023 px (tablets) | bottom tab bar (640 px wide) | one column, max 640 px; Mapa track cards in two columns, concept tiles in three; bottom sheets 640 px |
+| ≥ 1024 px (desktop) | fixed left `Sidebar` (256 px): logo, the four destinations with labels, active one in amber with a gliding tint, install hint and streak at the bottom; the update banner floats above them | page centred in the remaining width at its own max width |
+
+Desktop layouts — use the space, never stretch a phone column:
+
+- **Hoje** (max 1040): two columns — today's card and week strip on the left; a 360 px column on the right
+  with "Suas trilhas" (one row per chosen track: icon, thin bar, "12/225", linking to its map) or, with no
+  chosen tracks, the overall map summary (colour bar, counts), then "Ver o mapa" and the next reviews. With
+  no questions yet, the right column explains how Lume works. The streak moves from the header to the sidebar.
+- **Mapa** (max 1120): track cards in three columns (two on tablets). A track map puts the progress and
+  "Próximo passo" cards side by side (from tablets), then a 220 px sticky chapter index beside the chapters,
+  whose tiles flow in four columns (two on phones, three on tablets); concept details open in a right-side
+  panel (`Sheet`) instead of a bottom sheet.
+- **O que você quer estudar?** (`/comecar`, no sidebar, like the review): a centred column (480 / 640 / 880 px)
+  with the logo, the suggestion card and the track cards in one, two or three columns. "Continuar" and "Pular
+  por agora" sit fixed at the bottom on phones and tablets, inline at the end on desktop.
+- **Revisão** (max 720, no sidebar — it is a focused moment): progress and close on top; options in one
+  column; `Confirmar`/`Continuar` inline right under the options (not fixed to the bottom), next to the
+  visible shortcuts ("1–5 para escolher · Enter para confirmar"); the explanation follows. Prompt 26 px.
+  Code blocks fit normal snippets (≤ ~75 columns) without horizontal scroll.
+- **Agente / Perfil** (max 880): two columns where it helps (how it works or the key on the left, the
+  configuration on the right; settings on the left, data and account on the right); wide cards span both.
+- **Entry screens**: the centred card with the logo and its halo, 480 px.
+
+Desktop behaviour:
+
+- Page transitions: see Overview → Motion.
+- Hover states on everything clickable (tint or border step); focus rings as in Components → Focus,
+  keyboard and semantics.
+- Icon-only buttons get a tooltip.
+
+### Named Rules
+
+**The No Stretched Phone Rule.** On desktop, use the space with real columns and a sidebar; never stretch
+the 480 px phone column.
+
+## Elevation & Depth
+
+Lume has almost no grey drop shadows; depth comes from surface steps (`background` → `card` → `raised`) and
+light comes from **amber glow**.
+
+### Shadow Vocabulary
+
+- **Glow** (`shadow-glow`: `0 0 0 1px rgb(255 179 71 / 0.25), 0 8px 32px -8px rgb(255 179 71 / 0.45)`): the
+  primary button: amber hairline + soft amber halo below.
+- **Card glow** (`bg-glow` / `bg-glow-strong`: a radial amber wash at 12 % / 16 % at the top of the card): a
+  card holding the main call to action (with `border-primary/35`).
+- **Soft glow** (`shadow-glow-soft`: `0 0 24px -6px rgb(255 179 71 / 0.6)`): lit things: the streak pill when
+  the streak is alive, the next-step tile on a track map.
+- **Green glow** (`shadow-glow-green`: `0 0 24px -6px rgb(111 207 151 / 0.6)`): the right answer the learner
+  chose.
+- **Sheet** (`shadow-sheet`: `0 -12px 40px rgb(0 0 0 / 0.4)`) and **Float** (`shadow-float`:
+  `0 12px 32px rgb(0 0 0 / 0.45)`): the only dark shadows: bottom sheet, floating banner, tooltip.
+
+### Named Rules
+
+**The One Glowing Card Rule.** One glowing card per screen at most.
+
+**The Light, Not Shadow Rule.** Depth is a surface step; emphasis is amber light. Dark shadows only lift
+things that float over the page (sheet, banner, tooltip).
+
+## Shapes
+
+Soft, friendly corners everywhere, larger on containers than on controls, and fully round for small
+status shapes.
+
+| Use | Radius | Tailwind |
+|---|---|---|
+| Cards, dialogs, feedback panels, banners | 16 px | `rounded-xl` |
+| Buttons, inputs, options, code, tabs track | 12 px | `rounded-lg` |
+| Option number keys, tab triggers | 8 px | `rounded-sm` |
+| Bottom sheet top corners | 24 px | `rounded-t-2xl` |
+| Pills, chips, streak, progress, icon discs | full | `rounded-full` |
+
+Hairlines are 1 px (`border`), 1.5 px on review options.
+
 ## Components
+
+Familiar controls, warmly finished: standard buttons, cards, inputs and sheets from shadcn/ui, themed with
+the tokens above, plus a few bespoke pieces where Lume has its own idea (the review option, the flame, the
+mastery tiles).
+
+### Buttons
+
+- **Shape:** gently curved (12 px), bold 16 px label, 48 px min height (`sm` and `ghost` 40 px).
+- **Primary:** amber with amber ink and the amber glow; hover steps to Deep Amber. One per screen.
+- **Secondary:** raised surface with a hairline border; hover lifts the border to `muted-foreground`.
+- **Ghost:** amber text, no fill; amber tint on hover; 40 px.
+- **Destructive:** red outline and red text; red tint at 10 % on hover.
+- **Press / disabled:** press scales to 97 %; disabled at 55 % opacity. `loading` shows a spinner in place of
+  the icon and blocks clicks.
+
+### Cards / Containers
+
+- **Corner Style:** 16 px.
+- **Background:** `card` by default, `raised` one step up, `glow` with the amber wash and `border-primary/35`.
+- **Shadow Strategy:** none at rest; glow only for the main call to action (see Elevation & Depth).
+- **Border:** 1 px hairline.
+- **Internal Padding:** 24 px, 12 px between children.
+
+### Inputs / Fields
+
+- **Style:** sunken (`background` fill), 1 px hairline, 12 px radius, 48 px tall.
+- **Focus:** amber border + 3 px amber tint ring.
+- **Error / Disabled:** red border when invalid; 55 % opacity when disabled.
+
+### Chips (Badge)
+
+- **Style:** small uppercase pills, 12 px extra-bold with letter spacing; `default` is amber tint with amber
+  text, `outline` is card surface, hairline and muted text.
+- **Used for:** the question's concept, "De novo, para fixar", depth labels on the concept sheet.
+
+### Navigation
+
+- Bottom tab bar on phones and tablets (Hoje · Mapa · Agente · Perfil); fixed left `Sidebar` on desktop. The
+  active destination is amber with a gliding amber-tint highlight; inactive icons are `muted-foreground`.
+
+### Review option (signature component)
+
+- `OptionButton`: card surface, 1.5 px hairline, 12 px radius, 56 px min height, semibold text with a number
+  key (1–5). Selected: amber border, tint and number key. After `Confirmar`: right pulses green (glows if it
+  was the learner's pick), wrong shakes red, the right one is revealed, the rest dim to 45 %. Press scales to
+  98 %.
 
 ### From shadcn/ui (`components/ui`), themed
 
@@ -145,7 +478,7 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
 | `Loading`, `TabSkeleton`, `LoadError`, `Notice` | State patterns below. |
 | `InstallHint`, `UpdateBanner` | PWA install/update prompts. |
 
-## Patterns
+### Screen patterns
 
 - **Primary action placement.** One primary (amber) button per screen. It sits at the end of the card it
   acts on, full width on phones. In the review it is fixed at the bottom on phones and tablets, within
@@ -181,68 +514,43 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
   "Continuar" (disabled until one is picked) and "Pular por agora" (saves an empty choice). Changed later from
   Perfil ("O que estudar") or the Mapa ("Escolher trilhas"), and per track with "Estudar esta trilha".
 
-## Responsive
+### Focus, keyboard and semantics
 
-Same routes at every size; the layout changes at two breakpoints (Tailwind `md` = 768 px, `lg` = 1024 px).
-In code, `useIsDesktop()` (`lib/useMediaQuery.ts`) mirrors `lg` for the few places that render differently.
-
-| Width | Navigation | Content |
-|---|---|---|
-| < 768 px (phones) | bottom tab bar | one column, max 480 px, safe-area insets respected |
-| 768–1023 px (tablets) | bottom tab bar (640 px wide) | one column, max 640 px; Mapa track cards in two columns, concept tiles in three; bottom sheets 640 px |
-| ≥ 1024 px (desktop) | fixed left `Sidebar` (256 px): logo, the four destinations with labels, active one in amber with a gliding tint, install hint and streak at the bottom; the update banner floats above them | page centred in the remaining width at its own max width |
-
-Desktop layouts — use the space, never stretch a phone column:
-
-- **Hoje** (max 1040): two columns — today's card and week strip on the left; a 360 px column on the right
-  with "Suas trilhas" (one row per chosen track: icon, thin bar, "12/225", linking to its map) or, with no
-  chosen tracks, the overall map summary (colour bar, counts), then "Ver o mapa" and the next reviews. With no questions yet, the
-  right column explains how Lume works. The streak moves from the header to the sidebar.
-- **Mapa** (max 1120): track cards in three columns (two on tablets). A track map puts the progress and
-  "Próximo passo" cards side by side (from tablets), then a 220 px sticky chapter index beside the chapters,
-  whose tiles flow in four columns (two on phones, three on tablets); concept details open in a right-side
-  panel (`Sheet`) instead of a bottom sheet.
-- **O que você quer estudar?** (`/comecar`, no sidebar, like the review): a centred column (480 / 640 / 880 px)
-  with the logo, the suggestion card and the track cards in one, two or three columns. "Continuar" and "Pular
-  por agora" sit fixed at the bottom on phones and tablets, inline at the end on desktop.
-- **Revisão** (max 720, no sidebar — it is a focused moment): progress and close on top; options in one
-  column; `Confirmar`/`Continuar` inline right under the options (not fixed to the bottom), next to the
-  visible shortcuts ("1–5 para escolher · Enter para confirmar"); the explanation follows. Prompt 26 px.
-  Code blocks fit normal snippets (≤ ~75 columns) without horizontal scroll.
-- **Agente / Perfil** (max 880): two columns where it helps (how it works or the key on the left, the
-  configuration on the right; settings on the left, data and account on the right); wide cards span both.
-- **Entry screens**: the centred card with the logo and its halo, 480 px.
-
-Desktop behaviour:
-
-- Page transitions: a fade with an 8 px rise (180 ms) instead of sliding the whole page sideways under
-  the sidebar. Questions in the review still slide.
-- Hover states on everything clickable (tint or border step); focus rings as in Accessibility.
-- Icon-only buttons get a tooltip.
-
-## Accessibility
-
-- Contrast: body text on all surfaces ≥ 13:1; `muted-foreground` ≥ 6:1 on every surface; amber on
-  `background` ≈ 10.7:1, ink on amber ≈ 10:1. `mastery-grey` (2.5:1) is for dots and decoration, not for text.
 - Focus: every interactive element shows a 2 px amber outline (offset 2 px) on keyboard focus; inputs and
   switches use the 3 px amber tint ring instead. Never remove focus styles without a replacement.
-- Touch targets ≥ 44 px (buttons 48, options 56, tab bar items full height, close buttons 40–44 with
-  padding around). Icon-only buttons have an `aria-label` (and a tooltip on desktop).
+- Icon-only buttons have an `aria-label` (and a tooltip on desktop).
 - Keyboard: everything reachable with Tab; dialogs and sheets trap focus and close with Escape; the review
   works with 1–5 (select), Enter (confirm, then continue).
 - Semantics: Radix primitives provide roles (`alertdialog`, `dialog`, `switch`, `tab`, `progressbar`);
   options use `aria-pressed` while selecting and describe the result in their label after confirming;
   live regions announce feedback and copied/saved states.
-- `prefers-reduced-motion` is honoured everywhere (see Motion).
+- `prefers-reduced-motion` is honoured everywhere (see Overview → Motion).
 
-## Copy (pt-BR)
+## Do's and Don'ts
 
-- Brazilian Portuguese, informal "você", warm and short. Talk like a patient friend who codes.
-- Sentence case everywhere ("Carregar perguntas de exemplo", not Title Case). Buttons are verbs:
-  "Começar", "Confirmar", "Continuar", "Salvar", "Apagar tudo".
-- Encourage without hype or judgement: "Quase. A certa está marcada em verde." — never "Errado!". No
-  rankings, no labels on the learner.
-- Explain the why in one line when asking for something ("Fica na tela inicial e abre mesmo sem internet.").
-- Numbers with words: "3 conceitos para revisar hoje", "1 dia com revisão" (use `plural()`).
-- Be honest about limits ("Por enquanto, o aviso aparece quando o Lume está aberto…").
-- Code, identifiers and commits stay in English.
+### Do:
+
+- **Do** build new screens from the tokens and components here, and extend this document in the same change
+  when something is missing.
+- **Do** keep one primary (amber) button per screen, at the end of the card it acts on; in the review, keep it
+  in the same place from `Confirmar` to `Continuar`.
+- **Do** tint with opacity modifiers of existing tokens (`border-primary/35`, `bg-mastery-red/6`).
+- **Do** pair every mastery or right/wrong colour with a label or legend.
+- **Do** give every heading with a size utility a `leading-*` utility.
+- **Do** keep touch targets ≥ 44 px and keyboard focus visible (2 px amber outline, offset 2 px).
+- **Do** show depth ("Base", "Essencial", "A fundo") as a quiet label that describes the concept.
+- **Do** write UI copy by the voice rules in [`PRODUCT.md`](../PRODUCT.md) (Brand Commitments → Voice).
+
+### Don't:
+
+- **Don't** add new hex values, CSS modules, inline colours or global CSS beyond tokens, base element rules
+  and named `@utility`s.
+- **Don't** use toasts; show one-line results inline (`Notice`) or app-level news in `UpdateBanner`.
+- **Don't** put more than one glowing card on a screen, or use dark shadows on anything that does not float.
+- **Don't** use `mastery-grey` (2.5:1) for text.
+- **Don't** colour options right or wrong before `Confirmar`.
+- **Don't** hide or lock tracks or concepts on the map, or show levels, scores against other people or labels
+  on the learner.
+- **Don't** make anything depend on an animation to be understood, or exceed the motion durations above.
+- **Don't** stretch the phone column on desktop.
+- **Don't** load fonts from a CDN; they are bundled.
