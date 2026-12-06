@@ -55,7 +55,7 @@ function ChooseTracksForm({ initial }: { initial: Track[] }) {
       <div className="relative flex flex-col items-center gap-2">
         {/* The "small warm light", as on the entry screens. */}
         <span
-          className="absolute -top-6 size-32 animate-breathe rounded-full bg-[radial-gradient(circle,rgb(255_179_71/0.28),transparent_65%)] blur-[6px]"
+          className="absolute -top-6 size-32 animate-breathe rounded-full bg-halo blur-[6px]"
           aria-hidden
         />
         <Logo size={48} className="relative" />

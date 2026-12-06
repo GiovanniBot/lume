@@ -26,7 +26,7 @@ function Progress({ className, indicatorClassName, value, max = 100, glow = fals
         data-slot="progress-indicator"
         className={cn(
           'h-full w-(--progress) rounded-[inherit] bg-linear-to-r from-primary-strong to-primary transition-[width] duration-250 ease-lume starting:w-0',
-          glow && 'shadow-[0_0_10px_rgb(255_179_71/0.6)]',
+          glow && 'shadow-glow-bar',
           indicatorClassName,
         )}
         style={{ '--progress': `${percent}%` } as CSSProperties}

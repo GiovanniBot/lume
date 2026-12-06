@@ -23,7 +23,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
         <div className="relative flex flex-col items-center gap-2">
           {/* The "small warm light": a soft amber glow behind the mark. */}
           <span
-            className="absolute -top-6 size-40 animate-breathe rounded-full bg-[radial-gradient(circle,rgb(255_179_71/0.28),transparent_65%)] blur-[6px]"
+            className="absolute -top-6 size-40 animate-breathe rounded-full bg-halo blur-[6px]"
             aria-hidden
           />
           <Logo size={64} className="relative" />

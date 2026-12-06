@@ -16,7 +16,7 @@ export function WeekStrip({ days }: { days: WeekDay[] }) {
             <span
               className={cn(
                 'size-7 rounded-full border-2 border-border',
-                studied && 'border-primary bg-[radial-gradient(circle_at_50%_40%,#ffd08a,var(--primary)_70%)] shadow-[0_0_12px_-2px_rgb(255_179_71/0.7)]',
+                studied && 'border-primary bg-[radial-gradient(circle_at_50%_40%,var(--primary-light),var(--primary)_70%)] shadow-glow-dot',
                 isToday && !studied && 'border-dashed border-muted-foreground',
               )}
               aria-hidden

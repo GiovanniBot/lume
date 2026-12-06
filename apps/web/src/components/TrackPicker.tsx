@@ -34,7 +34,7 @@ export function TrackPicker({ value, onChange, layout = 'grid' }: TrackPickerPro
               onClick={() => toggle(track)}
               className={cn(
                 'flex w-full items-center gap-3 rounded-lg border-[1.5px] border-border bg-card p-3 text-left transition-[border-color,background-color,box-shadow,scale] duration-200 ease-lume hover:border-muted-foreground active:scale-[0.98] active:duration-150',
-                on && 'border-primary bg-accent shadow-[0_0_20px_-8px_rgb(255_179_71/0.55)] hover:border-primary',
+                on && 'border-primary bg-accent shadow-glow-select hover:border-primary',
               )}
             >
               <span className="grid size-10 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>

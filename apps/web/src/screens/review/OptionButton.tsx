@@ -17,7 +17,7 @@ const ANIMATION: Record<OptionState, TargetAndTransition> = {
 // Amber = my pick (not yet confirmed); green = right; red = my wrong pick.
 const BUTTON: Record<OptionState, string> = {
   idle: 'hover:not-disabled:border-muted-foreground',
-  selected: 'border-primary bg-accent shadow-[0_0_20px_-8px_rgb(255_179_71/0.55)]',
+  selected: 'border-primary bg-accent shadow-glow-select',
   chosenRight: 'border-mastery-green bg-mastery-green/10 shadow-glow-green',
   revealed: 'border-mastery-green bg-mastery-green/10',
   chosenWrong: 'border-mastery-red bg-mastery-red/10',
@@ -27,9 +27,9 @@ const BUTTON: Record<OptionState, string> = {
 const KEY: Record<OptionState, string> = {
   idle: 'bg-raised text-muted-foreground',
   selected: 'bg-primary text-primary-foreground',
-  chosenRight: 'bg-mastery-green text-[#0f2418]',
-  revealed: 'bg-mastery-green text-[#0f2418]',
-  chosenWrong: 'bg-mastery-red text-[#2a0d0d]',
+  chosenRight: 'bg-mastery-green text-success-foreground',
+  revealed: 'bg-mastery-green text-success-foreground',
+  chosenWrong: 'bg-mastery-red text-destructive-foreground',
   dimmed: 'bg-raised text-muted-foreground',
 };
 
