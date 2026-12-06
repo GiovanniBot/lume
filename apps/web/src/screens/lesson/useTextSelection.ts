@@ -52,11 +52,13 @@ export function useTextSelection(body: RefObject<HTMLElement | null>, frozen: bo
       timer = window.setTimeout(read, SETTLE_MS);
     };
     const onPointerDown = (event: PointerEvent) => {
+      // Fingers select with the phone's own handles, which fire no pointer events: those settle by time instead.
+      if (event.pointerType === 'touch') return;
+      // While a mouse button is held, nothing shows, wherever the drag began: a selection often starts in the
+      // margin beside the text, or between two blocks, and is dragged into it.
+      pointerDown.current = true;
       // Only a press inside the text starts a new selection; the menu and the panels have their own buttons.
-      if (body.current?.contains(event.target as Node) && event.pointerType === 'mouse') {
-        pointerDown.current = true;
-        setPending(null);
-      }
+      if (body.current?.contains(event.target as Node)) setPending(null);
     };
     const onPointerUp = () => {
       if (!pointerDown.current) return;
@@ -69,8 +71,11 @@ export function useTextSelection(body: RefObject<HTMLElement | null>, frozen: bo
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('pointerup', onPointerUp);
     document.addEventListener('pointercancel', onPointerUp);
+    // A button released outside the window sends no pointerup here.
+    window.addEventListener('blur', onPointerUp);
     return () => {
       window.clearTimeout(timer);
+      window.removeEventListener('blur', onPointerUp);
       document.removeEventListener('selectionchange', settle);
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('pointerup', onPointerUp);
