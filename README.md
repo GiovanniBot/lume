@@ -1,20 +1,53 @@
 # Lume
 
-A study app for people learning to program (JavaScript and TypeScript first).
-Each learner's own AI agent (Claude, through an MCP server) writes review questions **for them**;
-the learner then reviews a few concepts a day on the phone, with spaced repetition. The daily
-review needs no AI and works offline. The UI is in Brazilian Portuguese.
+A study app for people learning to program, JavaScript and TypeScript first.
 
-The full product spec is in [`docs/SPEC.md`](docs/SPEC.md).
+The learner's **own AI agent** (Claude, through an MCP server) is the tutor: it teaches in
+conversation and writes multiple-choice review questions **for that person**, built from the
+confusions they actually showed. Lume keeps those questions and runs a few minutes of spaced
+repetition a day on the phone. The daily review needs no AI, works offline and installs as a PWA.
+Lume itself never calls an AI API and never sees the conversations. The UI is in Brazilian
+Portuguese.
 
-## Repository
+The product spec is [`docs/SPEC.md`](docs/SPEC.md); how the agent should teach is
+[`docs/teaching-instructions.md`](docs/teaching-instructions.md).
 
+## Screenshots
+
+_Coming soon: Hoje, the review, the end of a session, Mapa with the concept sheet, Agente._
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph PC ["Learner's computer"]
+    Claude["Claude (the learner's own agent)"] -- stdio --> MCP["packages/mcp<br/>lume MCP server"]
+  end
+  subgraph Device ["Phone or browser"]
+    Web["apps/web<br/>React PWA"] --> IDB[("IndexedDB<br/>local mode")]
+  end
+  subgraph Cloud ["Supabase"]
+    RPC["agent_* RPCs<br/>(token → learner)"] --> PG[("Postgres<br/>RLS + limit triggers")]
+    Auth["Auth"]
+  end
+  MCP -- "anon key + agent token" --> RPC
+  MCP -. "local mode: pack file" .-> Pack["perguntas.lume-pack.json"]
+  Pack -. "Importar pacote" .-> Web
+  Web -- "learner JWT" --> PG
+  Web --> Auth
+  Core["packages/core<br/>types · zod schemas · limits · SRS"] -.-> Web
+  Core -.-> MCP
 ```
-apps/web        React 19 + TypeScript + Vite: the app (local mode or Supabase)
-packages/core   Pure TypeScript: types, limits, zod schemas, spaced repetition, streak, concept catalog
-packages/mcp    MCP server for Claude (placeholder for now)
-supabase/       Postgres migrations (schema, RLS, limits, agent RPCs) and their PGlite tests
-```
+
+| Folder | What it is |
+| --- | --- |
+| `apps/web` | React 19 + TypeScript + Vite. Hoje, daily review, Mapa, Agente, Perfil. Offline app shell and reminders via a service worker. |
+| `packages/core` | Pure TypeScript shared by app and server: types, limits, zod schemas, Leitner boxes, review flow, streak, the concept catalog. |
+| `packages/mcp` | The `lume` MCP server: Portuguese tools for the agent, bundled into one file. |
+| `supabase/` | The whole backend as SQL migrations: schema, row level security, limits, agent RPCs. |
+
+There is no server of our own: the browser talks to Postgres under row level security, and the
+agent goes through `SECURITY DEFINER` functions that resolve a personal token to one learner.
 
 ## Running it
 
@@ -25,19 +58,65 @@ npm install
 npm run dev        # http://localhost:5180
 ```
 
-Without Supabase settings the app runs in **local mode**: no account, data stays in the browser
-(IndexedDB). To use Supabase, copy `apps/web/.env.example` to `apps/web/.env.local` and fill in
-the project URL and anon key, then apply `supabase/migrations`.
+### Local mode vs cloud mode
 
-## Checks
+- **Local mode** (no configuration): no account, everything stays in the browser (IndexedDB).
+  The agent writes questions to a pack file on the computer and the learner imports it in
+  Agente → Importar pacote. "Carregar perguntas de exemplo" fills the app with a sample pack.
+- **Cloud mode**: copy `apps/web/.env.example` to `apps/web/.env.local` with the Supabase URL
+  and anon key. Accounts (e-mail or Google), sync between devices, and the agent writes straight
+  into the learner's review. Setup, step by step (in Portuguese):
+  [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
+
+## Connecting the agent
+
+```sh
+npm run build -w @lume/mcp           # → packages/mcp/dist/index.js
+```
+
+The Agente tab builds the exact command for the learner. In cloud mode it first creates an
+agent key (shown once, stored only as a SHA-256 hash, revocable):
+
+```sh
+claude mcp add --transport stdio --scope user \
+  --env LUME_TOKEN=lume_… --env LUME_SUPABASE_URL=https://….supabase.co --env LUME_SUPABASE_ANON_KEY=… \
+  lume -- node /path/to/lume/packages/mcp/dist/index.js
+```
+
+Without `LUME_TOKEN` the server runs in local mode on `~/lume/perguntas.lume-pack.json`.
+Tools: `como_ensinar`, `ler_contexto`, `listar_conceitos`, `listar_perguntas`, `criar_perguntas`,
+`aposentar_pergunta`, `criar_conceito`, `anotar_no_diario`, `atualizar_perfil`. See
+[`packages/mcp/README.md`](packages/mcp/README.md).
+
+## How the limits protect the database
+
+An agent can misbehave, and the anon key is public, so every limit lives **in Postgres**, where
+no client can skip it:
+
+- CHECK constraints on every text length and on the option rules (4–12 distinct wrong answers);
+- triggers for counts and rates: 20 active questions per concept, 600 per learner, 40 created
+  per hour, 50 personal concepts, 40 journal entries a day, 5 active agent keys;
+- retention: the oldest answers, retired questions and journal entries are pruned past a cap;
+- a per-learner advisory lock, so parallel requests can't race past a limit.
+
+The same numbers live in `packages/core/src/limits.ts`; tests on both sides import them, so the
+two can't drift. The app and the MCP server validate with the same zod schemas first, to give
+clear messages before anything reaches the database.
+
+## Testing
 
 ```sh
 npm run typecheck
 npm run lint
-npm test           # core unit tests, database tests in PGlite, web data-layer tests
+npm test
 npm run build
 ```
 
-The database tests run every migration in [PGlite](https://pglite.dev) (Postgres in WebAssembly),
-so row level security and all limits are tested without Docker or a cloud project. See
-[`supabase/README.md`](supabase/README.md) for what that does and does not cover.
+- `packages/core`: unit tests for spaced repetition, sessions, sampling, streaks, schemas.
+- `supabase`: every migration runs in [PGlite](https://pglite.dev) (Postgres in WebAssembly):
+  RLS, limits and the agent RPCs, without Docker or a cloud project.
+- `packages/mcp`: tool handlers on a fake backend, the pack-file backend in a temp folder, RPC
+  request shapes, the tools wired to the real SQL in PGlite, and a smoke test of the built
+  server over stdio.
+- `apps/web`: data layer (local store, import, rows), the sample pack (every snippet runs in
+  Node and must print the stated answer), reminders and screen logic.
