@@ -1,10 +1,13 @@
-import type { ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CopyButton } from '../../../components/CopyButton';
 import { Snippet } from '../../../components/Snippet';
 import type { CloudDataStore } from '../../../data/DataStore';
 import { claudeCodeRemoteCommand } from '../../../lib/agentConfig';
+import { cn } from '@/lib/utils';
 import { AgentKeys, type NewKey } from './AgentKeys';
 
 /** The address to paste in the agent, big and easy to copy: the one thing most learners need here. */
@@ -44,25 +47,16 @@ function Steps({ children }: { children: ReactNode[] }) {
   );
 }
 
-interface ConnectGuidesProps {
-  store: CloudDataStore;
-  url: string;
-  newKey: NewKey | null;
-  onNewKey: (key: NewKey | null) => void;
-}
-
-/** How to add the address in each agent, one tab per agent; "Outros" also holds the agent keys. */
-export function ConnectGuides({ store, url, newKey, onNewKey }: ConnectGuidesProps) {
+/** How to add the address in each agent, one tab per agent; agent keys sit behind a quiet link at the end. */
+export function ConnectGuides({ store, url }: { store: CloudDataStore; url: string }) {
   return (
     <Card>
       <h2>Como conectar</h2>
       <Tabs defaultValue="chatgpt">
-        {/* Two by two where four labels don't fit side by side (phones, the desktop column). */}
-        <TabsList aria-label="Seu agente" className="grid-flow-row grid-cols-2 md:grid-flow-col md:grid-cols-none lg:grid-flow-row lg:grid-cols-2">
+        <TabsList aria-label="Seu agente">
           <TabsTrigger value="chatgpt">ChatGPT</TabsTrigger>
           <TabsTrigger value="claude">Claude</TabsTrigger>
           <TabsTrigger value="claude-code">Claude Code</TabsTrigger>
-          <TabsTrigger value="outros">Outros</TabsTrigger>
         </TabsList>
 
         <TabsContent value="chatgpt">
@@ -119,22 +113,47 @@ export function ConnectGuides({ store, url, newKey, onNewKey }: ConnectGuidesPro
           </Steps>
         </TabsContent>
 
-        <TabsContent value="outros">
-          <p>
-            Qualquer agente que aceite servidores MCP remotos com OAuth usa o mesmo endereço: ao conectar, ele pede para
-            você entrar no Lume.
-          </p>
-          <p className="text-muted-foreground">
-            Se o agente não tiver OAuth, crie uma <strong>chave do agente</strong> e configure o envio dela no cabeçalho{' '}
-            <code className="wrap-anywhere">Authorization: Bearer lume_…</code>. É uma senha só para o agente; você pode
-            revogar quando quiser.
-          </p>
-          <AgentKeys store={store} newKey={newKey} onNewKey={onNewKey} />
-        </TabsContent>
       </Tabs>
       <p className="border-t border-border pt-3 text-sm text-muted-foreground">
         Depois de conectar, peça, por exemplo: “me ensina closures do jeito que eu aprendo”.
       </p>
+      <WithoutSignIn store={store} />
     </Card>
+  );
+}
+
+/**
+ * For agents that can't sign in to the Lume (no OAuth): a quiet link that opens the agent keys.
+ * Closed, nothing loads; the key just created stays here while the Agente tab is open.
+ */
+function WithoutSignIn({ store }: { store: CloudDataStore }) {
+  const [open, setOpen] = useState(false);
+  const [newKey, setNewKey] = useState<NewKey | null>(null);
+  const contentId = useId();
+  return (
+    <>
+      <Button
+        variant="ghost"
+        className="-mx-3 self-start text-sm font-semibold text-muted-foreground hover:text-foreground"
+        aria-expanded={open}
+        aria-controls={contentId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        Seu agente não aceita entrar com conta?
+        <ChevronDown size={16} className={cn('transition-transform duration-200 ease-lume', open && 'rotate-180')} aria-hidden />
+      </Button>
+      <div id={contentId} hidden={!open} className="flex flex-col gap-3">
+        {open && (
+          <>
+            <p className="text-muted-foreground">
+              Use uma <strong>chave do agente</strong>: uma senha só para ele, que você revoga quando quiser. Na
+              configuração do agente, cole o endereço do Lume e envie a chave no cabeçalho{' '}
+              <code className="wrap-anywhere">Authorization: Bearer lume_…</code>.
+            </p>
+            <AgentKeys store={store} newKey={newKey} onNewKey={setNewKey} />
+          </>
+        )}
+      </div>
+    </>
   );
 }

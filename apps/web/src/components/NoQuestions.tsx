@@ -14,15 +14,15 @@ export function NoQuestions({ store, onSampleLoaded }: { store: DataStore; onSam
       <h2>Ainda não há perguntas para você</h2>
       <p className="text-muted-foreground">
         {store.mode === 'cloud'
-          ? 'Quem cria as perguntas é o seu agente (o Claude). Conecte ele ao Lume e peça para te ensinar um assunto.'
-          : 'No modo local, as perguntas chegam num pacote: um arquivo do Lume com perguntas prontas. Para conhecer o app, carregue as de exemplo.'}
+          ? 'Quem cria as perguntas é o seu agente (ChatGPT ou Claude). Conecte ele ao Lume e peça para te ensinar um assunto.'
+          : 'Com uma conta, quem cria as perguntas é o seu agente. Para conhecer o app agora, carregue as de exemplo.'}
       </p>
       {store.mode === 'local' && <SamplePackButton store={store} onLoaded={onSampleLoaded} />}
       <Link
-        to={store.mode === 'cloud' ? '/agente' : '/agente#pacote'}
+        to="/agente"
         className="inline-flex min-h-11 items-center gap-2 self-start font-bold no-underline hover:underline"
       >
-        {store.mode === 'cloud' ? 'Conectar o agente' : 'Importar um pacote'}
+        {store.mode === 'cloud' ? 'Conectar o agente' : 'Como funciona o agente'}
         <ArrowRight size={18} aria-hidden />
       </Link>
     </Card>

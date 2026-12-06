@@ -1,57 +1,31 @@
-import { FileJson, MessageCircle, Upload } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
+import { useState } from 'react';
 import { Card } from '@/components/ui/card';
-import { Disclosure } from '../../../components/Disclosure';
+import { SamplePackButton } from '../../../components/SamplePackButton';
+import { Notice } from '../../../components/Status';
 import type { LocalDataStore } from '../../../data/DataStore';
-import { ConnectCard } from './ConnectCard';
-import { PackCard } from './PackCard';
-
-const STEPS = [
-  { icon: FileJson, title: 'Configure o Claude', text: 'Com a configuração abaixo. Sem conta, não precisa de chave.' },
-  {
-    icon: MessageCircle,
-    title: 'Estude com ele',
-    text: 'Peça, por exemplo: "me ensina closures do jeito que eu aprendo". As perguntas vão para o arquivo perguntas.lume-pack.json, na pasta lume da sua pasta pessoal.',
-  },
-  { icon: Upload, title: 'Importe aqui', text: 'Em "Importar pacote", escolha esse arquivo. Importar de novo só acrescenta o que é novo.' },
-];
+import { samplePackMessage } from '../../../lib/format';
 
 /**
- * Local mode: connecting by address needs an account, so the advanced flow comes open — the agent writes
- * a pack file on the computer and the learner imports it here.
+ * Local mode has no accounts, so no agent can write here: say where it works and let the learner try
+ * the app with the sample questions.
  */
 export function LocalAgent({ store }: { store: LocalDataStore }) {
+  const [message, setMessage] = useState<string | null>(null);
   return (
-    <>
-      <p className="text-muted-foreground lg:col-span-2">
-        Para conectar o ChatGPT ou o Claude pelo endereço do Lume, você precisa de uma conta. Sem conta, use o modo
-        avançado abaixo.
+    <Card tone="glow" className="lg:col-span-2">
+      <span className="grid size-[52px] place-items-center rounded-full bg-accent text-primary" aria-hidden>
+        <Sparkles size={28} />
+      </span>
+      <h2>Seu agente ensina quando você tem uma conta</h2>
+      <p className="text-muted-foreground lg:max-w-[60ch]">
+        Na versão com conta do Lume, o ChatGPT ou o Claude vira seu tutor e as perguntas chegam aqui sozinhas. Este Lume
+        está no modo local, sem contas, mas dá para conhecer o app com perguntas de exemplo.
       </p>
-      <Disclosure className="lg:col-span-2" title="Modo avançado / sem conta" defaultOpen>
-        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-          <Card>
-            <h2>Como funciona sem conta</h2>
-            <ol className="mt-2 flex flex-col gap-4">
-              {STEPS.map(({ icon: Icon, title, text }) => (
-                <li key={title} className="flex gap-3">
-                  <span className="grid size-10 flex-none place-items-center rounded-lg bg-raised text-primary" aria-hidden>
-                    <Icon size={20} />
-                  </span>
-                  <div>
-                    <h3>{title}</h3>
-                    <p className="text-muted-foreground">{text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <p className="text-sm text-muted-foreground">
-              No modo local o Claude não vê seus acertos e erros, porque eles ficam só neste aparelho. Com uma conta,
-              ele acompanha tudo e as perguntas chegam sozinhas.
-            </p>
-          </Card>
-          <ConnectCard />
-          <PackCard store={store} />
-        </div>
-      </Disclosure>
-    </>
+      <div className="flex flex-col gap-3 lg:max-w-sm">
+        <SamplePackButton store={store} onLoaded={(added) => setMessage(samplePackMessage(added))} />
+        {message && <Notice tone="success">{message}</Notice>}
+      </div>
+    </Card>
   );
 }

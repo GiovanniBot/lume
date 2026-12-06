@@ -116,8 +116,7 @@ function NewKeyCard({ name, token, onDone }: { name: string; token: string; onDo
       <p className="flex gap-2 text-sm text-mastery-yellow [&_svg]:mt-0.5 [&_svg]:flex-none">
         <TriangleAlert size={18} aria-hidden />
         <span>
-          Guarde agora: esta chave não aparece de novo. Ela também já está na configuração do modo avançado. Se perder,
-          revogue e crie outra.
+          Guarde agora: esta chave não aparece de novo. Se perder, revogue e crie outra.
         </span>
       </p>
       <Button variant="ghost" className="w-full" onClick={onDone}>
