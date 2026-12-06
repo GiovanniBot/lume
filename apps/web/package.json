@@ -12,6 +12,7 @@
     "generate:icons": "pwa-assets-generator"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-javascript": "^6.2.5",
