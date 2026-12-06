@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { reviewKeyAction } from './reviewKeys';
 
-const base = { key: 'Enter', modifier: false, onOwnControl: false, answered: false, optionCount: 5 };
+const base = { key: 'Enter', modifier: false, onOwnControl: false, answered: false, optionCount: 5, peeking: false, canGoBack: false };
 
 describe('reviewKeyAction', () => {
   it('selects with the number keys before answering', () => {
@@ -29,5 +29,32 @@ describe('reviewKeyAction', () => {
   it('ignores keys held with a modifier', () => {
     expect(reviewKeyAction({ ...base, modifier: true })).toBeNull();
     expect(reviewKeyAction({ ...base, key: 'Escape', modifier: true })).toBeNull();
+    expect(reviewKeyAction({ ...base, key: 'ArrowLeft', canGoBack: true, modifier: true })).toBeNull();
+  });
+
+  it('looks back with the left arrow, answered or not, when there is an earlier question', () => {
+    expect(reviewKeyAction({ ...base, key: 'ArrowLeft', canGoBack: true })).toEqual({ type: 'back' });
+    expect(reviewKeyAction({ ...base, key: 'ArrowLeft', canGoBack: true, answered: true })).toEqual({ type: 'back' });
+    expect(reviewKeyAction({ ...base, key: 'ArrowLeft', canGoBack: true, onOwnControl: true })).toEqual({ type: 'back' });
+    expect(reviewKeyAction({ ...base, key: 'ArrowLeft' })).toBeNull();
+  });
+
+  it('ignores the right arrow on the live question', () => {
+    expect(reviewKeyAction({ ...base, key: 'ArrowRight', canGoBack: true })).toBeNull();
+  });
+
+  it('while looking back, moves with the arrows and Enter, and leaves with Escape', () => {
+    const peeking = { ...base, peeking: true, answered: true, canGoBack: true };
+    expect(reviewKeyAction({ ...peeking, key: 'ArrowLeft' })).toEqual({ type: 'back' });
+    expect(reviewKeyAction({ ...peeking, key: 'ArrowLeft', canGoBack: false })).toBeNull();
+    expect(reviewKeyAction({ ...peeking, key: 'ArrowRight' })).toEqual({ type: 'forward' });
+    expect(reviewKeyAction({ ...peeking, key: 'ArrowRight', onOwnControl: true })).toEqual({ type: 'forward' });
+    expect(reviewKeyAction({ ...peeking, key: 'Enter' })).toEqual({ type: 'forward' });
+    expect(reviewKeyAction({ ...peeking, key: 'Enter', onOwnControl: true })).toBeNull();
+    expect(reviewKeyAction({ ...peeking, key: 'Escape' })).toEqual({ type: 'leave' });
+  });
+
+  it('does not select while looking back, even before the live question is answered', () => {
+    expect(reviewKeyAction({ ...base, key: '2', peeking: true, canGoBack: true })).toBeNull();
   });
 });

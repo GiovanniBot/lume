@@ -224,7 +224,10 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
      another tab; on a track map, a concept with news gets a small amber dot on its tile; and the installed app's
      icon shows the count (`navigator.setAppBadge`, cleared when everything is seen, where supported).
 3. **Revisão** — progress bar; card with the prompt and an optional code block; 5 options; immediate animated
-   feedback; explanation; **Continuar**. End: summary (acertos, sequência, concepts that moved up or down).
+   feedback; explanation; **Continuar**. A back arrow (or ←) shows the questions already answered in this
+   session again, read-only (the pick, the right answer, the explanation), with **Próxima** and **Voltar para a
+   pergunta atual**; it is kept only in memory and never changes or re-saves an answer. End: summary (acertos,
+   sequência, concepts that moved up or down).
 4. **Mapa** — the list of tracks (chosen ones first); a track opens its map: chapters in order, concepts coloured by
    mastery, with a legend and progress. Tapping a concept
    opens a sheet: summary, colour, right/wrong counts, next review, number of questions, and the concept's coding

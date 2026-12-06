@@ -376,6 +376,12 @@ Desktop layouts — use the space, never stretch a phone column:
 - **Revisão** (max 720, no sidebar — it is a focused moment): progress and close on top; options in one
   column; `Confirmar`/`Continuar` inline right under the options (not fixed to the bottom), next to the
   visible shortcuts ("1–5 para escolher · Enter para confirmar · Esc para sair"); the explanation follows. Prompt 26 px.
+  A ghost round back arrow (`ChevronLeft`, "Ver a pergunta anterior") sits right after the X; it opens the
+  questions already answered in this session, read-only: a muted "Revendo uma pergunta que você já respondeu."
+  line, the options with the learner's pick and the right one coloured, the explanation always open, and the
+  counter showing that question's number. The action becomes "Próxima" and, at the last one, "Voltar para a
+  pergunta atual" (shortcuts "← anterior · → ou Enter próxima"); going back slides in from the left. The arrow is
+  dimmed when there is nothing earlier, and the live question keeps its unconfirmed pick meanwhile.
   Code blocks fit normal snippets (≤ ~75 columns) without horizontal scroll.
 - **Agente / Perfil** (max 880): two columns where it helps (on Agente, the address card on the left and
   "Como conectar" on the right; on Perfil, settings on the left, data and account on the right); wide cards

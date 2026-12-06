@@ -9,10 +9,13 @@ import {
   startReview,
   TRACK_META,
   type Box,
+  type Question,
+  type ReviewOptions,
   type ReviewState,
+  type SessionItem,
 } from '@lume/core';
-import { CalendarCheck, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { CalendarCheck, ChevronLeft, X } from 'lucide-react';
+import { AnimatePresence, motion, type Variants } from 'motion/react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
@@ -35,6 +38,7 @@ import { useIsDesktop } from '../../lib/useMediaQuery';
 import { OptionButton } from './OptionButton';
 import { optionState } from './optionState';
 import { resultAnnouncement } from './resultAnnouncement';
+import { canPeekBack, peekBack, peekForward, type Peek } from './reviewHistory';
 import { reviewKeyAction } from './reviewKeys';
 import { ReviewEnd } from './ReviewEnd';
 
@@ -69,6 +73,24 @@ function useSessionSetup(data: StudyData, extraRound: boolean, prefer: ReadonlyS
   });
   return setup;
 }
+
+/** A question already answered in this session, as it was on screen, for looking back at it (never saved). */
+interface Snapshot {
+  item: SessionItem;
+  question: Question;
+  options: ReviewOptions;
+  chosen: number;
+  position: number;
+}
+
+type Direction = 'forward' | 'back';
+
+// Questions slide in from the right going forward, and from the left when looking back.
+const SLIDE: Variants = {
+  enter: (direction: Direction) => ({ opacity: 0, x: direction === 'back' ? -32 : 32 }),
+  center: { opacity: 1, x: 0 },
+  exit: (direction: Direction) => ({ opacity: 0, x: direction === 'back' ? 32 : -32 }),
+};
 
 function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => void }) {
   const store = useStore();
@@ -113,7 +135,32 @@ function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => vo
   }, [state.chosen]);
 
   const waitForSaves = useCallback(() => saving.current, []);
-  const next = useCallback(() => setState((current) => advance(current, setup.questions)), [setup.questions]);
+
+  // Looking back: the answered questions of this session, kept only in memory, and which one is on screen
+  // (null = the live question, whose state is left untouched meanwhile).
+  const [history, setHistory] = useState<Snapshot[]>([]);
+  const [peek, setPeek] = useState<Peek>(null);
+  const [direction, setDirection] = useState<Direction>('forward');
+  const canGoBack = canPeekBack(peek, history.length);
+  const goBack = useCallback(() => {
+    setDirection('back');
+    setPeek((current) => peekBack(current, history.length));
+  }, [history.length]);
+  const goForward = useCallback(() => {
+    setDirection('forward');
+    setPeek((current) => peekForward(current, history.length));
+  }, [history.length]);
+
+  const next = useCallback(() => {
+    const item = currentItem(state);
+    const question = item && setup.questions.get(item.questionId);
+    if (item && question && state.options && state.chosen !== null) {
+      const snapshot: Snapshot = { item, question, options: state.options, chosen: state.chosen, position: state.position };
+      setHistory((current) => [...current, snapshot]);
+    }
+    setDirection('forward');
+    setState((current) => advance(current, setup.questions));
+  }, [state, setup.questions]);
 
   // Finishing a review marks the agent's new questions as seen ("Novidades" on Hoje).
   const finished = setup.items.length > 0 && isFinished(state);
@@ -121,7 +168,8 @@ function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => vo
     if (finished && userId) void markSeenIfNew(userId, { questions: data.questions });
   }, [finished, userId, data.questions]);
 
-  // Keyboard: 1–5 select an option, Enter confirms, Enter again continues, Escape leaves (answers are saved).
+  // Keyboard: 1–5 select an option, Enter confirms, Enter again continues, Escape leaves (answers are saved);
+  // ← looks back at the answered questions, → or Enter moves forward again.
   const reviewing = setup.items.length > 0 && !isFinished(state);
   useEffect(() => {
     if (!reviewing) return;
@@ -132,6 +180,8 @@ function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => vo
         onOwnControl: event.target instanceof Element && event.target.closest('header') !== null,
         answered: state.chosen !== null,
         optionCount: state.options?.options.length ?? 0,
+        peeking: peek !== null,
+        canGoBack,
       });
       if (!action) return;
       // Enter is handled here for the options and the action button too, so a focused button is not also clicked.
@@ -139,11 +189,13 @@ function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => vo
       if (action.type === 'leave') navigate('/hoje');
       else if (action.type === 'select') select(action.index);
       else if (action.type === 'continue') next();
+      else if (action.type === 'back') goBack();
+      else if (action.type === 'forward') goForward();
       else confirm();
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [reviewing, state, select, confirm, next, navigate]);
+  }, [reviewing, state, peek, canGoBack, select, confirm, next, goBack, goForward, navigate]);
 
   if (setup.items.length === 0) {
     return <NothingToReview plan={setup.plan} onReload={onReload} />;
@@ -166,25 +218,36 @@ function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => vo
   const answered = answeredCount(state);
   const total = state.queue.length;
   const options = state.options!;
-  const concept = data.concepts.find((c) => c.id === item.conceptId);
   const right = state.chosen === options.correctIndex;
   // A first wrong answer puts the question back at the end of the queue (the counter grows by one).
   const comesBack = state.chosen !== null && !right && !item.isRepeat;
 
-  const action =
-    state.chosen === null ? (
-      <Button key="confirm" className="w-full lg:w-auto lg:min-w-48" onClick={confirm} disabled={state.selected === null}>
-        Confirmar
-      </Button>
-    ) : (
-      <Button key="continue" className="w-full lg:w-auto lg:min-w-48" onClick={next} autoFocus>
-        Continuar
-      </Button>
-    );
+  // What is on screen: the live question, or an answered one being looked back at (read-only).
+  const snapshot = peek === null ? null : history[peek];
+  const shown = snapshot ?? { item, question, options, chosen: state.chosen, position: state.position };
+  const shownSelected = snapshot ? snapshot.chosen : state.selected;
+  const shownRight = shown.chosen === shown.options.correctIndex;
+  const concept = data.concepts.find((c) => c.id === shown.item.conceptId);
+  const hasLater = peek !== null && peek < history.length - 1;
+
+  const action = snapshot ? (
+    <Button key={hasLater ? 'peek-next' : 'peek-return'} className="w-full lg:w-auto lg:min-w-48" onClick={goForward}>
+      {hasLater ? 'Próxima' : 'Voltar para a pergunta atual'}
+    </Button>
+  ) : state.chosen === null ? (
+    <Button key="confirm" className="w-full lg:w-auto lg:min-w-48" onClick={confirm} disabled={state.selected === null}>
+      Confirmar
+    </Button>
+  ) : (
+    <Button key="continue" className="w-full lg:w-auto lg:min-w-48" onClick={next} autoFocus>
+      Continuar
+    </Button>
+  );
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-content flex-col md:max-w-[640px] lg:max-w-[720px]">
-      {/* Always in the DOM, so screen readers announce the result when it is filled in after "Confirmar". */}
+      {/* Always in the DOM, so screen readers announce the result when it is filled in after "Confirmar".
+          It follows only the live question, so looking back announces nothing. */}
       <p className="sr-only" aria-live="polite">
         {state.chosen !== null && resultAnnouncement({ right, correctText: options.options[options.correctIndex] ?? '', comesBack })}
       </p>
@@ -206,36 +269,56 @@ function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => vo
             Sair (o que você respondeu fica salvo)
           </TooltipContent>
         </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="-ml-3 size-11 rounded-full text-muted-foreground hover:not-disabled:bg-card hover:text-foreground disabled:opacity-35"
+              onClick={goBack}
+              disabled={!canGoBack}
+              aria-label="Ver a pergunta anterior"
+            >
+              <ChevronLeft size={22} />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" align="start">
+            Ver a pergunta anterior
+          </TooltipContent>
+        </Tooltip>
         <Progress className="flex-1" glow aria-label="Progresso da revisão" value={answered} max={total} />
         <span className="min-w-[3ch] text-right text-sm font-bold text-muted-foreground tabular-nums">
-          {state.position + 1}/{total}
+          {shown.position + 1}/{total}
         </span>
       </header>
 
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="wait" initial={false} custom={direction}>
         <motion.main
-          key={state.position}
+          key={peek === null ? `live-${state.position}` : `peek-${peek}`}
           className="flex flex-1 flex-col gap-4 px-4 pt-3 pb-6 lg:flex-none lg:pt-6 lg:pb-16"
-          initial={{ opacity: 0, x: 32 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -32 }}
+          custom={direction}
+          variants={SLIDE}
+          initial="enter"
+          animate="center"
+          exit="exit"
           transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
         >
+          {snapshot && <p className="text-sm text-muted-foreground">Revendo uma pergunta que você já respondeu.</p>}
           <div className="flex flex-wrap gap-2">
             {concept && <Badge variant="outline">{`${TRACK_META[concept.track].title} · ${concept.title}`}</Badge>}
-            {item.isRepeat && <Badge>De novo, para fixar</Badge>}
+            {shown.item.isRepeat && <Badge>De novo, para fixar</Badge>}
           </div>
-          <h1 className="text-[1.375rem] leading-[1.3] lg:text-[1.625rem]">{question.prompt}</h1>
-          {question.code && <CodeBlock code={question.code} />}
+          <h1 className="text-[1.375rem] leading-[1.3] lg:text-[1.625rem]">{shown.question.prompt}</h1>
+          {shown.question.code && <CodeBlock code={shown.question.code} />}
 
           <ol className="mt-1 flex flex-col gap-2" aria-label="Alternativas">
-            {options.options.map((text, index) => (
-              <li key={`${state.position}-${index}`}>
+            {shown.options.options.map((text, index) => (
+              <li key={`${shown.position}-${index}`}>
                 <OptionButton
                   index={index}
                   text={text}
-                  state={optionState(index, state.selected, state.chosen, options.correctIndex)}
-                  onSelect={() => select(index)}
+                  state={optionState(index, shownSelected, shown.chosen, shown.options.correctIndex)}
+                  onSelect={snapshot ? () => {} : () => select(index)}
                 />
               </li>
             ))}
@@ -246,7 +329,11 @@ function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => vo
             <div className="flex items-center gap-4">
               {action}
               <p className="text-sm text-muted-foreground">
-                {state.chosen === null ? (
+                {snapshot ? (
+                  <>
+                    <Kbd>←</Kbd> anterior · <Kbd>→</Kbd> ou <Kbd>Enter</Kbd> próxima
+                  </>
+                ) : state.chosen === null ? (
                   <>
                     <Kbd>1</Kbd>–<Kbd>{options.options.length}</Kbd> para escolher · <Kbd>Enter</Kbd> para confirmar
                   </>
@@ -261,21 +348,21 @@ function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => vo
           )}
 
           <AnimatePresence>
-            {state.chosen !== null && (
+            {shown.chosen !== null && (
               <motion.section
-                ref={feedbackRef}
+                ref={snapshot ? undefined : feedbackRef}
                 className={cn(
                   // scroll-margin: room for the sticky button when scrolled into view.
                   'flex scroll-mb-24 flex-col gap-2 rounded-xl border p-4',
-                  right ? 'border-mastery-green/35 bg-mastery-green/6' : 'border-mastery-red/35 bg-mastery-red/6',
+                  shownRight ? 'border-mastery-green/35 bg-mastery-green/6' : 'border-mastery-red/35 bg-mastery-red/6',
                 )}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.22, delay: 0.12 }}
               >
-                <h2 className="text-base leading-[1.3]">{right ? 'Isso mesmo!' : 'Quase. A certa está marcada em verde.'}</h2>
-                <p>{question.explanation}</p>
-                {comesBack && <p className="text-sm text-muted-foreground">Ela volta no fim da revisão, para fixar.</p>}
+                <h2 className="text-base leading-[1.3]">{shownRight ? 'Isso mesmo!' : 'Quase. A certa está marcada em verde.'}</h2>
+                <p>{shown.question.explanation}</p>
+                {!snapshot && comesBack && <p className="text-sm text-muted-foreground">Ela volta no fim da revisão, para fixar.</p>}
               </motion.section>
             )}
           </AnimatePresence>
