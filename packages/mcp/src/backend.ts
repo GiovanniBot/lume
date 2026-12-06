@@ -1,0 +1,84 @@
+import type { Area, Box, ConceptInput, JournalEntryInput, JournalKind, QuestionInput } from '@lume/core';
+
+/** A concept as the agent sees it: catalog or personal, with the learner's progress. */
+export interface AgentConcept {
+  id: string;
+  area: Area;
+  title: string;
+  summary: string;
+  personal: boolean;
+  prerequisites: string[];
+  activeQuestions: number;
+  /** `null` when the learner never reviewed it (or in local mode, where results stay in the app). */
+  box: Box | null;
+  dueOn: string | null;
+  correctCount: number;
+  wrongCount: number;
+}
+
+export interface AgentQuestion extends QuestionInput {
+  id: string;
+  createdAt: string | null;
+}
+
+export interface AgentMistake {
+  conceptId: string;
+  prompt: string;
+  correctAnswer: string;
+  chosenAnswer: string;
+  answeredAt: string;
+}
+
+export interface AgentJournalEntry {
+  id: string;
+  conceptId: string | null;
+  kind: JournalKind;
+  text: string;
+  learnerWords: boolean;
+  createdAt: string;
+}
+
+export interface AgentProfile {
+  displayName: string;
+  learningProfile: string;
+  interests: string[];
+  dailyGoal: number;
+  timezone: string;
+}
+
+/** The shape `agent_get_context` returns (camelCase JSON), shared by both backends. */
+export interface AgentContext {
+  profile: AgentProfile;
+  concepts: AgentConcept[];
+  recentMistakes: AgentMistake[];
+  journal: AgentJournalEntry[];
+  limits: Record<string, number>;
+}
+
+export interface ProfilePatch {
+  learningProfile?: string | undefined;
+  interests?: string[] | undefined;
+}
+
+/**
+ * Where the tools read and write. `cloud` talks to the learner's Lume through the agent RPCs;
+ * `local` works on a pack file the learner imports in the app.
+ */
+export interface Backend {
+  readonly mode: 'cloud' | 'local';
+  getContext(): Promise<AgentContext>;
+  listConcepts(): Promise<AgentConcept[]>;
+  listQuestions(conceptId: string): Promise<AgentQuestion[]>;
+  /** All or nothing. Returns the new question ids. */
+  createQuestions(questions: QuestionInput[]): Promise<string[]>;
+  retireQuestion(questionId: string): Promise<void>;
+  /** Returns the new concept's id. */
+  addConcept(concept: ConceptInput): Promise<string>;
+  addJournal(entry: JournalEntryInput): Promise<string>;
+  updateProfile(patch: ProfilePatch): Promise<void>;
+}
+
+/** An error whose message is already written for the agent (Portuguese, says what to do). */
+export class AgentError extends Error {
+  override name = 'AgentError';
+}

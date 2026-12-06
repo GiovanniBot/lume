@@ -1,0 +1,275 @@
+import { randomUUID } from 'node:crypto';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import {
+  AREAS,
+  CONCEPT_CATALOG,
+  COUNT_LIMITS,
+  LIMITS,
+  conceptInputSchema,
+  normalizeOption,
+  questionInputSchema,
+  type ConceptInput,
+  type JournalEntryInput,
+  type QuestionInput,
+} from '@lume/core';
+import { z } from 'zod';
+import {
+  AgentError,
+  type AgentConcept,
+  type AgentContext,
+  type AgentJournalEntry,
+  type AgentQuestion,
+  type Backend,
+  type ProfilePatch,
+} from './backend';
+import { formatIssues } from './errors';
+
+/**
+ * The pack file, in the format the app imports (Agente → Importar pacote). Questions also carry
+ * an `id` and `createdAt` so the agent can list and retire them; the app ignores those fields.
+ */
+const storedQuestionSchema = questionInputSchema.and(
+  z.object({ id: z.string(), createdAt: z.string().nullable().default(null) }),
+);
+const packFileSchema = z.object({
+  format: z.literal('lume-pack'),
+  version: z.literal(1),
+  concepts: z.array(conceptInputSchema).default([]),
+  questions: z.array(storedQuestionSchema).default([]),
+});
+type PackFile = z.infer<typeof packFileSchema>;
+
+/** What only the agent needs: how the learner learns and the journal. Lives next to the pack. */
+const sidecarSchema = z.object({
+  learningProfile: z.string().default(''),
+  interests: z.array(z.string()).default([]),
+  journal: z
+    .array(
+      z.object({
+        id: z.string(),
+        conceptId: z.string().nullable(),
+        kind: z.enum(['insight', 'difficulty', 'analogy', 'session']),
+        text: z.string(),
+        learnerWords: z.boolean(),
+        createdAt: z.string(),
+      }),
+    )
+    .default([]),
+});
+type Sidecar = z.infer<typeof sidecarSchema>;
+
+/** `perguntas.lume-pack.json` → `perguntas.lume-agente.json`; any other name gets `.agente.json` appended. */
+export function sidecarPath(packPath: string): string {
+  return packPath.endsWith('.lume-pack.json') ? packPath.replace(/\.lume-pack\.json$/, '.lume-agente.json') : `${packPath}.agente.json`;
+}
+
+const duplicateKey = (conceptId: string, prompt: string, answer: string) =>
+  [conceptId, normalizeOption(prompt), normalizeOption(answer)].join('\u0000');
+
+async function readJson(path: string): Promise<unknown> {
+  try {
+    return JSON.parse(await readFile(path, 'utf8'));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    throw new AgentError(`Não consegui ler ${path}: o arquivo não é um JSON válido. Corrija ou apague o arquivo.`);
+  }
+}
+
+/** Write to a temp file, then rename: a crash never leaves half a pack behind. */
+async function writeJson(path: string, value: unknown): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  const temp = `${path}.${process.pid}.tmp`;
+  await writeFile(temp, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
+  await rename(temp, path);
+}
+
+interface FileBackendOptions {
+  now?: () => Date;
+  newId?: () => string;
+}
+
+/**
+ * Local mode: no server yet, so the agent writes a pack file the learner imports in the app.
+ * Same validation and limits as the database; review results stay in the app and are not visible here.
+ */
+export class FileBackend implements Backend {
+  readonly mode = 'local' as const;
+  private readonly now: () => Date;
+  private readonly newId: () => string;
+
+  constructor(
+    readonly packPath: string,
+    options: FileBackendOptions = {},
+  ) {
+    this.now = options.now ?? (() => new Date());
+    this.newId = options.newId ?? randomUUID;
+  }
+
+  private async readPack(): Promise<PackFile> {
+    const raw = await readJson(this.packPath);
+    if (raw === undefined) return { format: 'lume-pack', version: 1, concepts: [], questions: [] };
+    const parsed = packFileSchema.safeParse(raw);
+    if (!parsed.success) {
+      throw new AgentError(`O arquivo ${this.packPath} não é um pacote do Lume válido:\n${formatIssues(parsed.error)}`);
+    }
+    return parsed.data;
+  }
+
+  private async readSidecar(): Promise<Sidecar> {
+    const raw = await readJson(sidecarPath(this.packPath));
+    const parsed = sidecarSchema.safeParse(raw ?? {});
+    return parsed.success ? parsed.data : sidecarSchema.parse({});
+  }
+
+  async listConcepts(): Promise<AgentConcept[]> {
+    const pack = await this.readPack();
+    const counts = new Map<string, number>();
+    for (const question of pack.questions) counts.set(question.conceptId, (counts.get(question.conceptId) ?? 0) + 1);
+    const progress = { box: null, dueOn: null, correctCount: 0, wrongCount: 0 };
+
+    const catalog = CONCEPT_CATALOG.map((concept) => ({
+      position: concept.position,
+      concept: {
+        id: concept.id,
+        area: concept.area,
+        title: concept.title,
+        summary: concept.summary,
+        personal: false,
+        prerequisites: [...concept.prerequisites],
+        activeQuestions: counts.get(concept.id) ?? 0,
+        ...progress,
+      },
+    }));
+    // Personal concepts follow the catalog in their area, in the order they were created.
+    const personal = pack.concepts.map((concept, index) => ({
+      position: 10_000 + index,
+      concept: {
+        id: concept.slug,
+        area: concept.area,
+        title: concept.title,
+        summary: concept.summary,
+        personal: true,
+        prerequisites: concept.prerequisites,
+        activeQuestions: counts.get(concept.slug) ?? 0,
+        ...progress,
+      },
+    }));
+    return [...catalog, ...personal]
+      .sort((a, b) => AREAS.indexOf(a.concept.area) - AREAS.indexOf(b.concept.area) || a.position - b.position)
+      .map((entry) => entry.concept);
+  }
+
+  async getContext(): Promise<AgentContext> {
+    const [concepts, sidecar] = await Promise.all([this.listConcepts(), this.readSidecar()]);
+    return {
+      profile: {
+        displayName: '',
+        learningProfile: sidecar.learningProfile,
+        interests: sidecar.interests,
+        dailyGoal: COUNT_LIMITS.dailyGoalDefault,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      },
+      concepts,
+      recentMistakes: [],
+      journal: [...sidecar.journal].reverse().slice(0, 30) as AgentJournalEntry[],
+      limits: { ...LIMITS },
+    };
+  }
+
+  async listQuestions(conceptId: string): Promise<AgentQuestion[]> {
+    const pack = await this.readPack();
+    return pack.questions.filter((question) => question.conceptId === conceptId);
+  }
+
+  async createQuestions(questions: QuestionInput[]): Promise<string[]> {
+    const pack = await this.readPack();
+    const known = new Set([...CONCEPT_CATALOG.map((concept) => concept.id), ...pack.concepts.map((concept) => concept.slug)]);
+    const seen = new Set(pack.questions.map((q) => duplicateKey(q.conceptId, q.prompt, q.correctAnswer)));
+    const perConcept = new Map<string, number>();
+    for (const question of pack.questions) perConcept.set(question.conceptId, (perConcept.get(question.conceptId) ?? 0) + 1);
+
+    const created: PackFile['questions'] = [];
+    for (const [index, question] of questions.entries()) {
+      const reject = (reason: string) => new AgentError(`Pergunta ${index + 1} recusada: ${reason} Nada desta chamada foi salvo.`);
+      if (!known.has(question.conceptId)) {
+        throw reject(`conceito desconhecido: ${question.conceptId}. Veja os ids com listar_conceitos ou crie um com criar_conceito.`);
+      }
+      const key = duplicateKey(question.conceptId, question.prompt, question.correctAnswer);
+      if (seen.has(key)) throw reject('já existe uma pergunta igual (mesmo enunciado e mesma resposta certa).');
+      seen.add(key);
+      const count = (perConcept.get(question.conceptId) ?? 0) + 1;
+      if (count > LIMITS.activeQuestionsPerConcept) {
+        throw reject(
+          `limite atingido: no máximo ${LIMITS.activeQuestionsPerConcept} perguntas ativas por conceito (${question.conceptId}). Aposente as fáceis demais ou repetidas com aposentar_pergunta.`,
+        );
+      }
+      perConcept.set(question.conceptId, count);
+      created.push({ ...question, id: this.newId(), createdAt: this.now().toISOString() });
+    }
+    if (pack.questions.length + created.length > LIMITS.activeQuestionsPerUser) {
+      throw new AgentError(
+        `Limite atingido: no máximo ${LIMITS.activeQuestionsPerUser} perguntas no pacote. Aposente perguntas antes de criar outras. Nada desta chamada foi salvo.`,
+      );
+    }
+    pack.questions.push(...created);
+    await writeJson(this.packPath, pack);
+    return created.map((question) => question.id);
+  }
+
+  async retireQuestion(questionId: string): Promise<void> {
+    const pack = await this.readPack();
+    const remaining = pack.questions.filter((question) => question.id !== questionId);
+    if (remaining.length === pack.questions.length) {
+      throw new AgentError(`Pergunta não encontrada no pacote: ${questionId}. Veja os ids com listar_perguntas.`);
+    }
+    await writeJson(this.packPath, { ...pack, questions: remaining });
+  }
+
+  async addConcept(concept: ConceptInput): Promise<string> {
+    const pack = await this.readPack();
+    if (CONCEPT_CATALOG.some((item) => item.id === concept.slug)) {
+      throw new AgentError(`"${concept.slug}" já existe no catálogo do Lume. Use esse id nas perguntas.`);
+    }
+    if (pack.concepts.some((item) => item.slug === concept.slug)) {
+      throw new AgentError(`Esse conceito já existe: ${concept.slug}. Use esse id nas perguntas.`);
+    }
+    if (pack.concepts.length >= LIMITS.personalConceptsPerUser) {
+      throw new AgentError(
+        `Limite atingido: no máximo ${LIMITS.personalConceptsPerUser} conceitos pessoais. Use um conceito que já existe (listar_conceitos).`,
+      );
+    }
+    const known = new Set([...CONCEPT_CATALOG.map((item) => item.id), ...pack.concepts.map((item) => item.slug)]);
+    const unknown = concept.prerequisites.find((id) => !known.has(id));
+    if (unknown) throw new AgentError(`Pré-requisito desconhecido: ${unknown}. Use ids de listar_conceitos.`);
+
+    pack.concepts.push(concept);
+    await writeJson(this.packPath, pack);
+    return concept.slug;
+  }
+
+  async addJournal(entry: JournalEntryInput): Promise<string> {
+    const sidecar = await this.readSidecar();
+    const now = this.now();
+    const today = now.toDateString();
+    const todayCount = sidecar.journal.filter((item) => new Date(item.createdAt).toDateString() === today).length;
+    if (todayCount >= LIMITS.journalEntriesPerDay) {
+      throw new AgentError(
+        `Limite atingido: no máximo ${LIMITS.journalEntriesPerDay} anotações no diário por dia. Guarde só o essencial e anote o resto amanhã.`,
+      );
+    }
+    const id = this.newId();
+    sidecar.journal.push({ id, ...entry, createdAt: now.toISOString() });
+    // Keep the newest entries, like the database does.
+    sidecar.journal = sidecar.journal.slice(-LIMITS.journalEntriesKept);
+    await writeJson(sidecarPath(this.packPath), sidecar);
+    return id;
+  }
+
+  async updateProfile(patch: ProfilePatch): Promise<void> {
+    const sidecar = await this.readSidecar();
+    if (patch.learningProfile !== undefined) sidecar.learningProfile = patch.learningProfile;
+    if (patch.interests !== undefined) sidecar.interests = patch.interests;
+    await writeJson(sidecarPath(this.packPath), sidecar);
+  }
+}

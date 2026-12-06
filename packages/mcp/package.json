@@ -1,16 +1,28 @@
 {
   "name": "@lume/mcp",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "MCP server the learner adds to Claude (placeholder; built in a later phase).",
-  "exports": {
-    ".": "./src/index.ts"
-  },
+  "description": "MCP server that lets the learner's own Claude teach them and write their Lume questions.",
   "scripts": {
+    "build": "node scripts/build.ts",
+    "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@lume/core": "*"
-  }
+    "@lume/core": "*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@supabase/supabase-js": "^2.120.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "esbuild": "^0.28.2"
+  },
+  "bin": {
+    "lume-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ]
 }
