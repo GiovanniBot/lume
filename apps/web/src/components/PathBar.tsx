@@ -40,7 +40,7 @@ interface PathBarProps {
 /**
  * The path's Voltar / Continuar, fixed at the bottom of a lesson or an exercise opened in path mode: where the step
  * is on the path (a wide button that opens the path's steps in a panel from the left), the previous step, and the
- * next one (`/caminho?fim=1` after the last).
+ * next one (the Trilha's end card, `/mapa?fim=1`, after the last).
  */
 export function PathBar({ current, canContinue, onContinue, skippable = false, shortcut = false, attention = null, innerClassName, columns = false }: PathBarProps) {
   const path = usePathSteps();
@@ -60,10 +60,10 @@ export function PathBar({ current, canContinue, onContinue, skippable = false, s
   const [panelOpen, setPanelOpen] = useState(false);
 
   const go = useCallback((target: PathStep) => navigate(stepHref(target), { state: PATH_STATE }), [navigate]);
-  // After the last step, the end of what is ready; a step the path does not know (or no path) goes to the whole path.
+  // After the last step, the end of what is ready; a step the path does not know (or no path) goes to the Trilha.
   const onward = useCallback(() => {
     if (next) go(next);
-    else navigate(index === -1 ? '/caminho' : '/caminho?fim=1', { state: PATH_STATE });
+    else navigate(index === -1 ? '/mapa' : '/mapa?fim=1');
   }, [next, go, navigate, index]);
 
   const moveOn = useCallback(async () => {
@@ -110,7 +110,7 @@ export function PathBar({ current, canContinue, onContinue, skippable = false, s
 
   // Read out where the learner is, once the step is known (the region is already in the DOM, empty, before that).
   const [announcement, setAnnouncement] = useState('');
-  const spoken = step ? `${stepKindLabel(step)}: ${stepTitle(step)}. ${capitalize(stepPosition(index, steps.length))} do seu caminho.` : '';
+  const spoken = step ? `${stepKindLabel(step)}: ${stepTitle(step)}. ${capitalize(stepPosition(index, steps.length))} da sua trilha.` : '';
   useEffect(() => {
     if (!spoken) return;
     const timer = window.setTimeout(() => setAnnouncement(spoken), 300);
@@ -138,11 +138,11 @@ export function PathBar({ current, canContinue, onContinue, skippable = false, s
                 <span className="max-sm:hidden">{position.full}</span>
               </>
             ) : (
-              'Seu caminho'
+              'Sua trilha'
             )}
           </span>
           <span className={cn('truncate text-sm font-bold', skippable && 'max-sm:hidden')}>
-            <span className="sr-only">Seu caminho: </span>
+            <span className="sr-only">Sua trilha: </span>
             {concept?.title ?? (position ? '' : 'Ver todos os passos')}
           </span>
         </span>
@@ -236,7 +236,7 @@ export function PathBar({ current, canContinue, onContinue, skippable = false, s
 }
 
 /**
- * "Seu caminho" over the screen, from the left: the progress, then the steps by concept (the `/caminho` list), the
+ * "Sua trilha" over the screen, from the left: the progress, then the steps by concept, the
  * step on screen highlighted and scrolled into view. A step opens in path mode and closes the panel; the panel is
  * modal (nothing behind it takes keys) and gives the focus back to the path button.
  */
@@ -259,6 +259,9 @@ function PathPanel({
   const list = useRef<HTMLDivElement>(null);
   const { done, total } = pathProgress(steps);
   const highlighted = index !== -1 ? index : currentStepIndex(steps);
+  // The track of the step on screen (or the one to continue from), its sheet open on that concept.
+  const shown = byId.get(steps[highlighted]?.conceptId ?? '');
+  const trackHref = shown ? `/mapa/${shown.track}?conceito=${encodeURIComponent(shown.id)}` : '/mapa';
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>{children}</SheetTrigger>
@@ -271,23 +274,23 @@ function PathPanel({
         }}
       >
         <SheetHeader className="px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-3">
-          <SheetTitle className="text-lg leading-[1.3]">Seu caminho</SheetTitle>
+          <SheetTitle className="text-lg leading-[1.3]">Sua trilha</SheetTitle>
           <SheetClose asChild>
             <Button variant="ghost" size="icon-sm" className="-mt-2 -mr-3 size-11 rounded-full text-muted-foreground hover:not-disabled:bg-card hover:text-foreground" aria-label="Fechar">
               <X size={20} />
             </Button>
           </SheetClose>
         </SheetHeader>
-        <SheetDescription className="sr-only">Os passos do seu caminho, na ordem.</SheetDescription>
+        <SheetDescription className="sr-only">Os passos da sua trilha, na ordem.</SheetDescription>
         <div className="flex flex-col gap-2 px-5 pb-4">
           <span className="text-sm font-bold text-muted-foreground tabular-nums">
             {done} de {total} {total === 1 ? 'passo feito' : 'passos feitos'}
           </span>
-          <Progress value={done} max={Math.max(total, 1)} aria-label="Progresso do caminho" />
+          <Progress value={done} max={Math.max(total, 1)} aria-label="Progresso da trilha" />
         </div>
         <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-border px-5 py-4">
           {steps.length === 0 ? (
-            <p className="text-muted-foreground">Nada aqui ainda. Seu caminho começa quando o seu agente preparar a primeira base.</p>
+            <p className="text-muted-foreground">Nada aqui ainda. Sua trilha começa quando o seu agente preparar a primeira base.</p>
           ) : (
             <PathSteps steps={steps} concepts={byId} current={highlighted} onNavigate={() => onOpenChange(false)} idPrefix="painel-caminho" />
           )}
@@ -296,8 +299,8 @@ function PathPanel({
           </div>
         </div>
         <div className="border-t border-border px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-          <Link to="/caminho" state={PATH_STATE} onClick={() => onOpenChange(false)} className="inline-flex min-h-11 items-center gap-1 font-bold no-underline hover:underline">
-            Abrir a página do caminho
+          <Link to={trackHref} onClick={() => onOpenChange(false)} className="inline-flex min-h-11 items-center gap-1 font-bold no-underline hover:underline">
+            Abrir a trilha
             <ChevronRight size={16} aria-hidden />
           </Link>
         </div>

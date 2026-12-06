@@ -2,7 +2,7 @@ import { exerciseStatus, TRACK_META, type Concept, type PathStep } from '@lume/c
 import { chapterTitle } from '@lume/core/catalog';
 import { BookOpen, Check, ChevronDown, ChevronRight, CodeXml, MessageSquarePlus } from 'lucide-react';
 import { motion, type HTMLMotionProps } from 'motion/react';
-import { useId, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,10 +10,11 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { exerciseRequest, groupContents, groupPath, PATH_STATE, prepareBatchRequest, prepareStepRequest, stepKindLabel, stepPosition, stepTitle, type PathGroup } from '../lib/path';
+import { RequestBox, RequestDisclosure } from './AgentRequest';
 import { CopyButton } from './CopyButton';
 import { EXERCISE_STATUS_LABELS } from '../screens/exercise/exerciseText';
 
-/** How a row enters (the `/caminho` screen staggers them on its first visit; the path panel doesn't animate). */
+/** How a row enters (the path panel doesn't animate; a caller may stagger the rows). */
 export type PathStepsEnter = Pick<HTMLMotionProps<'li'>, 'initial' | 'animate' | 'transition'>;
 
 const STILL = (): PathStepsEnter => ({});
@@ -32,7 +33,7 @@ interface PathStepsProps {
 
 /**
  * The steps of the path, concept by concept: a heading per concept (its track, "Feito" when all is done), then a link
- * row per step, the current one as the highlighted card. Shared by `/caminho` and the path bar's panel. Every link
+ * row per step, the current one as the highlighted card. The path bar's panel lists them. Every link
  * opens the step in path mode; the current step's item carries `data-current`.
  */
 export function PathSteps({ steps, concepts, current, enter = STILL, onNavigate, idPrefix = 'caminho' }: PathStepsProps) {
@@ -113,42 +114,6 @@ function PathGroupSection({
         )}
       </ol>
     </section>
-  );
-}
-
-/** A request for the agent, ready to copy: the quoted text in a dashed sunken box and "Copiar pedido". */
-function RequestBox({ text }: { text: string }) {
-  return (
-    <div className="flex flex-col gap-3 rounded-lg border border-dashed border-input/60 bg-background p-3">
-      <p className="text-sm">
-        <span className="sr-only">Pedido para o agente: </span>“{text}”
-      </p>
-      <CopyButton text={text} label="Copiar pedido" />
-    </div>
-  );
-}
-
-/** A quiet row that opens in place to a request for the agent. */
-function RequestDisclosure({ label, icon, request }: { label: string; icon: ReactNode; request: string }) {
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
-  return (
-    <div className="flex flex-col gap-2">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((value) => !value)}
-        className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-left text-sm font-semibold text-muted-foreground transition-colors duration-200 ease-lume hover:border-input hover:text-foreground"
-      >
-        {icon}
-        <span className="flex-1">{label}</span>
-        <ChevronDown size={16} className={cn('flex-none transition-transform duration-200 ease-lume', open && 'rotate-180')} aria-hidden />
-      </button>
-      <div id={panelId} hidden={!open}>
-        {open && <RequestBox text={request} />}
-      </div>
-    </div>
   );
 }
 

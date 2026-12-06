@@ -3,8 +3,9 @@ import { masteryColorOf } from './mastery';
 import { nextConcept } from './tracks';
 
 /**
- * Router state of every way into a step "in path mode" (the path bar, `/caminho`, Hoje's path card and the
- * lesson's "Continuar"): the exercise screen then shows the path bar and its back button goes to `/caminho`.
+ * Router state of every way into a step "in path mode" (the path bar, the Trilha's cards and concept sheet, Hoje's
+ * path card and the lesson's "Continuar"): the step then shows the path bar and its back button goes to the concept's
+ * sheet on its track (`/mapa/<track>?conceito=<id>`).
  */
 export const PATH_STATE = { path: true } as const;
 
@@ -55,7 +56,7 @@ export function pathCardTarget(steps: readonly PathStep[]): PathCardTarget {
   return index === -1 ? { kind: 'done' } : { kind: 'next', step: steps[index]! };
 }
 
-/** One concept of the path, for `/caminho`: its steps (with their place on the path) and whether all are done. */
+/** One concept of the path, for the path panel: its steps (with their place on the path) and whether all are done. */
 export interface PathGroup {
   conceptId: string;
   steps: { step: PathStep; index: number; key: string; href: string }[];
@@ -143,6 +144,12 @@ export const prepareStepRequest = (title: string) => `Prepare no Lume a base e u
 
 /** The request for a concept on the path that has a base but no exercise yet. */
 export const exerciseRequest = (title: string) => `Crie um exercício de código no Lume sobre "${title}".`;
+
+/** The request for a concept that has exercises but no base yet. */
+export const lessonRequest = (title: string) => `Prepare no Lume a base do conceito "${title}".`;
+
+/** The request for a concept the agent has not prepared at all (its sheet on the Trilha). */
+export const conceptRequest = (title: string) => `Prepare no Lume a base e um exercício sobre "${title}".`;
 
 /** The request for the whole of "A seguir": "… de Closures, Escopo e Hoisting." */
 export function prepareBatchRequest(titles: readonly string[]): string {

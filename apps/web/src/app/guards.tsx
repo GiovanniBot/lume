@@ -31,3 +31,9 @@ export function RedirectIfSignedIn({ children }: { children: ReactNode }) {
 export function CloudOnly({ children }: { children: ReactNode }) {
   return useStore().mode === 'cloud' ? children : <Navigate to="/entrar" replace />;
 }
+
+/** `/caminho`, the path's old page: the Trilha (`/mapa`), with the same query (`?fim=1`). */
+export function PathRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: '/mapa', search }} replace />;
+}

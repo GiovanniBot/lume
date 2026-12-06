@@ -295,16 +295,17 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
    for today's goal ("3 de 10"), **Começar**. Goal met: "Revisar mais". Nothing due: "Tudo em dia" (or "Revisão de
    hoje feita") and when the next review is. Each of these states ends with a nudge that names the next concept of
    the chosen tracks (as on the track maps), linked to its sheet: "Peça ao seu agente perguntas sobre o próximo
-   conceito: <title>" (with no chosen tracks or nothing left there: "Veja no Mapa o que vem a seguir"). No questions
+   conceito: <title>" (with no chosen tracks or nothing left there: "Veja na sua trilha o que vem a seguir"). No questions
    at all: explains how to connect the agent (in local mode: load the sample questions or import a pack), with the
    same nudge. A card, always there, lists the unsolved coding exercises (up to 3, with "Ver todos" to Código), with the
    low-stock notice when they are running out; all solved or none yet, it says so and points to the agent.
-   - **Seu caminho.** Right after the day's review card, a card with the path's next step: "Próximo: Base · <título>"
+   - **Sua trilha.** Right after the day's review card, a card with the path's next step: "Próximo: Base · <título>"
      (or "Exercício") with the concept, the progress ("3 de 8" and a bar), **Continuar** (opens the step in path
-     mode; the screen's primary button only when there is no news and nothing to review) and "Ver o caminho". An
-     unread reinforcement lesson comes first: "Reforço: <título>", "Seu agente preparou uma base sobre algo que você
-     errou." Not shown while the path is empty; once every step is done, a quiet line "Você fez todos os passos do seu
-     caminho." with a link to `/caminho`.
+     mode; the screen's primary button only when there is no news and nothing to review) and "Ver a trilha" (the
+     step's track map). An unread reinforcement lesson comes first: "Reforço: <título>", "Seu agente preparou uma
+     base sobre algo que você errou." Not shown while the path is empty; once every step is done, a quiet line "Você
+     fez todos os passos da sua trilha." with a link to `/mapa`. The colour summary card is "Seu progresso", with
+     "Ver a trilha".
    - **Novidades.** At the top, a card announces what the learner's agent sent that the learner has not answered
      (questions, on any device) or opened (exercises, on this device) yet: "Seu agente preparou 13 perguntas novas", "… e 2 exercícios de código", or "2 exercícios de
      código novos" (singular "1 pergunta nova", "1 exercício de código novo"). Below the title, the concepts of the
@@ -342,17 +343,51 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
    (the counter never grows); its feedback shows "Rever a base deste conceito" (to `/licao/<id>`; the base's back
    button returns to `/revisao`, a new session with the answers already saved) when the concept has an active
    lesson, otherwise "Peça ao seu agente uma base sobre este conceito.", then "Conversar com o tutor".
-4. **Mapa** — the list of tracks (chosen ones first); a track opens its map: chapters in order, concepts coloured by
-   mastery, with a legend and progress. Tapping a concept
-   opens a sheet: summary, colour, right/wrong counts, next review, number of questions, and the concept's coding
-   exercises with their state (novo, em andamento, resolvido), or a line asking the agent for one; with an active
-   lesson, a "Base do conceito" row linking to it (not in path mode: its back button returns to the sheet).
+4. **Mapa** (`/mapa`, `/mapa/:track`; the screen is "Sua trilha") — the study path lives here: what the learner chose to
+   study, the bases and exercises the agent prepared (the path, `buildPath`) and the map of each track, in one place.
+   The old `/caminho` page redirects here (keeping `?fim=1`). "Sua trilha", "O que você escolheu estudar, do começo
+   ao fim.", with a ghost **Anotações** link (with the count) beside the title.
+   - **The list (`/mapa`)** shows only the chosen tracks. First the total-progress card of those tracks ("N de M
+     conceitos da sua trilha dominados", %, the colour bar and legend, "Escolher trilhas" and, when the path has
+     steps, "Caminho: X de Y passos feitos"). Then the screen's highlighted card, **Continuar de onde parei**: the
+     step to continue from (an unread reinforcement first, as on Hoje), "Base · <título>" (or "Exercício", "Reforço")
+     with its concept and track, **Continuar** (path mode) and "Ver na trilha" (its concept's sheet). With an empty
+     path: the `curioso` mascot, "Sua trilha começa quando o seu agente preparar a primeira base." and the request
+     to copy. Everything done, or `?fim=1` (Continuar after the last step): "Você chegou ao fim do que está pronto."
+     with the `conquista` mascot (played once per path end, per tab session), the request for the next steps naming
+     the next concept, and a secondary "Continuar de onde parei" when a step skipped on the way is still open.
+     Then **Suas trilhas**: the chosen tracks in map order, numbered 1, 2, 3…, each card with a state
+     (`trackTrails` in `lib/trail.ts`): **Concluída** (check; every concept has its base read, every exercise solved
+     and is mastered: strict on purpose), **Atual** (pin; the track of the step to continue from, else the first
+     chosen track not concluded; the one highlighted card border), **Em andamento** (something done there: an
+     answered question, a read base or an exercise tried), **A seguir** (only the first not-started track after the
+     current one) and, without a pill, the rest ("depois", a quieter card). Under the mastery ("X de Y conceitos
+     dominados"): "Caminho: X de Y passos feitos" when the path has steps there, then "N passos prontos" or "Nada
+     preparado ainda" with a quiet **Pedir ao agente** that opens, in place, the request for the track's next three
+     concepts not on the path. Below the list, "Quer estudar outra coisa? Escolher trilhas". With no chosen tracks,
+     nothing is listed: the `curioso` mascot, "Escolha o que você quer estudar para montar a sua trilha." and the
+     primary "Escolher trilhas" (the "O que estudar" sheet).
+   - **A track (`/mapa/:track`)**: back link "Mapa", the track's icon, title and description, "Estudando" (pressed:
+     takes it out of the choice) and, below 1024 px, "Capítulos". A track outside the choice still opens (old links,
+     the review), with a quiet notice "Esta trilha não está na sua seleção." and "Adicionar à minha trilha". Then the
+     progress card and the highlighted **Próximo passo**: with a step of the path in this track (a reinforcement
+     first), its concept and "Continuar: Base · <título>" (path mode); otherwise the next concept to study (as
+     before) with "Ver conceito" and a quiet "Pedir ao agente" (`Prepare no Lume a base e um exercício sobre
+     "<conceito>".`). Chapters in order, concepts coloured by mastery; a tile shows what it has (a book for the base,
+     code with the count of exercises, a check once all its steps are done) and "Você está aqui" on the concept of
+     that step ("Próximo" on the next concept when the path has nothing here).
+   - **The concept sheet**: track and chapter, summary, depth, then **Estudar este conceito**: the base (title,
+     "Reforço" when written after a mistake, "Nova" / "Lida") and the exercises (their state) in path order, each
+     opening in path mode, and "Começar" / "Continuar" for the first step not done. Nothing prepared: "Seu agente
+     ainda não preparou este conceito." and the request; one half missing: a quiet row "Sem exercício ainda" / "Sem
+     base ainda" that opens the request for it. Then the colour, "Abrir o Agente" (no questions), right/wrong
+     counts, next review and "Vem antes".
 4b. **Código** (`/codigo`) — "Exercícios de código": the active exercises in "Em andamento", "Novos" and
    "Resolvidos" (latest first), each with its track and concept; a track filter when the open ones span two
    tracks or more; a line asking the agent for more when they run low or are all solved; an empty state with the
    next-concept nudge when there were never any. The tab shows the dot while there are unseen new exercises.
-   An exercise opened here goes back here ("Voltar para os exercícios"). While the path has steps, a "Seguir o
-   caminho" row at the top leads to `/caminho`.
+   An exercise opened here goes back here ("Voltar para os exercícios"). While the path has steps, a "Seguir a
+   trilha" row at the top leads to `/mapa`.
 5. **Agente** — the address of the remote MCP server with a copy button, then steps per agent (ChatGPT, Claude,
    Claude Code). Below them, a quiet link "Seu agente não aceita entrar com conta?" opens the agent keys (create,
    shown once; list; revoke) for agents without OAuth. No pack import/export and no local stdio setup in the UI
@@ -375,12 +410,12 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
    testes" skips to the end; all at once under reduced motion). All passing: "Exercício resolvido!" with "Voltar ao
    conceito" (or "Voltar para os exercícios" when opened from Código) at the top of Console and confetti from it (none under reduced motion); the result is announced to
    screen readers once it all shows. **In path mode** (opened with the router state `{ path: true }`: from the path
-   bar, `/caminho`, Hoje's path card or a lesson's "Continuar") the path bar sits at the bottom, the back button goes
-   to `/caminho` and the success card has no button (the bar's "Continuar" is the way on; when there is a next
+   bar, the Mapa, Hoje's path card or a lesson's "Continuar") the path bar sits at the bottom, the back button ("‹
+   Mapa", "Voltar ao mapa") goes to the concept's sheet on its track and the success card has no button (the bar's "Continuar" is the way on; when there is a next
    step its text ends "Toque em Continuar para o próximo passo."). Opened from Código or the
    map (no state), the screen is unchanged.
 9. **Base** (`/licao/:id`, full screen, loaded on demand) — a lesson as a calm reading page: a header with the back
-   button (to `/revisao` when opened from the review, `/caminho` in path mode, else the concept's sheet) and
+   button (to `/revisao` when opened from the review, else the concept's sheet: "Mapa" in path mode, "Conceito" otherwise) and
    "Base do conceito"; one column (680 px) with the "Trilha · Conceito" badge ("Reforço" for a reinforcement lesson,
    with "Seu agente escreveu esta base depois de ver onde você errou." under the title; "Lida" once read), the title
    and the body (`lib/lessonMarkup.ts` parses the light markup into paragraphs, subtitles, lists, bold, inline code
@@ -388,7 +423,7 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
    text in reading order, which anchors the notes). Body 16 px with line height 1.65; title 1.5rem (1.75rem from
    1024 px), subtitles 1.125rem. The path bar is always there; the lesson is marked read
    (`markLessonRead`) when the learner presses its **Continuar**, not on opening. A missing or retired lesson shows
-   "Base não encontrada" with "Ver o caminho".
+   "Base não encontrada" with "Ver a trilha".
    - **Notes ("anotações").** Selecting text in the body (one or more blocks, inline code and code blocks included)
      opens a menu: floating above the selection on pointer devices (below it when there is no room; Alt+A opens it
      from the keyboard, arrows move between its buttons, Esc closes) and a bar docked over the path bar on phones.
@@ -399,43 +434,29 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
      anotações." with a "Ver" link (6 s). The header has an **Anotações** button with the lesson's count, to
      `/anotacoes?conceito=<id>`. A note whose text no longer matches the block (the lesson was rewritten) is not
      drawn but stays in the list.
-10. **Seu caminho** (`/caminho`, with the tab bar, no tab of its own) — "As bases e os exercícios que o seu agente
-   preparou, na ordem.": the progress ("5 de 8 passos feitos", a bar) with **Continuar de onde parei** (the first
-   step not done), then the steps grouped by concept (title, track and what it has, "Base · 2 exercícios", with a
-   pill "Sem exercício ainda" / "Sem base ainda" when one is missing; a concept all done is muted with "Feito"; a
-   concept with a base and no exercise gets one more row that opens the request `Crie um exercício de código no
-   Lume sobre "<conceito>".`),
-   each a row (book or code icon, title, "Base · passo 3 de 8", "Nova" / "Reforço" / "Lida" or the exercise's
-   state) linking to the step in path mode. The current step is the highlighted card ("Você está aqui", "Continuar
-   daqui"). Empty: the curious mascot, "Seu caminho começa quando o seu agente preparar a primeira base." and a
-   request to copy for the agent. Everything done, or `?fim=1` (Continuar after the last step): "Você chegou ao fim
-   do que está pronto." with the `conquista` mascot (played once per path end, per tab session) and a request for
-   the next steps naming the next concept of the chosen tracks. After the steps, **A seguir**: the next 5 concepts
-   of the chosen tracks not on the path (`upcomingConcepts` in `lib/path.ts`: tracks in map order, each the next by
-   `nextConcept`), muted rows that open one at a time to "Seu agente ainda não preparou este passo." and the request
-   `Prepare no Lume a base e um exercício sobre "<conceito>" (o próximo do meu caminho).`, plus one "Copiar pedido"
-   for the first three (`Prepare os próximos passos do meu caminho no Lume: a base e um exercício de …`). No chosen
-   tracks: a hint with a link to the Mapa. Beside the title, a ghost **Anotações** link with the count.
-   The step list and "A seguir" live in `components/PathSteps.tsx`, shared with the path panel.
+10. **The path's steps** — the old `/caminho` page is gone (it redirects to the Mapa). The step list grouped by
+   concept and "A seguir" (the next 5 concepts of the chosen tracks not on the path, `upcomingConcepts` in
+   `lib/path.ts`, muted rows that open to "Seu agente ainda não preparou este passo." and the request) live in
+   `components/PathSteps.tsx`, for the path panel.
    - **Path bar** (`components/PathBar.tsx`, on a lesson and on an exercise in path mode): a `nav` "Caminho" fixed
      at the bottom (safe area respected): a large button with the place ("Passo 3 de 8") and the concept
      (`aria-haspopup="dialog"`; on the desktop exercise it fills the left column up to the divider) that opens the
-     **path panel**, a modal sheet from the left, "Seu caminho": the progress, the steps as on `/caminho` with the
+     **path panel**, a modal sheet from the left, "Sua trilha": the progress, the steps grouped by concept with the
      current one highlighted and scrolled into view (a row goes to the step and closes the panel), "A seguir"
-     (loaded when the panel opens, a skeleton meanwhile) and "Abrir a página do caminho". Then
-     **Voltar** (the previous step; disabled on the first) and **Continuar** (the next step, or `/caminho?fim=1`
+     (loaded when the panel opens, a skeleton meanwhile) and "Abrir a trilha" (the step's track, its concept's sheet
+     open). Then **Voltar** (the previous step; disabled on the first) and **Continuar** (the next step, or `/mapa?fim=1`
      after the last), all buttons the same height. On an exercise not solved yet, "Continuar" is disabled with "Passe nos testes para continuar"
      and a ghost **Pular por agora** moves on (the exercise stays open); when the tests pass, "Continuar" takes the
      focus and pulses once. Ctrl/Cmd+Enter presses it on the lesson (on the exercise those keys run the tests),
      never while the path panel is open. On
      phones it sits under the panels (never over the run bar or the tutor's composer) and steps aside while the
      on-screen keyboard is open. A polite live region says which step it is.
-11. **Anotações** (`/anotacoes`, with the tab bar, no tab of its own; from a lesson's header and `/caminho`) — "Os
+11. **Anotações** (`/anotacoes`, with the tab bar, no tab of its own; from a lesson's header and the Mapa) — "Os
    trechos que você guardou das bases, com os seus comentários.": a search over passages and comments (accents
    ignored), the count, and the notes grouped by concept (newest first), each a card with the quote, the comment or
    "Adicionar comentário", "Base: <link>" (or "(base antiga)" when the lesson is gone or retired) and the date, edit
    and remove (confirmed inline). `?conceito=<id>` shows one concept, with a "Só: <conceito>" chip that clears it.
-   Empty: the `curioso` mascot, how to keep a passage, and "Ver o caminho". Notes are in "Exportar meus dados" and
+   Empty: the `curioso` mascot, how to keep a passage, and "Ver a trilha". Notes are in "Exportar meus dados" and
    "Apagar meus dados"; in local mode they live in IndexedDB (version 4), are not in the pack, and the agent does
    not see them. `ler_contexto` shows "Anotações da pessoa" (the 8 latest with a comment) after "Diário recente".
 

@@ -1,24 +1,27 @@
-import { TRACK_META, type Concept, type Day, type Exercise, type Lesson, type Mastery, type MasteryColor } from '@lume/core';
+import { stepHref, stepKey, TRACK_META, type Concept, type Day, type Mastery, type MasteryColor, type PathStep } from '@lume/core';
 import { chapterTitle } from '@lume/core/catalog';
-import { ArrowRight, BookOpen, ChevronRight } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronRight, MessageSquarePlus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { RequestBox, RequestDisclosure } from '../../components/AgentRequest';
 import { ExerciseRow } from '../../components/ExerciseRow';
 import { MasteryDot } from '../../components/MasteryDot';
 import { useStore } from '../../data/storeContext';
 import { DEPTH_LABELS, DEPTH_MEANING, MASTERY_LABELS, MASTERY_MEANING, relativeDay } from '../../lib/format';
+import { conceptRequest, exerciseRequest, lessonRequest, PATH_STATE } from '../../lib/path';
+import { missingHalf, type ConceptMarks } from '../../lib/trail';
 
 export interface ConceptInfo {
   concept: Concept;
   color: MasteryColor;
   questions: number;
   mastery: Mastery | undefined;
-  /** Active coding exercises, unsolved first. */
-  exercises: Exercise[];
-  /** The concept's active base lesson, when the agent wrote one. */
-  lesson?: Lesson;
+  /** Its steps on the path (its base, then its exercises), in path order. */
+  steps: PathStep[];
+  marks: ConceptMarks;
 }
 
 interface ConceptDetailsProps {
@@ -30,7 +33,7 @@ interface ConceptDetailsProps {
 
 /** The body of the concept sheet: where it lives, what it is, how it is going and what comes before. */
 export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsProps) {
-  const { concept, color, questions, mastery, exercises, lesson } = info;
+  const { concept, color, questions, mastery, steps, marks } = info;
   const store = useStore();
   const prerequisites = concept.prerequisites.map((id) => infos.get(id)).filter((item) => item !== undefined);
   const chapter = chapterTitle(concept.track, concept.chapter);
@@ -50,6 +53,8 @@ export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsP
           <span className="text-sm text-muted-foreground">{DEPTH_MEANING[concept.depth]}</span>
         </div>
       )}
+
+      <StudySection concept={concept} steps={steps} marks={marks} />
 
       <div className="flex items-start gap-3 rounded-lg bg-card px-4 py-3 [&>span]:mt-1.5">
         <MasteryDot color={color} size={12} />
@@ -83,54 +88,6 @@ export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsP
             : 'Ainda não revisado: entra na próxima revisão.'}
       </p>
 
-      {lesson && (
-        <section className="flex flex-col gap-2" aria-labelledby="concept-lesson">
-          <h3 id="concept-lesson" className="text-sm tracking-[0.06em] text-muted-foreground uppercase">
-            Base do conceito
-          </h3>
-          {/* Read on its own, outside the path: its back button returns to this sheet. */}
-          <Link to={`/licao/${lesson.id}`} className="group block rounded-lg text-foreground no-underline">
-            <span className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 transition-[translate,border-color,box-shadow] duration-200 ease-lume group-hover:-translate-y-0.5 group-hover:border-muted-foreground group-hover:shadow-float">
-              <span className="grid size-8 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
-                <BookOpen size={16} />
-              </span>
-              <span className="line-clamp-2 min-w-0 flex-1 leading-snug font-semibold">
-                <span className="sr-only">Base do conceito: </span>
-                {lesson.title}
-              </span>
-              <span className="flex-none">
-                {lesson.readAt !== null ? <Badge variant="success">Lida</Badge> : <Badge variant="outline">Nova</Badge>}
-              </span>
-              <ChevronRight size={18} className="flex-none text-muted-foreground" aria-hidden />
-            </span>
-          </Link>
-        </section>
-      )}
-
-      <section className="flex flex-col gap-2" aria-labelledby="concept-exercises">
-        <h3 id="concept-exercises" className="text-sm tracking-[0.06em] text-muted-foreground uppercase">
-          Exercícios de código
-        </h3>
-        {exercises.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nenhum ainda. Peça ao seu agente um exercício sobre este conceito para praticar escrevendo código.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {exercises.map((exercise, index) => (
-              <motion.li
-                key={exercise.id}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1], delay: 0.05 + Math.min(index, 6) * 0.05 }}
-              >
-                <ExerciseRow exercise={exercise} />
-              </motion.li>
-            ))}
-          </ul>
-        )}
-      </section>
-
       {prerequisites.length > 0 && (
         <section className="flex flex-col gap-2">
           <h3 className="text-sm tracking-[0.06em] text-muted-foreground uppercase">Vem antes</h3>
@@ -152,6 +109,80 @@ export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsP
         </section>
       )}
     </div>
+  );
+}
+
+/**
+ * "Estudar este conceito": its base and exercises in path order (each opens in path mode), "Começar" / "Continuar"
+ * for the first step not done, and the request for whatever the agent has not prepared yet.
+ */
+function StudySection({ concept, steps, marks }: { concept: Concept; steps: readonly PathStep[]; marks: ConceptMarks }) {
+  const missing = missingHalf(marks);
+  const first = steps.find((step) => !step.done);
+  return (
+    <section className="flex flex-col gap-2" aria-labelledby="concept-study">
+      <h3 id="concept-study" className="text-sm tracking-[0.06em] text-muted-foreground uppercase">
+        Estudar este conceito
+      </h3>
+      {missing === 'all' ? (
+        <>
+          <p className="text-sm text-muted-foreground">Seu agente ainda não preparou este conceito.</p>
+          <RequestBox text={conceptRequest(concept.title)} />
+        </>
+      ) : (
+        <>
+          <ul className="flex flex-col gap-2">
+            {steps.map((step, index) => (
+              <motion.li
+                key={stepKey(step)}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1], delay: 0.05 + Math.min(index, 6) * 0.05 }}
+              >
+                {step.kind === 'lesson' ? <LessonRow step={step} /> : <ExerciseRow exercise={step.exercise} state={PATH_STATE} />}
+              </motion.li>
+            ))}
+          </ul>
+          {missing && (
+            <RequestDisclosure
+              label={missing === 'exercise' ? 'Sem exercício ainda: peça um ao seu agente' : 'Sem base ainda: peça ao seu agente'}
+              icon={<MessageSquarePlus size={16} aria-hidden />}
+              request={missing === 'exercise' ? exerciseRequest(concept.title) : lessonRequest(concept.title)}
+            />
+          )}
+          {first && (
+            <Button asChild className="mt-1 w-full sm:w-auto sm:self-start">
+              <Link to={stepHref(first)} state={PATH_STATE} className="no-underline">
+                {steps.some((step) => step.done) ? 'Continuar' : 'Começar'}
+              </Link>
+            </Button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** The concept's base as a row like `ExerciseRow`: its title, "Reforço" when written after a mistake, "Nova" / "Lida". */
+function LessonRow({ step }: { step: Extract<PathStep, { kind: 'lesson' }> }) {
+  const { lesson } = step;
+  return (
+    <Link to={stepHref(step)} state={PATH_STATE} className="group block rounded-lg text-foreground no-underline">
+      <span className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 transition-[translate,border-color,box-shadow] duration-200 ease-lume group-hover:-translate-y-0.5 group-hover:border-muted-foreground group-hover:shadow-float">
+        <span className="grid size-8 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
+          <BookOpen size={16} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="line-clamp-2 leading-snug font-semibold">{lesson.title}</span>
+          <span className="truncate text-sm text-muted-foreground">Base</span>
+        </span>
+        <span className="flex flex-none flex-wrap justify-end gap-1">
+          {lesson.reason === 'reinforcement' && <Badge>Reforço</Badge>}
+          {step.done ? <Badge variant="success">Lida</Badge> : <Badge variant="outline">Nova</Badge>}
+        </span>
+        <ChevronRight size={18} className="flex-none text-muted-foreground" aria-hidden />
+      </span>
+    </Link>
   );
 }
 

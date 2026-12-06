@@ -85,11 +85,14 @@ interface BackLink {
 }
 
 /**
- * Where "back" goes: the path when the exercise was opened as a step of it, the Código tab when opened there, else
+ * Where "back" goes: the concept's sheet on its track ("Mapa") when the exercise was opened as a step of the path, the Código tab when opened there, else
  * the concept's sheet on its track map, or Hoje.
  */
 function backLink(concept: Concept | undefined, state: unknown): BackLink {
-  if (openedInPath(state)) return { to: '/caminho', label: 'Voltar ao caminho', short: 'Caminho' };
+  if (openedInPath(state)) {
+    const to = concept ? `/mapa/${concept.track}?conceito=${encodeURIComponent(concept.id)}` : '/mapa';
+    return { to, label: 'Voltar ao mapa', short: 'Mapa' };
+  }
   if (openedFromExercises(state)) return { to: '/codigo', label: 'Voltar para os exercícios', short: 'Exercícios' };
   if (concept) return { to: `/mapa/${concept.track}?conceito=${encodeURIComponent(concept.id)}`, label: 'Voltar ao conceito', short: 'Conceito' };
   return { to: '/hoje', label: 'Voltar para Hoje', short: 'Hoje' };
@@ -142,7 +145,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   const [hintCues, setHintCues] = useState(0);
   const location = useLocation();
   const back = backLink(concept, location.state);
-  // Opened as a step of the path (the path bar, `/caminho`, Hoje): the path's Voltar / Continuar sit at the bottom.
+  // Opened as a step of the path (the path bar, the Trilha, Hoje): the path's Voltar / Continuar sit at the bottom.
   // Opened from the Código tab or the map, the screen stays as it was.
   const pathMode = openedInPath(location.state);
   const path = usePathSteps();

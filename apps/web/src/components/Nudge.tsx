@@ -20,7 +20,7 @@ export function Nudge({ concept, lead }: { concept: Concept | undefined; lead: s
         </span>
       ) : (
         <span>
-          Veja no <Link to="/mapa" className="font-bold">Mapa</Link> o que vem a seguir.
+          Veja na <Link to="/mapa" className="font-bold">sua trilha</Link> o que vem a seguir.
         </span>
       )}
     </p>

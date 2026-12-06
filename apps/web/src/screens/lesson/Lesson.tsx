@@ -39,11 +39,14 @@ export function Lesson() {
   return <LessonReader key={lesson.id} lesson={lesson} concept={concept} />;
 }
 
-/** Where the header's back button goes: the review it was opened from, the path, or the concept's sheet. */
+/**
+ * Where the header's back button goes: the review it was opened from, else the concept's sheet on its track ("Mapa"
+ * in path mode, "Conceito" otherwise), or the map when the concept is unknown.
+ */
 function backLink(state: unknown, concept: Concept | undefined): { to: string; label: string } {
   if (openedFromReview(state)) return { to: '/revisao', label: 'Revisão' };
-  if (openedInPath(state) || !concept) return { to: '/caminho', label: 'Caminho' };
-  return { to: `/mapa/${concept.track}?conceito=${encodeURIComponent(concept.id)}`, label: 'Conceito' };
+  if (!concept) return { to: '/mapa', label: 'Mapa' };
+  return { to: `/mapa/${concept.track}?conceito=${encodeURIComponent(concept.id)}`, label: openedInPath(state) ? 'Mapa' : 'Conceito' };
 }
 
 const NO_NOTES: Note[] = [];
@@ -312,10 +315,10 @@ function NotFound() {
     <div className="mx-auto flex min-h-dvh w-full max-w-content flex-col justify-center gap-4 px-4 py-8 md:max-w-[640px]">
       <Card>
         <h1 className="text-lg leading-[1.3]">Base não encontrada</h1>
-        <p className="text-muted-foreground">Seu agente pode ter trocado esta base por outra. As bases que você tem estão no seu caminho.</p>
+        <p className="text-muted-foreground">Seu agente pode ter trocado esta base por outra. As bases que você tem estão na sua trilha.</p>
         <Button asChild className="w-full">
-          <Link to="/caminho" className="no-underline">
-            Ver o caminho
+          <Link to="/mapa" className="no-underline">
+            Ver a trilha
           </Link>
         </Button>
       </Card>

@@ -3,7 +3,7 @@ import { Loading } from '../components/Status';
 import { SignIn } from '../screens/auth/SignIn';
 import { Today } from '../screens/tabs/Today';
 import { AppShell } from './AppShell';
-import { CloudOnly, RedirectIfSignedIn, RequireSession } from './guards';
+import { CloudOnly, PathRedirect, RedirectIfSignedIn, RequireSession } from './guards';
 import { Root } from './Root';
 
 // Hoje and Entrar (the screens the app opens on) are in the main bundle; the others load when first
@@ -53,7 +53,8 @@ export const router = createBrowserRouter([
           { path: '/mapa', lazy: async () => ({ Component: (await import('../screens/map/TrackList')).TrackList }) },
           { path: '/mapa/:track', lazy: async () => ({ Component: (await import('../screens/map/TrackMap')).TrackMap }) },
           { path: '/codigo', lazy: async () => ({ Component: (await import('../screens/tabs/Exercises')).Exercises }) },
-          { path: '/caminho', lazy: async () => ({ Component: (await import('../screens/path/Path')).Path }) },
+          // The path used to have its own page; it lives in the Trilha now (`?fim=1` kept for the end card).
+          { path: '/caminho', element: <PathRedirect /> },
           { path: '/anotacoes', lazy: async () => ({ Component: (await import('../screens/notes/Notes')).Notes }) },
           { path: '/agente', lazy: async () => ({ Component: (await import('../screens/tabs/Agent')).Agent }) },
           { path: '/perfil', lazy: async () => ({ Component: (await import('../screens/tabs/Profile')).Profile }) },

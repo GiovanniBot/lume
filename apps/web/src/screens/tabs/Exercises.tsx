@@ -140,16 +140,16 @@ function EmptyState({ next }: { next: Concept | undefined }) {
   );
 }
 
-/** The way to the path from the Código tab: the exercises in order, each after its concept's base. */
+/** The way to the Trilha from the Código tab: the exercises in order, each after its concept's base. */
 function PathLink({ done, total }: { done: number; total: number }) {
   return (
-    <Link to="/caminho" className="group block rounded-lg text-foreground no-underline">
+    <Link to="/mapa" className="group block rounded-lg text-foreground no-underline">
       <span className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 transition-[translate,border-color,box-shadow] duration-200 ease-lume group-hover:-translate-y-0.5 group-hover:border-muted-foreground group-hover:shadow-float">
         <span className="grid size-8 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
           <Route size={16} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="font-semibold leading-snug">Seguir o caminho</span>
+          <span className="font-semibold leading-snug">Seguir a trilha</span>
           <span className="truncate text-sm text-muted-foreground">
             As bases e os exercícios na ordem · {done} de {total} {total === 1 ? 'passo feito' : 'passos feitos'}
           </span>

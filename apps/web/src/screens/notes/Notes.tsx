@@ -74,8 +74,8 @@ export function Notes() {
           <h2 className="text-lg leading-[1.3]">Nenhuma anotação ainda</h2>
           <p className="text-muted-foreground">Selecione um trecho de uma base e toque em “Salvar nas minhas anotações”. Ele aparece aqui.</p>
           <Button asChild variant="secondary" className="w-full sm:w-auto sm:self-start">
-            <Link to="/caminho" className="no-underline">
-              Ver o caminho
+            <Link to="/mapa" className="no-underline">
+              Ver a trilha
             </Link>
           </Button>
         </Card>

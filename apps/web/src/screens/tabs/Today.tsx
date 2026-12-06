@@ -260,7 +260,7 @@ function WantMoreCard({ next }: { next: Concept | undefined }) {
 }
 
 /**
- * "Seu caminho": the next step of the path (an unread reinforcement lesson first), its progress, "Continuar" (in
+ * "Sua trilha": the next step of the path (an unread reinforcement lesson first), its progress, "Continuar" (in
  * path mode) and a way to the whole path. Nothing with an empty path (the exercises card and "Quer mais?" already
  * nudge); a quiet line once every step is done.
  */
@@ -274,9 +274,9 @@ function PathCard({ steps, concepts, primary, enter }: { steps: PathStep[]; conc
           <p className="flex items-start gap-2 text-sm">
             <Check size={18} className="mt-0.5 flex-none text-success" aria-hidden />
             <span>
-              Você fez todos os passos do seu caminho.{' '}
-              <Link to="/caminho" className="font-bold">
-                Ver o caminho
+              Você fez todos os passos da sua trilha.{' '}
+              <Link to="/mapa" className="font-bold">
+                Ver a trilha
               </Link>
             </span>
           </p>
@@ -292,7 +292,7 @@ function PathCard({ steps, concepts, primary, enter }: { steps: PathStep[]; conc
     <motion.div {...enter}>
       <Card>
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-base leading-[1.5] font-bold">Seu caminho</h2>
+          <h2 className="text-base leading-[1.5] font-bold">Sua trilha</h2>
           <span className="text-sm font-bold text-muted-foreground tabular-nums">
             {done} de {total}
           </span>
@@ -312,15 +312,18 @@ function PathCard({ steps, concepts, primary, enter }: { steps: PathStep[]; conc
             </span>
           </p>
         </div>
-        <Progress value={done} max={total} aria-label="Progresso do caminho" />
+        <Progress value={done} max={total} aria-label="Progresso da trilha" />
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
           <Button asChild variant={primary ? 'default' : 'secondary'} className="w-full sm:w-auto">
             <Link to={stepHref(step)} state={PATH_STATE} className="no-underline">
               Continuar
             </Link>
           </Button>
-          <Link to="/caminho" className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-bold no-underline hover:underline sm:self-center">
-            Ver o caminho
+          <Link
+            to={concept ? `/mapa/${concept.track}` : '/mapa'}
+            className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-bold no-underline hover:underline sm:self-center"
+          >
+            Ver a trilha
             <ArrowRight size={16} aria-hidden />
           </Link>
         </div>
@@ -427,9 +430,9 @@ function MapSummary({ counts, total }: { counts: MasteryCounts; total: number })
   return (
     <Card>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-base leading-[1.5] font-bold">Seu mapa</h2>
+        <h2 className="text-base leading-[1.5] font-bold">Seu progresso</h2>
         <Link to="/mapa" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold no-underline hover:underline">
-          Ver o mapa
+          Ver a trilha
           <ArrowRight size={16} aria-hidden />
         </Link>
       </div>
@@ -485,7 +488,7 @@ function TracksSummary({ tracks, progress }: { tracks: readonly Track[]; progres
         })}
       </ul>
       <Link to="/mapa" className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-bold no-underline hover:underline">
-        Ver o mapa
+        Ver a trilha
         <ArrowRight size={16} aria-hidden />
       </Link>
     </Card>

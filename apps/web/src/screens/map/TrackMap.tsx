@@ -3,21 +3,24 @@ import {
   PERSONAL_CHAPTER_TITLE,
   TRACKS,
   TRACK_META,
+  buildPath,
   localDay,
-  sortExercises,
+  stepHref,
   type Concept,
   type Exercise,
   type Lesson,
   type MasteryColor,
+  type PathStep,
   type Track,
 } from '@lume/core';
 import { TRACK_CATALOG, chapterTitle } from '@lume/core/catalog';
-import { Check, ChevronLeft, ListOrdered, Plus } from 'lucide-react';
+import { Check, ChevronLeft, ListOrdered, MessageSquarePlus, Plus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { RequestDisclosure } from '../../components/AgentRequest';
 import { DetailSheet } from '../../components/DetailSheet';
 import { MasteryBar } from '../../components/MasteryBar';
 import { MasteryDot } from '../../components/MasteryDot';
@@ -28,7 +31,9 @@ import type { StudyData } from '../../lib/today';
 import { DEPTH_LABELS, MASTERY_LABELS } from '../../lib/format';
 import { scrollBehavior } from '../../lib/motion';
 import { emptyCounts, masteryColorOf } from '../../lib/mastery';
+import { conceptRequest, PATH_STATE, stepKindLabel, stepTitle } from '../../lib/path';
 import { TRACK_ICONS } from '../../lib/trackIcons';
+import { conceptMarks, continueStep, stepsByConcept } from '../../lib/trail';
 import { nextConcept } from '../../lib/tracks';
 import { useIsDesktop } from '../../lib/useMediaQuery';
 import { useSubmit } from '../../lib/useSubmit';
@@ -61,25 +66,22 @@ function buildMap(data: StudyData & { exercises: Exercise[]; lessons: Lesson[] }
   const questionCount = new Map<string, number>();
   for (const question of data.questions) questionCount.set(question.conceptId, (questionCount.get(question.conceptId) ?? 0) + 1);
   const masteryById = new Map(data.mastery.map((row) => [row.conceptId, row]));
-  const exercisesById = new Map<string, Exercise[]>();
-  for (const exercise of sortExercises(data.exercises.filter((item) => item.retiredAt === null))) {
-    exercisesById.set(exercise.conceptId, [...(exercisesById.get(exercise.conceptId) ?? []), exercise]);
-  }
-
-  const lessonByConcept = new Map(data.lessons.filter((lesson) => lesson.retiredAt === null).map((lesson) => [lesson.conceptId, lesson]));
+  const steps = buildPath(data);
+  const byConcept = stepsByConcept(steps);
 
   const infos = new Map<string, ConceptInfo>();
   const colorById = new Map<string, MasteryColor>();
   for (const concept of data.concepts) {
     const color = colorOf(concept.id);
     colorById.set(concept.id, color);
+    const conceptSteps = byConcept.get(concept.id) ?? [];
     infos.set(concept.id, {
       concept,
       color,
       questions: questionCount.get(concept.id) ?? 0,
       mastery: masteryById.get(concept.id),
-      exercises: exercisesById.get(concept.id) ?? [],
-      lesson: lessonByConcept.get(concept.id),
+      steps: conceptSteps,
+      marks: conceptMarks(conceptSteps),
     });
   }
 
@@ -111,7 +113,10 @@ function buildMap(data: StudyData & { exercises: Exercise[]; lessons: Lesson[] }
     chapters.push(toChapter(PERSONAL_CHAPTER, PERSONAL_CHAPTER_TITLE, 'Conceitos que o seu agente criou para você.', personal));
   }
 
-  return { infos, counts, total: trackConcepts.length, chapters, next: nextConcept(trackConcepts, colorById) };
+  // The step to continue from in this track (a reinforcement first); without one, the next concept to study.
+  const inTrack = new Set(trackConcepts.map((concept) => concept.id));
+  const step = continueStep(steps.filter((item) => inTrack.has(item.conceptId)));
+  return { infos, counts, total: trackConcepts.length, chapters, step, next: nextConcept(trackConcepts, colorById) };
 }
 
 function TrackMapScreen({ track }: { track: Track }) {
@@ -123,6 +128,9 @@ function TrackMapScreen({ track }: { track: Track }) {
   const close = useCallback(() => setSelectedId(null), []);
   const ready = data.status === 'ready' ? data.data : undefined;
   const map = useMemo(() => (ready ? buildMap(ready, track) : undefined), [ready, track]);
+  // The learner's choice, saved from here ("Adicionar à minha trilha", "Estudando").
+  const [savedTracks, setSavedTracks] = useState<readonly Track[] | undefined>(undefined);
+  const studyTracks = savedTracks ?? ready?.profile.studyTracks ?? [];
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -136,6 +144,7 @@ function TrackMapScreen({ track }: { track: Track }) {
   const today = localDay(new Date(), ready.profile.timezone);
   const selected = selectedId ? map.infos.get(selectedId) : undefined;
   const percent = map.total > 0 ? Math.round((map.counts.green / map.total) * 100) : 0;
+  const studying = studyTracks.includes(track);
 
   return (
     <div className="flex flex-col gap-4 px-4 pt-6 pb-6 lg:mx-auto lg:max-w-[1120px] lg:px-10 lg:pt-10">
@@ -145,6 +154,9 @@ function TrackMapScreen({ track }: { track: Track }) {
           Mapa
         </Link>
       </Button>
+
+      {/* Opened directly (an old link, the review): a track outside the learner's choice still opens. */}
+      {!studying && <NotChosen track={track} studyTracks={studyTracks} onSaved={setSavedTracks} />}
 
       <header className="mb-2 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="flex items-start gap-4">
@@ -157,13 +169,13 @@ function TrackMapScreen({ track }: { track: Track }) {
           </div>
         </div>
         <div className="flex flex-wrap items-start gap-2 md:justify-end">
-          <StudyToggle track={track} initial={ready.profile.studyTracks} />
+          {studying && <StudyToggle track={track} studyTracks={studyTracks} onSaved={setSavedTracks} />}
           {/* Phones and tablets have no chapter index beside the map: the same list opens in a sheet. */}
           <ChaptersButton chapters={map.chapters} />
         </div>
       </header>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <Card>
           <div className="flex items-baseline justify-between gap-3 font-semibold">
             <span>
@@ -182,7 +194,7 @@ function TrackMapScreen({ track }: { track: Track }) {
             ))}
           </ul>
         </Card>
-        <NextStep concept={map.next} onOpen={setSelectedId} />
+        <NextStep step={map.step} concept={map.step ? map.infos.get(map.step.conceptId)?.concept : map.next} onOpen={setSelectedId} />
       </div>
 
       <div className="mt-4 flex flex-col gap-8 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-10">
@@ -193,7 +205,8 @@ function TrackMapScreen({ track }: { track: Track }) {
               key={chapter.id}
               chapter={chapter}
               number={chapter.id === PERSONAL_CHAPTER ? null : index + 1}
-              nextId={map.next?.id}
+              hereId={map.step?.conceptId}
+              nextId={map.step ? undefined : map.next?.id}
               freshIds={news?.conceptIds}
               onSelect={setSelectedId}
             />
@@ -208,18 +221,21 @@ function TrackMapScreen({ track }: { track: Track }) {
   );
 }
 
-/** "Estudar esta trilha" / "Estudando": adds or removes the track from the learner's choice. */
-function StudyToggle({ track, initial }: { track: Track; initial: readonly Track[] | null }) {
-  const store = useStore();
-  const [studyTracks, setStudyTracks] = useState<readonly Track[]>(initial ?? []);
-  const { busy, error, run } = useSubmit();
-  const studying = studyTracks.includes(track);
+interface ChoiceProps {
+  track: Track;
+  studyTracks: readonly Track[];
+  onSaved: (studyTracks: readonly Track[]) => void;
+}
 
-  function toggle() {
+/** "Estudando" on a chosen track: pressed, it takes the track out of the learner's choice. */
+function StudyToggle({ track, studyTracks, onSaved }: ChoiceProps) {
+  const store = useStore();
+  const { busy, error, run } = useSubmit();
+
+  function remove() {
     void run(async () => {
-      const next = studying ? studyTracks.filter((id) => id !== track) : [...studyTracks, track];
-      const profile = await store.updateProfile({ studyTracks: next });
-      setStudyTracks(profile.studyTracks ?? []);
+      const profile = await store.updateProfile({ studyTracks: studyTracks.filter((id) => id !== track) });
+      onSaved(profile.studyTracks ?? []);
     });
   }
 
@@ -228,45 +244,94 @@ function StudyToggle({ track, initial }: { track: Track; initial: readonly Track
       <Button
         variant="secondary"
         size="sm"
-        className={cn('self-start md:self-auto', studying && 'border-primary/35 text-primary')}
-        aria-pressed={studying}
+        className="self-start border-primary/35 text-primary md:self-auto"
+        aria-pressed
         loading={busy}
-        icon={studying ? <Check size={18} /> : <Plus size={18} />}
-        onClick={toggle}
+        icon={<Check size={18} />}
+        onClick={remove}
       >
-        {studying ? 'Estudando' : 'Estudar esta trilha'}
+        Estudando
       </Button>
       {error && <Notice tone="error">{error}</Notice>}
     </div>
   );
 }
 
-function NextStep({ concept, onOpen }: { concept: Concept | undefined; onOpen: (conceptId: string) => void }) {
+/** A quiet notice on a track outside the learner's choice, with "Adicionar à minha trilha". */
+function NotChosen({ track, studyTracks, onSaved }: ChoiceProps) {
+  const store = useStore();
+  const { busy, error, run } = useSubmit();
+
+  function add() {
+    void run(async () => {
+      const profile = await store.updateProfile({ studyTracks: [...studyTracks, track] });
+      onSaved(profile.studyTracks ?? []);
+    });
+  }
+
+  return (
+    <Card tone="raised" className="gap-3 md:flex-row md:items-center md:justify-between">
+      <p className="text-muted-foreground">Esta trilha não está na sua seleção.</p>
+      <div className="flex flex-col gap-2">
+        <Button variant="secondary" size="sm" className="self-start md:self-auto" loading={busy} icon={<Plus size={18} />} onClick={add}>
+          Adicionar à minha trilha
+        </Button>
+        {error && <Notice tone="error">{error}</Notice>}
+      </div>
+    </Card>
+  );
+}
+
+interface NextStepProps {
+  /** The step to continue from in this track, if the path has one here. */
+  step: PathStep | undefined;
+  /** Its concept, or (without a step) the next concept to study. */
+  concept: Concept | undefined;
+  onOpen: (conceptId: string) => void;
+}
+
+/**
+ * "Próximo passo": with a step of the path in this track, "Continuar: Base · <título>" (in path mode); otherwise the
+ * next concept with "Ver conceito" and the request for the agent.
+ */
+function NextStep({ step, concept, onOpen }: NextStepProps) {
+  if (!concept) {
+    return (
+      <Card tone="highlight">
+        <h2 className="text-base leading-[1.3]">
+          <NextStepLabel spaced={false} />
+        </h2>
+        <p className="text-muted-foreground">Você já começou tudo por aqui.</p>
+      </Card>
+    );
+  }
   return (
     <Card tone="highlight">
-      {concept ? (
-        <>
-          <div className="flex flex-col gap-1">
-            <h2>
-              <NextStepLabel />
-              {concept.title}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {chapterTitle(concept.track, concept.chapter)}
-              {concept.depth && ` · ${DEPTH_LABELS[concept.depth]}`}
-            </p>
-          </div>
-          <Button className="mt-auto w-full md:w-auto md:self-start" onClick={() => onOpen(concept.id)}>
+      <div className="flex flex-col gap-1">
+        <h2>
+          <NextStepLabel />
+          {concept.title}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {chapterTitle(concept.track, concept.chapter)}
+          {concept.depth && ` · ${DEPTH_LABELS[concept.depth]}`}
+        </p>
+      </div>
+      {step ? (
+        <Button asChild className="mt-auto w-full max-w-full md:w-auto md:self-start">
+          <Link to={stepHref(step)} state={PATH_STATE} className="min-w-0 no-underline">
+            <span className="min-w-0 truncate">
+              Continuar: {stepKindLabel(step)} · {stepTitle(step)}
+            </span>
+          </Link>
+        </Button>
+      ) : (
+        <div className="mt-auto flex flex-col gap-3">
+          <Button className="w-full md:w-auto md:self-start" onClick={() => onOpen(concept.id)}>
             Ver conceito
           </Button>
-        </>
-      ) : (
-        <>
-          <h2 className="text-base leading-[1.3]">
-            <NextStepLabel spaced={false} />
-          </h2>
-          <p className="text-muted-foreground">Você já começou tudo por aqui.</p>
-        </>
+          <RequestDisclosure label="Pedir ao agente" icon={<MessageSquarePlus size={16} aria-hidden />} request={conceptRequest(concept.title)} />
+        </div>
       )}
     </Card>
   );
@@ -285,13 +350,15 @@ interface ChapterSectionProps {
   chapter: Chapter;
   /** `null` for the personal chapter, which has no number. */
   number: number | null;
+  /** The concept of the step to continue from: "Você está aqui". */
+  hereId: string | undefined;
   nextId: string | undefined;
   /** Concepts with new questions or exercises from the agent, not seen yet. */
   freshIds: ReadonlySet<string> | undefined;
   onSelect: (conceptId: string) => void;
 }
 
-function ChapterSection({ chapter, number, nextId, freshIds, onSelect }: ChapterSectionProps) {
+function ChapterSection({ chapter, number, hereId, nextId, freshIds, onSelect }: ChapterSectionProps) {
   const headingId = `chapter-${chapter.id}-title`;
   return (
     <section id={`chapter-${chapter.id}`} className="flex scroll-mt-6 flex-col gap-3" aria-labelledby={headingId}>
@@ -314,7 +381,9 @@ function ChapterSection({ chapter, number, nextId, freshIds, onSelect }: Chapter
             <ConceptTile
               concept={info.concept}
               color={info.color}
+              here={info.concept.id === hereId}
               next={info.concept.id === nextId}
+              marks={info.marks}
               fresh={freshIds?.has(info.concept.id) ?? false}
               onSelect={onSelect}
             />
