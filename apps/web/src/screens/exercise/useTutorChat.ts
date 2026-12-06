@@ -17,6 +17,8 @@ export interface TutorChat {
   note: string | null;
   profile: TutorProfile | null;
   send: (message: string) => void;
+  /** After an error: sends the learner's last message again (it is still the last turn). */
+  retry: () => void;
   stop: () => void;
   clear: () => void;
 }
@@ -68,12 +70,12 @@ export function useTutorChat(exerciseId: string, buildContext: (profile: TutorPr
     };
   }, [exerciseId, store]);
 
-  const send = useCallback(
-    (raw: string) => {
+  // Sends `raw` after `history` (the conversation before it).
+  const ask = useCallback(
+    (history: StoredTurn[], raw: string) => {
       const message = raw.trim().slice(0, TUTOR_MESSAGE_MAX);
       if (!message || !settings || controller.current) return;
       const provider = PROVIDERS[settings.provider];
-      const history = turns;
       const userTurn: StoredTurn = { role: 'user', text: message, at: new Date().toISOString() };
       const withUser = [...history, userTurn];
       setTurns(withUser);
@@ -124,19 +126,28 @@ export function useTutorChat(exerciseId: string, buildContext: (profile: TutorPr
           setStreaming(null);
         });
     },
-    [settings, turns, exerciseId, profile],
+    [settings, exerciseId, profile],
   );
+
+  const send = useCallback((raw: string) => ask(turns, raw), [ask, turns]);
+
+  const retry = useCallback(() => {
+    const last = turns.at(-1);
+    if (last?.role === 'user') ask(turns.slice(0, -1), last.text);
+  }, [ask, turns]);
 
   const stop = useCallback(() => controller.current?.abort(), []);
 
   const clear = useCallback(() => {
     generation.current += 1;
     controller.current?.abort();
-    setTurns([]);
-    setError(null);
-    setNote(null);
-    void clearChat(exerciseId);
+    // The screen empties once the device copy is gone, so a reload right after never brings it back.
+    void clearChat(exerciseId).finally(() => {
+      setTurns([]);
+      setError(null);
+      setNote(null);
+    });
   }, [exerciseId]);
 
-  return { settings, turns, streaming, error, note, profile, send, stop, clear };
+  return { settings, turns, streaming, error, note, profile, send, retry, stop, clear };
 }
