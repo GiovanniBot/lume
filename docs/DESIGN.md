@@ -303,9 +303,8 @@ no new global CSS unless it is a token, a base element rule or a named `@utility
   (600 ms). The icon of a state card (no questions, "Tudo em dia", the news sparkle) springs in once. The mascot in
   the header plays its stage's entrance once. No confetti.
 - **News arriving.** The news card rises in on its own when the agent's first item lands while Hoje is open; when it
-  is already there its numbers roll up and new chips pop in, and it takes the place of "Quer mais?" (which fades and
-  closes its room, 220 ms). When the last new item is answered or opened, the card leaves the same way and "Quer
-  mais?" comes in. The nav dot and a tile's dot pop in with the spring and shrink away.
+  is already there its numbers roll up and new chips pop in, and "Quer mais?" (below the day's cards) goes away. When
+  the last new item is answered or opened, the card fades and closes its room (220 ms) and "Quer mais?" returns. The nav dot and a tile's dot pop in with the spring and shrink away.
 - Nothing loops forever except spinners, the typing dots, the caret and the mascot's looping states (`oi`,
   `focado`, `pensando`, `pausa`, `carregando`), which stop when the tab is hidden, when "Animações do mascote" is
   off, and under reduced motion. What the learner is reading or typing does not move.
@@ -485,7 +484,8 @@ code, `useIsDesktop()` (`lib/useMediaQuery.ts`) mirrors `lg` for the few places 
 Desktop layouts — use the space, never stretch a phone column:
 
 - **Hoje** (max 1040): the header carries the mascot (60 px on phones, 72 px on desktop) beside the greeting; two
-  columns — the news card (or "Quer mais?"), today's card and week strip on the left; a 360 px column on the right
+  columns — the news card when there is news, today's card, the exercises card, "Quer mais?" when there is no news,
+  and the week strip on the left; a 360 px column on the right
   with "Suas trilhas" (one row per chosen track: icon, thin bar, "12/225", linking to its map) or, with no chosen
   tracks, the overall map summary (colour bar, counts), then "Ver o mapa" and the next reviews. With no questions
   yet, the right column explains how Lume works. The streak moves from the header to the sidebar.
