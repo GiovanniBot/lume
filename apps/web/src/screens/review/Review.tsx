@@ -12,7 +12,7 @@ import {
 } from '@lume/core';
 import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,7 @@ import { UserFacingError } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
 import { useStudyData } from '../../data/useStudyData';
 import { planToday, type StudyData } from '../../lib/today';
+import { useIsDesktop } from '../../lib/useMediaQuery';
 import { OptionButton } from './OptionButton';
 import { optionState } from './optionState';
 import { ReviewEnd } from './ReviewEnd';
@@ -56,6 +57,7 @@ function useSessionSetup(data: StudyData, extraRound: boolean) {
 function ReviewSession({ data }: { data: StudyData }) {
   const store = useStore();
   const navigate = useNavigate();
+  const desktop = useIsDesktop();
   const [searchParams] = useSearchParams();
   const setup = useSessionSetup(data, searchParams.has('mais'));
   const [state, setState] = useState<ReviewState>(() => startReview(setup.items, setup.questions));
@@ -142,9 +144,20 @@ function ReviewSession({ data }: { data: StudyData }) {
   const options = state.options!;
   const concept = data.concepts.find((c) => c.id === item.conceptId);
 
+  const action =
+    state.chosen === null ? (
+      <Button key="confirm" className="w-full lg:w-auto lg:min-w-48" onClick={confirm} disabled={state.selected === null}>
+        Confirmar
+      </Button>
+    ) : (
+      <Button key="continue" className="w-full lg:w-auto lg:min-w-48" onClick={next} autoFocus>
+        Continuar
+      </Button>
+    );
+
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-content flex-col">
-      <header className="sticky top-0 z-5 flex items-center gap-3 bg-background px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
+    <div className="mx-auto flex min-h-dvh w-full max-w-content flex-col md:max-w-[640px] lg:max-w-[720px]">
+      <header className="sticky top-0 z-5 flex items-center gap-3 bg-background px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:pt-6">
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -170,7 +183,7 @@ function ReviewSession({ data }: { data: StudyData }) {
       <AnimatePresence mode="wait" initial={false}>
         <motion.main
           key={state.position}
-          className="flex flex-1 flex-col gap-4 px-4 pt-3 pb-6"
+          className="flex flex-1 flex-col gap-4 px-4 pt-3 pb-6 lg:flex-none lg:pt-6 lg:pb-16"
           initial={{ opacity: 0, x: 32 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -32 }}
@@ -180,7 +193,7 @@ function ReviewSession({ data }: { data: StudyData }) {
             {concept && <Badge variant="outline">{concept.title}</Badge>}
             {item.isRepeat && <Badge>De novo, para fixar</Badge>}
           </div>
-          <h1 className="text-[1.375rem] leading-[1.3]">{question.prompt}</h1>
+          <h1 className="text-[1.375rem] leading-[1.3] lg:text-[1.625rem]">{question.prompt}</h1>
           {question.code && <CodeBlock code={question.code} />}
 
           <ol className="mt-1 flex flex-col gap-2" aria-label="Alternativas">
@@ -195,6 +208,24 @@ function ReviewSession({ data }: { data: StudyData }) {
               </li>
             ))}
           </ol>
+
+          {/* Wide screens: the button sits right under the options, with the keyboard shortcuts. */}
+          {desktop && (
+            <div className="flex items-center gap-4">
+              {action}
+              <p className="text-sm text-muted-foreground">
+                {state.chosen === null ? (
+                  <>
+                    <Kbd>1</Kbd>–<Kbd>{options.options.length}</Kbd> para escolher · <Kbd>Enter</Kbd> para confirmar
+                  </>
+                ) : (
+                  <>
+                    <Kbd>Enter</Kbd> para continuar
+                  </>
+                )}
+              </p>
+            </div>
+          )}
 
           <AnimatePresence>
             {state.chosen !== null && (
@@ -219,18 +250,17 @@ function ReviewSession({ data }: { data: StudyData }) {
         </motion.main>
       </AnimatePresence>
 
-      {/* Always in the same place, so the layout does not jump between select, confirm and continue. */}
-      <footer className="sticky bottom-0 min-h-[calc(48px+1.5rem)] bg-linear-to-t from-background from-70% to-transparent px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-        {state.chosen === null ? (
-          <Button key="confirm" className="w-full" onClick={confirm} disabled={state.selected === null}>
-            Confirmar
-          </Button>
-        ) : (
-          <Button key="continue" className="w-full" onClick={next} autoFocus>
-            Continuar
-          </Button>
-        )}
-      </footer>
+      {/* Phones and tablets: always in the same place, within thumb reach, so the layout does not jump
+          between select, confirm and continue. */}
+      {!desktop && (
+        <footer className="sticky bottom-0 min-h-[calc(48px+1.5rem)] bg-linear-to-t from-background from-70% to-transparent px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+          {action}
+        </footer>
+      )}
     </div>
   );
+}
+
+function Kbd({ children }: { children: ReactNode }) {
+  return <kbd className="rounded-sm border border-border bg-raised px-1.5 py-0.5 font-mono text-xs text-foreground">{children}</kbd>;
 }
