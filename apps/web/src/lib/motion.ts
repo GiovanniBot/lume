@@ -8,3 +8,12 @@ export const POP = { type: 'spring', stiffness: 520, damping: 24 } as const;
 export function scrollBehavior(): ScrollBehavior {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 }
+
+/**
+ * A theme token (e.g. `--mastery-green`) at some opacity, for Web Animations keyframes, which take resolved
+ * colours: read from the page now, so it follows the light or dark theme on screen.
+ */
+export function tokenColor(token: string, alpha = 1): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim() || 'currentColor';
+  return alpha >= 1 ? value : `color-mix(in srgb, ${value} ${Math.round(alpha * 100)}%, transparent)`;
+}

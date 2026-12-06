@@ -3,6 +3,7 @@ import { MessageCircle } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { tokenColor } from '../../lib/motion';
 import { runHeadline } from './exerciseText';
 import { revealTone, type RevealTone } from './reveal';
 
@@ -83,9 +84,9 @@ export function TestResults({ tests, result, running, shown, revealing, reducedM
     if (!row) return;
     row.animate(
       [
-        { boxShadow: '0 0 0 0 rgb(235 87 87 / 0)' },
-        { boxShadow: '0 0 0 4px rgb(235 87 87 / 0.28)', offset: 0.35 },
-        { boxShadow: '0 0 0 0 rgb(235 87 87 / 0)' },
+        { boxShadow: `0 0 0 0 ${tokenColor('--mastery-red', 0)}` },
+        { boxShadow: `0 0 0 4px ${tokenColor('--mastery-red', 0.28)}`, offset: 0.35 },
+        { boxShadow: `0 0 0 0 ${tokenColor('--mastery-red', 0)}` },
       ],
       { duration: 700, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
     );
@@ -173,7 +174,7 @@ function TestRow({ ref, name, state, message, reducedMotion, onAskTutor }: TestR
     const before = previous.current;
     previous.current = state;
     if (!row || before === state || (state !== 'pass' && state !== 'fail')) return;
-    const flash = state === 'pass' ? 'rgb(111 207 151 / 0.22)' : 'rgb(235 87 87 / 0.2)';
+    const flash = state === 'pass' ? tokenColor('--mastery-green', 0.22) : tokenColor('--mastery-red', 0.2);
     row.animate([{ backgroundColor: flash }, {}], { duration: reducedMotion ? 200 : 600, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
     if (state === 'fail' && !reducedMotion) {
       row.animate(

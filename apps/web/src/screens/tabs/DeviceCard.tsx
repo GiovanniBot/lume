@@ -1,0 +1,49 @@
+import { Monitor, Moon, Sun } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { setAppearance, useAppearance, type Appearance } from '../../lib/appearance';
+
+const APPEARANCES: { id: Appearance; label: string; icon: ReactNode }[] = [
+  { id: 'system', label: 'Sistema', icon: <Monitor size={18} aria-hidden /> },
+  { id: 'light', label: 'Claro', icon: <Sun size={18} aria-hidden /> },
+  { id: 'dark', label: 'Escuro', icon: <Moon size={18} aria-hidden /> },
+];
+
+/** "Neste aparelho": settings kept only on this device (not in the account), applied at once. */
+export function DeviceCard({ children }: { children?: ReactNode }) {
+  const appearance = useAppearance();
+  return (
+    <Card>
+      <h2>Neste aparelho</h2>
+      <div className="flex flex-col gap-2" role="group" aria-labelledby="appearance-label">
+        <span id="appearance-label" className="text-sm font-bold">
+          Aparência
+        </span>
+        <div className="grid grid-cols-3 gap-2">
+          {APPEARANCES.map(({ id, label, icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={appearance === id}
+              onClick={() => setAppearance(id)}
+              className={cn(
+                'flex min-h-11 items-center justify-center gap-2 rounded-lg border px-2 py-2 text-sm font-bold transition-[border-color,background-color] duration-200 ease-lume',
+                appearance === id
+                  ? 'border-primary bg-accent text-foreground shadow-glow-select'
+                  : 'border-input/50 bg-card text-muted-foreground hover:border-input hover:text-foreground',
+              )}
+            >
+              {icon}
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {appearance === 'system' ? 'Segue o modo claro ou escuro do seu aparelho.' : 'Vale só para este aparelho.'}
+        </p>
+      </div>
+      {children}
+    </Card>
+  );
+}

@@ -372,7 +372,7 @@ function DueCard({ plan, dailyGoal, quiet }: { plan: TodayPlan; dailyGoal: numbe
   const navigate = useNavigate();
   const started = plan.done > 0;
   return (
-    <Card tone={quiet ? 'default' : 'glow'}>
+    <Card tone={quiet ? 'default' : 'highlight'}>
       <h2 className="sr-only">Revisão de hoje</h2>
       <div className="flex items-start justify-between gap-4">
         <p className="text-lg leading-[1.3] font-bold">
@@ -406,7 +406,7 @@ function DueCard({ plan, dailyGoal, quiet }: { plan: TodayPlan; dailyGoal: numbe
 function GoalMetCard({ plan, dailyGoal, quiet }: { plan: TodayPlan; dailyGoal: number; quiet: boolean }) {
   const navigate = useNavigate();
   return (
-    <Card tone={quiet ? 'default' : 'glow'}>
+    <Card tone={quiet ? 'default' : 'highlight'}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h2 className="text-lg leading-[1.3]">Meta de hoje cumprida</h2>

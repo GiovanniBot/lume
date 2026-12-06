@@ -54,7 +54,7 @@ export function ReviewEnd({ results, boxesBefore, streakBefore, concepts, waitFo
     <div className="relative mx-auto flex min-h-dvh w-full max-w-content flex-col justify-center overflow-hidden px-4 pt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
       {/* The soft glow burst that closes a session. */}
       <motion.span
-        className="pointer-events-none absolute top-[12%] left-1/2 -ml-40 size-80 rounded-full bg-[radial-gradient(circle,rgb(255_179_71/0.55),rgb(255_179_71/0.15)_45%,transparent_70%)]"
+        className="pointer-events-none absolute top-[12%] left-1/2 -ml-40 size-80 rounded-full bg-[radial-gradient(circle,var(--halo),transparent_70%)]"
         aria-hidden
         initial={{ opacity: 0.9, scale: 0.2 }}
         animate={{ opacity: 0, scale: 2.4 }}

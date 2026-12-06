@@ -34,7 +34,7 @@ export function NewsCard({ news, concepts }: NewsCardProps) {
   const canAnswer = questions > 0;
 
   return (
-    <Card tone="glow" aria-labelledby="novidades-titulo">
+    <Card tone="highlight" aria-labelledby="novidades-titulo">
       <div className="flex items-start gap-3">
         <motion.span
           className="grid size-10 flex-none place-items-center rounded-full bg-accent text-primary"

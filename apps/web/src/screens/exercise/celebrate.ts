@@ -26,7 +26,8 @@ export async function celebrate(origin: ConfettiOrigin = { x: 0.5, y: 0.85 }): P
     ticks: 160,
     scalar: 0.9,
     origin,
-    colors: ['#ffb347', '#ffd08a', '#ff9f2e', '#6fcf97', '#f5efe6'],
+    // The Lume palette's illustration colours, readable on both themes.
+    colors: ['#FF573D', '#FF8500', '#FFE38A', '#FFCEAE', '#8DE7BB'],
     disableForReducedMotion: true,
   });
 }

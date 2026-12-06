@@ -3,12 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#12100e" />
+    <meta name="theme-color" content="#FFF6EB" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Lume: revise programação um pouco todo dia, com perguntas feitas para você." />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <title>Lume</title>
+    <script>
+      // The theme, before the first paint (no flash): the learner's choice on this device ("lume:appearance":
+      // system, light or dark), else the system's. src/lib/appearance.ts keeps it up to date afterwards and
+      // must use the same key and colours.
+      (function () {
+        var choice = 'system';
+        try {
+          choice = localStorage.getItem('lume:appearance') || 'system';
+        } catch (e) {}
+        var dark = choice === 'dark' || (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var root = document.documentElement;
+        if (dark) {
+          root.setAttribute('data-lume-theme', 'dark');
+          root.classList.add('dark');
+        }
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#241815' : '#FFF6EB');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

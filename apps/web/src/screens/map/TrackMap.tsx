@@ -239,7 +239,7 @@ function StudyToggle({ track, initial }: { track: Track; initial: readonly Track
 
 function NextStep({ concept, onOpen }: { concept: Concept | undefined; onOpen: (conceptId: string) => void }) {
   return (
-    <Card tone="glow">
+    <Card tone="highlight">
       {concept ? (
         <>
           <div className="flex flex-col gap-1">

@@ -13,7 +13,7 @@ import { AgentKeys, type NewKey } from './AgentKeys';
 /** The address to paste in the agent, big and easy to copy: the one thing most learners need here. */
 export function AddressCard({ url }: { url: string }) {
   return (
-    <Card tone="glow">
+    <Card tone="highlight">
       <h2>Endereço do Lume para o seu agente</h2>
       <p className="text-muted-foreground">
         Cole no ChatGPT, no Claude ou em outro agente. Ao conectar, ele pede para você entrar no Lume e permitir o

@@ -1,3 +1,5 @@
+![Lume — Aprenda programação, uma fagulha por vez.](./assets/lume-banner.svg)
+
 # Lume
 
 A study app for people learning to program, JavaScript and TypeScript first.
@@ -215,6 +217,17 @@ Build with the Supabase variables in `apps/web/.env.local` and publish with `npm
 The privacy policy and terms are static pages in `apps/web/public/privacidade/` and `apps/web/public/termos/`.
 In Supabase, the Site URL (and so the OAuth consent page) is `https://lume-estudo.web.app`.
 
+## Credits
+
+- Visual identity, the Lume mascot and its 18 states: the Lume Design System v1.1 (`apps/web/src/styles/lume/`,
+  `apps/web/public/lume/`). The README banner's lettering is drawn as outlines from Fredoka, so it shows the same
+  everywhere.
+- Fonts, bundled with the app through [Fontsource](https://fontsource.org):
+  [Fredoka](https://fonts.google.com/specimen/Fredoka), [Nunito Sans](https://fonts.google.com/specimen/Nunito+Sans)
+  and [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono), all under the
+  [SIL Open Font License 1.1](https://openfontlicense.org). The licence text ships with each package
+  (`node_modules/@fontsource/*/LICENSE`).
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) for the code. The fonts keep their own licence (OFL 1.1, see Credits).

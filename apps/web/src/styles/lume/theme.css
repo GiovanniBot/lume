@@ -1,0 +1,20 @@
+:root {
+  --lume-bg:var(--lume-creme);
+  --lume-surface:#fff;
+  --lume-text:var(--lume-cacau);
+  --lume-button:var(--lume-acao);
+  --lume-on-button:#fff;
+  --lume-positive:var(--lume-sucesso);
+  --lume-focus:var(--lume-acao);
+  --lume-card-radius:20px;
+  --lume-control-radius:14px;
+}
+[data-lume-theme="dark"] {
+  --lume-bg:var(--lume-noite);
+  --lume-surface:#382722;
+  --lume-text:var(--lume-creme);
+  --lume-button:var(--lume-mel);
+  --lume-on-button:var(--lume-cacau);
+  --lume-positive:#8DE7BB;
+  --lume-focus:var(--lume-mel);
+}

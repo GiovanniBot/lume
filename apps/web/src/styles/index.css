@@ -1,47 +1,133 @@
 /*
- * Lume's one styling system: Tailwind CSS v4 + shadcn/ui, themed with the Lume tokens.
- * Dark, warm, calm; one glowing accent (lume amber). See docs/DESIGN.md for the rules.
+ * Lume's one styling system: Tailwind CSS v4 + shadcn/ui, themed with the Lume Design System v1.1.
+ * Warm and calm, light or dark; one highlighted thing per screen. See docs/DESIGN.md for the rules.
  */
 @import 'tailwindcss';
 @import 'tw-animate-css';
+/* The designer's palette and fonts (`--lume-*`), then their light/dark aliases. Kept verbatim: tokens.json mirrors them. */
+@import './lume/tokens.css';
+@import './lume/theme.css';
 
-/* Dark theme only for now: the tokens live on :root. Names follow shadcn/ui, values are Lume's. */
+/* `dark:` follows the theme the app applied (index.html sets it before the first paint), not only the system's. */
+@custom-variant dark (&:where([data-lume-theme='dark'], [data-lume-theme='dark'] *));
+
+/*
+ * The app's semantic tokens (names follow shadcn/ui) mapped onto the Lume palette. Light is the default;
+ * `[data-lume-theme='dark']` on <html> switches to dark. Coral, laranja and mel are for illustration and accents,
+ * never body text. Every text pair here is checked for 4.5:1 and every control/focus colour for 3:1
+ * (src/styles/tokens.test.ts).
+ */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --background: #12100e; /* page */
-  --foreground: #f5efe6; /* text */
-  --card: #1c1917; /* surface */
-  --card-foreground: #f5efe6;
-  --popover: #262220; /* raised: sheets, dialogs */
-  --popover-foreground: #f5efe6;
-  --primary: #ffb347; /* lume amber: primary action, flame, focus, progress */
-  --primary-foreground: #1f1405; /* text on amber */
-  --secondary: #262220;
-  --secondary-foreground: #f5efe6;
-  --muted: #262220;
-  --muted-foreground: #a8a29e;
-  /* shadcn's "accent" is the hover/selected tint; in Lume that is a soft amber. */
-  --accent: rgb(255 179 71 / 0.14);
-  --accent-foreground: #ffb347;
-  --destructive: #eb5757;
-  --border: #37322e;
-  --input: #37322e;
-  --ring: #ffb347;
-  --radius: 12px;
+  --background: var(--lume-bg); /* creme */
+  --foreground: var(--lume-text); /* cacau */
+  --card: var(--lume-surface); /* white */
+  --card-foreground: var(--lume-text);
+  --popover: var(--lume-surface); /* sheets, dialogs */
+  --popover-foreground: var(--lume-text);
+  --primary: var(--lume-button); /* ação: the primary action, focus, selection, progress */
+  --primary-foreground: var(--lume-on-button);
+  --secondary: #fbede0;
+  --secondary-foreground: var(--lume-text);
+  --muted: #fbede0;
+  --muted-foreground: #7a5646; /* cacau, softened */
+  /* shadcn's "accent" is the hover/selected tint. */
+  --accent: rgb(173 49 27 / 0.08);
+  --accent-foreground: var(--lume-acao);
+  --destructive: #b42318;
+  --border: #eed9c5; /* decorative lines between surfaces */
+  --input: #a88670; /* the edge of a field or an unchecked control (3:1) */
+  --ring: var(--lume-focus);
+  --radius: 14px;
 
   /* Lume extras */
-  --raised: #262220;
-  --primary-strong: #ff9f2e;
-  --primary-light: #ffd08a; /* the bright core of lit dots, and the logo's top gradient stop */
-  --success: #6fcf97;
-  --success-foreground: #0f2418; /* ink on green */
-  --destructive-foreground: #2a0d0d; /* ink on red */
-  --placeholder: #8a837d; /* placeholder text on the sunken input fill (5.08:1) */
-  --mastery-green: #6fcf97;
+  --raised: #fbede0; /* one step off the page: secondary buttons, chips, kbd */
+  --primary-strong: #8e2614; /* hover on the primary action */
+  --success: var(--lume-positive);
+  --success-foreground: #fff; /* ink on green */
+  --destructive-foreground: #fff; /* ink on red */
+  --placeholder: #85644f; /* placeholder text on the field's fill (the page colour) */
+  /* The one highlighted card of a screen: a peach-tinted surface. */
+  --highlight: #ffeedd;
+  --highlight-border: var(--lume-pessego);
+  /* Mastery: graphics, always next to a label (3:1 on white and creme; grey is "nothing yet", on purpose quiet). */
+  --mastery-green: #1f7a52;
+  --mastery-yellow: #b07800;
+  --mastery-red: #c43d28;
+  --mastery-grey: #cdb9a6;
+  /* Code colours (on the page colour). */
+  --code-keyword: #a63a12;
+  --code-string: #1d6b45;
+  --code-number: #6b3fb8;
+  --code-comment: #85695a;
+  --code-function: #8a4b00;
+  --code-active-line: rgb(61 29 16 / 0.04);
+  --code-selection: rgb(173 49 27 / 0.16);
+  /* Elevation: soft warm shadows in light, a quiet mel halo in dark. */
+  --lume-shadow-glow: 0 1px 2px rgb(61 29 16 / 0.08), 0 8px 24px -10px rgb(173 49 27 / 0.35);
+  --lume-shadow-glow-soft: 0 6px 18px -8px rgb(173 49 27 / 0.3);
+  --lume-shadow-glow-green: 0 6px 18px -8px rgb(24 100 73 / 0.35);
+  --lume-shadow-glow-select: 0 6px 16px -10px rgb(173 49 27 / 0.45);
+  --lume-shadow-glow-dot: 0 2px 6px -1px rgb(255 87 61 / 0.45);
+  --lume-shadow-glow-bar: none;
+  --lume-shadow-sheet: 0 -12px 40px rgb(61 29 16 / 0.12);
+  --lume-shadow-float: 0 12px 32px rgb(61 29 16 / 0.16);
+  --lume-selection: rgb(173 49 27 / 0.18);
+  --halo: rgb(255 206 174 / 0.75);
+}
+
+[data-lume-theme='dark'] {
+  color-scheme: dark;
+
+  --background: var(--lume-bg); /* noite */
+  --foreground: var(--lume-text); /* creme */
+  --card: var(--lume-surface); /* #382722 */
+  --card-foreground: var(--lume-text);
+  --popover: #3f2c26;
+  --popover-foreground: var(--lume-text);
+  --primary: var(--lume-button); /* mel */
+  --primary-foreground: var(--lume-on-button); /* cacau */
+  --secondary: #46332c;
+  --secondary-foreground: var(--lume-text);
+  --muted: #46332c;
+  --muted-foreground: #d9c2b0;
+  --accent: rgb(255 227 138 / 0.12);
+  --accent-foreground: var(--lume-mel);
+  --destructive: #ff8a7a;
+  --border: #55403a;
+  --input: #9a7d70;
+  --ring: var(--lume-focus);
+
+  --raised: #46332c;
+  --primary-strong: #ffd65e;
+  --success: var(--lume-positive);
+  --success-foreground: #0f2418;
+  --destructive-foreground: #2a0d0d;
+  --placeholder: #b39a8c;
+  --highlight: #50412e; /* surface tinted with mel */
+  --highlight-border: rgb(255 227 138 / 0.35);
+  --mastery-green: #6fd6a0;
   --mastery-yellow: #f2c94c;
-  --mastery-red: #eb5757;
-  --mastery-grey: #57534e;
+  --mastery-red: #ff7a66;
+  --mastery-grey: #6b554c;
+  --code-keyword: #ffb37a;
+  --code-string: #a8e0a0;
+  --code-number: #d6b8ff;
+  --code-comment: #b39a8c;
+  --code-function: var(--lume-mel);
+  --code-active-line: rgb(255 246 235 / 0.04);
+  --code-selection: rgb(255 227 138 / 0.22);
+  --lume-shadow-glow: 0 0 0 1px rgb(255 227 138 / 0.22), 0 8px 32px -10px rgb(255 227 138 / 0.4);
+  --lume-shadow-glow-soft: 0 0 24px -8px rgb(255 227 138 / 0.5);
+  --lume-shadow-glow-green: 0 0 24px -6px rgb(141 231 187 / 0.5);
+  --lume-shadow-glow-select: 0 0 20px -8px rgb(255 227 138 / 0.5);
+  --lume-shadow-glow-dot: 0 0 12px -2px rgb(255 133 0 / 0.7);
+  --lume-shadow-glow-bar: 0 0 10px rgb(255 227 138 / 0.45);
+  --lume-shadow-sheet: 0 -12px 40px rgb(0 0 0 / 0.4);
+  --lume-shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
+  --lume-selection: rgb(255 227 138 / 0.3);
+  --halo: rgb(255 227 138 / 0.2);
 }
 
 @theme inline {
@@ -54,7 +140,6 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-strong: var(--primary-strong);
-  --color-primary-light: var(--primary-light);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -68,6 +153,8 @@
   --color-ring: var(--ring);
   --color-surface: var(--card);
   --color-raised: var(--raised);
+  --color-highlight: var(--highlight);
+  --color-highlight-border: var(--highlight-border);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-placeholder: var(--placeholder);
@@ -76,23 +163,42 @@
   --color-mastery-red: var(--mastery-red);
   --color-mastery-grey: var(--mastery-grey);
   /* Syntax colours of the code block. */
-  --color-code-keyword: #f0a868;
-  --color-code-string: #a8d58a;
-  --color-code-number: #c9a8ff;
-  --color-code-comment: #8f8780;
+  --color-code-keyword: var(--code-keyword);
+  --color-code-string: var(--code-string);
+  --color-code-number: var(--code-number);
+  --color-code-comment: var(--code-comment);
+  --color-code-function: var(--code-function);
+  /* The palette itself, for illustration and accents only (never body text). */
+  --color-lume-coral: var(--lume-coral);
+  --color-lume-laranja: var(--lume-laranja);
+  --color-lume-mel: var(--lume-mel);
+  --color-lume-pessego: var(--lume-pessego);
+  --color-lume-cacau: var(--lume-cacau);
+  --color-lume-creme: var(--lume-creme);
 
-  /* 12 px on buttons and inputs, 16 px on cards, 24 px on the sheet's top corners. */
+  /* 14 px on buttons, inputs and options; 20 px on cards; 24 px on the sheet's top corners. */
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: var(--radius);
-  --radius-xl: 16px;
+  --radius-xl: var(--lume-card-radius);
   --radius-2xl: 24px;
+
+  --font-sans: var(--lume-body), system-ui, sans-serif;
+  --font-display: var(--lume-display);
+  --font-mono: var(--lume-code), ui-monospace, monospace;
+
+  /* Elevation, per theme (see the two blocks above). */
+  --shadow-glow: var(--lume-shadow-glow);
+  --shadow-glow-soft: var(--lume-shadow-glow-soft);
+  --shadow-glow-green: var(--lume-shadow-glow-green);
+  --shadow-glow-select: var(--lume-shadow-glow-select);
+  --shadow-glow-dot: var(--lume-shadow-glow-dot);
+  --shadow-glow-bar: var(--lume-shadow-glow-bar);
+  --shadow-sheet: var(--lume-shadow-sheet);
+  --shadow-float: var(--lume-shadow-float);
 }
 
 @theme {
-  --font-sans: 'Nunito', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-
   /* Type scale. Every size keeps the body's 1.5 line height; headings set a tighter one (see @layer base),
      and a heading given a size utility also gets a leading utility. */
   --text-xs: 0.75rem;
@@ -105,17 +211,6 @@
   --text-lg--line-height: 1.5;
   --text-xl: 1.75rem;
   --text-xl--line-height: 1.5;
-
-  /* The amber halo of the main call to action, and softer glows for lit things. */
-  --shadow-glow: 0 0 0 1px rgb(255 179 71 / 0.25), 0 8px 32px -8px rgb(255 179 71 / 0.45);
-  --shadow-glow-soft: 0 0 24px -6px rgb(255 179 71 / 0.6);
-  --shadow-glow-green: 0 0 24px -6px rgb(111 207 151 / 0.6);
-  /* Smaller amber halos: a selected option or track card, a lit day, the review's progress fill. */
-  --shadow-glow-select: 0 0 20px -8px rgb(255 179 71 / 0.55);
-  --shadow-glow-dot: 0 0 12px -2px rgb(255 179 71 / 0.7);
-  --shadow-glow-bar: 0 0 10px rgb(255 179 71 / 0.6);
-  --shadow-sheet: 0 -12px 40px rgb(0 0 0 / 0.4);
-  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
 
   /* Motion: quick (150–250 ms), easing out. */
   --ease-lume: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -173,12 +268,12 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    /* Browser surfaces carry the palette too: thin warm scrollbars, amber selection and caret. */
+    /* Browser surfaces carry the palette too: thin warm scrollbars, a warm selection and caret. */
     scrollbar-color: var(--border) transparent;
   }
 
   ::selection {
-    background: rgb(255 179 71 / 0.3);
+    background: var(--lume-selection);
     color: var(--foreground);
   }
 
@@ -202,27 +297,44 @@
     min-height: 100dvh;
   }
 
+  /* Headings speak in the brand's voice: Fredoka 700, a little tighter. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
   h1 {
     font-size: var(--text-xl);
-    font-weight: 800;
     line-height: 1.2;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
 
   h2 {
     font-size: var(--text-lg);
-    font-weight: 800;
     line-height: 1.3;
   }
 
   h3 {
     font-size: 1rem;
-    font-weight: 700;
   }
 
+  @media (min-width: 1024px) {
+    h1 {
+      font-size: 2rem;
+      line-height: 1.25;
+    }
+  }
+
+  /* Text links: the action colour, underlined on hover (links styled as buttons or rows opt out with no-underline). */
   a {
     color: var(--primary);
     text-underline-offset: 3px;
+  }
+
+  a:hover {
+    text-decoration-line: underline;
   }
 
   code,
@@ -242,9 +354,16 @@
     cursor: pointer;
   }
 
+  /* Disabled controls take no pointer events at all (no hover, no click). */
+  button:disabled,
+  [aria-disabled='true'] {
+    pointer-events: none;
+  }
+
+  /* Focus: a 3 px ring, 3 px away, in the focus colour (ação in light, mel in dark). */
   :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
   }
 }
 
@@ -258,21 +377,20 @@
   }
 }
 
-/* The amber halo inside a card that holds the main call to action. */
-@utility bg-glow {
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgb(255 179 71 / 0.12), transparent 70%),
-    var(--card);
+/* The one highlighted card of a screen: peach in light, mel-tinted in dark. */
+@utility surface-highlight {
+  background: linear-gradient(180deg, var(--highlight), var(--card) 140%);
 }
 
-@utility bg-glow-strong {
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgb(255 179 71 / 0.16), transparent 70%),
-    var(--card);
-}
-
-/* The soft amber halo that breathes behind the logo on entry screens. */
+/* The soft warm halo that breathes behind the mascot on entry screens. */
 @utility bg-halo {
-  background: radial-gradient(circle, rgb(255 179 71 / 0.28), transparent 65%);
+  background: radial-gradient(circle, var(--halo), transparent 65%);
 }
 
+/* The wordmark: "lume", always lowercase, Fredoka 700, tracking -0.055em. */
+@utility font-brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  text-transform: lowercase;
+}

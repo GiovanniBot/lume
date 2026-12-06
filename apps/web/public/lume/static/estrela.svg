@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Lume · Estrela"><defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#FFE76A"/><stop offset=".48" stop-color="#FFAB19"/><stop offset="1" stop-color="#FF563C"/></linearGradient></defs>
+<g class="sun"><path fill="url(#gold)" d="M100 183C31 183 14 122 52 75Q55 92 66 90C66 63 125 56 117 22Q157 57 134 90Q148 91 151 76C191 126 166 183 100 183Z"/>
+<path fill="#FFDE60" d="M100 176C46 176 36 132 60 105Q70 118 80 99Q88 85 100 81Q102 102 125 105Q144 110 145 98C167 147 137 176 100 176Z"/>
+<path fill="#FFF4BD" d="M100 170C42 170 42 109 78 106Q98 105 108 89Q119 97 118 106C160 99 166 170 100 170Z"/>
+<g fill="#442114"><rect x="69" y="125" width="11" height="18" rx="5.5"/><rect x="120" y="125" width="11" height="18" rx="5.5"/></g>
+<path stroke="#442114" stroke-width="4.5" stroke-linecap="round" fill="none" d="M91 143Q100 154 109 143"/>
+<path stroke="#FFAF78" stroke-width="5" stroke-linecap="round" d="M65 146h6m58 0h6"/>
+<path fill="#FFF9D8" d="M106 49Q109 65 122 67Q109 69 106 85Q103 69 90 67Q103 65 106 49"/></g><g transform="translate(65 42) scale(1.15)"><path class="spark" style="animation-delay:0s" fill="#FFB321" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15"/></g><g transform="translate(153 31) scale(0.68)"><path class="spark" style="animation-delay:-0.8s" fill="#FFB321" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15"/></g><g transform="translate(177 83) scale(0.77)"><path class="spark" style="animation-delay:-1.5s" fill="#FFB321" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15"/></g><g transform="translate(22 110) scale(0.55)"><path class="spark" style="animation-delay:-0.4s" fill="#FFB321" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15"/></g></svg>

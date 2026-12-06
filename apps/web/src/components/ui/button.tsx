@@ -3,14 +3,15 @@ import { Slot } from 'radix-ui';
 import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-// Lume buttons: 48 px tall (thumb-sized), 12 px radius, bold label; the primary one carries the amber glow.
+// Lume buttons: 48 px tall (44 px at least: thumb-sized), 14 px radius, bold label. The primary one is the action colour
+// (ação with white text in light, mel with cacau text in dark). Disabled ones take no pointer events.
 const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent text-base font-bold transition-[background-color,border-color,box-shadow,opacity,scale] duration-200 ease-lume active:not-disabled:scale-[0.97] active:not-disabled:duration-150 disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent text-base font-bold transition-[background-color,border-color,box-shadow,opacity,scale] duration-200 ease-lume active:not-disabled:scale-[0.97] active:not-disabled:duration-150 disabled:pointer-events-none disabled:opacity-55 [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground shadow-glow hover:not-disabled:bg-primary-strong',
-        secondary: 'border-border bg-raised text-foreground hover:not-disabled:border-muted-foreground',
+        secondary: 'border-input/45 bg-raised text-foreground hover:not-disabled:border-input',
         ghost: 'bg-transparent text-primary hover:not-disabled:bg-accent',
         destructive: 'border-destructive/50 bg-transparent text-destructive hover:not-disabled:bg-destructive/10',
         link: 'text-primary underline-offset-4 hover:underline',

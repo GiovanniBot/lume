@@ -101,7 +101,7 @@ function CreateKeyForm({
 function NewKeyCard({ name, token, onDone }: { name: string; token: string; onDone: () => void }) {
   return (
     <motion.section
-      className="flex flex-col gap-3 rounded-xl border border-primary/50 bg-glow-strong p-6 shadow-[0_0_32px_-12px_rgb(255_179_71/0.6)]"
+      className="flex flex-col gap-3 rounded-xl border border-highlight-border bg-highlight p-4 shadow-glow md:p-6"
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.97 }}

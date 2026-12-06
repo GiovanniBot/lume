@@ -19,7 +19,7 @@ export function NoQuestions({
 }) {
   const reduce = useReducedMotion();
   return (
-    <Card tone="glow">
+    <Card tone="highlight">
       <span className="grid size-[52px] place-items-center rounded-full bg-accent text-primary" aria-hidden>
         {/* The spark lights up once. */}
         <motion.span

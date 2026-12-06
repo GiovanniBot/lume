@@ -409,7 +409,7 @@ function NothingToReview({ plan, onReload }: { plan: TodayPlan; onReload: () => 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-content flex-col justify-center gap-4 px-4 py-8 md:max-w-[640px]">
       {plan.hasQuestions ? (
-        <Card tone="glow">
+        <Card tone="highlight">
           <span className="grid size-[52px] place-items-center rounded-full bg-accent text-primary" aria-hidden>
             <CalendarCheck size={28} />
           </span>

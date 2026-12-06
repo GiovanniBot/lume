@@ -7,14 +7,18 @@
     <meta name="description" content="Como o Lume trata os seus dados." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style>
-      :root { color-scheme: dark; }
-      body { margin: 0; background: #12100e; color: #f5efe6; font: 16px/1.65 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      /* The Lume palette: cacau on creme, or creme on noite when the device is in dark mode. */
+      :root { color-scheme: light dark; --bg: #fff6eb; --text: #3d1d10; --soft: #5c3a2c; --muted: #7a5646; --action: #ad311b; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #241815; --text: #fff6eb; --soft: #eadccf; --muted: #d9c2b0; --action: #ffe38a; }
+      }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 system-ui, -apple-system, 'Segoe UI', sans-serif; }
       main { max-width: 680px; margin: 0 auto; padding: 48px 20px 80px; }
       h1 { font-size: 1.9rem; margin: 0 0 4px; }
-      h2 { font-size: 1.15rem; margin: 32px 0 8px; color: #ffb347; }
-      p, li { color: #d9d1c5; }
-      .muted { color: #a8a29e; font-size: 0.9rem; }
-      a { color: #ffb347; }
+      h2 { font-size: 1.15rem; margin: 32px 0 8px; color: var(--action); }
+      p, li { color: var(--soft); }
+      .muted { color: var(--muted); font-size: 0.9rem; }
+      a { color: var(--action); }
       ul { padding-left: 1.2rem; }
     </style>
   </head>

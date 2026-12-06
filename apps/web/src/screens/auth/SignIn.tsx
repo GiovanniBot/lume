@@ -27,7 +27,7 @@ function LocalEntry({ store }: { store: LocalDataStore }) {
       subtitle={SUBTITLE}
       footer="Modo local: este Lume ainda não está ligado a um servidor, então não há contas."
     >
-      <Card tone="glow">
+      <Card tone="highlight">
         <Button className="w-full" loading={busy} onClick={() => run(() => store.startLocalSession())}>
           Experimentar sem conta
         </Button>

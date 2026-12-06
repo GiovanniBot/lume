@@ -14,9 +14,10 @@ const ANIMATION: Record<OptionState, TargetAndTransition> = {
   dimmed: { opacity: 0.45, transition: { duration: 0.2 } },
 };
 
-// Amber = my pick (not yet confirmed); green = right; red = my wrong pick.
+// Every option looks the same until "Confirmar" (only the learner's pick is marked, in the action colour). After:
+// green = right, red = my wrong pick, each with an icon and a word too (never colour alone).
 const BUTTON: Record<OptionState, string> = {
-  idle: 'hover:not-disabled:border-muted-foreground',
+  idle: 'hover:not-disabled:border-input',
   selected: 'border-primary bg-accent shadow-glow-select',
   chosenRight: 'border-mastery-green bg-mastery-green/10 shadow-glow-green',
   revealed: 'border-mastery-green bg-mastery-green/10',
@@ -44,11 +45,12 @@ export function OptionButton({ index, text, state, onSelect }: OptionButtonProps
   const answered = state !== 'idle' && state !== 'selected';
   const icon = state === 'chosenRight' || state === 'revealed' ? <Check size={18} /> : state === 'chosenWrong' ? <X size={18} /> : index + 1;
   const label = state === 'chosenRight' ? ' (sua resposta, certa)' : state === 'chosenWrong' ? ' (sua resposta, errada)' : state === 'revealed' ? ' (resposta certa)' : '';
+  const tag = state === 'chosenRight' || state === 'revealed' ? 'Certa' : state === 'chosenWrong' ? 'Sua resposta' : null;
   return (
     <motion.button
       type="button"
       className={cn(
-        'flex min-h-14 w-full items-center gap-3 rounded-lg border-[1.5px] border-border bg-card px-4 py-3 text-left font-semibold transition-[border-color,background-color] duration-200 ease-lume disabled:cursor-default',
+        'flex min-h-14 w-full items-center gap-3 rounded-lg border-[1.5px] border-input/50 bg-card px-4 py-3 text-left font-semibold transition-[border-color,background-color] duration-200 ease-lume disabled:cursor-default',
         BUTTON[state],
       )}
       data-state={state}
@@ -65,7 +67,18 @@ export function OptionButton({ index, text, state, onSelect }: OptionButtonProps
       >
         {icon}
       </span>
-      <span className="font-sans wrap-anywhere">{text}</span>
+      <span className="flex-1 font-sans wrap-anywhere">{text}</span>
+      {tag && (
+        <span
+          className={cn(
+            'flex-none rounded-full px-2 py-0.5 text-xs font-bold',
+            state === 'chosenWrong' ? 'bg-mastery-red/12 text-destructive' : 'bg-mastery-green/12 text-success',
+          )}
+          aria-hidden
+        >
+          {tag}
+        </span>
+      )}
     </motion.button>
   );
 }

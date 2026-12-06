@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 const WEEKDAY = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const WEEKDAY_NAMES = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
-/** The last 7 days: a lit dot for each day with at least one review. */
+/** The last 7 days: a lit ember (the mascot's colours) for each day with at least one review. */
 export function WeekStrip({ days }: { days: WeekDay[] }) {
   return (
     <ol className="grid grid-cols-7" aria-label="Últimos 7 dias">
@@ -15,8 +15,8 @@ export function WeekStrip({ days }: { days: WeekDay[] }) {
           <li key={day} className="flex flex-col items-center gap-1">
             <span
               className={cn(
-                'size-7 rounded-full border-2 border-border',
-                studied && 'border-primary bg-[radial-gradient(circle_at_50%_40%,var(--primary-light),var(--primary)_70%)] shadow-glow-dot',
+                'size-7 rounded-full border-2 border-mastery-grey',
+                studied && 'border-lume-coral bg-[radial-gradient(circle_at_50%_40%,var(--lume-mel),var(--lume-laranja)_55%,var(--lume-coral))] shadow-glow-dot',
                 isToday && !studied && 'border-dashed border-muted-foreground',
               )}
               aria-hidden

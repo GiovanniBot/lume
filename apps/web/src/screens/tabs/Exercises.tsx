@@ -118,7 +118,7 @@ export function Exercises() {
 /** Nothing yet: what these exercises are, and how to get the first one. */
 function EmptyState({ next }: { next: Concept | undefined }) {
   return (
-    <Card tone="glow">
+    <Card tone="highlight">
       <IconDisc>
         <CodeXml size={28} />
       </IconDisc>

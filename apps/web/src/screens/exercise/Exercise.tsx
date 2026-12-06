@@ -13,6 +13,7 @@ import { LoadError, Loading, Notice } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
 import { useSession, useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
+import { tokenColor } from '../../lib/motion';
 import { useIsDesktop } from '../../lib/useMediaQuery';
 import { useVisualViewport } from '../../lib/useVisualViewport';
 import { markSeenIfNew } from '../../news/markSeen';
@@ -272,9 +273,9 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
     const frame = window.setTimeout(() => void celebrate(originOf(solvedCardRef.current) ?? undefined), reducedMotion ? 0 : 320);
     editorFrame.current?.animate(
       [
-        { boxShadow: '0 0 0 0 rgb(111 207 151 / 0)' },
-        { boxShadow: '0 0 0 3px rgb(111 207 151 / 0.35), 0 0 32px -6px rgb(111 207 151 / 0.55)', offset: 0.3 },
-        { boxShadow: '0 0 0 0 rgb(111 207 151 / 0)' },
+        { boxShadow: `0 0 0 0 ${tokenColor('--mastery-green', 0)}` },
+        { boxShadow: `0 0 0 3px ${tokenColor('--mastery-green', 0.35)}, 0 0 32px -6px ${tokenColor('--mastery-green', 0.55)}`, offset: 0.3 },
+        { boxShadow: `0 0 0 0 ${tokenColor('--mastery-green', 0)}` },
       ],
       { duration: 1100, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
     );
@@ -349,7 +350,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
           exit={{ opacity: 0, transition: { duration: 0.15 } }}
           transition={{ type: 'spring', stiffness: 380, damping: 26 }}
         >
-          <Card tone="glow" as="div">
+          <Card tone="highlight" as="div">
             <span className="grid size-[52px] place-items-center rounded-full bg-accent text-primary" aria-hidden>
               <Sparkles size={28} />
             </span>

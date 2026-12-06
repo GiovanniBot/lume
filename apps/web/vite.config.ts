@@ -4,7 +4,8 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
-const background = '#12100e';
+// The light theme's page colour (creme): the splash screen and the browser bar before the app paints.
+const background = '#FFF6EB';
 
 export default defineConfig({
   plugins: [
@@ -21,6 +22,7 @@ export default defineConfig({
       includeManifestIcons: false,
       injectManifest: {
         // Only the Latin font subsets: the app is in Portuguese and the code in English.
+        // public/lume/{svg,static}/*.svg (the mascot) match the svg pattern, so it works offline.
         globPatterns: ['**/*.{js,css,html,svg,png,ico}', '**/*-latin-*.woff2'],
         globIgnores: ['**/*-latin-ext-*'],
       },

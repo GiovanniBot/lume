@@ -20,6 +20,7 @@ import { syncReminder } from '../../reminder/notifications';
 import { clearNewsDeviceData } from '../../news/seenStore';
 import { clearTutorDeviceData } from '../../tutor/aiSettings';
 import { AiSettingsCard } from './AiSettingsCard';
+import { DeviceCard } from './DeviceCard';
 import { ReminderToggle } from './ReminderToggle';
 
 export function Profile() {
@@ -35,6 +36,7 @@ export function Profile() {
         <div className="flex flex-col gap-4 lg:gap-6">
           <StudyTracksCard initial={profile.data.studyTracks} />
           <ProfileForm initial={profile.data} />
+          <DeviceCard />
         </div>
         <div className="flex flex-col gap-4 lg:gap-6">
           {/* Reloading remounts the form, so it shows the cleared profile. */}
