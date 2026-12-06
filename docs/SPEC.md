@@ -75,6 +75,7 @@ All tables have RLS: a user reads and writes only rows where `user_id = auth.uid
 | `journal` | the learner's own words and what worked | `concept_id` (optional), `kind` (`insight`,`difficulty`,`analogy`,`session`), `text` (≤ 1000), `learner_words` (bool) |
 | `study_days` | streak | `day` (date, in the learner's timezone), `reviews` |
 | `agent_tokens` | personal tokens for the MCP | `name`, `token_hash` (sha256), `last_used_at`, `revoked_at` |
+| `exercises` | coding exercises, per learner | content written by the agent and never changed: `concept_id`, `language` (`javascript`), `title` (≤ 120), `prompt` (≤ 4000), `starter_code` (≤ 4000), `tests jsonb` (1–20 of `{name ≤ 160, code ≤ 2000}`), `hints text[]` (≤ 3, each ≤ 300), `retired_at`. **No solution field anywhere.** Learner progress, writable only by the learner: `code` (≤ 20000, autosaved), `attempts`, `passed_at` (first time every test passed; kept), `last_run_at`, `last_passed`, `last_total` |
 
 ### Limits (enforced by CHECK constraints and triggers; same numbers exported from `packages/core/limits.ts`)
 
@@ -84,6 +85,7 @@ All tables have RLS: a user reads and writes only rows where `user_id = auth.uid
 - 40 journal entries per day; 500 kept per learner (oldest deleted).
 - 1000 answers kept per learner (oldest deleted; `mastery` keeps the totals).
 - 5 active agent tokens per learner.
+- 10 active exercises per concept; 300 active exercises per learner; 30 exercises created per day; 300 retired ones kept.
 - Text lengths as in the table above.
 
 ### Agent RPCs (SECURITY DEFINER, first argument is the token)
@@ -100,6 +102,16 @@ and `token => null`, in which case the learner is `auth.uid()`. Same validation 
 - `agent_add_concept(token, concept jsonb)` (personal concept, in the track's `personal` chapter)
 - `agent_add_journal(token, entry jsonb)`
 - `agent_update_profile(token, learning_profile, interests, study_tracks)` (null leaves a field unchanged)
+- `agent_list_exercises(token, concept_id default null)` → the exercises with the learner's progress and last code.
+- `agent_create_exercises(token, exercises jsonb)` → all or nothing; unknown fields (a `solution`, say) are refused.
+- `agent_retire_exercise(token, exercise_id)`
+
+`agent_get_context` also returns a per-concept summary of the active exercises (total, solved, in progress, not
+started, last run). The MCP tools are `listar_exercicios`, `criar_exercicio` and `aposentar_exercicio`, and
+`ler_contexto` states how many exercises are open (not solved, not retired) against the **stock target of 3**
+(`EXERCISE_STOCK_TARGET` in `packages/core/limits.ts`). The agent only acts when the learner talks to it, so it
+keeps about 3 ready, for the concepts being studied now and the next one on the track map, never a whole track
+at once (teaching guidance in `docs/teaching-instructions.md`).
 
 An invalid or revoked token, or a null token from an anonymous caller, raises one generic error. Tokens are 32
 random bytes, shown once, stored hashed.
@@ -116,16 +128,43 @@ random bytes, shown once, stored hashed.
 - Streak: consecutive days with at least one review, counted in the learner's timezone; today not yet studied
   does not break it.
 
+## Coding exercises
+
+Small JavaScript tasks the agent writes for a concept: a prompt, starter code with the signature, 1–20 tests and up
+to 3 hints. The learner solves them in an editor in the app; the tests run in the browser; confetti when all pass.
+
+- **Runner.** A hidden `<iframe sandbox="allow-scripts">` (never `allow-same-origin`: opaque origin, no access
+  to the app's storage, cookies or DOM) built from `srcdoc` with the CSP `default-src 'none'; script-src
+  'unsafe-inline' blob:; worker-src blob:` (no network, no eval). It runs each run in a fresh Worker from a Blob
+  URL: the learner's code as a classic script in a fresh global scope, then each test as the body of an async
+  function that receives `expect` (`toBe`, `toEqual`, `toBeTruthy`, `toBeFalsy`, `toContain`, `toHaveLength`,
+  `toBeCloseTo`, `toThrow`, `.not`; messages in pt-BR). Console output is captured. 3 s timeout: the Worker is
+  terminated. Where Workers cannot start, the iframe runs the code itself and the app replaces it after the run;
+  the app also gives up 1.5 s past the timeout and replaces a frozen iframe. Only `postMessage`; the app accepts
+  messages only from its iframe's window and only in the shape `parseRunnerMessage` validates. One runner per
+  exercise screen. The runtime and the protocol live in `packages/core` (`exercise-runtime.ts`,
+  `exercise-protocol.ts`, `exercise-sandbox.ts`).
+- **Progress.** The code autosaves (debounced) and each run records the code, tests passed and total;
+  `passed_at` is set the first time every test passes and kept after that.
+- **Hoje** lists up to 3 unsolved exercises. **Low-stock notice:** when the learner has had at least one
+  exercise (solved or retired ones count) and 1 or 0 unsolved remain, it says "Seus exercícios estão acabando.
+  Peça mais ao seu agente." with a link to the Agente tab (`exercisesRunningLow` in `packages/core/exercise.ts`).
+  Someone who never had an exercise does not see it.
+- **Local mode.** Exercises come in the pack file (`exercises` in the pack, next to `questions`) and live in
+  IndexedDB (database version 2). The sample pack has two.
+
 ## Screens (mobile first, bottom tab bar: Hoje · Mapa · Agente · Perfil)
 
 1. **Entrar / Criar conta** — e-mail and password, "Continuar com Google". In local mode: "Experimentar sem conta".
 2. **Hoje** — streak flame, "N conceitos para revisar hoje", **Começar**. Nothing due: "Tudo em dia" and when the
    next review is. No questions at all: explains how to connect the agent (in local mode: load the sample questions or import a pack).
+   A card lists the unsolved coding exercises, with the low-stock notice when they are running out.
 3. **Revisão** — progress bar; card with the prompt and an optional code block; 5 options; immediate animated
    feedback; explanation; **Continuar**. End: summary (acertos, sequência, concepts that moved up or down).
 4. **Mapa** — the list of tracks (chosen ones first); a track opens its map: chapters in order, concepts coloured by
    mastery, with a legend and progress. Tapping a concept
-   opens a sheet: summary, colour, right/wrong counts, next review, number of questions.
+   opens a sheet: summary, colour, right/wrong counts, next review, number of questions, and the concept's coding
+   exercises with their state (novo, em andamento, resolvido), or a line asking the agent for one.
 5. **Agente** — the address of the remote MCP server with a copy button, then steps per agent (ChatGPT, Claude,
    Claude Code). Below them, a quiet link "Seu agente não aceita entrar com conta?" opens the agent keys (create,
    shown once; list; revoke) for agents without OAuth. No pack import/export and no local stdio setup in the UI
@@ -135,6 +174,11 @@ random bytes, shown once, stored hashed.
 6. **Consentimento** (`/oauth/consentir`, full screen) — "<app> quer acessar o seu Lume", what it will and won't be
    able to do, Permitir / Recusar. Signed out, the learner signs in first and comes back here.
 7. **Perfil** — name, daily goal, reminder time, sign out, export my data, delete my data.
+8. **Exercício** (`/exercicio/:id`, full screen, loaded on demand with the CodeMirror editor) — prompt on the left
+   and editor + tests on the right from 1024 px; stacked below that, with a button to hide the prompt. "Rodar
+   testes" (also Ctrl/Cmd+Enter), "Dica" (one hint at a time), "Recomeçar" (back to the starter code, after a
+   confirmation). Each test passing or failing with why, and the console. All passing: confetti (none under reduced
+   motion), "Exercício resolvido!" and "Voltar ao conceito"; the result is announced to screen readers.
 
 ## Visual direction
 
@@ -153,5 +197,5 @@ Lume = a small warm light. Dark, warm, calm; one glowing accent. Everything anim
 
 ## Out of scope for v1
 
-Code editor with tutor chat, real push notifications (need the hosted Supabase project), sync between local mode
+Tutor chat inside the exercise editor, languages other than JavaScript in exercises, real push notifications (need the hosted Supabase project), sync between local mode
 and an account, ranking or social features, payments.

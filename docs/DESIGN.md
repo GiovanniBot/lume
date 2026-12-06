@@ -495,6 +495,11 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
 | `Stepper` | Built from two icon `Button`s; no shadcn stepper exists. |
 | `TimePicker` | The "Lembrete" field, in place of `<input type="time">` (whose popup is the system's, light blue on Windows). A field like `Input` with a clock icon and the muted placeholder "Escolher horário"; opens a `Popover` from 640 px and a `Drawer` below it, with chips for 07:00, 12:00, 19:00 and 21:00, an hours listbox (00–23) and a minutes listbox (every 5, plus a saved off-grid minute). 44 px options, chosen one in amber tint; arrows/Home/End move, Tab changes column, Enter or Escape closes; picking a minute or a chip closes too. "Remover horário" clears it. Value `HH:MM` or `''`. shadcn has no time picker. |
 | `Disclosure` | A section that opens and closes: a card-like heading button with `aria-expanded`, 56 px tall, an optional quiet description line and a chevron that turns; the content below is `hidden` while closed. Radix has no accordion in the kit and one section needs no more. |
+| `ExerciseRow` | A coding exercise as a link row (used on Hoje and the concept sheet): 32 px amber-tint icon tile, title and a quiet line (tests and last run, or the concept), the state as a `Badge` ("Novo" outline, "Em andamento" amber, "Resolvido" green tint `bg-mastery-green/12 text-mastery-green`) and a chevron. |
+| `CodeEditor` (`screens/exercise/`) | CodeMirror 6 themed with the Lume tokens: page background, JetBrains Mono 14 px at 1.6, line numbers in the placeholder colour, amber caret and 22 % amber selection, the same syntax colours as `CodeBlock`, two-space indents, bracket closing and completion. Tab indents (Escape, then Tab, leaves); Ctrl/Cmd+Enter runs. Loaded only with the exercise screen. No library editor component fits the kit. |
+| `TestResults`, `ConsoleOutput` (`screens/exercise/`) | The exercise's tests as rows: before a run a grey circle; after, a green check with a `mastery-green/30` border and 6 % tint, or a red cross with the failure message in mono below; the run's error (syntax, load, timeout) above in a red-tinted mono box. The console as a mono `pre` (errors red, warnings yellow). |
+| `ExercisePrompt` (`screens/exercise/`) | The agent's prompt as paragraphs, `inline code` and fenced blocks (`CodeBlock`); never HTML. |
+| Confetti (`celebrate`, `screens/exercise/`) | `canvas-confetti`, one small burst (80 pieces) in amber, light amber, green and text colours from the bottom of the screen when every test passes; nothing under reduced motion. |
 | `Screen`, `AuthLayout` | Layout shells. |
 | `Loading`, `TabSkeleton`, `LoadError`, `Notice` | State patterns below. |
 | `InstallHint`, `UpdateBanner` | PWA install/update prompts. |
@@ -556,6 +561,22 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
   while the choice is `null`): `TrackPicker`, a raised suggestion card ("Usar sugestão": web, CSS, JavaScript),
   "Continuar" (disabled until one is picked) and "Pular por agora" (saves an empty choice). Changed later from
   Perfil ("O que estudar") or the Mapa ("Escolher trilhas"), and per track with "Estudar esta trilha".
+
+- **Coding exercise (`/exercicio/:id`).** Full screen, no tab bar. A thin header with a ghost "Conceito" back
+  link (to `/mapa/<track>?conceito=<id>`, which opens that concept's sheet) and the muted label "Exercício de código".
+  From 1024 px, two columns that scroll on their own: the prompt (concept badge, title, prompt, hints) on the left
+  with a hairline divider, the editor and results on the right. Below that, stacked, with a "Esconder o enunciado"
+  toggle. The editor sits in a bordered box (16 px radius) with a file-name bar (`seu-codigo.js`, the Ctrl + Enter
+  hint from 768 px) and is 45 dvh tall (min 260 px; 52 dvh on desktop). Under it, the screen's one primary button,
+  "Rodar testes" (spinner while running), and a secondary "Recomeçar" (disabled while the code is the starter
+  code; asks with `ConfirmDialog`). Hints are a ghost "Dica (1 de 3)" that reveals one card at a time (lightbulb
+  icon). All tests passing: confetti, then a glow card with the icon disc, "Exercício resolvido!" and "Voltar ao
+  conceito" as its primary button. A polite live region reads each run's outcome.
+- **Exercises on Hoje.** A card under the review card: "Exercícios de código" with "N em aberto", up to three
+  `ExerciseRow`s with the concept as the quiet line, and, when they are running out, a line with a sparkle icon:
+  "Seus exercícios estão acabando. **Peça mais ao seu agente.**" (the second sentence links to Agente). Hidden for
+  someone who never had an exercise. On the concept sheet, an "Exercícios de código" section (same small uppercase
+  heading as "Vem antes") lists the concept's exercises, or says to ask the agent for one.
 
 ### Focus, keyboard and semantics
 
