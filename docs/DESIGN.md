@@ -230,7 +230,9 @@ colours, no new global CSS unless it is a token, a base element rule or a named 
   (600 ms). The icon of a state card (no questions, "Tudo em dia", the news sparkle) springs in once. The lit
   streak flame flickers once every ~5 s (stretches up from its base and sways a few degrees, 0.9 s). No confetti.
 - **News arriving.** The news card rises in on its own when the agent's first item lands while Hoje is open; when it
-  is already there its numbers roll up and new chips pop in. Dismissing it fades it and closes its room (220 ms).
+  is already there its numbers roll up and new chips pop in, and it takes the place of "Quer mais?" (which fades and
+  closes its room, 220 ms). When the last new item is answered or opened, the card leaves the same way and "Quer
+  mais?" comes in.
   The nav dot and a tile's dot pop in with the spring and shrink away.
 - Nothing loops forever except spinners, the typing dots, the caret and the lit flame's flicker (which stops under
   reduced motion). What the learner is reading or typing does not move.
@@ -364,7 +366,7 @@ In code, `useIsDesktop()` (`lib/useMediaQuery.ts`) mirrors `lg` for the few plac
 
 Desktop layouts — use the space, never stretch a phone column:
 
-- **Hoje** (max 1040): two columns — the news card (when there is news), today's card and week strip on the left; a 360 px column on the right
+- **Hoje** (max 1040): two columns — the news card (or "Quer mais?"), today's card and week strip on the left; a 360 px column on the right
   with "Suas trilhas" (one row per chosen track: icon, thin bar, "12/225", linking to its map) or, with no
   chosen tracks, the overall map summary (colour bar, counts), then "Ver o mapa" and the next reviews. With
   no questions yet, the right column explains how Lume works. The streak moves from the header to the sidebar.
@@ -429,7 +431,7 @@ light comes from **amber glow**.
 ### Named Rules
 
 **The One Glowing Card Rule.** One glowing card per screen at most. On Hoje, while the news card glows (with its
-"Revisar agora" as the screen's primary button), today's review card steps down to the `default` tone and its
+"Responder as N novas" as the screen's primary button), today's review card steps down to the `default` tone and its
 "Começar"/"Continuar" becomes secondary.
 
 **The Light, Not Shadow Rule.** Depth is a surface step; emphasis is amber light. Dark shadows only lift
@@ -539,7 +541,7 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 | `Stepper` | Built from two icon `Button`s; no shadcn stepper exists. |
 | `TimePicker` | The "Lembrete" field, in place of `<input type="time">` (whose popup is the system's, light blue on Windows). A field like `Input` with a clock icon and the muted placeholder "Escolher horário"; opens a `Popover` from 640 px and a `Drawer` below it, with chips for 07:00, 12:00, 19:00 and 21:00, an hours listbox (00–23) and a minutes listbox (every 5, plus a saved off-grid minute). 44 px options, chosen one in amber tint; arrows/Home/End move, Tab changes column, Enter or Escape closes; picking a minute or a chip closes too. "Remover horário" clears it. Value `HH:MM` or `''`. shadcn has no time picker. |
 | `Disclosure` | A section that opens and closes: a card-like heading button with `aria-expanded`, 56 px tall, an optional quiet description line and a chevron that turns; the content below is `hidden` while closed. Radix has no accordion in the kit and one section needs no more. |
-| `NewsCard` (`screens/tabs/`) | "Novidades" on Hoje: a glow card with a 40 px sparkle disc, the title with rolling numbers (`h2`, 20 px) and a ghost round X ("Marcar como visto", tooltip); the new questions' concepts as amber `Badge` chips (max 4, then an outline "+N"); new exercises as `ExerciseRow`s with `fresh`; "Revisar agora" (primary) and, with exactly one new exercise, "Abrir exercício" (secondary beside it, primary when alone), stacked on phones, side by side from 640 px. |
+| `NewsCard` (`screens/tabs/`) | "Novidades" on Hoje: a glow card with a 40 px sparkle disc and the title with rolling numbers (`h2`, 20 px); no dismiss button (it stays until everything in it is answered or opened); the new questions' concepts as amber `Badge` chips (max 4, then an outline "+N"); new exercises as `ExerciseRow`s with `fresh`; "Responder as N novas" / "Responder a nova" (primary, whenever there are new questions) and, with exactly one new exercise, "Abrir exercício" (secondary beside it, primary when alone), stacked on phones, side by side from 640 px. |
 | `GoalRing` | Today's goal: a 72 px ring (6 px raised track, amber arc with round caps, fills from empty), the done count (`CountUp`) over "de 10" in the middle; `role="img"` with "Meta de hoje: 3 de 10". On Hoje's today card, right of the big number or title. |
 | `CountUp` | A number that counts up on mount and rolls when it changes (tabular figures); screen readers get only the final value. Instant under reduced motion. |
 | `NewsDot` | The 8 px amber dot (with `shadow-glow-dot`) on the Hoje icon of the tab bar and sidebar while there is unseen news and another tab is open, and on the Código icon while there are unseen new exercises; adds ", novidades" to the link's name. |
@@ -649,7 +651,10 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 - **Tutor on the exercise.** The Tutor tab is `TutorChat`: header, messages scrolling on their own, composer
   pinned at the bottom. The conversation lives in the screen, so switching tabs does not stop a reply.
 - **Novidades on Hoje.** The news card (`NewsCard`) sits first, above today's card, whenever the agent sent
-  something unseen (see the spec for what counts). Copy: "Seu agente preparou 13 perguntas novas e 2 exercícios
+  something not answered or opened yet (see the spec for what counts). Without news, the same slot holds "Quer
+  mais?": a compact `default` card (never glowing; today's card glows then) with the nudge "Peça ao seu agente
+  perguntas ou um exercício sobre **Closures**." and an arrow link "Como pedir ao agente" to `/agente`; hidden
+  when there are no questions at all (the no-questions card covers it). Copy: "Seu agente preparou 13 perguntas novas e 2 exercícios
   de código"; exercises alone: "2 exercícios de código novos". Hoje's title greets by time of day ("Bom dia, Ana").
   Today's card carries the `GoalRing` on the right; the state cards end with a nudge line (sparkle icon, like the
   exercises' "acabando" line) naming the next concept of the chosen tracks as a link to its sheet: "Quer ir além?
