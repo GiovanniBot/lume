@@ -95,7 +95,7 @@ describe('tools against the real SQL RPCs (PGlite)', () => {
       [row!.id],
     );
     const listed = await call('listar_exercicios', { conceito: 'js-closures' });
-    expect(listed.text).toContain('Situação: em andamento (1 execução, última: 0/2 testes passando)');
+    expect(listed.text).toContain('Situação: em andamento (1 execução, última: 0/2 testes passando em ');
     expect(listed.text).toContain('function makeCounter() {}');
     expect((await call('ler_contexto')).text).toMatch(/- js-closures · .+: 1 exercício: 0 resolvidos, 1 em andamento, 0 não começados; última execução 0\/2 testes/);
 
