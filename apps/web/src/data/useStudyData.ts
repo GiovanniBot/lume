@@ -2,8 +2,11 @@ import { useCallback } from 'react';
 import { useStore } from './storeContext';
 import { useLoad } from './useLoad';
 
-/** Everything the Hoje and Mapa tabs read, loaded in parallel. Exercises include retired ones. */
-export function useStudyData() {
+/**
+ * Loads everything the Hoje and Mapa tabs read, in parallel. Exercises include retired ones.
+ * The tabs share one copy (`StudyDataProvider`, read with `useStudyData`); the review loads its own.
+ */
+export function useLoadStudyData() {
   const store = useStore();
   const load = useCallback(async () => {
     const [profile, concepts, questions, mastery, studyDays, exercises] = await Promise.all([
@@ -19,3 +22,6 @@ export function useStudyData() {
   }, [store]);
   return useLoad(load);
 }
+
+export type StudyDataState = ReturnType<typeof useLoadStudyData>;
+export type LoadedStudyData = Extract<StudyDataState, { status: 'ready' }>['data'];

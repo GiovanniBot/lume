@@ -11,10 +11,11 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LoadError, Loading, Notice } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
-import { useStore } from '../../data/storeContext';
+import { useSession, useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
 import { useIsDesktop } from '../../lib/useMediaQuery';
 import { useVisualViewport } from '../../lib/useVisualViewport';
+import { markSeenIfNew } from '../../news/markSeen';
 import { celebrate, originOf } from './celebrate';
 import { CodeEditor } from './CodeEditor';
 import { ExercisePrompt } from './ExercisePrompt';
@@ -48,6 +49,14 @@ export function Exercise() {
     return { exercise, concept: exercise ? concepts.find((concept) => concept.id === exercise.conceptId) : undefined };
   }, [store, id]);
   const data = useLoad(load);
+  const session = useSession();
+  const userId = session.status === 'signedIn' ? session.user.id : null;
+  const opened = data.status === 'ready' ? data.data.exercise : null;
+
+  // Opening an exercise the agent just sent marks it as seen ("Novidades" on Hoje).
+  useEffect(() => {
+    if (opened && userId) void markSeenIfNew(userId, { exercises: [opened] });
+  }, [opened, userId]);
 
   if (data.status === 'loading') return <Loading />;
   if (data.status === 'error') return <LoadError onRetry={data.reload} />;

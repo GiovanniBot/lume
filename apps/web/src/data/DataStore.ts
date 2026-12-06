@@ -54,6 +54,9 @@ export interface ImportResult {
   skipped: number;
 }
 
+/** A question or exercise that just arrived (the agent wrote it while the app was open). */
+export type NewItem = { kind: 'question'; question: Question } | { kind: 'exercise'; exercise: Exercise };
+
 /** What every screen can rely on, whatever the data mode. */
 interface BaseStore {
   getUser(): Promise<SessionUser | null>;
@@ -84,6 +87,12 @@ interface BaseStore {
 
   exportMyData(): Promise<MyDataExport>;
   deleteMyData(): Promise<void>;
+
+  /**
+   * Live arrival of what the learner's agent writes, while signed in. Cloud mode listens to Supabase
+   * Realtime; local mode has nothing to listen to (Hoje refetches on focus instead). Returns a stop function.
+   */
+  subscribeToNewItems(listener: (item: NewItem) => void): () => void;
 }
 
 /** "Modo local": no account, data in this browser's IndexedDB. */

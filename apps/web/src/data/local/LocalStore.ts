@@ -304,4 +304,11 @@ export class LocalStore implements LocalDataStore {
     await Promise.all(stores.map((name) => tx.objectStore(name).clear()));
     await tx.done;
   }
+
+  // --- live arrival ----------------------------------------------------------
+
+  /** Nothing writes behind the app's back here: packs come in through the app, and Hoje refetches on focus. */
+  subscribeToNewItems(): () => void {
+    return () => {};
+  }
 }

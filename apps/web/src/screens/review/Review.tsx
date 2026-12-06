@@ -13,7 +13,7 @@ import {
 import { CalendarCheck, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -24,9 +24,10 @@ import { CodeBlock } from '../../components/CodeBlock';
 import { NoQuestions } from '../../components/NoQuestions';
 import { LoadError, Loading, Notice } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
-import { useStore } from '../../data/storeContext';
-import { useStudyData } from '../../data/useStudyData';
+import { useSession, useStore } from '../../data/storeContext';
+import { useLoadStudyData } from '../../data/useStudyData';
 import { relativeDay } from '../../lib/format';
+import { markSeenIfNew } from '../../news/markSeen';
 import { scrollBehavior } from '../../lib/motion';
 import { planToday, type StudyData, type TodayPlan } from '../../lib/today';
 import { useIsDesktop } from '../../lib/useMediaQuery';
@@ -37,19 +38,26 @@ import { reviewKeyAction } from './reviewKeys';
 import { ReviewEnd } from './ReviewEnd';
 
 export function Review() {
-  const data = useStudyData();
+  const data = useLoadStudyData();
   if (data.status === 'loading') return <Loading />;
   if (data.status === 'error') return <LoadError onRetry={data.reload} />;
   return <ReviewSession data={data.data} onReload={data.reload} />;
 }
 
+/** The question ids Hoje's news card sends along with "Revisar agora" (router state). */
+function preferredQuestions(state: unknown): ReadonlySet<string> | undefined {
+  const ids = (state as { prefer?: unknown } | null)?.prefer;
+  return Array.isArray(ids) ? new Set(ids.filter((id): id is string => typeof id === 'string')) : undefined;
+}
+
 /** Everything fixed when the session starts: the queue, the questions and the "before" picture. */
-function useSessionSetup(data: StudyData, extraRound: boolean) {
+function useSessionSetup(data: StudyData, extraRound: boolean, prefer: ReadonlySet<string> | undefined) {
   const [setup] = useState(() => {
     const plan = planToday(data, new Date());
     // "Revisar mais" opens a new round once the goal is met; otherwise take what's left of the goal.
     const limit = extraRound ? data.profile.dailyGoal : plan.sessionSize;
-    const items = buildSession({ ...data, today: plan.today, dailyGoal: limit });
+    // "Revisar agora" on Hoje's news card: the agent's new questions come first.
+    const items = buildSession({ ...data, today: plan.today, dailyGoal: limit, prefer });
     return {
       plan,
       items,
@@ -66,7 +74,10 @@ function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => vo
   const navigate = useNavigate();
   const desktop = useIsDesktop();
   const [searchParams] = useSearchParams();
-  const setup = useSessionSetup(data, searchParams.has('mais'));
+  const location = useLocation();
+  const setup = useSessionSetup(data, searchParams.has('mais'), preferredQuestions(location.state));
+  const session = useSession();
+  const userId = session.status === 'signedIn' ? session.user.id : null;
   const [state, setState] = useState<ReviewState>(() => startReview(setup.items, setup.questions));
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -102,6 +113,12 @@ function ReviewSession({ data, onReload }: { data: StudyData; onReload: () => vo
 
   const waitForSaves = useCallback(() => saving.current, []);
   const next = useCallback(() => setState((current) => advance(current, setup.questions)), [setup.questions]);
+
+  // Finishing a review marks the agent's new questions as seen ("Novidades" on Hoje).
+  const finished = setup.items.length > 0 && isFinished(state);
+  useEffect(() => {
+    if (finished && userId) void markSeenIfNew(userId, { questions: data.questions });
+  }, [finished, userId, data.questions]);
 
   // Keyboard: 1–5 select an option, Enter confirms, Enter again continues, Escape leaves (answers are saved).
   const reviewing = setup.items.length > 0 && !isFinished(state);

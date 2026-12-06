@@ -1,23 +1,35 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-type LoadState<T> = { status: 'loading' } | { status: 'error'; error: Error } | { status: 'ready'; data: T };
+export type LoadState<T> = { status: 'loading' } | { status: 'error'; error: Error } | { status: 'ready'; data: T };
+
+export interface Loaded<T> {
+  /** Shows the loading state and runs the read again. */
+  reload: () => void;
+  /** Runs the read again in the background, keeping what is on screen; a failure keeps it too. */
+  refresh: () => void;
+  /** Changes the loaded data in place (e.g. a row that arrived live). */
+  update: (change: (data: T) => T) => void;
+}
 
 /**
  * Runs an async read when the component mounts (and when `load` changes) and tracks its state.
- * `load` should be memoised with useCallback; `reload` shows the loading state and runs it again.
+ * `load` should be memoised with useCallback.
  */
-export function useLoad<T>(load: () => Promise<T>): LoadState<T> & { reload: () => void } {
+export function useLoad<T>(load: () => Promise<T>): LoadState<T> & Loaded<T> {
   const [state, setState] = useState<LoadState<T>>({ status: 'loading' });
   const [version, setVersion] = useState(0);
+  // Only the newest read may land: an older one finishing late must not overwrite it.
+  const latest = useRef(0);
 
   useEffect(() => {
-    let active = true;
+    const run = ++latest.current;
     load().then(
-      (data) => active && setState({ status: 'ready', data }),
-      (error: unknown) => active && setState({ status: 'error', error: error instanceof Error ? error : new Error(String(error)) }),
+      (data) => run === latest.current && setState({ status: 'ready', data }),
+      (error: unknown) =>
+        run === latest.current && setState({ status: 'error', error: error instanceof Error ? error : new Error(String(error)) }),
     );
     return () => {
-      active = false;
+      latest.current += 1;
     };
   }, [load, version]);
 
@@ -25,5 +37,18 @@ export function useLoad<T>(load: () => Promise<T>): LoadState<T> & { reload: () 
     setState({ status: 'loading' });
     setVersion((value) => value + 1);
   }, []);
-  return { ...state, reload };
+
+  const refresh = useCallback(() => {
+    const run = ++latest.current;
+    load().then(
+      (data) => run === latest.current && setState({ status: 'ready', data }),
+      () => {},
+    );
+  }, [load]);
+
+  const update = useCallback((change: (data: T) => T) => {
+    setState((current) => (current.status === 'ready' ? { status: 'ready', data: change(current.data) } : current));
+  }, []);
+
+  return { ...state, reload, refresh, update };
 }

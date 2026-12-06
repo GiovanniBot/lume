@@ -4,6 +4,7 @@ import { useLocation, useOutlet } from 'react-router';
 import { Sidebar } from '../components/Sidebar';
 import { TabBar } from '../components/TabBar';
 import { TABS } from '../components/tabs';
+import { StudyDataProvider } from '../data/StudyDataProvider';
 import { useIsDesktop } from '../lib/useMediaQuery';
 import { useReminderCheck } from '../reminder/useReminderCheck';
 
@@ -38,25 +39,27 @@ export function AppShell() {
   }
 
   return (
-    <div className="relative mx-auto min-h-dvh w-full max-w-content md:max-w-[640px] lg:max-w-none lg:pl-64">
-      <Sidebar />
-      <main className="relative overflow-x-clip pb-[calc(64px+env(safe-area-inset-bottom)+1.5rem)] lg:pb-12">
-        <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-          <motion.div
-            key={location.pathname}
-            className="w-full"
-            custom={direction}
-            variants={desktop ? riseVariants : slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: desktop ? 0.18 : 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-          >
-            {outlet}
-          </motion.div>
-        </AnimatePresence>
-      </main>
-      <TabBar />
-    </div>
+    <StudyDataProvider>
+      <div className="relative mx-auto min-h-dvh w-full max-w-content md:max-w-[640px] lg:max-w-none lg:pl-64">
+        <Sidebar />
+        <main className="relative overflow-x-clip pb-[calc(64px+env(safe-area-inset-bottom)+1.5rem)] lg:pb-12">
+          <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+            <motion.div
+              key={location.pathname}
+              className="w-full"
+              custom={direction}
+              variants={desktop ? riseVariants : slideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: desktop ? 0.18 : 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+            >
+              {outlet}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+        <TabBar />
+      </div>
+    </StudyDataProvider>
   );
 }

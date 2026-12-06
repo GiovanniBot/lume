@@ -7,12 +7,14 @@ import {
   type CloudOAuth,
   type CloudDataStore,
   type MyDataExport,
+  type NewItem,
   type ReviewInput,
   type SessionUser,
 } from '../DataStore';
 import { loadCatalog } from '../catalog';
 import { deviceTimeZone, nextMastery } from '../review';
 import { authError, dataError, oauthError, unwrap } from './errors';
+import { subscribeNewItems } from './realtime';
 import {
   fromMastery,
   fromProfileUpdate,
@@ -319,6 +321,20 @@ export class SupabaseStore implements CloudDataStore {
   async deleteMyData(): Promise<void> {
     const { error } = await this.client.rpc('delete_my_data');
     if (error) throw dataError(error);
+  }
+
+  // --- live arrival ----------------------------------------------------------
+
+  subscribeToNewItems(listener: (item: NewItem) => void): () => void {
+    let stop: (() => void) | null = null;
+    let stopped = false;
+    void this.getUser().then((user) => {
+      if (user && !stopped) stop = subscribeNewItems(this.client, user.id, listener);
+    });
+    return () => {
+      stopped = true;
+      stop?.();
+    };
   }
 
   private async requireUser(): Promise<SessionUser> {

@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import type { ImportResult, LocalDataStore } from '../data/DataStore';
 import { useSubmit } from '../lib/useSubmit';
+import { markAllSeen } from '../news/seenStore';
 import { Notice } from './Status';
 
 interface SamplePackButtonProps {
@@ -19,6 +20,9 @@ export function SamplePackButton({ store, onLoaded, variant = 'default' }: Sampl
       // Loaded on demand: the pack is not part of the first download.
       const { default: pack } = await import('../data/sample-pack.json');
       const result = await store.importPack(pack);
+      // The learner loaded these themselves: Hoje does not announce them as news from the agent.
+      const user = await store.getUser();
+      if (user) await markAllSeen(user.id, new Date().toISOString());
       onLoaded(result);
     });
   }

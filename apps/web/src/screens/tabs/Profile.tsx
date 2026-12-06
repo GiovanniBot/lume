@@ -17,6 +17,7 @@ import { plural } from '../../lib/format';
 import { TRACK_ICONS } from '../../lib/trackIcons';
 import { useSubmit } from '../../lib/useSubmit';
 import { syncReminder } from '../../reminder/notifications';
+import { clearNewsDeviceData } from '../../news/seenStore';
 import { clearTutorDeviceData } from '../../tutor/aiSettings';
 import { AiSettingsCard } from './AiSettingsCard';
 import { ReminderToggle } from './ReminderToggle';
@@ -159,8 +160,8 @@ function DataCard({ onDeleted }: { onDeleted: () => void }) {
   async function remove() {
     const ok = await deleting.run(async () => {
       await store.deleteMyData();
-      // The tutor's key and conversations live on the device, apart from the study data.
-      await clearTutorDeviceData();
+      // The tutor's key and conversations, and what was seen of the news, live on the device, apart from the study data.
+      await Promise.all([clearTutorDeviceData(), clearNewsDeviceData()]);
     });
     setConfirming(false);
     if (ok) onDeleted();
@@ -218,8 +219,9 @@ function AccountCard() {
       </p>
       <Button variant="secondary" className="w-full" icon={<LogOut size={18} />} loading={busy} onClick={() =>
           run(async () => {
-            // The AI key is a credential: it never outlives the session on this device.
-            await clearTutorDeviceData();
+            // The AI key is a credential: it never outlives the session on this device. What was seen of the
+            // news goes too, so the next one to sign in here starts fresh.
+            await Promise.all([clearTutorDeviceData(), clearNewsDeviceData()]);
             await store.signOut();
           })
         }>

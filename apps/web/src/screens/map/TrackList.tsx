@@ -9,7 +9,7 @@ import { MasteryDot } from '../../components/MasteryDot';
 import { Screen } from '../../components/Screen';
 import { LoadError, TabSkeleton } from '../../components/Status';
 import { StudyTracksSheet } from '../../components/StudyTracksSheet';
-import { useStudyData } from '../../data/useStudyData';
+import { useStudyData } from '../../data/studyDataContext';
 import { MASTERY_LABELS } from '../../lib/format';
 import { emptyCounts } from '../../lib/mastery';
 import { orderTracks, trackProgress, type TrackProgress } from '../../lib/tracks';
