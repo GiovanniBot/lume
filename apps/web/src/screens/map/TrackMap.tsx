@@ -109,7 +109,7 @@ function TrackMapScreen({ track }: { track: Track }) {
     window.scrollTo(0, 0);
   }, []);
 
-  if (data.status === 'loading') return <TabSkeleton />;
+  if (data.status === 'loading') return <TabSkeleton className="lg:max-w-[1120px]" />;
   if (data.status === 'error' || !ready || !map) return <LoadError onRetry={data.reload} />;
 
   const Icon = TRACK_ICONS[track];

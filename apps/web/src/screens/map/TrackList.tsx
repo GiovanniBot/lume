@@ -26,7 +26,7 @@ export function TrackList() {
   const ready = data.status === 'ready' ? data.data : undefined;
   const progress = useMemo(() => (ready ? trackProgress(ready.concepts, ready.questions, ready.mastery) : undefined), [ready]);
 
-  if (data.status === 'loading') return <TabSkeleton />;
+  if (data.status === 'loading') return <TabSkeleton className="lg:max-w-[1120px]" />;
   if (data.status === 'error' || !ready || !progress) return <LoadError onRetry={data.reload} />;
 
   const studyTracks = savedTracks !== undefined ? savedTracks : ready.profile.studyTracks;

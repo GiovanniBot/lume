@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { Logo } from './Logo';
 
 /** Shown while a full-screen moment loads: the flame breathing softly. */
@@ -18,10 +19,13 @@ export function Loading({ label = 'Carregando…' }: { label?: string }) {
   );
 }
 
-/** Shown while a tab loads: the shape of a tab screen (title and cards), softly pulsing. */
-export function TabSkeleton({ label = 'Carregando…' }: { label?: string }) {
+/**
+ * Shown while a tab loads: the shape of a tab screen (title and cards), softly pulsing. It sits where `Screen`
+ * will (pass the same wide-screen width, e.g. `lg:max-w-[1040px]`), so nothing jumps when the page arrives.
+ */
+export function TabSkeleton({ label = 'Carregando…', className }: { label?: string; className?: string }) {
   return (
-    <div className="flex flex-col gap-4 px-4 pt-8 pb-6" role="status">
+    <div className={cn('flex flex-col gap-4 px-4 pt-8 pb-6 lg:mx-auto lg:max-w-[880px] lg:px-10 lg:pt-12', className)} role="status">
       <Skeleton className="mb-2 h-9 w-40 rounded-lg" />
       <Skeleton className="h-52" />
       <Skeleton className="h-32" />
