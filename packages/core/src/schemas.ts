@@ -182,6 +182,33 @@ export const journalEntryInputSchema = z.object({
 });
 export type JournalEntryInput = z.infer<typeof journalEntryInputSchema>;
 
+/** The learner's comment on a note: trimmed, and blank means none. */
+export const noteCommentSchema = z
+  .string()
+  .nullish()
+  .transform((value) => (value?.trim() ? value.trim() : null))
+  .refine((value) => value === null || charLength(value) <= TEXT_LIMITS.noteComment, {
+    message: `Use no máximo ${TEXT_LIMITS.noteComment} caracteres.`,
+  });
+
+/**
+ * A note as the app saves it: the passage the learner selected in a base (`quote`), where it starts in the lesson's
+ * text (see `Note`) and an optional comment. Mirrors the CHECKs of public.notes.
+ */
+export const noteInputSchema = z
+  .object({
+    conceptId: conceptIdSchema,
+    lessonId: z.string().min(1).max(100).nullable(),
+    lessonTitle: text(TEXT_LIMITS.lessonTitle, 0),
+    quote: text(TEXT_LIMITS.noteQuote),
+    comment: noteCommentSchema,
+    block: z.number().int().min(0),
+    startOffset: z.number().int().min(0),
+    endOffset: z.number().int().min(1),
+  })
+  .refine((note) => note.endOffset > note.startOffset, { message: 'Trecho vazio.', path: ['endOffset'] });
+export type NoteInput = z.input<typeof noteInputSchema>;
+
 export const profileUpdateSchema = z
   .object({
     displayName: text(TEXT_LIMITS.displayName, 0),

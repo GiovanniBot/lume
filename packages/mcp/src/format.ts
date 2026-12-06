@@ -11,7 +11,7 @@ import {
   type Track,
 } from '@lume/core';
 import { chapterTitle } from '@lume/core/catalog';
-import type { AgentConcept, AgentContext, AgentExercise, AgentLesson, AgentQuestion, AgentReinforcement } from './backend';
+import type { AgentConcept, AgentContext, AgentExercise, AgentLesson, AgentNote, AgentQuestion, AgentReinforcement } from './backend';
 
 /** `JavaScript (js)`: the title the learner sees plus the id the tools take. */
 export const trackLabel = (track: Track) => `${TRACK_META[track].title} (${track})`;
@@ -144,6 +144,8 @@ export function formatContext(context: AgentContext, mode: 'cloud' | 'local'): s
     out.push(`- ${entry.createdAt.slice(0, 10)} ${KIND_NAMES[entry.kind]}${concept}${words}: ${entry.text}`);
   }
   out.push('');
+
+  out.push(...notesSection(context, mode));
 
   out.push(...pathSection(context, mode), '');
   out.push(...reinforcementSection(context, mode), '');
@@ -296,6 +298,32 @@ function pathSection(context: AgentContext, mode: 'cloud' | 'local'): string[] {
   if (withoutLesson.length > 0) {
     out.push(`- Exercício sem lição (crie a base com criar_licao): ${withoutLesson.map((step) => step.conceptId).join(', ')}`);
   }
+  return out;
+}
+
+/** Cuts a text to `max` characters, marking the cut with "…". */
+const cut = (text: string, max: number) => {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  return flat.length > max ? `${flat.slice(0, max).trimEnd()}…` : flat;
+};
+
+function noteLine(note: AgentNote, concepts: readonly AgentConcept[]): string {
+  const title = concepts.find((concept) => concept.id === note.conceptId)?.title;
+  const base = note.lessonTitle ? ` (base "${cut(note.lessonTitle, 60)}")` : '';
+  return `- ${note.createdAt.slice(0, 10)} ${note.conceptId}${title ? ` · ${title}` : ''}${base}: trecho "${cut(note.quote, 100)}" · comentário: "${cut(note.comment, 200)}"`;
+}
+
+/**
+ * `## Anotações da pessoa`: the passages of the bases the learner kept with a comment, in their own words (what
+ * caught their attention or confused them). Left out for a server that predates notes.
+ */
+function notesSection(context: AgentContext, mode: 'cloud' | 'local'): string[] {
+  if (mode === 'cloud' && !context.notes) return [];
+  const out = ['## Anotações da pessoa (trechos das bases com o comentário dela)'];
+  if (mode === 'local') out.push('Não disponível no modo local: as anotações ficam só no app.');
+  else if (context.notes!.length === 0) out.push('Nenhuma anotação com comentário ainda.');
+  else out.push(...context.notes!.map((note) => noteLine(note, context.concepts)));
+  out.push('');
   return out;
 }
 

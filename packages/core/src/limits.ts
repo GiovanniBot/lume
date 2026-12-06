@@ -38,6 +38,10 @@ export const LIMITS = {
   lessonsCreatedPerDay: 30,
   /** Retired lessons kept per learner; the oldest are deleted beyond this. */
   retiredLessonsKept: 300,
+  /** Notes ("anotações": passages the learner kept from the bases) per learner. */
+  notesPerUser: 1000,
+  /** Notes created per day (learner's timezone). */
+  notesCreatedPerDay: 100,
 } as const;
 
 /** Maximum lengths, in characters (Unicode code points, like Postgres `char_length`). */
@@ -66,6 +70,10 @@ export const TEXT_LIMITS = {
   lessonTitle: 120,
   /** A lesson's text (plain text with light markup; see LESSON_BODY_MIN for the minimum). */
   lessonBody: 6000,
+  /** The passage of a base the learner kept in a note. */
+  noteQuote: 1000,
+  /** The learner's own comment on a note. */
+  noteComment: 1000,
 } as const;
 
 /** A lesson's text needs at least this many characters: a base explanation, not a one-liner. */

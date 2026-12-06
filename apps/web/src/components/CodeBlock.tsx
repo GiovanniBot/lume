@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from 'react';
+import { Fragment, type HTMLAttributes, type ReactNode } from 'react';
 import { highlight, type TokenKind } from '../lib/highlight';
 import { cn } from '@/lib/utils';
 
@@ -9,8 +9,22 @@ const TOKEN: Record<Exclude<TokenKind, 'plain'>, string> = {
   comment: 'text-code-comment italic',
 };
 
-/** A code snippet in JetBrains Mono, lightly coloured, scrolling sideways instead of wrapping. */
-export function CodeBlock({ code, className, ...props }: { code: string; className?: string } & Omit<HTMLAttributes<HTMLPreElement>, 'children'>) {
+/**
+ * A code snippet in JetBrains Mono, lightly coloured, scrolling sideways instead of wrapping. `renderText` draws a
+ * token's text given where it starts in the code (a lesson highlights kept passages this way); by default, as is.
+ */
+export function CodeBlock({
+  code,
+  className,
+  renderText,
+  ...props
+}: { code: string; className?: string; renderText?: (text: string, offset: number) => ReactNode } & Omit<HTMLAttributes<HTMLPreElement>, 'children'>) {
+  const tokens = highlight(code);
+  const starts: number[] = [];
+  tokens.reduce((start, token) => {
+    starts.push(start);
+    return start + token.text.length;
+  }, 0);
   return (
     <pre
       {...props}
@@ -22,13 +36,16 @@ export function CodeBlock({ code, className, ...props }: { code: string; classNa
       aria-label="Código"
     >
       <code>
-        {highlight(code).map((token, index) =>
-          token.kind === 'plain' ? token.text : (
+        {tokens.map((token, index) => {
+          const text = renderText ? renderText(token.text, starts[index]!) : token.text;
+          return token.kind === 'plain' ? (
+            <Fragment key={index}>{text}</Fragment>
+          ) : (
             <span key={index} className={TOKEN[token.kind]}>
-              {token.text}
+              {text}
             </span>
-          ),
-        )}
+          );
+        })}
       </code>
     </pre>
   );

@@ -54,6 +54,7 @@ export const router = createBrowserRouter([
           { path: '/mapa/:track', lazy: async () => ({ Component: (await import('../screens/map/TrackMap')).TrackMap }) },
           { path: '/codigo', lazy: async () => ({ Component: (await import('../screens/tabs/Exercises')).Exercises }) },
           { path: '/caminho', lazy: async () => ({ Component: (await import('../screens/path/Path')).Path }) },
+          { path: '/anotacoes', lazy: async () => ({ Component: (await import('../screens/notes/Notes')).Notes }) },
           { path: '/agente', lazy: async () => ({ Component: (await import('../screens/tabs/Agent')).Agent }) },
           { path: '/perfil', lazy: async () => ({ Component: (await import('../screens/tabs/Profile')).Profile }) },
         ],

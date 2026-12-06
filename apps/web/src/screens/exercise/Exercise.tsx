@@ -1,4 +1,4 @@
-import { agentAskText, agentHandoffText, allPassed, buildTutorContext, passedCount, TUTOR_SYSTEM_PROMPT, type Concept, type Exercise as ExerciseData, type RunResult } from '@lume/core';
+import { agentAskText, agentHandoffText, allPassed, buildTutorContext, passedCount, stepAfter, TUTOR_SYSTEM_PROMPT, type Concept, type Exercise as ExerciseData, type RunResult } from '@lume/core';
 import { ChevronLeft, Lightbulb, Play, RotateCcw, Sparkles } from 'lucide-react';
 import { animate, AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -16,6 +16,7 @@ import { LoadError, Loading, Notice } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
 import { useSession, useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
+import { usePathSteps } from '../../data/usePathSteps';
 import { openedInPath } from '../../lib/path';
 import { tokenColor } from '../../lib/motion';
 import { useIsDesktop } from '../../lib/useMediaQuery';
@@ -144,6 +145,9 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   // Opened as a step of the path (the path bar, `/caminho`, Hoje): the path's Voltar / Continuar sit at the bottom.
   // Opened from the Código tab or the map, the screen stays as it was.
   const pathMode = openedInPath(location.state);
+  const path = usePathSteps();
+  // On the path with a step after this one, its "Continuar" is the way on.
+  const hasNextStep = pathMode && path.status === 'ready' && stepAfter(path.data.steps, `exercise:${exercise.id}`) !== null;
   // The results are known at once; the Console reveals them one test at a time.
   const reveal = useTestReveal(result);
   const busy = running || reveal.revealing;
@@ -409,9 +413,11 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
             </span>
             <h2 className="text-lg leading-[1.3]">Exercício resolvido!</h2>
             <p className="text-muted-foreground">
-              {store.mode === 'cloud'
-                ? 'Todos os testes passaram. Seu agente vê o resultado e pode preparar o próximo passo.'
-                : 'Todos os testes passaram. Conte ao seu agente como foi, para ele preparar o próximo passo.'}
+              {hasNextStep
+                ? 'Todos os testes passaram. Toque em Continuar para o próximo passo.'
+                : store.mode === 'cloud'
+                  ? 'Todos os testes passaram. Seu agente vê o resultado e pode preparar o próximo passo.'
+                  : 'Todos os testes passaram. Conte ao seu agente como foi, para ele preparar o próximo passo.'}
             </p>
             {/* On the path, its "Continuar" at the bottom is the way on. */}
             {!pathMode && (
@@ -562,13 +568,14 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
     />
   );
 
-  const pathBar = (innerClassName?: string) => (
+  const pathBar = (innerClassName?: string, columns = false) => (
     <PathBar
       current={`exercise:${exercise.id}`}
       canContinue={canContinue}
       skippable={!canContinue}
       attention={solvedBefore ? null : solvedRun}
       innerClassName={innerClassName}
+      columns={columns}
     />
   );
 
@@ -626,7 +633,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
             </div>
           </div>
         </div>
-        {pathMode && pathBar()}
+        {pathMode && pathBar(undefined, true)}
         {dialogs}
       </div>
     );

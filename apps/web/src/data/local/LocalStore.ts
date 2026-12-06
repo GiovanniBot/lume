@@ -7,6 +7,8 @@ import {
   exerciseRunSchema,
   journalEntryInputSchema,
   localDay,
+  noteCommentSchema,
+  noteInputSchema,
   profileUpdateSchema,
   type Concept,
   type Exercise,
@@ -14,6 +16,8 @@ import {
   type JournalEntry,
   type JournalEntryInput,
   type Lesson,
+  type Note,
+  type NoteInput,
   type Profile,
   type ProfileUpdate,
   type QuestionPack,
@@ -284,6 +288,66 @@ export class LocalStore implements LocalDataStore {
     return options.limit === undefined ? entries : entries.slice(0, options.limit);
   }
 
+  // --- notes -----------------------------------------------------------------
+
+  async listNotes(options: { conceptId?: string; lessonId?: string } = {}): Promise<Note[]> {
+    const all = await (await this.db).getAllFromIndex('notes', 'byTime');
+    return all
+      .reverse()
+      .filter((note) => (options.conceptId === undefined || note.conceptId === options.conceptId) && (options.lessonId === undefined || note.lessonId === options.lessonId));
+  }
+
+  async addNote(input: NoteInput): Promise<Note> {
+    const parsed = noteInputSchema.safeParse(input);
+    if (!parsed.success) throw new UserFacingError(parsed.error.issues[0]?.message ?? 'Não deu para guardar esse trecho.');
+    const { lessonId, ...fields } = parsed.data;
+    // Same rules as the database: the learner's own lesson gives the concept and the title; a known concept; the limits.
+    const lesson = lessonId === null ? null : await this.getLesson(lessonId);
+    if (lessonId !== null && !lesson) throw new UserFacingError('Essa base não existe mais.');
+    const conceptId = lesson?.conceptId ?? fields.conceptId;
+    if (!(await this.listConcepts()).some((concept) => concept.id === conceptId)) throw new UserFacingError('Esse conceito não existe mais.');
+    const now = this.now();
+    const { timezone } = await this.getProfile();
+    const today = localDay(now, timezone);
+    const tx = (await this.db).transaction('notes', 'readwrite');
+    const all = await tx.store.getAll();
+    if (all.filter((note) => localDay(new Date(note.createdAt), timezone) === today).length >= LIMITS.notesCreatedPerDay) {
+      throw new UserFacingError(`Você já guardou ${LIMITS.notesCreatedPerDay} trechos hoje. Guarde o resto amanhã.`);
+    }
+    if (all.length >= LIMITS.notesPerUser) {
+      throw new UserFacingError(`Você já tem ${LIMITS.notesPerUser} anotações. Remova algumas que não usa mais para guardar outras.`);
+    }
+    const note: Note = {
+      id: crypto.randomUUID(),
+      userId: LOCAL_USER.id,
+      ...fields,
+      conceptId,
+      lessonId,
+      lessonTitle: lesson?.title ?? fields.lessonTitle,
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString(),
+    };
+    await tx.store.add(note);
+    await tx.done;
+    return note;
+  }
+
+  async updateNoteComment(id: string, comment: string | null): Promise<Note> {
+    const parsed = noteCommentSchema.safeParse(comment);
+    if (!parsed.success) throw new UserFacingError(parsed.error.issues[0]?.message ?? 'Confira o comentário.');
+    const tx = (await this.db).transaction('notes', 'readwrite');
+    const note = await tx.store.get(id);
+    if (!note) throw new UserFacingError('Essa anotação não existe mais.');
+    const updated: Note = note.comment === parsed.data ? note : { ...note, comment: parsed.data, updatedAt: this.now().toISOString() };
+    await tx.store.put(updated);
+    await tx.done;
+    return updated;
+  }
+
+  async deleteNote(id: string): Promise<void> {
+    await (await this.db).delete('notes', id);
+  }
+
   // --- question packs ------------------------------------------------------
 
   async importPack(raw: unknown): Promise<ImportResult> {
@@ -308,9 +372,20 @@ export class LocalStore implements LocalDataStore {
     const retired = (await tx.objectStore('lessons').getAll())
       .filter((lesson) => lesson.retiredAt !== null)
       .sort((a, b) => (b.retiredAt ?? '').localeCompare(a.retiredAt ?? '') || b.id.localeCompare(a.id));
-    await Promise.all(retired.slice(LIMITS.retiredLessonsKept).map((lesson) => tx.objectStore('lessons').delete(lesson.id)));
+    const pruned = retired.slice(LIMITS.retiredLessonsKept);
+    await Promise.all(pruned.map((lesson) => tx.objectStore('lessons').delete(lesson.id)));
     await tx.done;
+    // A note outlives its lesson (like `on delete set null`).
+    if (pruned.length > 0) await this.unlinkNotes(new Set(pruned.map((lesson) => lesson.id)));
     return { added: plan.questions.length, skipped: plan.skipped, exercises: plan.exercises.length, lessons: plan.lessons.length };
+  }
+
+  private async unlinkNotes(lessonIds: ReadonlySet<string>): Promise<void> {
+    const tx = (await this.db).transaction('notes', 'readwrite');
+    for (const note of await tx.store.getAll()) {
+      if (note.lessonId !== null && lessonIds.has(note.lessonId)) await tx.store.put({ ...note, lessonId: null });
+    }
+    await tx.done;
   }
 
   async exportPack(): Promise<QuestionPack> {
@@ -362,7 +437,7 @@ export class LocalStore implements LocalDataStore {
 
   async exportMyData(): Promise<MyDataExport> {
     const db = await this.db;
-    const [profile, personalConcepts, questions, mastery, answers, journal, studyDays, exercises, lessons] = await Promise.all([
+    const [profile, personalConcepts, questions, mastery, answers, journal, studyDays, exercises, lessons, notes] = await Promise.all([
       this.getProfile(),
       this.personalConcepts(),
       db.getAll('questions'),
@@ -372,6 +447,7 @@ export class LocalStore implements LocalDataStore {
       db.getAll('studyDays'),
       db.getAll('exercises'),
       db.getAll('lessons'),
+      db.getAllFromIndex('notes', 'byTime'),
     ]);
     return {
       format: 'lume-export',
@@ -387,12 +463,13 @@ export class LocalStore implements LocalDataStore {
       agentTokens: [],
       exercises,
       lessons,
+      notes,
     };
   }
 
   /** Erases everything but keeps the session, so the learner lands on a fresh start. */
   async deleteMyData(): Promise<void> {
-    const stores = ['profile', 'concepts', 'questions', 'mastery', 'answers', 'journal', 'studyDays', 'exercises', 'lessons'] as const;
+    const stores = ['profile', 'concepts', 'questions', 'mastery', 'answers', 'journal', 'studyDays', 'exercises', 'lessons', 'notes'] as const;
     const tx = (await this.db).transaction(stores, 'readwrite');
     await Promise.all(stores.map((name) => tx.objectStore(name).clear()));
     await tx.done;

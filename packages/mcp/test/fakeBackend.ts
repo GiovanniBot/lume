@@ -76,6 +76,15 @@ export const context: AgentContext = {
       openExercises: 0,
     },
   ],
+  notes: [
+    {
+      conceptId: concepts[0]!.id,
+      lessonTitle: 'A base',
+      quote: 'y'.repeat(101),
+      comment: 'Não entendi\npor que isso.',
+      createdAt: '2026-12-05T10:00:00Z',
+    },
+  ],
   limits: { ...LIMITS },
 };
 

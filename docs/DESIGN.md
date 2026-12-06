@@ -21,6 +21,7 @@ themes:
     raised: "#FBEDE0"
     highlight: "#FFEEDD"
     highlight-border: "#FFCEAE"
+    note-mark: "#FFE7A8"
     border: "#EED9C5"
     input: "#A88670"
     foreground: "#3D1D10"
@@ -50,6 +51,7 @@ themes:
     raised: "#46332C"
     highlight: "#50412E"
     highlight-border: "rgb(255 227 138 / 0.35)"
+    note-mark: "#584526"
     border: "#55403A"
     input: "#9A7D70"
     foreground: "#FFF6EB"
@@ -392,6 +394,12 @@ light / dark.
 `code-keyword`, `code-string`, `code-number`, `code-comment`, `code-function` (values in the frontmatter), on the
 page colour, in `CodeBlock` and the CodeMirror editor. All ≥ 4.5:1, the comment included.
 
+### Note highlight
+
+`note-mark` (a soft mel in light, mel dimmed toward cacau in dark) is the background of a kept passage (`<mark>` in
+`LessonBody`) and, at 45 %, the tint of a quoted note (`NoteQuote`). Text and code colours keep 4.5:1 on it, except
+`code-comment`, which keeps 3:1.
+
 ### Contrast (checked by `src/styles/tokens.test.ts`)
 
 | Pair | Light | Dark |
@@ -402,6 +410,7 @@ page colour, in `CodeBlock` and the CodeMirror editor. All ≥ 4.5:1, the commen
 | Muted text on card / page | 6.94:1 / 6.47:1 | 8.30:1 / 10.11:1 |
 | Placeholder on the field | 4.99:1 | 6.51:1 |
 | Code colours on page | ≥ 4.5:1 | ≥ 4.5:1 |
+| Text and code on `note-mark` | ≥ 4.5:1 (code comment ≥ 3:1) | ≥ 4.5:1 (code comment ≥ 3:1) |
 | Input edge, focus ring, mastery colours (graphics) | ≥ 3:1 (input 3.33:1) | ≥ 3:1 (input 3.74:1) |
 
 Every text pair passes WCAG AA 4.5:1 and every control, focus and mastery colour 3:1 in both themes; the test fails
@@ -444,7 +453,8 @@ reading, a quiet monospace for code.
 | Section / card title (`h2`) | 20 px (`text-lg`) | Fredoka 700 | 1.3 | the element |
 | Small title (`h3`) | 16 px | Fredoka 700 | 1.5 | the element |
 | Question prompt | 22 px (26 px on desktop) | Nunito Sans 700 | 1.3 | `text-[1.375rem] leading-[1.3]` |
-| Lesson body (`LessonBody`) | 17 px (18 px on desktop) | Nunito Sans 400 | 1.7 | `text-[1.0625rem] leading-[1.7] lg:text-[1.125rem]` |
+| Lesson title (`h1` on `/licao`) | 24 px, 28 px from 1024 px | Fredoka 700 | 1.25 | `text-[1.5rem] leading-[1.25] lg:text-[1.75rem]` |
+| Lesson body (`LessonBody`) | 16 px | Nunito Sans 400 | 1.65 | `text-base leading-[1.65]`; subtitles 18 px (`text-[1.125rem] leading-[1.35]`), inline code 0.9em, code blocks 14 px |
 | Entry wordmark | 40 px | Fredoka 700 (`font-brand`) | 1 | `AuthLayout` |
 | Big numbers (today's count, score) | 48 px / 36 px | Fredoka 700 (`font-display`) | 1 | arbitrary size, `text-primary` |
 | Body | 16 px (`text-base`) | Nunito Sans 400 | 1.5 | |
@@ -613,7 +623,7 @@ copy is next to each use.
 | State | Timing | Designer's copy | Used for |
 |---|---|---|---|
 | `oi` | 3.4 s loop | Vamos começar? | Entry screens (96, on the halo), the logo (still), empty states (80), "Nada para revisar" (80), Hoje before the first answer, the tutor's avatar (still, 32 / 44), the favicon and PWA icons. |
-| `curioso` | 0.62 s once | O que esse código retorna? | A new question in the review (until an option is picked); `/comecar` (80); the empty "Seu caminho" (80). |
+| `curioso` | 0.62 s once | O que esse código retorna? | A new question in the review (until an option is picked); `/comecar` (80); the empty "Seu caminho" (80); the empty "Anotações" (80). |
 | `focado` | 4 s loop | Uma pergunta por vez. | The review once an option is picked; the exercise while the learner writes. |
 | `pensando` | 2.3 s loop | Vamos por partes. | Saving an answer that takes over 400 ms; a test run or a tutor reply in progress; the Código empty state (80). |
 | `acerto` | 0.68 s once | Você acertou! | A right answer; all tests passing; a review end with at least half right (128). |
@@ -787,8 +797,12 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 | `CodeEditor` (`screens/exercise/`) | CodeMirror 6 themed with the Lume tokens: page background, JetBrains Mono 14 px at 1.6, line numbers in the placeholder colour, `primary` caret and `--code-selection`, the same syntax colours as `CodeBlock` (the theme follows Aparência through a CodeMirror `Compartment`), two-space indents, bracket closing and completion. Tab indents (Escape, then Tab, leaves); Ctrl/Cmd+Enter runs. Loaded only with the exercise screen. No library editor component fits the kit. |
 | `TestResults`, `ConsoleOutput` (`screens/exercise/`) | The exercise's tests as rows: before a run a grey circle; after, a green check with a `mastery-green/30` border and 6 % tint, or a red cross with the failure message in mono below; the run's error (syntax, load, timeout) above in a red-tinted mono box. The console as a mono `pre` of fixed height (34dvh, at least 11rem, scrolls, the learner can drag it taller) above the tests, so filling it never moves the rows (errors red, warnings yellow). |
 | `ExercisePrompt` (`screens/exercise/`) | The agent's prompt as paragraphs, `inline code` and fenced blocks (`CodeBlock`); never HTML. |
-| `LessonBody` | A lesson's body for reading (17 / 18 px, line height 1.7): paragraphs, `h2` subtitles (20 px Fredoka, 12 px more room above), bullet lists (`primary` markers), **bold**, `inline code` on a `raised` tint and code blocks (`CodeBlock`), parsed by the pure `lib/lessonMarkup.ts`; never HTML. Each block has `data-block="<index>"` and its text in reading order, so highlights and notes can point at it later. |
-| `PathBar` | The path's Voltar / Continuar at the bottom of a lesson or an exercise in path mode: a `nav` "Caminho" on the page surface with a top hairline, safe-area padding, a row lined up with the screen's column. Left, a link to `/caminho`: a 36 px `accent` tile with the route icon, "Passo 3 de 8" (12 px bold muted; "3 de 8" on phones) over the concept (14 px bold, truncating). Right, a secondary "Voltar" (icon only below 640 px) and the primary "Continuar" (44 px, 48 px from 1024 px). An unsolved exercise adds a ghost "Pular por agora" ("Pular" on phones) and the hint "Passe nos testes para continuar" (beside the buttons from 1024 px, a 12 px line under them below); when the tests pass, "Continuar" takes the focus and pulses to 106 % once (520 ms, `ease-lume`; not under reduced motion). The lesson shows the "Ctrl + Enter" hint from 1024 px. A polite live region names the step. |
+| `LessonBody` | A lesson's body for reading (16 px, line height 1.65): paragraphs, `h2` subtitles (18 px Fredoka, 12 px more room above), bullet lists (`primary` markers), **bold**, `inline code` (0.9em) on a `raised` tint and code blocks (`CodeBlock`, which can render its text through `renderText`), parsed by the pure `lib/lessonMarkup.ts`; never HTML. Each block has `data-block="<index>"` and its text in reading order, which anchors the notes (`lib/lessonSelection.ts`). Kept passages are `<mark data-note>` on `note-mark`; the first piece of each is focusable (`role="button"`, `aria-haspopup="dialog"`, `aria-roledescription="anotação"`). |
+| `NotePanel` / `NoteQuote` | A note opened from its highlight: a `Popover` anchored to the mark on pointer devices, a `DetailSheet` drawer on phones, holding `NoteDetails` (quote, comment, edit, remove confirmed inline, "Ver todas as anotações"). `NoteQuote` is the quoted passage: a blockquote with a 3 px `primary` 60 % rule on the left and a `note-mark` 45 % tint. |
+| `NoteCommentField` | The labelled textarea for a note's comment ("Seu comentário"); the counter appears within 150 characters of the 1000 limit and turns `destructive` past it. |
+| `SelectionMenu` (`screens/lesson`) | What a text selection in a base offers: on pointer devices a small floating `popover`-surface toolbar above the selection (flipped below near the top; Alt+A opens it from the keyboard, arrow keys move, Esc closes), on phones a bar docked over the `PathBar`. "Salvar nas minhas anotações" (primary) and "Comentar" (secondary), which turns into `NoteCompose`. |
+| `PathSteps` / `UpcomingSteps` | The path's steps grouped by concept (shared by `/caminho` and the path panel): the group header says what the concept has ("Base · 2 exercícios") with a muted pill "Sem exercício ainda" / "Sem base ainda"; a concept with a base and no exercise gets a dashed request row that opens the copyable request. `UpcomingSteps` is "A seguir": up to 5 muted accordion rows (one open at a time; the chapter in muted 12 px) with "Seu agente ainda não preparou este passo." and the request, a "Copiar pedido" for the first three, a skeleton while loading and, with no chosen tracks, a hint linking to the Mapa. |
+| `PathBar` | The path's Voltar / Continuar at the bottom of a lesson or an exercise in path mode: a `nav` "Caminho" on the page surface with a top hairline, safe-area padding, a row lined up with the screen's column. Left, a large button that opens the path panel (`aria-haspopup="dialog"`, `aria-expanded`): a 36 px `accent` tile with the list icon, "Passo 3 de 8" (12 px bold muted; "3 de 8" on phones) over the concept (14 px bold, truncating), the whole block a hover surface; on the desktop exercise the bar is a grid like the columns above and the button fills the left cell up to its divider. The panel is a modal `Sheet` from the left (88 vw, at most 400 px), "Seu caminho": progress, `PathSteps` (the current step highlighted and scrolled into view; a row navigates and closes the panel), `UpcomingSteps` and the link "Abrir a página do caminho"; Ctrl+Enter does nothing while it is open. Right, a secondary "Voltar" (icon only below 640 px) and the primary "Continuar"; every button in the bar is 44 px (48 px from 1024 px), and the bar's bottom padding leaves room for the primary button's shadow. An unsolved exercise adds a ghost "Pular por agora" ("Pular" on phones) and the hint "Passe nos testes para continuar" (beside the buttons from 1024 px, a 12 px line under them below); when the tests pass, "Continuar" takes the focus and pulses to 106 % once (520 ms, `ease-lume`; not under reduced motion). The lesson shows the "Ctrl + Enter" hint from 1024 px. A polite live region names the step. |
 | `TutorChat` (`screens/exercise/`) | A chat panel. Header: 40 px round avatar (the still `oi` mascot; 32 px on phones, 44 px from 768 px), "Tutor" and the muted "Vê seu código e os testes", a "⋯" `DropdownMenu` ("Guardar o que aprendi", "Limpar conversa", the model as a disabled line, "Trocar chave ou modelo" → `/perfil#ia`). Messages in a `role="log"` list that starts at the bottom when short: the learner's on the right in a `bg-primary/15` bubble (`rounded-2xl`, smaller bottom-right corner, 80 % max), the tutor's on the left on the raised surface with no border (smaller bottom-left corner), a 28 px avatar by the first of each group; 4 px inside a group, 16 px between groups. Code blocks take the bubble's width and scroll sideways. Typing: three pulsing dots before the first word, then a thin `primary` caret while it streams (both still under reduced motion). "Resposta interrompida" as a small muted label under the bubble; errors as a red-bordered tutor bubble with "Tentar de novo". It follows new content only when already at the bottom, else a round "↓" button shows above the composer. Empty with a key: a greeting bubble and the three quick questions as outline `primary` pills stacked on the right. Without a key: two tutor bubbles ("Abrir IA no app", "Copiar pedido para o agente") and a disabled composer. Composer: one `rounded-3xl` raised pill with an auto-growing textarea (1 to 6 lines) and a round 44 px `primary` send button that becomes a round light stop button; Enter sends with a fine pointer, only the button on touch. Rendered by `ExercisePrompt`, never HTML. "Guardar o que aprendi" (`NotebookPen`): a quiet ghost button under the last message once there is something new to keep (and an item in the "⋯" menu); a "Resumindo a conversa…" tutor bubble with "Parar", then a raised review card that takes the focus: one labelled textarea per note ("Entendeu", "Dificuldade", "Analogia que funcionou"; the learner's words between quotes), an X to remove each, "Salvar no diário" (primary) and "Descartar" (ghost); afterwards a muted line ("Guardado no seu diário…" or "Nada novo para guardar desta vez."). |
 | `AiSettingsCard` (`screens/tabs/`) | "IA no app" in Perfil (`#ia`, scrolls into view when linked): the privacy copy, then either the connect form (provider as three `aria-pressed` toggle cards, a password `TextField` with a link to the provider's key page, a secondary "Conectar" that checks the key by listing models) or the connected view (provider and the masked key `••••abcd` in a small `dl`, a native `select` of models, "Testar" and a destructive "Remover chave" through `ConfirmDialog`). |
 | Confetti (`celebrate`, `screens/exercise/`) | `canvas-confetti`, one small burst (80 pieces) in coral, laranja, mel, pêssego and green from the success card (the bottom of the screen when the card is hidden) when every test passes; nothing under reduced motion. |
@@ -898,8 +912,10 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 - **Base (`/licao/:id`).** Full screen, no tab bar, a calm reading page: the exercise's thin header (ghost back
   button, muted "Base do conceito"), sticky; one 680 px column with the "Trilha · Conceito" outline badge (plus
   "Reforço", or "Lida"), the title (`h1`), for a reinforcement lesson one muted line ("Seu agente escreveu esta base
-  depois de ver onde você errou."), then `LessonBody`. The `PathBar` sticks to the bottom, its row lined up with the
-  column. No mascot: nothing moves while the learner reads.
+  depois de ver onde você errou."), then `LessonBody`. The header's right side has a ghost "Anotações" button with
+  the lesson's count in an `accent` pill, to `/anotacoes?conceito=`. Selecting text opens the `SelectionMenu`; a
+  saved passage turns into a highlight and a polite line "Guardado nas suas anotações." with "Ver" (6 s). The
+  `PathBar` sticks to the bottom, its row lined up with the column. No mascot: nothing moves while the learner reads.
 - **Seu caminho (`/caminho`).** A `Screen` with the tab bar (no tab is active): "Seu caminho" and its subtitle; a
   progress card ("5 de 8 passos feitos", `Progress`, the primary "Continuar de onde parei"); then one section per
   concept (an `h2` with the concept, the track in muted 14 px and, when all its steps are done, a green "Feito" with
@@ -910,7 +926,14 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
   session (Código's pattern). Empty: the highlighted card with `curioso`, "Nada aqui ainda", the line and the
   request box (a dashed sunken box with the quoted request, "Copiar pedido" and "Como pedir ao agente"). At the end
   (or `?fim=1`): the highlighted end card on top (`conquista` beside "Você chegou ao fim do que está pronto.", the
-  request naming the next concept) and the progress card steps down to `raised` with a secondary button.
+  request naming the next concept) and the progress card steps down to `raised` with a secondary button. After the
+  steps, "A seguir" (`UpcomingSteps`). Beside the title, a ghost "Anotações" link with the count.
+- **Anotações (`/anotacoes`).** A `Screen` with the tab bar (no tab is active): a search field with the search icon,
+  a "Só: <conceito>" chip (`primary` outline on `accent`, a round clear button) under `?conceito=`, a polite count,
+  then one section per concept (an `h2` with the concept and the track in muted 14 px) of note cards: `NoteQuote`,
+  the comment (or a ghost "Adicionar comentário"), a muted meta line "Base: <link>" (or "(base antiga)") · date, and
+  44 px icon buttons to edit and remove (remove confirms inline in a `destructive` outlined box, focus on
+  "Cancelar"). Empty: the highlighted card with `curioso` 80, "Nenhuma anotação ainda" and "Ver o caminho".
 - **Seu caminho on Hoje.** A `default` card right after today's review card: "Seu caminho" with "3 de 8", the next
   step (a 32 px `accent` icon tile, "Próximo: Base · <título>" and the track · concept; or "Reforço: <título>" and
   "Seu agente preparou uma base sobre algo que você errou."), a `Progress` bar, "Continuar" (primary only when
@@ -954,7 +977,8 @@ Every screen and where the system's pieces land (route → file → what it uses
 | Mapa (`/mapa`, `/mapa/:track`) | `screens/map/*` | — | "Próximo passo" card | `TrackCard`, `ConceptTile`, `MasteryBar`, `MasteryDot`, `DetailSheet`, `StudyTracksSheet`. |
 | Código (`/codigo`) | `screens/tabs/Exercises.tsx` | empty state: `pensando` 80 | the empty state | `ExerciseRow`, track chips. |
 | Base (`/licao/:id`) | `screens/lesson/Lesson.tsx`, `LessonBody` | — (a calm reading page) | "Continuar" in the `PathBar` | `Badge`, `CodeBlock`; "Base não encontrada" card with "Ver o caminho". |
-| Seu caminho (`/caminho`) | `screens/path/Path.tsx` | empty: `curioso` 80; end: `conquista` 80 | the current step ("Você está aqui"), or the end card; "Continuar de onde parei" | `Progress`, `Badge`, `CopyButton` (the request for the agent), step rows like `ExerciseRow`. |
+| Seu caminho (`/caminho`) | `screens/path/Path.tsx`, `PathSteps` | empty: `curioso` 80; end: `conquista` 80 | the current step ("Você está aqui"), or the end card; "Continuar de onde parei" | `Progress`, `Badge`, `CopyButton` (the request for the agent), step rows like `ExerciseRow`, `UpcomingSteps`. |
+| Anotações (`/anotacoes`) | `screens/notes/Notes.tsx` | empty: `curioso` 80 | — | `Input` (search), `NoteQuote`, `NoteCommentField`, `Card`. |
 | Exercício (`/exercicio/:id`) | `screens/exercise/*` | the exercise priority, 56 in the desktop action bar / 40 in the phone run bar | the success card; "Rodar testes" | `CodeEditor` (themed per Aparência), `TestResults`, `TutorChat` (avatar = still `oi`), confetti in the palette. |
 | Agente (`/agente`) | `screens/tabs/Agent.tsx`, `agent/*` | — | the address card; "Copiar endereço" | `Tabs`, `Snippet`, `Disclosure`; agent keys in a highlighted box. |
 | Perfil (`/perfil`) | `screens/tabs/Profile.tsx` | `FlameCard` (96, the stage grid at 48) | — (settings save in place) | `FlameCard` (`#chama`), `DeviceCard` (Aparência, Animações do mascote), `AiSettingsCard` (`#ia`), `ReminderToggle`, `TimePicker`, `Stepper`, `ConfirmDialog`. |

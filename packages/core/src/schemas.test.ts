@@ -6,6 +6,7 @@ import {
   exerciseRunSchema,
   journalEntryInputSchema,
   lessonInputSchema,
+  noteInputSchema,
   profileUpdateSchema,
   questionInputSchema,
   questionPackSchema,
@@ -139,6 +140,35 @@ describe('journalEntryInputSchema', () => {
     expect(journalEntryInputSchema.safeParse({ kind: 'insight', text: repeat(TEXT_LIMITS.journalText + 1) }).success).toBe(
       false,
     );
+  });
+});
+
+describe('noteInputSchema', () => {
+  const validNote = {
+    conceptId: 'js-closures',
+    lessonId: 'l-1',
+    lessonTitle: 'Closures: a mochila da função',
+    quote: '  uma função que lembra  ',
+    comment: '   ',
+    block: 2,
+    startOffset: 10,
+    endOffset: 31,
+  };
+
+  it('trims the quote and turns a blank comment into none', () => {
+    expect(noteInputSchema.parse(validNote)).toEqual({ ...validNote, quote: 'uma função que lembra', comment: null });
+    expect(noteInputSchema.parse({ ...validNote, comment: ' Por que lembra? ' }).comment).toBe('Por que lembra?');
+    expect(noteInputSchema.parse({ ...validNote, comment: undefined }).comment).toBeNull();
+  });
+
+  it('limits the quote, the comment and the anchor', () => {
+    expect(noteInputSchema.safeParse({ ...validNote, quote: ' ' }).success).toBe(false);
+    expect(noteInputSchema.safeParse({ ...validNote, quote: repeat(TEXT_LIMITS.noteQuote) }).success).toBe(true);
+    expect(noteInputSchema.safeParse({ ...validNote, quote: repeat(TEXT_LIMITS.noteQuote + 1) }).success).toBe(false);
+    expect(noteInputSchema.safeParse({ ...validNote, comment: repeat(TEXT_LIMITS.noteComment + 1) }).success).toBe(false);
+    expect(noteInputSchema.safeParse({ ...validNote, block: -1 }).success).toBe(false);
+    expect(noteInputSchema.safeParse({ ...validNote, endOffset: 10 }).success).toBe(false);
+    expect(noteInputSchema.safeParse({ ...validNote, startOffset: 1.5 }).success).toBe(false);
   });
 });
 

@@ -79,6 +79,7 @@ All tables have RLS: a user reads and writes only rows where `user_id = auth.uid
 | `agent_tokens` | personal tokens for the MCP | `name`, `token_hash` (sha256), `last_used_at`, `revoked_at` |
 | `exercises` | coding exercises, per learner | content written by the agent and never changed: `concept_id`, `language` (`javascript`), `title` (≤ 120), `prompt` (≤ 4000), `starter_code` (≤ 4000), `tests jsonb` (1–20 of `{name ≤ 160, code ≤ 2000}`), `hints text[]` (≤ 3, each ≤ 300), `retired_at`. **No solution field anywhere.** Learner progress, writable only by the learner: `code` (≤ 20000, autosaved), `attempts`, `passed_at` (first time every test passed; kept), `last_run_at`, `last_passed`, `last_total` |
 | `lessons` | base lessons ("lições"), per learner | written by the agent and never changed: `concept_id`, `title` (≤ 120), `body` (200–6000, plain text with light markup: paragraphs split by blank lines, `## ` subtitle lines, `inline code`, fenced blocks with three backticks (optionally `js`), `- ` lists, `**bold**`; no HTML, images or links), `reason` (`path` default, or `reinforcement`), `retired_at`. **At most one active lesson per concept** (partial unique index): inserting one retires the concept's previous lesson in the same statement. Written only by the learner: `read_at` (first reading kept, server time). No insert or delete by the learner |
+| `notes` | passages the learner highlighted in a lesson ("anotações"), per learner | `concept_id`, `lesson_id` (null once the lesson is deleted; the note survives a rewrite or retirement), `lesson_title` (≤ 120, copied from the lesson so an old note still says where it came from), `quote` (1–1000, the text kept), `comment` (optional, 1–1000), and the anchor in the lesson: `block` (index of the body block), `start_offset`, `end_offset` (characters in that block's text; end > start). Insert and delete by the learner; update only `comment` (`updated_at` changes only then). On insert a trigger checks the lesson is the learner's and copies its concept and title. Not in Realtime |
 
 **Seeding the catalog.** `npm run generate:seed -w @lume/db` writes the whole catalog
 (`packages/core/src/catalog/tracks/*.json`) as an idempotent upsert (`on conflict (id) do update`) into the migration
@@ -98,6 +99,7 @@ Linux, VPS deploy, AWS, monitoring, deploy with GitHub Actions, Ansible and Terr
 - 5 active agent tokens per learner.
 - 10 active exercises per concept; 300 active exercises per learner; 30 exercises created per day; 300 retired ones kept.
 - 1 active lesson per concept; 300 active lessons per learner; 30 lessons created per day; 300 retired ones kept.
+- 1000 notes per learner; 100 notes created per day.
 - Text lengths as in the table above.
 
 ### Agent RPCs (SECURITY DEFINER, first argument is the token)
@@ -107,7 +109,8 @@ and `token => null`, in which case the learner is `auth.uid()`. Same validation 
 
 
 - `agent_get_context(token)` → profile (with the chosen study tracks), interests, concepts (track, chapter, depth) with mastery and question counts, the last 30 wrong
-  answers (prompt, correct answer, the wrong option chosen), the last 30 journal entries, and the limits.
+  answers (prompt, correct answer, the wrong option chosen), the last 30 journal entries, the 8 most recent notes that have a comment (concept, lesson title, quote cut to
+  100 characters, comment cut to 200, created time), and the limits.
 - `agent_list_questions(token, concept_id)`
 - `agent_create_questions(token, questions jsonb)` → validates everything, returns created ids or a clear error.
 - `agent_retire_question(token, question_id)`
@@ -373,7 +376,8 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
    conceito" (or "Voltar para os exercícios" when opened from Código) at the top of Console and confetti from it (none under reduced motion); the result is announced to
    screen readers once it all shows. **In path mode** (opened with the router state `{ path: true }`: from the path
    bar, `/caminho`, Hoje's path card or a lesson's "Continuar") the path bar sits at the bottom, the back button goes
-   to `/caminho` and the success card has no button (the bar's "Continuar" is the way on). Opened from Código or the
+   to `/caminho` and the success card has no button (the bar's "Continuar" is the way on; when there is a next
+   step its text ends "Toque em Continuar para o próximo passo."). Opened from Código or the
    map (no state), the screen is unchanged.
 9. **Base** (`/licao/:id`, full screen, loaded on demand) — a lesson as a calm reading page: a header with the back
    button (to `/revisao` when opened from the review, `/caminho` in path mode, else the concept's sheet) and
@@ -381,26 +385,59 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
    with "Seu agente escreveu esta base depois de ver onde você errou." under the title; "Lida" once read), the title
    and the body (`lib/lessonMarkup.ts` parses the light markup into paragraphs, subtitles, lists, bold, inline code
    and code blocks; anything else stays a paragraph; never HTML; every block carries `data-block="<index>"` with its
-   text in reading order, for highlights and notes later). The path bar is always there; the lesson is marked read
+   text in reading order, which anchors the notes). Body 16 px with line height 1.65; title 1.5rem (1.75rem from
+   1024 px), subtitles 1.125rem. The path bar is always there; the lesson is marked read
    (`markLessonRead`) when the learner presses its **Continuar**, not on opening. A missing or retired lesson shows
    "Base não encontrada" with "Ver o caminho".
+   - **Notes ("anotações").** Selecting text in the body (one or more blocks, inline code and code blocks included)
+     opens a menu: floating above the selection on pointer devices (below it when there is no room; Alt+A opens it
+     from the keyboard, arrows move between its buttons, Esc closes) and a bar docked over the path bar on phones.
+     It offers **Salvar nas minhas anotações** and **Comentar**, which saves with a comment (optional, ≤ 1000, the
+     counter appears near the limit). Saved passages show as `<mark>` highlights (the newest wins where two
+     overlap); clicking or Enter on one opens the note in a popover (desktop) or a drawer (phones) to read, edit the
+     comment, remove (confirmed inline) or "Ver todas as anotações". A polite live region says "Guardado nas suas
+     anotações." with a "Ver" link (6 s). The header has an **Anotações** button with the lesson's count, to
+     `/anotacoes?conceito=<id>`. A note whose text no longer matches the block (the lesson was rewritten) is not
+     drawn but stays in the list.
 10. **Seu caminho** (`/caminho`, with the tab bar, no tab of its own) — "As bases e os exercícios que o seu agente
    preparou, na ordem.": the progress ("5 de 8 passos feitos", a bar) with **Continuar de onde parei** (the first
-   step not done), then the steps grouped by concept (title and track; a concept all done is muted with "Feito"),
+   step not done), then the steps grouped by concept (title, track and what it has, "Base · 2 exercícios", with a
+   pill "Sem exercício ainda" / "Sem base ainda" when one is missing; a concept all done is muted with "Feito"; a
+   concept with a base and no exercise gets one more row that opens the request `Crie um exercício de código no
+   Lume sobre "<conceito>".`),
    each a row (book or code icon, title, "Base · passo 3 de 8", "Nova" / "Reforço" / "Lida" or the exercise's
    state) linking to the step in path mode. The current step is the highlighted card ("Você está aqui", "Continuar
    daqui"). Empty: the curious mascot, "Seu caminho começa quando o seu agente preparar a primeira base." and a
    request to copy for the agent. Everything done, or `?fim=1` (Continuar after the last step): "Você chegou ao fim
    do que está pronto." with the `conquista` mascot (played once per path end, per tab session) and a request for
-   the next steps naming the next concept of the chosen tracks.
+   the next steps naming the next concept of the chosen tracks. After the steps, **A seguir**: the next 5 concepts
+   of the chosen tracks not on the path (`upcomingConcepts` in `lib/path.ts`: tracks in map order, each the next by
+   `nextConcept`), muted rows that open one at a time to "Seu agente ainda não preparou este passo." and the request
+   `Prepare no Lume a base e um exercício sobre "<conceito>" (o próximo do meu caminho).`, plus one "Copiar pedido"
+   for the first three (`Prepare os próximos passos do meu caminho no Lume: a base e um exercício de …`). No chosen
+   tracks: a hint with a link to the Mapa. Beside the title, a ghost **Anotações** link with the count.
+   The step list and "A seguir" live in `components/PathSteps.tsx`, shared with the path panel.
    - **Path bar** (`components/PathBar.tsx`, on a lesson and on an exercise in path mode): a `nav` "Caminho" fixed
-     at the bottom (safe area respected): a link to `/caminho` with the place ("Passo 3 de 8") and the concept,
+     at the bottom (safe area respected): a large button with the place ("Passo 3 de 8") and the concept
+     (`aria-haspopup="dialog"`; on the desktop exercise it fills the left column up to the divider) that opens the
+     **path panel**, a modal sheet from the left, "Seu caminho": the progress, the steps as on `/caminho` with the
+     current one highlighted and scrolled into view (a row goes to the step and closes the panel), "A seguir"
+     (loaded when the panel opens, a skeleton meanwhile) and "Abrir a página do caminho". Then
      **Voltar** (the previous step; disabled on the first) and **Continuar** (the next step, or `/caminho?fim=1`
-     after the last). On an exercise not solved yet, "Continuar" is disabled with "Passe nos testes para continuar"
+     after the last), all buttons the same height. On an exercise not solved yet, "Continuar" is disabled with "Passe nos testes para continuar"
      and a ghost **Pular por agora** moves on (the exercise stays open); when the tests pass, "Continuar" takes the
-     focus and pulses once. Ctrl/Cmd+Enter presses it on the lesson (on the exercise those keys run the tests). On
+     focus and pulses once. Ctrl/Cmd+Enter presses it on the lesson (on the exercise those keys run the tests),
+     never while the path panel is open. On
      phones it sits under the panels (never over the run bar or the tutor's composer) and steps aside while the
      on-screen keyboard is open. A polite live region says which step it is.
+11. **Anotações** (`/anotacoes`, with the tab bar, no tab of its own; from a lesson's header and `/caminho`) — "Os
+   trechos que você guardou das bases, com os seus comentários.": a search over passages and comments (accents
+   ignored), the count, and the notes grouped by concept (newest first), each a card with the quote, the comment or
+   "Adicionar comentário", "Base: <link>" (or "(base antiga)" when the lesson is gone or retired) and the date, edit
+   and remove (confirmed inline). `?conceito=<id>` shows one concept, with a "Só: <conceito>" chip that clears it.
+   Empty: the `curioso` mascot, how to keep a passage, and "Ver o caminho". Notes are in "Exportar meus dados" and
+   "Apagar meus dados"; in local mode they live in IndexedDB (version 4), are not in the pack, and the agent does
+   not see them. `ler_contexto` shows "Anotações da pessoa" (the 8 latest with a comment) after "Diário recente".
 
 ## Mascot and evolution
 

@@ -3,9 +3,12 @@ import {
   exerciseRunSchema,
   journalEntryInputSchema,
   localDay,
+  noteCommentSchema,
+  noteInputSchema,
   profileUpdateSchema,
   type ExerciseRun,
   type JournalEntryInput,
+  type NoteInput,
   type ProfileUpdate,
 } from '@lume/core';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -34,10 +37,14 @@ import {
   toJournalEntry,
   toLesson,
   toMastery,
+  toNote,
   toProfile,
   toQuestion,
   toStudyDay,
 } from './rows';
+
+/** A uuid; anything else cannot be a row id, and Postgres would answer with a type error. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const TOKEN_COLUMNS = 'id, user_id, name, created_at, last_used_at, revoked_at';
 
@@ -338,6 +345,55 @@ export class SupabaseStore implements CloudDataStore {
     return unwrap(await query).map(toJournalEntry);
   }
 
+  // --- notes -----------------------------------------------------------------
+
+  async listNotes(options: { conceptId?: string; lessonId?: string } = {}) {
+    if (options.lessonId !== undefined && !UUID.test(options.lessonId)) return [];
+    let query = this.client.from('notes').select('*');
+    if (options.conceptId !== undefined) query = query.eq('concept_id', options.conceptId);
+    if (options.lessonId !== undefined) query = query.eq('lesson_id', options.lessonId);
+    const rows = unwrap(await query.order('created_at', { ascending: false }).order('id', { ascending: false }));
+    return rows.map(toNote);
+  }
+
+  async addNote(input: NoteInput) {
+    const parsed = noteInputSchema.safeParse(input);
+    if (!parsed.success) throw new UserFacingError(parsed.error.issues[0]?.message ?? 'Não deu para guardar esse trecho.');
+    const note = parsed.data;
+    // The database takes the lesson's concept and title, checks the limits and stamps the times.
+    const row = await this.client
+      .from('notes')
+      .insert({
+        concept_id: note.conceptId,
+        lesson_id: note.lessonId,
+        lesson_title: note.lessonTitle,
+        quote: note.quote,
+        comment: note.comment,
+        block: note.block,
+        start_offset: note.startOffset,
+        end_offset: note.endOffset,
+      })
+      .select('*')
+      .single();
+    return toNote(unwrap(row));
+  }
+
+  async updateNoteComment(id: string, comment: string | null) {
+    const parsed = noteCommentSchema.safeParse(comment);
+    if (!parsed.success) throw new UserFacingError(parsed.error.issues[0]?.message ?? 'Confira o comentário.');
+    if (!UUID.test(id)) throw new UserFacingError('Essa anotação não existe mais.');
+    const { data, error } = await this.client.from('notes').update({ comment: parsed.data }).eq('id', id).select('*').maybeSingle();
+    if (error) throw dataError(error);
+    if (!data) throw new UserFacingError('Essa anotação não existe mais.');
+    return toNote(data);
+  }
+
+  async deleteNote(id: string) {
+    if (!UUID.test(id)) return;
+    const { error } = await this.client.from('notes').delete().eq('id', id);
+    if (error) throw dataError(error);
+  }
+
   // --- agent tokens --------------------------------------------------------
 
   async listAgentTokens() {
@@ -361,7 +417,7 @@ export class SupabaseStore implements CloudDataStore {
 
   async exportMyData(): Promise<MyDataExport> {
     const user = await this.requireUser();
-    const [profile, concepts, questions, mastery, answers, journal, studyDays, agentTokens, exercises, lessons] = await Promise.all([
+    const [profile, concepts, questions, mastery, answers, journal, studyDays, agentTokens, exercises, lessons, notes] = await Promise.all([
       this.getProfile(),
       this.client.from('concepts').select('*').eq('owner_id', user.id),
       this.client.from('questions').select('*'),
@@ -372,6 +428,7 @@ export class SupabaseStore implements CloudDataStore {
       this.listAgentTokens(),
       this.client.from('exercises').select('*').order('created_at'),
       this.client.from('lessons').select('*').order('created_at'),
+      this.client.from('notes').select('*').order('created_at'),
     ]);
     return {
       format: 'lume-export',
@@ -387,6 +444,7 @@ export class SupabaseStore implements CloudDataStore {
       agentTokens,
       exercises: unwrap(exercises).map(toExercise),
       lessons: unwrap(lessons).map(toLesson),
+      notes: unwrap(notes).map(toNote),
     };
   }
 

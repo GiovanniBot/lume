@@ -12,6 +12,7 @@ import type {
   Lesson,
   LessonReason,
   Mastery,
+  Note,
   Profile,
   ProfileUpdate,
   Question,
@@ -93,6 +94,21 @@ export type LessonRow = {
   created_at: string;
   retired_at: string | null;
   read_at: string | null;
+};
+
+export type NoteRow = {
+  id: string;
+  user_id: string;
+  concept_id: string;
+  lesson_id: string | null;
+  lesson_title: string;
+  quote: string;
+  comment: string | null;
+  block: number;
+  start_offset: number;
+  end_offset: number;
+  created_at: string;
+  updated_at: string;
 };
 
 export type MasteryRow = {
@@ -223,6 +239,21 @@ export const toLesson = (row: LessonRow): Lesson => ({
   createdAt: row.created_at,
   retiredAt: row.retired_at,
   readAt: row.read_at,
+});
+
+export const toNote = (row: NoteRow): Note => ({
+  id: row.id,
+  userId: row.user_id,
+  conceptId: row.concept_id,
+  lessonId: row.lesson_id,
+  lessonTitle: row.lesson_title,
+  quote: row.quote,
+  comment: row.comment,
+  block: row.block,
+  startOffset: row.start_offset,
+  endOffset: row.end_offset,
+  createdAt: row.created_at,
+  updatedAt: row.updated_at,
 });
 
 export const toMastery = (row: MasteryRow): Mastery => ({

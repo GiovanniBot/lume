@@ -6,6 +6,7 @@ import type {
   JournalRow,
   LessonRow,
   MasteryRow,
+  NoteRow,
   ProfileRow,
   QuestionRow,
   StudyDayRow,
@@ -33,6 +34,7 @@ export type Database = {
       agent_tokens: Table<AgentTokenRow>;
       exercises: Table<ExerciseRow>;
       lessons: Table<LessonRow>;
+      notes: Table<NoteRow>;
     };
     Views: { [_ in never]: never };
     Functions: {

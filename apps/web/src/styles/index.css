@@ -51,6 +51,8 @@
   /* The one highlighted card of a screen: a peach-tinted surface. */
   --highlight: #ffeedd;
   --highlight-border: var(--lume-pessego);
+  /* A passage the learner kept from a base ("anotações"): a warm mel tint behind the text. */
+  --note-mark: #ffe7a8;
   /* Mastery: graphics, always next to a label (3:1 on white and creme; grey is "nothing yet", on purpose quiet). */
   --mastery-green: #1f7a52;
   --mastery-yellow: #b07800;
@@ -107,6 +109,7 @@
   --placeholder: #b39a8c;
   --highlight: #50412e; /* surface tinted with mel */
   --highlight-border: rgb(255 227 138 / 0.35);
+  --note-mark: #584526; /* mel, dimmed */
   --mastery-green: #6fd6a0;
   --mastery-yellow: #f2c94c;
   --mastery-red: #ff7a66;
@@ -155,6 +158,7 @@
   --color-raised: var(--raised);
   --color-highlight: var(--highlight);
   --color-highlight-border: var(--highlight-border);
+  --color-note-mark: var(--note-mark);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-placeholder: var(--placeholder);

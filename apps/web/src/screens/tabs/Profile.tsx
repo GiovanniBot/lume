@@ -200,8 +200,8 @@ function DataCard({ onDeleted }: { onDeleted: () => void }) {
         title="Apagar todos os seus dados?"
         description={
           store.mode === 'local'
-            ? 'Perguntas, progresso, sequência, perfil e as conversas com o tutor vão sumir deste aparelho. Não dá para desfazer.'
-            : 'Perguntas, progresso, sequência, diário, chaves do agente e as conversas com o tutor vão sumir. Sua conta continua existindo. Não dá para desfazer.'
+            ? 'Perguntas, progresso, sequência, anotações, perfil e as conversas com o tutor vão sumir deste aparelho. Não dá para desfazer.'
+            : 'Perguntas, progresso, sequência, diário, anotações, chaves do agente e as conversas com o tutor vão sumir. Sua conta continua existindo. Não dá para desfazer.'
         }
         confirmLabel="Apagar tudo"
         busy={deleting.busy}

@@ -1,4 +1,6 @@
-import { currentStepIndex, stepHref, stepKey, type Concept, type Lesson, type PathStep } from '@lume/core';
+import { currentStepIndex, stepHref, stepKey, TRACKS, type Concept, type Lesson, type Mastery, type PathStep, type Profile, type Question } from '@lume/core';
+import { masteryColorOf } from './mastery';
+import { nextConcept } from './tracks';
 
 /**
  * Router state of every way into a step "in path mode" (the path bar, `/caminho`, Hoje's path card and the
@@ -90,4 +92,60 @@ export function pathMoreRequest(next: Pick<Concept, 'title'> | undefined): strin
   return next
     ? `Prepare os próximos passos do meu caminho no Lume, começando por ${next.title}: a base e um exercício.`
     : 'Prepare os próximos passos do meu caminho no Lume: a base e um exercício dos próximos conceitos das minhas trilhas.';
+}
+
+/** What a concept on the path has: "Base · 2 exercícios", and what is missing ("Sem exercício ainda"). */
+export function groupContents(group: Pick<PathGroup, 'steps'>): { label: string; missing: 'exercise' | 'lesson' | null } {
+  const lessons = group.steps.filter(({ step }) => step.kind === 'lesson').length;
+  const exercises = group.steps.length - lessons;
+  const parts = [lessons > 0 ? 'Base' : null, exercises > 0 ? `${exercises} ${exercises === 1 ? 'exercício' : 'exercícios'}` : null];
+  return {
+    label: parts.filter((part) => part !== null).join(' · '),
+    missing: exercises === 0 ? 'exercise' : lessons === 0 ? 'lesson' : null,
+  };
+}
+
+/** How many concepts "A seguir" shows. */
+export const UPCOMING_LIMIT = 5;
+
+/**
+ * "A seguir": the concepts that come next in the learner's chosen tracks and are not on the path yet, in study order.
+ * The track map's "próximo passo" rule (`nextConcept`, as `nextStudyConcept` uses it), applied again and again: the
+ * chosen tracks in map order, each by position, a concept once its prerequisites in the track were started, picked
+ * or are on the path; mastered (green) concepts never come back. Empty with no chosen tracks.
+ */
+export function upcomingConcepts(
+  { profile, concepts, questions, mastery }: { profile: Pick<Profile, 'studyTracks'>; concepts: readonly Concept[]; questions: readonly Question[]; mastery: readonly Mastery[] },
+  onPath: ReadonlySet<string>,
+  limit = UPCOMING_LIMIT,
+): Concept[] {
+  const colorOf = masteryColorOf(questions, mastery);
+  const chosen = new Set(profile.studyTracks ?? []);
+  const picked: Concept[] = [];
+  for (const track of TRACKS) {
+    if (!chosen.has(track)) continue;
+    // A concept left out of the candidates counts as done for the prerequisites of the others (see `nextConcept`).
+    let candidates = concepts.filter((concept) => concept.track === track && !onPath.has(concept.id));
+    const colors = new Map(candidates.map((concept) => [concept.id, colorOf(concept.id)]));
+    while (picked.length < limit) {
+      const next = nextConcept(candidates, colors);
+      if (!next) break;
+      picked.push(next);
+      candidates = candidates.filter((concept) => concept.id !== next.id);
+    }
+    if (picked.length >= limit) break;
+  }
+  return picked;
+}
+
+/** The request for one concept of "A seguir". */
+export const prepareStepRequest = (title: string) => `Prepare no Lume a base e um exercício sobre "${title}" (o próximo do meu caminho).`;
+
+/** The request for a concept on the path that has a base but no exercise yet. */
+export const exerciseRequest = (title: string) => `Crie um exercício de código no Lume sobre "${title}".`;
+
+/** The request for the whole of "A seguir": "… de Closures, Escopo e Hoisting." */
+export function prepareBatchRequest(titles: readonly string[]): string {
+  const list = titles.length > 1 ? `${titles.slice(0, -1).join(', ')} e ${titles.at(-1)}` : (titles[0] ?? '');
+  return `Prepare os próximos passos do meu caminho no Lume: a base e um exercício de ${list}.`;
 }

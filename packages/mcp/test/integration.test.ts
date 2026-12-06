@@ -121,6 +121,7 @@ describe('tools against the real SQL RPCs (PGlite)', () => {
     expect(context.text).toContain('## Caminho');
     expect(context.text).toContain('- Último conceito do caminho: js-closures · ');
     expect(context.text).toContain('## Reforço');
+    expect(context.text).toContain('Nenhuma anotação com comentário ainda.');
 
     expect((await call('aposentar_licao', { licaoId: row!.id })).text).toContain('aposentada');
     expect((await call('aposentar_licao', { licaoId: row!.id })).text).toContain('Lição não encontrada');

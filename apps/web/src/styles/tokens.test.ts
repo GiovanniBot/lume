@@ -59,6 +59,13 @@ const TEXT: [string, string[]][] = [
   ['--code-number', ['--background']],
   ['--code-comment', ['--background']],
   ['--code-function', ['--background']],
+  // A kept passage of a base ("anotações"): its text, inline code and code colours stay readable on the highlight.
+  ['--foreground', ['--note-mark']],
+  ['--muted-foreground', ['--note-mark']],
+  ['--code-keyword', ['--note-mark']],
+  ['--code-string', ['--note-mark']],
+  ['--code-number', ['--note-mark']],
+  ['--code-function', ['--note-mark']],
 ];
 
 /** Controls, focus and meaningful graphics: 3:1 against what is next to them. */
@@ -69,6 +76,8 @@ const GRAPHICS: [string, string[]][] = [
   ['--mastery-green', ['--background', '--card']],
   ['--mastery-yellow', ['--background', '--card']],
   ['--mastery-red', ['--background', '--card']],
+  // A code comment inside a highlighted passage: muted on purpose, still 3:1.
+  ['--code-comment', ['--note-mark']],
 ];
 
 describe.each([

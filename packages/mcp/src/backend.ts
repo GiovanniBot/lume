@@ -107,6 +107,18 @@ export interface AgentReinforcement {
   openExercises: number;
 }
 
+/**
+ * A note the learner kept from a base, with their own comment (only notes with a comment reach the agent). The
+ * passage and the comment come cut at 101 and 201 characters, so a longer text shows as cut.
+ */
+export interface AgentNote {
+  conceptId: string;
+  lessonTitle: string;
+  quote: string;
+  comment: string;
+  createdAt: string;
+}
+
 /** The shape `agent_get_context` returns (camelCase JSON), shared by both backends. */
 export interface AgentContext {
   profile: AgentProfile;
@@ -119,6 +131,8 @@ export interface AgentContext {
   path?: PathConceptSummary[];
   /** Concepts to reinforce, most errors first. Missing from servers that predate lessons; empty in local mode. */
   reinforcement?: AgentReinforcement[];
+  /** The latest notes with a comment, newest first. Missing from servers that predate notes and in local mode. */
+  notes?: AgentNote[];
   limits: Record<string, number>;
 }
 

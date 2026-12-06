@@ -8,6 +8,8 @@ import type {
   JournalEntryInput,
   Lesson,
   Mastery,
+  Note,
+  NoteInput,
   Profile,
   ProfileUpdate,
   Question,
@@ -51,6 +53,8 @@ export interface MyDataExport {
   exercises: Exercise[];
   /** All lessons, retired ones included, with when the learner read them. */
   lessons: Lesson[];
+  /** The passages the learner kept from the bases, with their comments. */
+  notes: Note[];
 }
 
 export interface ImportResult {
@@ -113,6 +117,14 @@ interface BaseStore {
   addJournalEntries(entries: readonly JournalEntryInput[]): Promise<void>;
   /** The study diary, newest first; with `conceptId`, only that concept's notes. */
   listJournal(options?: { conceptId?: string; limit?: number }): Promise<JournalEntry[]>;
+
+  /** Notes ("anotações"), newest first; with `conceptId` or `lessonId`, only that concept's or lesson's. */
+  listNotes(options?: { conceptId?: string; lessonId?: string }): Promise<Note[]>;
+  /** Keeps a passage of a base (and an optional comment) and returns the saved note. */
+  addNote(input: NoteInput): Promise<Note>;
+  /** Changes (or, with `null` or blank text, removes) a note's comment and returns the note. */
+  updateNoteComment(id: string, comment: string | null): Promise<Note>;
+  deleteNote(id: string): Promise<void>;
 
   exportMyData(): Promise<MyDataExport>;
   deleteMyData(): Promise<void>;

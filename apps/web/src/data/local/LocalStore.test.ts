@@ -479,3 +479,84 @@ describe('lessons', () => {
     expect((await openLumeDB(name)).version).toBe(DB_VERSION);
   });
 });
+
+describe('notes', () => {
+  const note = (lessonId: string | null, quote = 'recebe valores', comment: string | null = null) => ({
+    conceptId: 'js-closures',
+    lessonId,
+    lessonTitle: 'Outro título',
+    quote,
+    comment,
+    block: 0,
+    startOffset: 11,
+    endOffset: 25,
+  });
+
+  async function oneLesson() {
+    await store.importPack(pack([], [], [], [lesson('Funções')]));
+    return (await store.listLessons())[0]!;
+  }
+
+  it('keeps a passage of a lesson, which gives it its concept and title, and lists notes newest first', async () => {
+    const { id } = await oneLesson();
+    const first = await store.addNote(note(id, '  recebe valores  ', '  '));
+    expect(first).toMatchObject({ userId: 'local', conceptId: 'js-functions', lessonId: id, lessonTitle: 'Funções', quote: 'recebe valores', comment: null, createdAt: now.toISOString() });
+    now = new Date('2026-05-10T16:00:00Z');
+    const second = await store.addNote(note(id, 'devolve um resultado', 'Sempre devolve?'));
+    expect((await store.listNotes()).map((item) => item.id)).toEqual([second.id, first.id]);
+    expect(await store.listNotes({ lessonId: id })).toHaveLength(2);
+    expect(await store.listNotes({ conceptId: 'js-closures' })).toEqual([]);
+    expect(await store.listNotes({ lessonId: 'outra' })).toEqual([]);
+  });
+
+  it('changes and clears the comment, and deletes', async () => {
+    const { id } = await oneLesson();
+    const saved = await store.addNote(note(id));
+    now = new Date('2026-05-10T16:00:00Z');
+    expect(await store.updateNoteComment(saved.id, ' Entendi. ')).toMatchObject({ comment: 'Entendi.', updatedAt: now.toISOString() });
+    expect((await store.updateNoteComment(saved.id, '')).comment).toBeNull();
+    await expect(store.updateNoteComment(saved.id, 'x'.repeat(TEXT_LIMITS.noteComment + 1))).rejects.toThrow(/no máximo 1000/);
+    await store.deleteNote(saved.id);
+    expect(await store.listNotes()).toEqual([]);
+    await expect(store.updateNoteComment(saved.id, 'x')).rejects.toThrow(/não existe mais/);
+  });
+
+  it('refuses an unknown lesson, an empty passage and more than the day allows; exports and erases notes', async () => {
+    const { id } = await oneLesson();
+    await expect(store.addNote(note('nada'))).rejects.toThrow(/base não existe mais/);
+    await expect(store.addNote(note(id, '   '))).rejects.toThrow(/pelo menos 1/);
+    for (let i = 0; i < LIMITS.notesCreatedPerDay; i++) await store.addNote(note(id, `trecho ${i}`));
+    await expect(store.addNote(note(id))).rejects.toThrow(`${LIMITS.notesCreatedPerDay} trechos hoje`);
+    expect((await store.exportMyData()).notes).toHaveLength(LIMITS.notesCreatedPerDay);
+    await store.deleteMyData();
+    expect(await store.listNotes()).toEqual([]);
+  });
+
+  it('opens a version 3 database (before notes), keeping its lessons', async () => {
+    const name = `lume-v3-${dbCounter}`;
+    const v3 = await openDB(name, 3, {
+      upgrade(db) {
+        db.createObjectStore('meta');
+        db.createObjectStore('profile', { keyPath: 'userId' });
+        db.createObjectStore('concepts', { keyPath: 'id' });
+        db.createObjectStore('questions', { keyPath: 'id' }).createIndex('byConcept', 'conceptId');
+        db.createObjectStore('mastery', { keyPath: 'conceptId' });
+        db.createObjectStore('answers', { keyPath: 'id' }).createIndex('byTime', 'answeredAt');
+        db.createObjectStore('journal', { keyPath: 'id' }).createIndex('byTime', 'createdAt');
+        db.createObjectStore('studyDays', { keyPath: 'day' });
+        db.createObjectStore('exercises', { keyPath: 'id' }).createIndex('byConcept', 'conceptId');
+        db.createObjectStore('lessons', { keyPath: 'id' }).createIndex('byConcept', 'conceptId');
+      },
+    });
+    await v3.put('meta', { startedAt: '2026-05-01T00:00:00Z' }, 'session');
+    await v3.put('lessons', { ...lesson('Antiga'), id: 'l-old', userId: 'local', createdAt: '2026-05-01T00:00:00Z', retiredAt: null, readAt: null });
+    v3.close();
+
+    const upgraded = new LocalStore(name, () => now);
+    expect((await upgraded.listLessons()).map((item) => item.id)).toEqual(['l-old']);
+    expect(await upgraded.listNotes()).toEqual([]);
+    await upgraded.addNote(note('l-old'));
+    expect(await upgraded.listNotes()).toHaveLength(1);
+    expect((await openLumeDB(name)).version).toBe(DB_VERSION);
+  });
+});

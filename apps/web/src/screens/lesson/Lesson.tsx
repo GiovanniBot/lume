@@ -1,16 +1,25 @@
-import { TRACK_META, type Concept, type Lesson as LessonData } from '@lume/core';
-import { ChevronLeft } from 'lucide-react';
-import { useCallback, useEffect } from 'react';
+import { TRACK_META, type Concept, type Lesson as LessonData, type Note } from '@lume/core';
+import { ChevronLeft, NotebookPen } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import { LessonBody } from '../../components/LessonBody';
+import { NotePanel, type Measurable } from '../../components/NotePanel';
 import { PathBar } from '../../components/PathBar';
 import { LoadError, Loading } from '../../components/Status';
+import { UserFacingError } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
 import { openedFromReview, openedInPath } from '../../lib/path';
+import { useIsDesktop } from '../../lib/useMediaQuery';
+import { NoteCompose, NoteDetails } from './NoteContent';
+import { DockedSelectionBar, FloatingSelectionMenu } from './SelectionMenu';
+import { useTextSelection } from './useTextSelection';
 
 /** `/licao/:id`: a base lesson ("Base do conceito"), read before the concept's exercises. */
 export function Lesson() {
@@ -37,11 +46,18 @@ function backLink(state: unknown, concept: Concept | undefined): { to: string; l
   return { to: `/mapa/${concept.track}?conceito=${encodeURIComponent(concept.id)}`, label: 'Conceito' };
 }
 
+const NO_NOTES: Note[] = [];
+
+/** How long "Guardado nas suas anotações." stays. */
+const SAVED_MS = 6000;
+
 function LessonReader({ lesson, concept }: { lesson: LessonData; concept: Concept | undefined }) {
   const store = useStore();
   const location = useLocation();
+  const desktop = useIsDesktop();
   const back = backLink(location.state, concept);
   const reinforcement = lesson.reason === 'reinforcement';
+  const notesHref = `/anotacoes?conceito=${encodeURIComponent(lesson.conceptId)}`;
 
   // A new step starts at the top.
   useEffect(() => {
@@ -53,6 +69,116 @@ function LessonReader({ lesson, concept }: { lesson: LessonData; concept: Concep
     if (lesson.readAt === null) await store.markLessonRead(lesson.id);
   }, [store, lesson]);
 
+  // The notes of this lesson, highlighted in the text. If they can't load, the lesson still reads fine.
+  const notesLoad = useLoad(useCallback(() => store.listNotes({ lessonId: lesson.id }), [store, lesson.id]));
+  const notes = notesLoad.status === 'ready' ? notesLoad.data : NO_NOTES;
+
+  // --- selecting and saving a passage -------------------------------------------------------------------------
+
+  const body = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const [composing, setComposing] = useState<{ quote: string } | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
+  const selection = useTextSelection(body, composing !== null || opened !== null);
+  const { pending, clear } = selection;
+  const [saving, setSaving] = useState(false);
+  const [status, setStatus] = useState<{ kind: 'saved' | 'error'; text: string; key: number } | null>(null);
+  // The popover points at the selection (saving with a comment) or at the passage opened.
+  const panelAnchor = useRef<Measurable | null>(null);
+
+  useEffect(() => {
+    if (status?.kind !== 'saved') return;
+    const timer = window.setTimeout(() => setStatus(null), SAVED_MS);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  const save = useCallback(
+    async (comment: string | null, anchor = pending?.anchor) => {
+      if (!anchor) return;
+      const note = await store.addNote({
+        conceptId: lesson.conceptId,
+        lessonId: lesson.id,
+        lessonTitle: lesson.title,
+        quote: anchor.quote,
+        comment,
+        block: anchor.block,
+        startOffset: anchor.startOffset,
+        endOffset: anchor.endOffset,
+      });
+      notesLoad.update((list) => [note, ...list]);
+      clear();
+      setStatus({ kind: 'saved', text: 'Guardado nas suas anotações.', key: Date.now() });
+    },
+    [store, lesson, pending, notesLoad, clear],
+  );
+
+  const saveNow = useCallback(async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await save(null);
+    } catch (cause) {
+      setStatus({ kind: 'error', text: cause instanceof UserFacingError ? cause.message : 'Não deu para guardar agora. Tente de novo.', key: Date.now() });
+    } finally {
+      setSaving(false);
+    }
+  }, [save, saving]);
+
+  const startComment = useCallback(() => {
+    if (!pending) return;
+    const range = pending.range;
+    panelAnchor.current = { getBoundingClientRect: () => range.getBoundingClientRect() };
+    setComposing({ quote: pending.anchor.quote });
+  }, [pending]);
+
+  // Alt+A takes the keyboard to the menu; Escape lets the selection go.
+  useEffect(() => {
+    if (!pending || composing) return;
+    function onKey(event: globalThis.KeyboardEvent) {
+      if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'a') {
+        event.preventDefault();
+        menu.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+      } else if (event.key === 'Escape') {
+        clear();
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pending, composing, clear]);
+
+  // --- a highlighted passage, opened ----------------------------------------------------------------------------
+
+  const openNote = useCallback((element: Element) => {
+    const id = element.getAttribute('data-note');
+    if (!id) return;
+    panelAnchor.current = element;
+    setOpened(id);
+  }, []);
+
+  function onBodyClick(event: MouseEvent<HTMLDivElement>) {
+    const mark = (event.target as Element).closest('mark[data-note]');
+    // Selecting over a highlight is a new selection, not a click on it.
+    if (!mark || !document.getSelection()?.isCollapsed) return;
+    openNote(mark);
+  }
+
+  function onBodyKey(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const mark = (event.target as Element).closest('mark[data-note][tabindex]');
+    if (!mark) return;
+    event.preventDefault();
+    openNote(mark);
+  }
+
+  const openedNote = notes.find((note) => note.id === opened) ?? null;
+  const focusOpened = useCallback(() => {
+    const id = panelAnchor.current instanceof Element ? panelAnchor.current.getAttribute('data-note') : null;
+    if (id) body.current?.querySelector<HTMLElement>(`mark[data-note="${CSS.escape(id)}"][tabindex]`)?.focus({ preventScroll: true });
+  }, []);
+
+  const menuProps = { onHold: selection.holdPointer, onSave: () => void saveNow(), onComment: startComment, busy: saving };
+  const showMenu = pending !== null && composing === null;
+
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <header className="sticky top-0 z-5 flex flex-none items-center gap-2 border-b border-border bg-background px-2 py-2 pt-[calc(0.5rem+env(safe-area-inset-top))] lg:px-6">
@@ -63,6 +189,7 @@ function LessonReader({ lesson, concept }: { lesson: LessonData; concept: Concep
           </Link>
         </Button>
         <span className="min-w-0 flex-1 truncate text-sm font-bold text-muted-foreground">Base do conceito</span>
+        <NotesButton href={notesHref} count={notes.length} />
       </header>
 
       <main className="flex-1 px-4 pt-6 pb-12 lg:pt-10 lg:pb-16">
@@ -72,15 +199,110 @@ function LessonReader({ lesson, concept }: { lesson: LessonData; concept: Concep
             {reinforcement && <Badge>Reforço</Badge>}
             {lesson.readAt !== null && <Badge variant="success">Lida</Badge>}
           </div>
-          <h1 id="lesson-title">{lesson.title}</h1>
+          <h1 id="lesson-title" className="text-[1.5rem] leading-[1.25] lg:text-[1.75rem]">
+            {lesson.title}
+          </h1>
           {reinforcement && <p className="text-muted-foreground">Seu agente escreveu esta base depois de ver onde você errou.</p>}
-          <LessonBody body={lesson.body} className="mt-2" />
+          <div ref={body} onClick={onBodyClick} onKeyDown={onBodyKey}>
+            <LessonBody body={lesson.body} className="mt-2" highlights={notes} />
+          </div>
         </article>
       </main>
 
+      {desktop && showMenu && <FloatingSelectionMenu ref={menu} range={pending.range} {...menuProps} />}
+
       <div className="sticky bottom-0 z-5">
+        <SaveStatus status={status} href={notesHref} />
+        <AnimatePresence>{!desktop && showMenu && <DockedSelectionBar ref={menu} {...menuProps} />}</AnimatePresence>
         <PathBar current={`lesson:${lesson.id}`} canContinue onContinue={markRead} shortcut innerClassName="max-w-[680px]" />
       </div>
+
+      <NotePanel
+        open={composing !== null}
+        title="Salvar e comentar"
+        anchor={panelAnchor}
+        onClose={() => {
+          setComposing(null);
+          clear();
+        }}
+      >
+        {composing && (
+          <NoteCompose
+            quote={composing.quote}
+            onCancel={() => {
+              setComposing(null);
+              clear();
+            }}
+            onSave={async (comment) => {
+              await save(comment);
+              setComposing(null);
+            }}
+          />
+        )}
+      </NotePanel>
+
+      <NotePanel open={openedNote !== null} title="Anotação" anchor={panelAnchor} onClose={() => setOpened(null)} onClosed={focusOpened}>
+        {openedNote && (
+          <NoteDetails
+            key={openedNote.id}
+            note={openedNote}
+            allHref={notesHref}
+            onSaveComment={async (comment) => {
+              const updated = await store.updateNoteComment(openedNote.id, comment);
+              notesLoad.update((list) => list.map((note) => (note.id === updated.id ? updated : note)));
+            }}
+            onRemove={async () => {
+              await store.deleteNote(openedNote.id);
+              setOpened(null);
+              notesLoad.update((list) => list.filter((note) => note.id !== openedNote.id));
+            }}
+          />
+        )}
+      </NotePanel>
+    </div>
+  );
+}
+
+/** "Minhas anotações" in the header: the notebook icon with this lesson's count, to the notes of the concept. */
+function NotesButton({ href, count }: { href: string; count: number }) {
+  const label = count > 0 ? `Minhas anotações (${count} nesta base)` : 'Minhas anotações';
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button asChild variant="ghost" size="icon-sm" className="relative size-11 rounded-full text-muted-foreground hover:text-foreground">
+          <Link to={href} aria-label={label} className="no-underline">
+            <NotebookPen size={20} aria-hidden />
+            {count > 0 && (
+              <span className="absolute top-1 right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] leading-none font-extrabold text-primary-foreground tabular-nums" aria-hidden>
+                {count > 99 ? '99+' : count}
+              </span>
+            )}
+          </Link>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Minhas anotações</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** "Guardado nas suas anotações." with "Ver", or why saving failed; a polite live region kept in the page. */
+function SaveStatus({ status, href }: { status: { kind: 'saved' | 'error'; text: string; key: number } | null; href: string }) {
+  return (
+    <div aria-live="polite" className={cn('pointer-events-none flex justify-center px-4', status && 'pb-2')}>
+      {status && (
+        <p
+          key={status.key}
+          role={status.kind === 'error' ? 'alert' : undefined}
+          className="pointer-events-auto flex min-h-10 animate-in items-center gap-3 rounded-full border border-border bg-popover px-4 py-1.5 text-sm font-semibold shadow-float duration-200 fade-in-0 slide-in-from-bottom-1"
+        >
+          <span className={status.kind === 'error' ? 'text-destructive' : undefined}>{status.text}</span>
+          {status.kind === 'saved' && (
+            <Link to={href} className="font-bold">
+              Ver
+            </Link>
+          )}
+        </p>
+      )}
     </div>
   );
 }

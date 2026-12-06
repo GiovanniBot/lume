@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { greeting, streakText } from './format';
+import { greeting, samplePackMessage, streakText } from './format';
 
 describe('streakText', () => {
   it('invites a first review only when there is something to review', () => {
@@ -31,5 +31,18 @@ describe('greeting', () => {
 
   it('falls back to the device clock for an unknown timezone', () => {
     expect(greeting(at(15), 'Nowhere/Unknown', '')).toMatch(/^(Bom dia|Boa tarde|Boa noite)$/);
+  });
+});
+
+describe('samplePackMessage', () => {
+  it('names the questions, the bases and the exercises that came in', () => {
+    expect(samplePackMessage({ added: 19, lessons: 2, exercises: 2 })).toBe('Exemplos carregados: 19 perguntas, 2 bases e 2 exercícios de código.');
+    expect(samplePackMessage({ added: 19, lessons: 1, exercises: 0 })).toBe('Exemplos carregados: 19 perguntas e 1 base.');
+    expect(samplePackMessage({ added: 0, lessons: 0, exercises: 1 })).toBe('Exemplos carregados: 1 exercício de código.');
+  });
+
+  it('keeps the short line for questions only, and says when everything was already there', () => {
+    expect(samplePackMessage({ added: 19, lessons: 0, exercises: 0 })).toBe('19 perguntas de exemplo carregadas.');
+    expect(samplePackMessage({ added: 0, lessons: 0, exercises: 0 })).toBe('As perguntas de exemplo já estavam aqui.');
   });
 });

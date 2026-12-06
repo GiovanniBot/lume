@@ -203,3 +203,26 @@ export interface Lesson {
   /** When the learner finished reading it; `null` while unread. Set by the learner only. */
   readAt: Timestamp | null;
 }
+
+/**
+ * A note ("anotação"): a passage of a base the learner selected and kept, optionally with their own comment. The
+ * learner writes it; the agent only reads the comments. Anchored to the lesson's text by block index and character
+ * offsets (UTF-16, as the browser counts) inside that block's text; a passage across several blocks is anchored to
+ * the first one (to the end of its text) and keeps the full text in `quote`. When the lesson is rewritten or
+ * deleted, the note stays (`lessonId` becomes `null` once the lesson is gone) with its snapshot title.
+ */
+export interface Note {
+  id: string;
+  userId: string;
+  conceptId: string;
+  lessonId: string | null;
+  /** The lesson's title when the note was made. */
+  lessonTitle: string;
+  quote: string;
+  comment: string | null;
+  block: number;
+  startOffset: number;
+  endOffset: number;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}

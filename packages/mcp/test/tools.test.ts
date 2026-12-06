@@ -446,6 +446,23 @@ describe('lessons and the path', () => {
     expect((await localCall('ler_contexto')).text).toContain('Não disponível no modo local: as respostas das revisões ficam só no app.');
   });
 
+  it('ler_contexto shows the learner comments on the bases, compactly', async () => {
+    const { call, backend } = setup();
+    const { text } = await call('ler_contexto');
+    expect(text).toContain('## Anotações da pessoa (trechos das bases com o comentário dela)');
+    expect(text).toContain(
+      `- 2026-12-05 ${concepts[0]!.id} · ${concepts[0]!.title} (base "A base"): trecho "${'y'.repeat(100)}…" · comentário: "Não entendi por que isso."`,
+    );
+    backend.getContext.mockResolvedValueOnce({ ...context, notes: [] });
+    expect((await call('ler_contexto')).text).toContain('Nenhuma anotação com comentário ainda.');
+    const { notes: _notes, ...older } = context;
+    void _notes;
+    backend.getContext.mockResolvedValueOnce(older);
+    expect((await call('ler_contexto')).text).not.toContain('## Anotações da pessoa');
+    const { call: localCall } = setup('local');
+    expect((await localCall('ler_contexto')).text).toContain('Não disponível no modo local: as anotações ficam só no app.');
+  });
+
   it('ler_contexto still works with a server that predates lessons', async () => {
     const { call, backend } = setup();
     const { path: _path, reinforcement: _reinforcement, ...older } = context;

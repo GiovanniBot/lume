@@ -1,23 +1,23 @@
-import { buildPath, currentStepIndex, exerciseStatus, pathProgress, stepHref, TRACK_META, type Concept, type PathStep } from '@lume/core';
-import { BookOpen, Check, ChevronRight, CodeXml } from 'lucide-react';
+import { buildPath, currentStepIndex, pathProgress, stepHref } from '@lume/core';
+import { ChevronRight, NotebookPen } from 'lucide-react';
 import { motion, type HTMLMotionProps } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { cn } from '@/lib/utils';
 import { CopyButton } from '../../components/CopyButton';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
+import { PathSteps, UpcomingSteps } from '../../components/PathSteps';
 import { Screen } from '../../components/Screen';
 import { LoadError, TabSkeleton } from '../../components/Status';
+import { useStore } from '../../data/storeContext';
 import { useStudyData } from '../../data/studyDataContext';
+import { useLoad } from '../../data/useLoad';
 import { useFirstCelebration } from '../../lib/celebrated';
 import { EASE_LUME } from '../../lib/motion';
-import { groupPath, PATH_START_REQUEST, PATH_STATE, pathMoreRequest, stepKindLabel, stepPosition, stepTitle, type PathGroup } from '../../lib/path';
+import { PATH_START_REQUEST, PATH_STATE, pathMoreRequest, upcomingConcepts } from '../../lib/path';
 import { nextStudyConcept } from '../../lib/today';
-import { EXERCISE_STATUS_LABELS } from '../exercise/exerciseText';
 
 /** Like Hoje, the steps rise in one after another only the first time the screen opens in a session. */
 let enteredThisSession = false;
@@ -46,6 +46,8 @@ export function Path() {
   const steps = buildPath({ lessons, exercises, concepts });
   const byId = new Map(concepts.map((concept) => [concept.id, concept]));
   const next = nextStudyConcept(data.data);
+  const upcoming = upcomingConcepts(data.data, new Set(steps.map((step) => step.conceptId)));
+  const hasTracks = (data.data.profile.studyTracks ?? []).length > 0;
 
   let step = 0;
   const enter = (): Enter => {
@@ -59,7 +61,7 @@ export function Path() {
 
   if (steps.length === 0) {
     return (
-      <Screen title={TITLE} subtitle={SUBTITLE}>
+      <Screen title={TITLE} subtitle={SUBTITLE} aside={<NotesLink />}>
         <motion.div {...enter()}>
           <Card tone="highlight">
             <LumeMascot state="curioso" size={80} />
@@ -67,6 +69,9 @@ export function Path() {
             <p className="text-muted-foreground">Seu caminho começa quando o seu agente preparar a primeira base.</p>
             <AgentRequest text={PATH_START_REQUEST} />
           </Card>
+        </motion.div>
+        <motion.div {...enter()}>
+          <UpcomingSteps upcoming={upcoming} hasTracks={hasTracks} />
         </motion.div>
       </Screen>
     );
@@ -77,7 +82,7 @@ export function Path() {
   const atEnd = current === -1 || searchParams.has('fim');
 
   return (
-    <Screen title={TITLE} subtitle={SUBTITLE}>
+    <Screen title={TITLE} subtitle={SUBTITLE} aside={<NotesLink />}>
       {atEnd && (
         <motion.div {...enter()}>
           <PathEnd endKey={`caminho-fim-${steps.length}-${stepHref(steps.at(-1)!)}`} request={pathMoreRequest(next)} />
@@ -102,125 +107,32 @@ export function Path() {
         </Card>
       </motion.div>
 
-      <div className="flex flex-col gap-6">
-        {groupPath(steps).map((group) => (
-          // At the end the end card is the highlighted one, so no step is.
-          <PathGroupSection key={group.conceptId} group={group} concept={byId.get(group.conceptId)} current={atEnd ? -1 : current} total={total} enter={enter} />
-        ))}
-      </div>
+      {/* At the end the end card is the highlighted one, so no step is. */}
+      <PathSteps steps={steps} concepts={byId} current={atEnd ? -1 : current} enter={enter} />
+      <motion.div {...enter()}>
+        <UpcomingSteps upcoming={upcoming} hasTracks={hasTracks} />
+      </motion.div>
     </Screen>
   );
 }
 
-/** One concept of the path: its title and track, then its steps. A concept done steps back (muted), still reachable. */
-function PathGroupSection({
-  group,
-  concept,
-  current,
-  total,
-  enter,
-}: {
-  group: PathGroup;
-  concept: Concept | undefined;
-  current: number;
-  total: number;
-  enter: () => Enter;
-}) {
-  const headingId = `caminho-${group.conceptId}`;
+/** "Anotações" beside the title: a quiet link to the passages kept from the bases, with their count. */
+function NotesLink() {
+  const store = useStore();
+  const notes = useLoad(useCallback(() => store.listNotes(), [store]));
+  const count = notes.status === 'ready' ? notes.data.length : 0;
   return (
-    <section className="flex flex-col gap-3" aria-labelledby={headingId}>
-      <motion.h2 id={headingId} className="flex flex-wrap items-baseline gap-x-3 text-base leading-[1.5] font-bold" {...enter()}>
-        <span className={cn(group.done && 'text-muted-foreground')}>{concept?.title ?? 'Conceito'}</span>
-        {concept && <span className="text-sm font-semibold text-muted-foreground">{TRACK_META[concept.track].title}</span>}
-        {group.done && (
-          <span className="inline-flex items-center gap-1 text-sm font-semibold text-success">
-            <Check size={16} aria-hidden />
-            Feito
+    <Button asChild variant="ghost" className="-mr-3 flex-none text-sm">
+      <Link to="/anotacoes" className="no-underline" aria-label={count > 0 ? `Anotações: ${count}` : 'Anotações'}>
+        <NotebookPen size={18} aria-hidden />
+        Anotações
+        {count > 0 && (
+          <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-extrabold tabular-nums" aria-hidden>
+            {count}
           </span>
         )}
-      </motion.h2>
-      <ol className="flex flex-col gap-2">
-        {group.steps.map(({ step, index, key, href }) => (
-          <motion.li key={key} {...enter()}>
-            {index === current ? (
-              <CurrentStep step={step} href={href} position={stepPosition(index, total)} />
-            ) : (
-              <StepRow step={step} href={href} position={stepPosition(index, total)} quiet={group.done} />
-            )}
-          </motion.li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function StepIcon({ step, quiet = false }: { step: PathStep; quiet?: boolean }) {
-  const Icon = step.kind === 'lesson' ? BookOpen : CodeXml;
-  return (
-    <span className={cn('grid size-8 flex-none place-items-center rounded-lg', quiet ? 'bg-raised text-muted-foreground' : 'bg-accent text-primary')} aria-hidden>
-      <Icon size={16} />
-    </span>
-  );
-}
-
-/** The state of a step as a pill: a lesson is "Nova", "Reforço" or "Lida"; an exercise uses the Código tab's words. */
-function StepState({ step }: { step: PathStep }) {
-  if (step.kind === 'lesson') {
-    if (step.done) return <Badge variant="success">Lida</Badge>;
-    return step.lesson.reason === 'reinforcement' ? <Badge>Reforço</Badge> : <Badge variant="outline">Nova</Badge>;
-  }
-  const status = exerciseStatus(step.exercise);
-  return (
-    <Badge variant={status === 'solved' ? 'success' : status === 'new' ? 'outline' : 'default'}>{EXERCISE_STATUS_LABELS[status]}</Badge>
-  );
-}
-
-/** A step as a link row (like `ExerciseRow`): kind icon, title, "Base · passo 3 de 8", its state. */
-function StepRow({ step, href, position, quiet }: { step: PathStep; href: string; position: string; quiet: boolean }) {
-  return (
-    <Link to={href} state={PATH_STATE} className="group block rounded-lg text-foreground no-underline">
-      <span className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 transition-[translate,border-color,box-shadow] duration-200 ease-lume group-hover:-translate-y-0.5 group-hover:border-muted-foreground group-hover:shadow-float">
-        <StepIcon step={step} quiet={quiet} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className={cn('line-clamp-2 leading-snug font-semibold', quiet && 'text-muted-foreground')}>{stepTitle(step)}</span>
-          <span className="truncate text-sm text-muted-foreground">
-            {stepKindLabel(step)} · {position}
-          </span>
-        </span>
-        <span className="flex-none">
-          <StepState step={step} />
-        </span>
-        <ChevronRight size={18} className="flex-none text-muted-foreground" aria-hidden />
-      </span>
-    </Link>
-  );
-}
-
-/** The step to continue from: the screen's one highlighted card. */
-function CurrentStep({ step, href, position }: { step: PathStep; href: string; position: string }) {
-  return (
-    <Card tone="highlight" as="div">
-      <div className="flex items-start gap-3">
-        <StepIcon step={step} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <h3 className="leading-snug">
-            <span className="block text-xs font-extrabold tracking-[0.08em] text-primary uppercase">Você está aqui</span>
-            {stepTitle(step)}
-          </h3>
-          <span className="text-sm text-muted-foreground">
-            {stepKindLabel(step)} · {position}
-          </span>
-        </div>
-        <span className="flex-none">
-          <StepState step={step} />
-        </span>
-      </div>
-      <Button asChild variant="secondary" className="w-full sm:w-auto sm:self-start">
-        <Link to={href} state={PATH_STATE} className="no-underline">
-          Continuar daqui
-        </Link>
-      </Button>
-    </Card>
+      </Link>
+    </Button>
   );
 }
 

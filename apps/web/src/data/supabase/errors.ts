@@ -40,6 +40,15 @@ export function dataError(error: MaybeError): UserFacingError {
   if (error.message.includes('journal entries per day')) {
     return new UserFacingError(`Você já guardou ${LIMITS.journalEntriesPerDay} anotações no diário hoje. Guarde o resto amanhã.`);
   }
+  if (error.message.includes('notes created per day')) {
+    return new UserFacingError(`Você já guardou ${LIMITS.notesCreatedPerDay} trechos hoje. Guarde o resto amanhã.`);
+  }
+  if (error.message.includes(`at most ${LIMITS.notesPerUser} notes`)) {
+    return new UserFacingError(`Você já tem ${LIMITS.notesPerUser} anotações. Remova algumas que não usa mais para guardar outras.`);
+  }
+  if (error.message.startsWith('unknown lesson')) {
+    return new UserFacingError('Essa base não existe mais.');
+  }
   if (error.message.startsWith('limit reached')) {
     return new UserFacingError('Você chegou a um limite do Lume. Libere espaço e tente de novo.');
   }
