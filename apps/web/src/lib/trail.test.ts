@@ -1,6 +1,6 @@
 import { buildPath, type Concept, type Exercise, type Lesson, type Mastery, type MasteryColor, type Track } from '@lume/core';
 import { describe, expect, it } from 'vitest';
-import { conceptMarks, continueStep, missingHalf, stepsByConcept, trackRequest, trackTrails, type TrailInput } from './trail';
+import { conceptMarks, continueStep, missingHalf, startedTracks, stepsByConcept, trackRequest, trackTrails, type TrailInput } from './trail';
 
 function lesson(id: string, conceptId: string, createdAt: string, overrides: Partial<Lesson> = {}): Lesson {
   return { id, userId: 'u', conceptId, title: `Base ${id}`, body: 'Texto.', reason: 'path', createdAt, retiredAt: null, readAt: null, ...overrides };
@@ -193,5 +193,17 @@ describe('trackRequest', () => {
 
   it('is undefined when nothing is left in the track', () => {
     expect(trackRequest('css', { concepts: js, questions: [], mastery: [] }, [])).toBeUndefined();
+  });
+});
+
+describe('startedTracks', () => {
+  it('is the modules with an answer, a read base or an exercise tried', () => {
+    const started = startedTracks({
+      concepts,
+      mastery: [masteryRow('w')],
+      lessons: [lesson('l1', 'c', '2026-12-01T10:00:00Z', { readAt: READ }), lesson('l2', 'r', '2026-12-01T10:00:00Z')],
+      exercises: [exercise('e1', 'j', '2026-12-01T10:00:00Z', { attempts: 1 })],
+    });
+    expect([...started].sort()).toEqual(['css', 'js', 'web']);
   });
 });

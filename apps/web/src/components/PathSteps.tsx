@@ -149,13 +149,13 @@ export function UpcomingSteps({ upcoming, hasTracks, idPrefix = 'caminho' }: Upc
         </div>
       ) : !hasTracks ? (
         <p className="text-sm text-muted-foreground">
-          Escolha as trilhas que quer estudar para ver o que vem a seguir.{' '}
-          <Link to="/mapa" className="font-bold">
-            Escolher trilhas
+          Escolha a sua trilha para ver o que vem a seguir.{' '}
+          <Link to="/trilhas" className="font-bold">
+            Escolher trilha
           </Link>
         </p>
       ) : upcoming.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nada mais nas suas trilhas por agora.</p>
+        <p className="text-sm text-muted-foreground">Nada mais na sua trilha por agora.</p>
       ) : (
         <ol className="flex flex-col gap-2">
           {upcoming.map((concept) => {

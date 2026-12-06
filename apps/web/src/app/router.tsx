@@ -53,6 +53,7 @@ export const router = createBrowserRouter([
           { path: '/mapa', lazy: async () => ({ Component: (await import('../screens/map/TrackList')).TrackList }) },
           { path: '/mapa/:track', lazy: async () => ({ Component: (await import('../screens/map/TrackMap')).TrackMap }) },
           { path: '/codigo', lazy: async () => ({ Component: (await import('../screens/tabs/Exercises')).Exercises }) },
+          { path: '/trilhas', lazy: async () => ({ Component: (await import('../screens/trails/Trails')).Trails }) },
           // The path used to have its own page; it lives in the Trilha now (`?fim=1` kept for the end card).
           { path: '/caminho', element: <PathRedirect /> },
           { path: '/anotacoes', lazy: async () => ({ Component: (await import('../screens/notes/Notes')).Notes }) },

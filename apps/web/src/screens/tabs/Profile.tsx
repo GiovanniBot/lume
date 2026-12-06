@@ -1,5 +1,5 @@
-import { COUNT_LIMITS, TEXT_LIMITS, TRACK_META, type Profile as ProfileData, type Track } from '@lume/core';
-import { ChevronRight, ListChecks, NotebookPen, Settings as SettingsIcon } from 'lucide-react';
+import { COUNT_LIMITS, TEXT_LIMITS, type Profile as ProfileData, type Track } from '@lume/core';
+import { ChevronRight, NotebookPen, Settings as SettingsIcon, Signpost } from 'lucide-react';
 import { useCallback, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -7,13 +7,13 @@ import { Card } from '@/components/ui/card';
 import { Screen } from '../../components/Screen';
 import { LoadError, Notice, TabSkeleton } from '../../components/Status';
 import { Stepper } from '../../components/Stepper';
-import { StudyTracksSheet } from '../../components/StudyTracksSheet';
 import { TextField } from '../../components/TextField';
+import { ModuleChips } from '../../components/TrailCards';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
 import { useNotesCount } from '../../data/useNotesCount';
 import { plural } from '../../lib/format';
-import { TRACK_ICONS } from '../../lib/trackIcons';
+import { currentTrail, trailName } from '../../lib/trails';
 import { useSubmit } from '../../lib/useSubmit';
 import { FlameCard } from './FlameCard';
 
@@ -45,39 +45,23 @@ function SettingsLink() {
   );
 }
 
-/** "O que estudar": the chosen tracks, and the sheet to change them. */
+/** "O que estudar": the learner's trail (its name and modules) and the way to the Trilhas tab. */
 function StudyTracksCard({ initial }: { initial: Track[] | null }) {
-  const [studyTracks, setStudyTracks] = useState(initial);
-  const [open, setOpen] = useState(false);
-  const chosen = studyTracks ?? [];
-
+  const chosen = initial ?? [];
+  const name = trailName(currentTrail(initial));
   return (
     <Card>
-      <h2>O que estudar</h2>
-      {chosen.length > 0 ? (
-        <ul className="flex flex-wrap gap-2" aria-label="Trilhas escolhidas">
-          {chosen.map((track) => {
-            const Icon = TRACK_ICONS[track];
-            return (
-              <li key={track} className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-raised px-3 py-1 text-sm font-semibold">
-                <Icon size={16} className="text-primary" aria-hidden />
-                {TRACK_META[track].title}
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="text-muted-foreground">Nenhuma trilha escolhida ainda.</p>
-      )}
-      <Button variant="secondary" className="w-full" icon={<ListChecks size={18} />} onClick={() => setOpen(true)}>
-        {chosen.length > 0 ? 'Mudar' : 'Escolher'}
+      <div className="flex flex-col gap-1">
+        <h2>O que estudar</h2>
+        <p className="font-semibold">{name ? `Trilha: ${name}` : 'Nenhuma trilha escolhida ainda.'}</p>
+      </div>
+      {chosen.length > 0 && <ModuleChips tracks={chosen} label="Módulos da sua trilha" />}
+      <Button asChild variant="secondary" className="w-full">
+        <Link to="/trilhas" className="no-underline">
+          <Signpost size={18} aria-hidden />
+          {chosen.length > 0 ? 'Trocar trilha' : 'Escolher trilha'}
+        </Link>
       </Button>
-      <StudyTracksSheet
-        open={open}
-        initial={studyTracks}
-        onClose={() => setOpen(false)}
-        onSaved={(profile) => setStudyTracks(profile.studyTracks)}
-      />
     </Card>
   );
 }

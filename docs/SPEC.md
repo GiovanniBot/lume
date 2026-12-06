@@ -280,15 +280,24 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
   a certa?" when right) and "Me dá outro exemplo". Without a key, "Copiar pedido para o agente" copies the whole
   context (`agentReviewHandoffText`).
 
-## Screens (mobile first, bottom tab bar: Hoje · Mapa · Código · Agente · Perfil)
+## Screens (mobile first, bottom tab bar: Hoje · Mapa · Código · Trilhas · Agente · Perfil)
+
+**Trilhas and módulos (UI language).** A *trilha* is a route ("Full-stack", "Back-end"…) made of *módulos*, the
+subjects the code calls tracks (`TRACKS`: JavaScript, React, Git…). The learner's trail is not stored: it is derived
+from `profile.studyTracks` (`currentTrail` in `apps/web/src/lib/trails.ts`): exactly a catalog trail's modules → that
+trail; otherwise "Personalizada", or "Personalizada (a partir de <trilha>)" when exactly one catalog trail has the
+highest overlap (shared modules over all modules of both) and it is at least 60 %; no modules → none yet. The
+catalog (`TRAILS`, stable ids, modules in map order): **Começando do zero** (`web`, `css`, `js`), **Front-end**
+(`web`, `css`, `js`, `browser`, `ts`, `react`, `git`, `tools`, `testing`), **Back-end** (`web`, `js`, `ts`, `git`,
+`tools`, `testing`, `backend`, `devops`), **Full-stack** (`web`, `css`, `js`, `browser`, `ts`, `react`, `git`,
+`tools`, `backend`, `devops`), **Primeiro emprego** (`git`, `craft`, `career`). The agent-facing texts (MCP,
+requests to copy) still say "trilhas" for the subjects.
 
 1. **Entrar / Criar conta** — e-mail and password, "Continuar com Google". In local mode: "Experimentar sem conta".
-1b. **O que estudar** (`/comecar`, once, skippable) — "O que você quer estudar?": "Caminhos prontos" (presets in
-   `apps/web/src/lib/trackPresets.ts`: "Começando do zero" = `web`, `css`, `js`; "Full-stack" = `web`, `css`, `js`,
-   `browser`, `ts`, `react`, `git`, `tools`, `backend`, `devops`), side by side from tablets up, then the 13 tracks
-   as toggle cards. A preset **replaces** the choice (in map order); the one whose tracks equal the choice shows
-   "Selecionado" with a check (`aria-pressed`). The "O que estudar" sheet (Perfil, Mapa) shows the same presets,
-   stacked.
+1b. **O que estudar** (`/comecar`, once, skippable) — "O que você quer estudar?": **Trilhas prontas** (the
+   catalog's cards, as on the Trilhas tab, two columns from tablets up: "Usar esta trilha" **replaces** the choice;
+   the one whose modules equal the choice shows "Selecionada" with a check), then **Personalizar** (the 13 modules
+   as toggle cards), and "Continuar" / "Pular por agora".
 2. **Hoje** — a greeting by time of day in the learner's timezone ("Bom dia" 5–11 h, "Boa tarde" 12–17 h, "Boa
    noite"), with the first name when the profile has one, beside the mascot at the learner's evolution stage (a link to
    "Sua chama"; "Que bom ter você de volta!" after 3 days or more away); the streak, "N conceitos para revisar hoje" with a ring
@@ -348,7 +357,7 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
    The old `/caminho` page redirects here (keeping `?fim=1`). "Sua trilha", "O que você escolheu estudar, do começo
    ao fim.", with a ghost **Anotações** link (with the count) beside the title.
    - **The list (`/mapa`)** shows only the chosen tracks. First the total-progress card of those tracks ("N de M
-     conceitos da sua trilha dominados", %, the colour bar and legend, "Escolher trilhas" and, when the path has
+     conceitos da sua trilha dominados", %, the colour bar and legend, "Trocar trilha" (to `/trilhas`) and, when the path has
      steps, "Caminho: X de Y passos feitos"). Then the screen's highlighted card, **Continuar de onde parei**: the
      step to continue from (an unread reinforcement first, as on Hoje), "Base · <título>" (or "Exercício", "Reforço")
      with its concept and track, **Continuar** (path mode) and "Ver na trilha" (its concept's sheet). With an empty
@@ -356,7 +365,8 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
      to copy. Everything done, or `?fim=1` (Continuar after the last step): "Você chegou ao fim do que está pronto."
      with the `conquista` mascot (played once per path end, per tab session), the request for the next steps naming
      the next concept, and a secondary "Continuar de onde parei" when a step skipped on the way is still open.
-     Then **Suas trilhas**: the chosen tracks in map order, numbered 1, 2, 3…, each card with a state
+     The subtitle names the trail ("Full-stack · 10 módulos"). Then **Módulos da sua trilha**: the chosen modules in
+     map order, numbered 1, 2, 3…, each card with a state
      (`trackTrails` in `lib/trail.ts`): **Concluída** (check; every concept has its base read, every exercise solved
      and is mastered: strict on purpose), **Atual** (pin; the track of the step to continue from, else the first
      chosen track not concluded; the one highlighted card border), **Em andamento** (something done there: an
@@ -364,12 +374,12 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
      current one) and, without a pill, the rest ("depois", a quieter card). Under the mastery ("X de Y conceitos
      dominados"): "Caminho: X de Y passos feitos" when the path has steps there, then "N passos prontos" or "Nada
      preparado ainda" with a quiet **Pedir ao agente** that opens, in place, the request for the track's next three
-     concepts not on the path. Below the list, "Quer estudar outra coisa? Escolher trilhas". With no chosen tracks,
+     concepts not on the path. Below the list, "Quer estudar outra coisa? Trocar trilha". With no chosen modules,
      nothing is listed: the `curioso` mascot, "Escolha o que você quer estudar para montar a sua trilha." and the
-     primary "Escolher trilhas" (the "O que estudar" sheet).
+     primary "Escolher trilha" (to `/trilhas`).
    - **A track (`/mapa/:track`)**: back link "Mapa", the track's icon, title and description, "Estudando" (pressed:
      takes it out of the choice) and, below 1024 px, "Capítulos". A track outside the choice still opens (old links,
-     the review), with a quiet notice "Esta trilha não está na sua seleção." and "Adicionar à minha trilha". Then the
+     the review), with a quiet notice "Este módulo não está na sua trilha." and "Adicionar à minha trilha". Then the
      progress card and the highlighted **Próximo passo**: with a step of the path in this track (a reinforcement
      first), its concept and "Continuar: Base · <título>" (path mode); otherwise the next concept to study (as
      before) with "Ver conceito" and a quiet "Pedir ao agente" (`Prepare no Lume a base e um exercício sobre
@@ -398,8 +408,19 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
 6. **Consentimento** (`/oauth/consentir`, full screen) — "<app> quer acessar o seu Lume", what it will and won't be
    able to do, Permitir / Recusar. Signed out, the learner signs in first and comes back here.
 7. **Perfil** — who the learner is as a student, one centred column (640 px): "Sua chama" (the evolution stage,
-   `#chama`), the form with name and daily goal ("Salvar", "Pronto, salvo."), "O que estudar" (the chosen tracks)
+   `#chama`), the form with name and daily goal ("Salvar", "Pronto, salvo."), "O que estudar" ("Trilha: <nome>", its modules as chips, "Trocar trilha" to `/trilhas`)
    and an **Anotações** row with the count, to `/anotacoes`. A gear button "Configurações" beside the title.
+6b. **Trilhas** (`/trilhas`, a tab, loaded on demand) — "Escolha um caminho pronto ou monte o seu. Trocar de trilha
+   não apaga nada do que você já fez.": **Sua trilha agora** (the highlighted card: the trail's name, or
+   "Nenhuma ainda", its modules as chips, "X de Y conceitos dominados" with the colour bar and "Ver no mapa"); **Trilhas
+   prontas** (a card per catalog trail: icon, title, description, "N módulos · M conceitos", module chips with "+N"
+   past six, "Atual" with a pin on the current one, "Usar esta trilha" on the others; a switch that takes out
+   modules with progress (an answer, a read base, an exercise tried) first asks inline: "Sai da sua trilha: <módulos>.
+   Você continua de onde parou se voltar para eles." with "Confirmar" / "Cancelar"; otherwise it applies at once;
+   "Pronto: agora sua trilha é <nome>." under the heading); **Personalizar** ("Adicione ou tire módulos da sua
+   trilha.": the 13 modules as toggle cards, each with an eye button "Ver o que tem" to its map, and "Salvar",
+   enabled once the choice changed); and a muted closing line "Novas trilhas chegam com o tempo. Volte aqui para ver o
+   que há de novo." Saving writes `studyTracks` in map order and updates the shared study data at once.
 7b. **Configurações** (`/configuracoes`, loaded on demand) — an inner screen of the Perfil tab (the tab stays
    highlighted) with "‹ Perfil" above the title; cards, two columns from 1024 px: **Lembrete** (the time and "Avisar
    neste aparelho", with its own "Salvar lembrete"), **Aparência** (Tema: Sistema / Claro / Escuro, and Animações do

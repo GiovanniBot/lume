@@ -1,17 +1,20 @@
 import type { Track } from '@lume/core';
+import { Check } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
 import { Loading, LoadError, Notice } from '../../components/Status';
 import { TrackPicker } from '../../components/TrackPicker';
-import { TrackPresets } from '../../components/TrackPresets';
+import { TrailCard } from '../../components/TrailCards';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
+import { inMapOrder, sameTracks, TRAILS } from '../../lib/trails';
 import { useSubmit } from '../../lib/useSubmit';
 
-/** `/comecar`: "O que você quer estudar?", asked once (Hoje sends the learner here until they answer or skip). */
+/** `/comecar`: "O que você quer estudar?" (a ready-made trail or the modules one by one), asked once (Hoje sends the learner here until they answer or skip). */
 export function ChooseTracks() {
   const store = useStore();
   const profile = useLoad(useCallback(() => store.getProfile(), [store]));
@@ -51,13 +54,51 @@ function ChooseTracksForm({ initial }: { initial: Track[] }) {
       <div className="flex flex-col gap-2 text-center">
         <h1 className="text-[1.5rem]">O que você quer estudar?</h1>
         <p className="mx-auto max-w-[560px] text-muted-foreground">
-          Escolha uma ou mais trilhas. Elas aparecem primeiro no mapa e guiam o seu agente. Dá para mudar quando quiser.
+          Escolha uma trilha pronta ou monte a sua com os módulos que quiser. Ela guia o seu agente. Dá para trocar quando quiser.
         </p>
       </div>
 
-      <TrackPresets value={value} onChange={setValue} />
+      <section className="flex flex-col gap-3" aria-labelledby="comecar-prontas">
+        <h2 id="comecar-prontas" className="text-lg leading-[1.3]">
+          Trilhas prontas
+        </h2>
+        <ul className="grid gap-3 md:grid-cols-2">
+          {TRAILS.map((trail) => {
+            const on = sameTracks(trail.tracks, value);
+            return (
+              <li key={trail.id} className="flex flex-col">
+                <TrailCard
+                  trail={trail}
+                  pill={
+                    on ? (
+                      <Badge className="flex-none">
+                        <Check size={14} strokeWidth={3} aria-hidden />
+                        Selecionada
+                      </Badge>
+                    ) : undefined
+                  }
+                >
+                  {!on && (
+                    <Button variant="secondary" size="sm" className="self-start" onClick={() => setValue(inMapOrder(trail.tracks))}>
+                      Usar esta trilha
+                    </Button>
+                  )}
+                </TrailCard>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
-      <TrackPicker value={value} onChange={setValue} />
+      <section className="flex flex-col gap-3" aria-labelledby="comecar-personalizar">
+        <div className="flex flex-col gap-1">
+          <h2 id="comecar-personalizar" className="text-lg leading-[1.3]">
+            Personalizar
+          </h2>
+          <p className="text-muted-foreground">Ou escolha os módulos um por um.</p>
+        </div>
+        <TrackPicker value={value} onChange={setValue} />
+      </section>
 
       {/* Phones and tablets: within thumb reach at the bottom, like the review. Desktop: inline. */}
       {error && <Notice tone="error">{error}</Notice>}

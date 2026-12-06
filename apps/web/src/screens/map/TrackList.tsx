@@ -1,7 +1,7 @@
 import { buildPath, pathProgress, stepHref, TRACK_META, type MasteryColor, type PathStep, type Track } from '@lume/core';
-import { ArrowRight, BookOpen, CodeXml, ListChecks } from 'lucide-react';
+import { ArrowRight, BookOpen, CodeXml, Signpost } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -12,7 +12,6 @@ import { MasteryDot } from '../../components/MasteryDot';
 import { NotesLink } from '../../components/NotesLink';
 import { Screen } from '../../components/Screen';
 import { LoadError, TabSkeleton } from '../../components/Status';
-import { StudyTracksSheet } from '../../components/StudyTracksSheet';
 import { useStudyData } from '../../data/studyDataContext';
 import type { LoadedStudyData } from '../../data/useStudyData';
 import { useFirstCelebration } from '../../lib/celebrated';
@@ -22,6 +21,7 @@ import { EASE_LUME } from '../../lib/motion';
 import { PATH_START_REQUEST, PATH_STATE, pathCardTarget, pathMoreRequest, stepKindLabel, stepTitle } from '../../lib/path';
 import { nextStudyConcept } from '../../lib/today';
 import { trackRequest, trackTrails, type TrackTrail } from '../../lib/trail';
+import { trailLine } from '../../lib/trails';
 import { trackProgress, type TrackProgress } from '../../lib/tracks';
 import { TrackCard } from './TrackCard';
 
@@ -29,6 +29,18 @@ const LEGEND: MasteryColor[] = ['green', 'yellow', 'red', 'grey'];
 
 const TITLE = 'Sua trilha';
 const SUBTITLE = 'O que você escolheu estudar, do começo ao fim.';
+
+/** "Trocar trilha" and friends: the Trilhas tab, where the trail is chosen. */
+function TrailsLink({ label, variant = 'secondary' }: { label: string; variant?: 'default' | 'secondary' }) {
+  return (
+    <Button asChild variant={variant} size={variant === 'default' ? 'default' : 'sm'} className={variant === 'default' ? 'w-full sm:w-auto' : undefined}>
+      <Link to="/trilhas" className="no-underline">
+        <Signpost size={18} aria-hidden />
+        {label}
+      </Link>
+    </Button>
+  );
+}
 
 /** A card's entrance: rises in, the whole list within a quarter of a second. */
 const rise = (delay = 0) => ({
@@ -38,16 +50,13 @@ const rise = (delay = 0) => ({
 });
 
 /**
- * Trilha (`/mapa`): the learner's chosen tracks as a sequence, with the study path inside. The total progress of
+ * Mapa (`/mapa`, "Sua trilha"): the modules of the learner's trail as a sequence, with the study path inside. The total progress of
  * those tracks, the step to continue from (or the request for the agent), then each track with its state and what
- * is prepared there. Tracks not chosen are not listed (a direct `/mapa/<track>` still opens).
+ * is prepared there. Modules outside the trail are not listed (a direct `/mapa/<track>` still opens).
  */
 export function TrackList() {
   const data = useStudyData();
   const [searchParams] = useSearchParams();
-  const [choosing, setChoosing] = useState(false);
-  // The choice saved here, so the list updates without reloading everything.
-  const [savedTracks, setSavedTracks] = useState<Track[] | null | undefined>(undefined);
   const ready = data.status === 'ready' ? data.data : undefined;
   const progress = useMemo(() => (ready ? trackProgress(ready.concepts, ready.questions, ready.mastery) : undefined), [ready]);
   const steps = useMemo(() => (ready ? buildPath(ready) : []), [ready]);
@@ -55,11 +64,7 @@ export function TrackList() {
   if (data.status === 'loading') return <TabSkeleton className="lg:max-w-[1120px]" />;
   if (data.status === 'error' || !ready || !progress) return <LoadError onRetry={data.reload} />;
 
-  const studyTracks = savedTracks !== undefined ? savedTracks : ready.profile.studyTracks;
-  const openChooser = () => setChoosing(true);
-  const sheet = (
-    <StudyTracksSheet open={choosing} initial={studyTracks} onClose={() => setChoosing(false)} onSaved={(profile) => setSavedTracks(profile.studyTracks)} />
-  );
+  const studyTracks = ready.profile.studyTracks;
   const trails = trackTrails({ ...ready, studyTracks, colorOf: masteryColorOf(ready.questions, ready.mastery) }, steps);
   const mine = [...trails.keys()];
 
@@ -70,46 +75,41 @@ export function TrackList() {
           <Card tone="highlight" className="items-start">
             <LumeMascot state="curioso" size={80} />
             <p className="text-lg leading-[1.3] font-bold">Escolha o que você quer estudar para montar a sua trilha.</p>
-            <Button icon={<ListChecks size={18} />} className="w-full sm:w-auto" onClick={openChooser}>
-              Escolher trilhas
-            </Button>
+            <TrailsLink label="Escolher trilha" variant="default" />
           </Card>
         </motion.div>
-        {sheet}
       </Screen>
     );
   }
 
-  const chosenData = { ...ready, profile: { ...ready.profile, studyTracks } };
   return (
-    <Screen title={TITLE} subtitle={SUBTITLE} aside={<NotesLink />} className="lg:max-w-[1120px]">
+    <Screen title={TITLE} subtitle={trailLine(studyTracks)} aside={<NotesLink />} className="lg:max-w-[1120px]">
       <motion.div {...rise()}>
-        <TotalCard tracks={mine} progress={progress} steps={steps} onChoose={openChooser} />
+        <TotalCard tracks={mine} progress={progress} steps={steps} />
       </motion.div>
       <motion.div {...rise(0.05)}>
-        <ContinueCard data={chosenData} steps={steps} atEnd={searchParams.has('fim')} />
+        <ContinueCard data={ready} steps={steps} atEnd={searchParams.has('fim')} />
       </motion.div>
 
       <section className="mt-2 flex flex-col gap-3" aria-labelledby="tracks-mine">
         <h2 id="tracks-mine" className="text-lg leading-[1.3]">
-          Suas trilhas
+          Módulos da sua trilha
         </h2>
         <TrackGrid tracks={mine} progress={progress} trails={trails} requestOf={(track) => trackRequest(track, ready, steps)} />
       </section>
 
       <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
         Quer estudar outra coisa?
-        <button type="button" className="min-h-11 font-bold text-foreground underline-offset-4 hover:underline" onClick={openChooser}>
-          Escolher trilhas
-        </button>
+        <Link to="/trilhas" className="inline-flex min-h-11 items-center font-bold text-foreground no-underline hover:underline">
+          Trocar trilha
+        </Link>
       </p>
-      {sheet}
     </Screen>
   );
 }
 
-/** The chosen tracks' mastery in one bar, with "Escolher trilhas" and the path's progress. */
-function TotalCard({ tracks, progress, steps, onChoose }: { tracks: readonly Track[]; progress: Record<Track, TrackProgress>; steps: readonly PathStep[]; onChoose: () => void }) {
+/** The trail's mastery in one bar, with "Trocar trilha" and the path's progress. */
+function TotalCard({ tracks, progress, steps }: { tracks: readonly Track[]; progress: Record<Track, TrackProgress>; steps: readonly PathStep[] }) {
   const counts = emptyCounts();
   let total = 0;
   for (const track of tracks) {
@@ -125,9 +125,7 @@ function TotalCard({ tracks, progress, steps, onChoose }: { tracks: readonly Tra
           <strong className="text-lg text-primary">{counts.green}</strong> de {total} conceitos da sua trilha dominados
           <span className="ml-2 text-muted-foreground">{percent}%</span>
         </span>
-        <Button variant="secondary" size="sm" icon={<ListChecks size={18} />} onClick={onChoose}>
-          Escolher trilhas
-        </Button>
+        <TrailsLink label="Trocar trilha" />
       </div>
       <MasteryBar counts={counts} />
       <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground" aria-label="Legenda das cores">

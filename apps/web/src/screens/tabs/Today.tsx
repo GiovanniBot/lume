@@ -47,6 +47,7 @@ import { useLearnerEvolution } from '../../lib/useEvolution';
 import { useIsDesktop } from '../../lib/useMediaQuery';
 import { TRACK_ICONS } from '../../lib/trackIcons';
 import { trackProgress, type TrackProgress } from '../../lib/tracks';
+import { currentTrail, trailName } from '../../lib/trails';
 import { NewsCard } from './NewsCard';
 
 /** Hoje's cards rise in one after another only the first time it opens in a session, not on every visit. */
@@ -456,11 +457,15 @@ function MapSummary({ counts, total }: { counts: MasteryCounts; total: number })
   );
 }
 
-/** The learner's chosen tracks, each with its colour bar and a way into its map. */
+/** "Sua trilha · Full-stack": the modules of the learner's trail, each with its colour bar and a way into its map. */
 function TracksSummary({ tracks, progress }: { tracks: readonly Track[]; progress: Record<Track, TrackProgress> }) {
+  const name = trailName(currentTrail(tracks));
   return (
     <Card>
-      <h2 className="text-base leading-[1.5] font-bold">Suas trilhas</h2>
+      <h2 className="text-base leading-[1.5] font-bold">
+        Sua trilha
+        {name && <span className="font-semibold text-muted-foreground"> · {name}</span>}
+      </h2>
       <ul className="-mx-2 flex flex-col">
         {tracks.map((track) => {
           const Icon = TRACK_ICONS[track];

@@ -271,7 +271,7 @@ function NotChosen({ track, studyTracks, onSaved }: ChoiceProps) {
 
   return (
     <Card tone="raised" className="gap-3 md:flex-row md:items-center md:justify-between">
-      <p className="text-muted-foreground">Esta trilha não está na sua seleção.</p>
+      <p className="text-muted-foreground">Este módulo não está na sua trilha.</p>
       <div className="flex flex-col gap-2">
         <Button variant="secondary" size="sm" className="self-start md:self-auto" loading={busy} icon={<Plus size={18} />} onClick={add}>
           Adicionar à minha trilha

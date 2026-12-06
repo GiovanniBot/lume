@@ -88,14 +88,14 @@ export function isTrackDone(trackConcepts: readonly Concept[], byConcept: Readon
   );
 }
 
-/** The chosen tracks with their state, order and readiness, in map order. Empty with no chosen tracks. */
-export function trackTrails({ studyTracks, concepts, lessons, exercises, mastery, colorOf }: TrailInput, steps: readonly PathStep[]): Map<Track, TrackTrail> {
-  const chosen = new Set(studyTracks ?? []);
-  const tracks = TRACKS.filter((track) => chosen.has(track));
+/** The modules where the learner already did something: an answered question, a read base or an exercise tried. */
+export function startedTracks({
+  concepts,
+  lessons,
+  exercises,
+  mastery,
+}: Pick<TrailInput, 'concepts' | 'lessons' | 'exercises' | 'mastery'>): Set<Track> {
   const trackOf = new Map(concepts.map((concept) => [concept.id, concept.track]));
-  const byConcept = stepsByConcept(steps);
-
-  // Something already done in the track: an answered question, a read base or an exercise tried.
   const started = new Set<Track>();
   const mark = (conceptId: string) => {
     const track = trackOf.get(conceptId);
@@ -104,6 +104,17 @@ export function trackTrails({ studyTracks, concepts, lessons, exercises, mastery
   for (const row of mastery) mark(row.conceptId);
   for (const lesson of lessons) if (lesson.readAt !== null) mark(lesson.conceptId);
   for (const exercise of exercises) if (exercise.attempts > 0 || exercise.passedAt !== null) mark(exercise.conceptId);
+  return started;
+}
+
+/** The chosen tracks with their state, order and readiness, in map order. Empty with no chosen tracks. */
+export function trackTrails({ studyTracks, concepts, lessons, exercises, mastery, colorOf }: TrailInput, steps: readonly PathStep[]): Map<Track, TrackTrail> {
+  const chosen = new Set(studyTracks ?? []);
+  const tracks = TRACKS.filter((track) => chosen.has(track));
+  const trackOf = new Map(concepts.map((concept) => [concept.id, concept.track]));
+  const byConcept = stepsByConcept(steps);
+
+  const started = startedTracks({ concepts, lessons, exercises, mastery });
 
   const done = new Set(tracks.filter((track) => isTrackDone(concepts.filter((concept) => concept.track === track), byConcept, colorOf)));
   const step = continueStep(steps);

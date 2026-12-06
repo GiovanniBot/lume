@@ -95,7 +95,7 @@ export function Exercises() {
             exercisesRunningLow(exercises) && <AgentLine enter={enter()}>Seus exercícios estão acabando.</AgentLine>
           )}
           {tracks.length > 0 && (
-            <motion.div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por trilha" {...enter()}>
+            <motion.div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por módulo" {...enter()}>
               <FilterChip on={chosen === null} onClick={() => setTrack(null)}>
                 Todas
               </FilterChip>

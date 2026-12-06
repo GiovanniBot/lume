@@ -497,7 +497,7 @@ Desktop layouts — use the space, never stretch a phone column:
 - **Hoje** (max 1040): the header carries the mascot (60 px on phones, 72 px on desktop) beside the greeting; two
   columns — the week strip first, right under the greeting, then the news card when there is news, today's card, the
   "Sua trilha" card, the exercises card and "Quer mais?" when there is no news on the left; a 360 px column on the right
-  with "Suas trilhas" (one row per chosen track: icon, thin bar, "12/225", linking to its map) or, with no chosen
+  with "Sua trilha · <nome>" (one row per module of the trail: icon, thin bar, "12/225", linking to its map) or, with no chosen
   tracks, the overall summary "Seu progresso" (colour bar, counts), then "Ver a trilha" and the next reviews. With no questions
   yet, the right column explains how Lume works. The streak moves from the header to the sidebar.
 - **Mapa** (max 1120): the total-progress card and "Continuar de onde parei" full width, then the chosen track cards
@@ -737,7 +737,7 @@ mastery tiles).
 
 ### Navigation
 
-- Bottom tab bar on phones and tablets (Hoje · Mapa · Código · Agente · Perfil; five equal columns, which fit from 360 px); fixed left `Sidebar` on desktop. The
+- Bottom tab bar on phones and tablets (Hoje · Mapa · Código · Trilhas · Agente · Perfil; equal columns, one per tab); fixed left `Sidebar` on desktop. The
   active destination is `primary` with a gliding `accent` highlight; inactive icons are `muted-foreground`.
   An inner screen keeps its tab highlighted (a track map under Mapa, Configurações under Perfil; `isTabActive` in
   `components/tabs.ts`) and shows a ghost "‹ <tab>" link above its title (`Screen`'s `back`).
@@ -787,8 +787,8 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 | `RequestBox` / `RequestDisclosure` (`components/AgentRequest.tsx`) | A request for the agent: the quoted text in a dashed sunken box with "Copiar pedido" (and "Como pedir ao agente" when asked); the disclosure is a quiet dashed row that opens the box in place. |
 | `NotesLink` | The ghost "Anotações" link with the count in an `accent` pill, beside the Mapa's title. |
 | `ConceptTile` | A concept on a track map: a dense tile tinted by mastery, with its depth label and what the agent prepared (book for the base, code + count for the exercises, a green check once all its steps are done); the concept of the step to continue from is lit with "Você está aqui" (else the recommended one, "Próximo"). `fresh`: a 10 px `primary` dot with a page-coloured ring on the top-right corner (outside the mastery dot) when the agent sent it something new; "novo do seu agente" in its label. |
-| `TrackPicker` | Controlled multi-select of tracks as toggle cards (`aria-pressed`), with a count ("N de 12 escolhidas", polite live region) and a ghost "Selecionar tudo" button that becomes "Limpar seleção" once every track is on; used by the onboarding and `StudyTracksSheet`. |
-| `StudyTracksSheet` | "O que estudar": `TrackPicker` in a `DetailSheet` with "Salvar"/"Cancelar"; opened from Perfil and the Mapa. |
+| `TrackPicker` | Controlled multi-select of modules as toggle cards (`aria-pressed`), with a count ("N de 13 módulos escolhidos", polite live region) and a ghost "Selecionar tudo" button that becomes "Limpar seleção" once every module is on; `browse` adds a 44 px eye button "Ver o que tem" beside each, to its map. Used by the onboarding and Trilhas. |
+| `TrailCard` / `ModuleChips` (`components/TrailCards.tsx`) | A ready-made trail: a 40 px round `accent` icon, the title (`h3`), the description, "N módulos · M conceitos", the modules as chips (icon + title on the raised surface; past six, a dashed "+N" that shows the rest in place), an optional pill (lit card: `border-primary shadow-glow-select`) and its action below. Used by Trilhas and the onboarding. |
 | `CodeBlock`, `Snippet` | Small token highlighter in the Lume palette; snippets add copy and select-all. |
 | `TabBar`, `Sidebar` | Navigation with a gliding highlight (bottom on phones/tablets, left on desktop). |
 | Burst (`ReviewEnd`) | One-off celebratory halo behind the end-of-review mascot. |
@@ -831,8 +831,7 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 - **Mastery colours.** grey = no questions yet; red = box 0–1 (Começando); yellow = 2–3; green = 4–5
   (only green glows, in dark). Always with a text label or legend, never colour alone.
 - **Sticky edges.** A sticky header or footer over scrolling content fades into it (a 16 px gradient from its
-  own surface) instead of cutting it with a hard line: the review header and footer, the "O que estudar"
-  sheet's footer.
+  own surface) instead of cutting it with a hard line: the review header and footer, the onboarding's footer.
 - **Empty states.** A highlighted card with the mascot (80 px: `oi`, or `pensando` for exercises), a title, one or
   two lines of why, and the one action that fills it (e.g. "Carregar perguntas de exemplo"). On Hoje the header
   mascot is enough, so the card shows none.
@@ -847,19 +846,20 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
   "O que você escolheu estudar, do começo ao fim.", a ghost "Anotações" link with the count in an `accent` pill
   beside the title. It lists only the chosen tracks; nothing is ever locked, and a track outside the choice still
   opens from a direct link. Top to bottom: the total-progress card (`default`: "N de M conceitos da sua trilha
-  dominados", %, `MasteryBar`, legend, secondary "Escolher trilhas", and a muted "Caminho: X de Y passos feitos"
+  dominados", %, `MasteryBar`, legend, a secondary "Trocar trilha" link (to `/trilhas`), and a muted "Caminho: X de Y passos feitos"
   when the path has steps); the screen's highlighted card "Continuar de onde parei" (a 40 px `accent` icon tile
   with a book or code icon, "Base · <título>" and the concept · track, the primary "Continuar" in path mode and the
   arrow link "Ver na trilha"); with an empty path the same card holds `curioso` 80, "Nada preparado ainda" and the
   request box (a dashed sunken box with the quoted request, "Copiar pedido" and "Como pedir ao agente"); at the end
   (or `?fim=1`) `conquista` 80 beside "Você chegou ao fim do que está pronto.", the request naming the next concept
-  and, when a skipped step is still open, a secondary "Continuar de onde parei". Then "Suas trilhas", an ordered
-  grid of `TrackCard`s, and one muted line "Quer estudar outra coisa? Escolher trilhas". No chosen tracks: only the
+  and, when a skipped step is still open, a secondary "Continuar de onde parei". Then "Módulos da sua trilha", an ordered
+  grid of `TrackCard`s, and one muted line "Quer estudar outra coisa? Trocar trilha". The subtitle names the trail
+  ("Full-stack · 10 módulos"). No chosen modules: only the
   highlighted card with `curioso` 80, "Escolha o que você quer estudar para montar a sua trilha." and the primary
-  "Escolher trilhas".
+  "Escolher trilha" (to `/trilhas`).
 - **A track (`/mapa/:track`).** Back link "Mapa", icon tile + title, "Estudando" (pressed, removes it from the
-  choice) and "Capítulos" below `lg`; a track outside the choice shows a `raised` notice "Esta trilha não está na sua
-  seleção." with a secondary "Adicionar à minha trilha". A progress card and the highlighted "Próximo passo" card:
+  choice) and "Capítulos" below `lg`; a track outside the choice shows a `raised` notice "Este módulo não está na sua
+  trilha." with a secondary "Adicionar à minha trilha". A progress card and the highlighted "Próximo passo" card:
   with a step of the path in this track, its concept and the primary "Continuar: Base · <título>" (path mode);
   otherwise the next concept (the first with no questions whose prerequisites in the track were started, else the
   first red/yellow one) with "Ver conceito" and a quiet dashed "Pedir ao agente" row that opens the request. Then
@@ -897,9 +897,9 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
   and "Recusar" (secondary), full width, stacked; both show their spinner until the page leaves. The footer
   names the signed-in account. Errors (expired or used request) replace the card with a `Notice`.
 - **Choosing what to study.** Asked once, full screen, after entering (`/comecar`; Hoje sends the learner there
-  while the choice is `null`): `TrackPicker`, a raised suggestion card ("Usar sugestão": web, CSS, JavaScript),
-  "Continuar" (disabled until one is picked) and "Pular por agora" (saves an empty choice). Changed later from
-  Perfil ("O que estudar") or the Mapa ("Escolher trilhas"), and per track with "Adicionar à minha trilha" (a track outside the choice) or "Estudando" (pressed, to remove it).
+  while the choice is `null`): "Trilhas prontas" (`TrailCard`s, "Usar esta trilha", "Selecionada") and
+  "Personalizar" (`TrackPicker`), "Continuar" (disabled until one is picked) and "Pular por agora" (saves an empty
+  choice). Changed later on the Trilhas tab (reached also from Perfil's "O que estudar" and the Mapa's "Trocar trilha"), and per track with "Adicionar à minha trilha" (a track outside the choice) or "Estudando" (pressed, to remove it).
 
 - **Exercises (Código, `/codigo`).** "Exercícios de código" with "3 em aberto · 5 resolvidos" under it. Sections
   "Em andamento", "Novos" and "Resolvidos" (latest first), each an `h2` with its count and `ExerciseRow`s whose
@@ -988,17 +988,18 @@ Every screen and where the system's pieces land (route → file → what it uses
 |---|---|---|---|---|
 | Entrar, Criar conta, Recuperar senha, Nova senha (`/entrar`, `/criar-conta`, `/recuperar-senha`, `/nova-senha`) | `screens/auth/*`, `AuthLayout` | `oi` 96 on the halo, "lume" wordmark | the form card; "Entrar" / "Criar conta" | Google button keeps Google's colours (`GoogleIcon`). |
 | Consentimento (`/oauth/consentir`) | `screens/oauth/OAuthConsent.tsx` | via `AuthLayout` | the card; "Permitir" | `primary`-tint check discs, `success` shield. |
-| O que estudar (`/comecar`) | `screens/start/ChooseTracks.tsx` | `curioso` 80 on the halo | suggestion card (raised); "Continuar" | `TrackPicker`. |
+| O que estudar (`/comecar`) | `screens/start/ChooseTracks.tsx` | `curioso` 80 on the halo | "Continuar" | `TrailCard`, `TrackPicker`. |
+| Trilhas (`/trilhas`, tab) | `screens/trails/Trails.tsx`, `lib/trails.ts` | — | "Salvar" (Personalizar); "Sua trilha agora" is the highlighted card | `TrailCard`, `ModuleChips`, `TrackPicker` (`browse`), `MasteryBar`, `Badge` ("Atual"), `Notice`. |
 | Hoje (`/hoje`) | `screens/tabs/Today.tsx`, `NewsCard` | header: the stage mascot (or `retorno`), 60 / 72, links to `/perfil#chama` | news card or today's card; "Responder as N novas" / "Começar" | `StreakPill`, `GoalRing`, `WeekStrip`, `CountUp`, `NoQuestions` (no mascot here), `EvolutionCelebration`, the "Sua trilha" card. |
 | Revisão (`/revisao`) | `screens/review/Review.tsx`, `OptionButton` | the review priority, 56 in the header / 96 sticky left | "Confirmar" → "Continuar" | `Progress glow`, `Badge`, `CodeBlock`; `Loading` "Preparando a revisão…"; "Nada para revisar" with `oi`. |
 | Fim da revisão | `screens/review/ReviewEnd.tsx` | `conquista` 160 (goal met), else `acerto` / `oi` 128, on the burst | "Voltar para Hoje" | big number in Fredoka, `StreakPill`, `EvolutionCelebration`. |
-| Mapa, "Sua trilha" (`/mapa`, `/mapa/:track`; `/caminho` redirects here) | `screens/map/*`, `lib/trail.ts` | empty path or no chosen tracks: `curioso` 80; end: `conquista` 80 | "Continuar" (list), "Continuar: Base · …" or "Ver conceito" (track), "Começar" / "Continuar" (concept sheet) | `TrackCard`, `ConceptTile`, `MasteryBar`, `MasteryDot`, `DetailSheet`, `StudyTracksSheet`, `RequestBox`, `RequestDisclosure`, `ExerciseRow`, `NotesLink`. |
+| Mapa, "Sua trilha" (`/mapa`, `/mapa/:track`; `/caminho` redirects here) | `screens/map/*`, `lib/trail.ts` | empty path or no chosen tracks: `curioso` 80; end: `conquista` 80 | "Continuar" (list), "Continuar: Base · …" or "Ver conceito" (track), "Começar" / "Continuar" (concept sheet) | `TrackCard`, `ConceptTile`, `MasteryBar`, `MasteryDot`, `DetailSheet`, `RequestBox`, `RequestDisclosure`, `ExerciseRow`, `NotesLink`. |
 | Código (`/codigo`) | `screens/tabs/Exercises.tsx` | empty state: `pensando` 80 | the empty state | `ExerciseRow`, track chips. |
 | Base (`/licao/:id`) | `screens/lesson/Lesson.tsx`, `LessonBody` | — (a calm reading page) | "Continuar" in the `PathBar` | `Badge`, `CodeBlock`; "Base não encontrada" card with "Ver a trilha". |
 | Anotações (`/anotacoes`) | `screens/notes/Notes.tsx` | empty: `curioso` 80 | — | `Input` (search), `NoteQuote`, `NoteCommentField`, `Card`. |
 | Exercício (`/exercicio/:id`) | `screens/exercise/*` | the exercise priority, 56 in the desktop action bar / 40 in the phone run bar | the success card; "Rodar testes" | `CodeEditor` (themed per Aparência), `TestResults`, `TutorChat` (avatar = still `oi`), confetti in the palette. |
 | Agente (`/agente`) | `screens/tabs/Agent.tsx`, `agent/*` | — | the address card; "Copiar endereço" | `Tabs`, `Snippet`, `Disclosure`; agent keys in a highlighted box. |
-| Perfil (`/perfil`) | `screens/tabs/Profile.tsx` | `FlameCard` (96, the stage grid at 48) | "Salvar" (name and daily goal) | `FlameCard` (`#chama`), `TextField`, `Stepper`, `StudyTracksSheet`, the Anotações row; the gear link to Configurações. |
+| Perfil (`/perfil`) | `screens/tabs/Profile.tsx` | `FlameCard` (96, the stage grid at 48) | "Salvar" (name and daily goal) | `FlameCard` (`#chama`), `TextField`, `Stepper`, `ModuleChips`, the Anotações row; the gear link to Configurações. |
 | Configurações (`/configuracoes`, inner screen of Perfil, "‹ Perfil") | `screens/tabs/Settings.tsx` | — | — (each card saves on its own; "Salvar lembrete" is secondary) | `ReminderToggle`, `TimePicker`, `DeviceCard` (Aparência), `AiSettingsCard` (`#ia`), `ConfirmDialog`, the Sobre links. |
 | App shell | `Sidebar`, `TabBar`, `UpdateBanner`, `InstallHint` | sidebar `Logo` (`oi`, 40 px) | — | Hoje's tab icon is a calendar (One Flame Rule); `NewsDot`; the banner is `raised` with `shadow-float`. |
 | Loading / offline | `components/Status.tsx` | `carregando` 72 / `sem-rede` 80 | "Tentar de novo" (secondary) | visible text with both. |

@@ -1,5 +1,6 @@
 import { TRACKS, TRACK_META, type Track } from '@lume/core';
-import { Check, CheckCheck, X } from 'lucide-react';
+import { Check, CheckCheck, Eye, X } from 'lucide-react';
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TRACK_ICONS } from '../lib/trackIcons';
@@ -9,10 +10,12 @@ interface TrackPickerProps {
   onChange: (value: Track[]) => void;
   /** `list` keeps one column (inside a sheet); `grid` flows in two and three columns on wider screens. */
   layout?: 'grid' | 'list';
+  /** Adds "Ver o que tem" beside each module, to its map (`/mapa/<track>`). */
+  browse?: boolean;
 }
 
-/** The tracks as toggle cards, in map order. Selected ones get the same treatment as a selected option. */
-export function TrackPicker({ value, onChange, layout = 'grid' }: TrackPickerProps) {
+/** The modules as toggle cards, in map order. Selected ones get the same treatment as a selected option. */
+export function TrackPicker({ value, onChange, layout = 'grid', browse = false }: TrackPickerProps) {
   const selected = new Set(value);
 
   function toggle(track: Track) {
@@ -29,7 +32,7 @@ export function TrackPicker({ value, onChange, layout = 'grid' }: TrackPickerPro
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground" aria-live="polite">
           <strong className="font-bold text-foreground tabular-nums">{value.length}</strong> de {TRACKS.length}{' '}
-          {value.length === 1 ? 'escolhida' : 'escolhidas'}
+          {value.length === 1 ? 'módulo escolhido' : 'módulos escolhidos'}
         </p>
         <Button
           type="button"
@@ -41,12 +44,12 @@ export function TrackPicker({ value, onChange, layout = 'grid' }: TrackPickerPro
           {all ? 'Limpar seleção' : 'Selecionar tudo'}
         </Button>
       </div>
-      <ul className={cn('grid gap-2', layout === 'grid' && 'md:grid-cols-2 lg:grid-cols-3')} aria-label="Trilhas">
+      <ul className={cn('grid gap-2', layout === 'grid' && 'md:grid-cols-2 lg:grid-cols-3')} aria-label="Módulos">
         {TRACKS.map((track) => {
           const Icon = TRACK_ICONS[track];
           const on = selected.has(track);
           return (
-            <li key={track} className="flex">
+            <li key={track} className="flex gap-2">
               <button
                 type="button"
                 aria-pressed={on}
@@ -73,6 +76,16 @@ export function TrackPicker({ value, onChange, layout = 'grid' }: TrackPickerPro
                   {on && <Check size={14} strokeWidth={3} />}
                 </span>
               </button>
+              {browse && (
+                <Link
+                  to={`/mapa/${track}`}
+                  className="grid w-11 flex-none place-items-center rounded-lg border border-border bg-card text-muted-foreground no-underline transition-colors duration-200 ease-lume hover:border-muted-foreground hover:text-foreground"
+                  aria-label={`Ver o que tem em ${TRACK_META[track].title}`}
+                  title="Ver o que tem"
+                >
+                  <Eye size={18} aria-hidden />
+                </Link>
+              )}
             </li>
           );
         })}
