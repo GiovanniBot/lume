@@ -15,7 +15,10 @@ export function Agent() {
           agente salva: perguntas, anotações curtas e seu jeito de aprender.
         </p>
       </Card>
-      {store.mode === 'local' ? <LocalAgent store={store} /> : <CloudAgent store={store} />}
+      {/* Wide screens: two columns (how it works / the key on the left, the configuration on the right). */}
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+        {store.mode === 'local' ? <LocalAgent store={store} /> : <CloudAgent store={store} />}
+      </div>
     </Screen>
   );
 }

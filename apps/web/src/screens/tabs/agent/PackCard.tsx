@@ -43,13 +43,13 @@ export function PackCard({ store }: { store: LocalDataStore }) {
   }
 
   return (
-    <Card>
+    <Card className="lg:col-span-2">
       <h2>Pacote de perguntas</h2>
       <p className="text-muted-foreground">
         Um pacote é um arquivo <code>.json</code> no formato do Lume, como o que o seu agente grava. Importe para revisar
         as perguntas; exporte para guardar uma cópia ou levar para outro aparelho.</p>
       <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={onFile} />
-      <div className="grid gap-3">
+      <div className="grid gap-3 lg:grid-cols-2">
         <Button icon={<Upload size={18} />} loading={busy} onClick={() => fileInput.current?.click()}>
           Importar pacote
         </Button>

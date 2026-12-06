@@ -24,10 +24,15 @@ export function Profile() {
 
   return (
     <Screen title="Perfil">
-      <ProfileForm initial={profile.data} />
-      {/* Reloading remounts the form, so it shows the cleared profile. */}
-      <DataCard onDeleted={profile.reload} />
-      <AccountCard />
+      {/* Wide screens: the settings on the left, data and account on the right. */}
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+        <ProfileForm initial={profile.data} />
+        <div className="flex flex-col gap-4 lg:gap-6">
+          {/* Reloading remounts the form, so it shows the cleared profile. */}
+          <DataCard onDeleted={profile.reload} />
+          <AccountCard />
+        </div>
+      </div>
     </Screen>
   );
 }
