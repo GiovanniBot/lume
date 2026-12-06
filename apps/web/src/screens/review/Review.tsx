@@ -301,6 +301,7 @@ function NothingToReview({ plan, onReload }: { plan: TodayPlan; onReload: () => 
         </Card>
       ) : (
         <>
+          <h1 className="sr-only">Revisão</h1>
           {/* Loading the sample questions reloads the data, and the review starts with them. */}
           <NoQuestions store={store} onSampleLoaded={onReload} />
           <Button variant="ghost" className="self-center" onClick={() => navigate('/hoje')}>
