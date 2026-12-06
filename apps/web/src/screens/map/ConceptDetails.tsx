@@ -1,8 +1,11 @@
 import { TRACK_META, type Concept, type Day, type Mastery, type MasteryColor } from '@lume/core';
 import { chapterTitle } from '@lume/core/catalog';
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { MasteryDot } from '../../components/MasteryDot';
+import { useStore } from '../../data/storeContext';
 import { DEPTH_LABELS, DEPTH_MEANING, MASTERY_LABELS, MASTERY_MEANING, relativeDay } from '../../lib/format';
 
 export interface ConceptInfo {
@@ -22,12 +25,16 @@ interface ConceptDetailsProps {
 /** The body of the concept sheet: where it lives, what it is, how it is going and what comes before. */
 export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsProps) {
   const { concept, color, questions, mastery } = info;
+  const store = useStore();
   const prerequisites = concept.prerequisites.map((id) => infos.get(id)).filter((item) => item !== undefined);
+  const chapter = chapterTitle(concept.track, concept.chapter);
 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm font-extrabold tracking-[0.08em] text-primary uppercase">
-        {TRACK_META[concept.track].title} · {chapterTitle(concept.track, concept.chapter)}
+        {TRACK_META[concept.track].title}
+        {/* A chapter named like the concept would only repeat the title above. */}
+        {chapter !== concept.title && ` · ${chapter}`}
       </p>
       <p>{concept.summary}</p>
 
@@ -45,6 +52,16 @@ export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsP
           <p className="text-sm text-muted-foreground">{MASTERY_MEANING[color]}</p>
         </div>
       </div>
+      {questions === 0 && (
+        // Where questions come from: the agent (cloud) or a pack file (local).
+        <Link
+          to={store.mode === 'cloud' ? '/agente' : '/agente#pacote'}
+          className="-mt-1 inline-flex min-h-11 items-center gap-2 self-start font-bold no-underline hover:underline"
+        >
+          {store.mode === 'cloud' ? 'Abrir o Agente' : 'Importar um pacote'}
+          <ArrowRight size={18} aria-hidden />
+        </Link>
+      )}
 
       <dl className="grid grid-cols-3 gap-2">
         <Fact label="Acertos" value={mastery?.correctCount ?? 0} />
@@ -96,7 +113,7 @@ function Fact({ label, value }: { label: string; value: number }) {
 /** A concept as a pill, its border tinted by mastery. */
 function chipClass(color: MasteryColor) {
   return cn(
-    'inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-left text-sm font-semibold text-foreground transition-[border-color,background-color] duration-200 ease-lume hover:border-muted-foreground',
+    'inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-left text-sm font-semibold text-foreground transition-[border-color,background-color] duration-200 ease-lume hover:border-muted-foreground',
     color === 'green' && 'border-mastery-green/35',
     color === 'yellow' && 'border-mastery-yellow/30',
     color === 'red' && 'border-mastery-red/30',
