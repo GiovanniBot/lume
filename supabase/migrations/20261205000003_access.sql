@@ -27,7 +27,7 @@ alter table private.rate_limits enable row level security;
 
 -- concepts: the global catalog plus the learner's own personal concepts.
 grant select on public.concepts to authenticated;
-grant insert (id, owner_id, area, title, summary, position, prerequisites) on public.concepts to authenticated;
+grant insert (id, owner_id, track, chapter, title, summary, position, prerequisites) on public.concepts to authenticated;
 create policy concepts_select on public.concepts for select to authenticated
   using (owner_id is null or owner_id = (select auth.uid()));
 create policy concepts_insert on public.concepts for insert to authenticated
@@ -35,7 +35,7 @@ create policy concepts_insert on public.concepts for insert to authenticated
 
 -- profiles: created by the signup trigger; the learner reads and edits their own.
 grant select on public.profiles to authenticated;
-grant update (display_name, learning_profile, interests, daily_goal, reminder_time, timezone)
+grant update (display_name, learning_profile, interests, daily_goal, reminder_time, timezone, study_tracks)
   on public.profiles to authenticated;
 create policy profiles_select on public.profiles for select to authenticated
   using (user_id = (select auth.uid()));

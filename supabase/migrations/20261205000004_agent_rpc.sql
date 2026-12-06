@@ -99,7 +99,8 @@ begin
   delete from public.agent_tokens where user_id = learner;
   delete from public.concepts where owner_id = learner;
   update public.profiles
-     set display_name = '', learning_profile = '', interests = '{}', daily_goal = 10, reminder_time = null
+     set display_name = '', learning_profile = '', interests = '{}', daily_goal = 10, reminder_time = null,
+         study_tracks = null
    where user_id = learner;
 end;
 $$;
@@ -123,14 +124,17 @@ begin
         'learningProfile', p.learning_profile,
         'interests', p.interests,
         'dailyGoal', p.daily_goal,
-        'timezone', p.timezone
+        'timezone', p.timezone,
+        'studyTracks', to_jsonb(p.study_tracks)
       )
       from public.profiles as p where p.user_id = learner
     ),
     'concepts', coalesce((
       select jsonb_agg(jsonb_build_object(
         'id', c.id,
-        'area', c.area,
+        'track', c.track,
+        'chapter', c.chapter,
+        'depth', c.depth,
         'title', c.title,
         'summary', c.summary,
         'personal', c.owner_id is not null,
@@ -140,7 +144,7 @@ begin
         'dueOn', m.due_on,
         'correctCount', coalesce(m.correct_count, 0),
         'wrongCount', coalesce(m.wrong_count, 0)
-      ) order by array_position(array['js', 'ts', 'react', 'web', 'git', 'craft'], c.area), c.position, c.id)
+      ) order by array_position(array['web', 'css', 'js', 'browser', 'ts', 'react', 'git', 'tools', 'testing', 'backend', 'craft', 'career'], c.track), c.position, c.id)
       from public.concepts as c
       left join public.mastery as m on m.user_id = learner and m.concept_id = c.id
       cross join lateral (
@@ -276,7 +280,8 @@ begin
 end;
 $$;
 
--- Adds a personal concept and returns its id (`slug.xxxxxx`).
+-- Adds a personal concept and returns its id (`slug.xxxxxx`). It goes into the track's last chapter,
+-- 'personal'. Agents written before tracks existed send `area`; every old area id is a track id.
 create function public.agent_add_concept(token text, concept jsonb) returns text
 language plpgsql
 security definer
@@ -285,7 +290,7 @@ as $$
 declare
   learner uuid := private.agent_user(token);
   slug text := private.json_text(concept, 'slug');
-  concept_area text := private.json_text(concept, 'area');
+  concept_track text := coalesce(private.json_text(concept, 'track'), private.json_text(concept, 'area'));
   prerequisites text[] := private.json_text_array(concept, 'prerequisites');
   new_id text;
   unknown text;
@@ -300,14 +305,14 @@ begin
   end if;
 
   new_id := public.personal_concept_id(slug, learner);
-  insert into public.concepts (id, owner_id, area, title, summary, position, prerequisites)
+  insert into public.concepts (id, owner_id, track, chapter, title, summary, position, prerequisites)
   values (
-    new_id, learner, concept_area,
+    new_id, learner, concept_track, 'personal',
     private.json_text(concept, 'title'),
     coalesce(private.json_text(concept, 'summary'), ''),
-    -- After everything already in the area, so personal concepts follow the catalog.
+    -- After everything already in the track, so personal concepts follow the catalog.
     (select coalesce(max(c.position), 0) + 1 from public.concepts as c
-      where c.area = concept_area and (c.owner_id is null or c.owner_id = learner)),
+      where c.track = concept_track and (c.owner_id is null or c.owner_id = learner)),
     prerequisites
   );
   return new_id;
@@ -338,8 +343,14 @@ begin
 end;
 $$;
 
--- null leaves a field unchanged.
-create function public.agent_update_profile(token text, learning_profile text, interests text[]) returns void
+-- null leaves a field unchanged. study_tracks is deduped and put in map order; the table check
+-- rejects unknown tracks.
+create function public.agent_update_profile(
+  token text,
+  learning_profile text,
+  interests text[],
+  study_tracks text[] default null
+) returns void
 language plpgsql
 security definer
 set search_path = ''
@@ -352,6 +363,13 @@ begin
          interests = case
            when agent_update_profile.interests is null then p.interests
            else array(select btrim(i) from unnest(agent_update_profile.interests) as i)
+         end,
+         study_tracks = case
+           when agent_update_profile.study_tracks is null then p.study_tracks
+           else array(
+             select t from (select distinct btrim(item) as t from unnest(agent_update_profile.study_tracks) as item) as d
+              order by array_position(array['web', 'css', 'js', 'browser', 'ts', 'react', 'git', 'tools', 'testing', 'backend', 'craft', 'career'], t) nulls last, t
+           )
          end
    where p.user_id = learner;
 end;
@@ -367,7 +385,7 @@ revoke all on function
   public.agent_retire_question(text, uuid),
   public.agent_add_concept(text, jsonb),
   public.agent_add_journal(text, jsonb),
-  public.agent_update_profile(text, text, text[])
+  public.agent_update_profile(text, text, text[], text[])
 from public, anon, authenticated;
 revoke all on all functions in schema private from public, anon, authenticated;
 
@@ -379,5 +397,5 @@ grant execute on function
   public.agent_retire_question(text, uuid),
   public.agent_add_concept(text, jsonb),
   public.agent_add_journal(text, jsonb),
-  public.agent_update_profile(text, text, text[])
+  public.agent_update_profile(text, text, text[], text[])
 to anon, authenticated;

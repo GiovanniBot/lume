@@ -58,8 +58,17 @@ $$;
 create table public.concepts (
   id text primary key,
   owner_id uuid references auth.users (id) on delete cascade,
-  area text not null
-    constraint concept_area_is_known check (area in ('js', 'ts', 'react', 'web', 'git', 'craft')),
+  -- Tracks and depths mirror TRACKS and DEPTHS in packages/core/src/types.ts.
+  track text not null
+    constraint concept_track_is_known check (
+      track in ('web', 'css', 'js', 'browser', 'ts', 'react', 'git', 'tools', 'testing', 'backend', 'craft', 'career')
+    ),
+  -- Chapter id, unique inside the track; personal concepts live in the last chapter, 'personal'.
+  chapter text not null
+    constraint concept_chapter_is_slug check (chapter ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  -- null for personal concepts.
+  depth text
+    constraint concept_depth_is_known check (depth in ('foundation', 'essential', 'deep')),
   title text not null
     constraint concept_title_1_to_80_chars check (btrim(title) <> '' and char_length(title) <= 80),
   summary text not null default ''
@@ -75,9 +84,14 @@ create table public.concepts (
       (owner_id is null and strpos(id, '.') = 0)
       or (owner_id is not null and id = public.personal_concept_id(split_part(id, '.', 1), owner_id))
     )
+  ),
+  constraint concept_personal_chapter check (
+    (owner_id is null and chapter <> 'personal')
+    or (owner_id is not null and chapter = 'personal' and depth is null)
   )
 );
 create index concepts_owner_idx on public.concepts (owner_id) where owner_id is not null;
+create index concepts_track_position_idx on public.concepts (track, position);
 
 create table public.profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
@@ -92,6 +106,12 @@ create table public.profiles (
   reminder_time time,
   -- Validated against pg_timezone_names by a trigger (a CHECK can't read catalogs).
   timezone text not null default 'America/Sao_Paulo',
+  -- Tracks the learner chose to focus on; null until they answer (or skip) the first question.
+  study_tracks text[]
+    constraint profile_study_tracks_are_known check (
+      study_tracks <@ array['web', 'css', 'js', 'browser', 'ts', 'react', 'git', 'tools', 'testing', 'backend', 'craft', 'career']
+      and cardinality(study_tracks) <= 12
+    ),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

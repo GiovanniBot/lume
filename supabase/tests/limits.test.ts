@@ -146,12 +146,12 @@ describe('personal concepts', () => {
     const user = await createUser(db);
     await withoutTriggers(
       db,
-      `insert into public.concepts (id, owner_id, area, title)
-       select public.personal_concept_id('c' || g, $1), $1, 'js', 'C' || g from generate_series(1, $2) as g`,
+      `insert into public.concepts (id, owner_id, track, chapter, title)
+       select public.personal_concept_id('c' || g, $1), $1, 'js', 'personal', 'C' || g from generate_series(1, $2) as g`,
       [user, LIMITS.personalConceptsPerUser - 1],
     );
     const insert = (slug: string) =>
-      userQuery(db, user, `insert into public.concepts (id, owner_id, area, title) values (public.personal_concept_id($1, $2), $2, 'js', 'X')`, [
+      userQuery(db, user, `insert into public.concepts (id, owner_id, track, chapter, title) values (public.personal_concept_id($1, $2), $2, 'js', 'personal', 'X')`, [
         slug,
         user,
       ]);
@@ -162,14 +162,41 @@ describe('personal concepts', () => {
   it('must use the id derived from the owner', async () => {
     const user = await createUser(db);
     await expect(
-      userQuery(db, user, `insert into public.concepts (id, owner_id, area, title) values ('sem-sufixo', $1, 'js', 'X')`, [user]),
+      userQuery(db, user, `insert into public.concepts (id, owner_id, track, chapter, title) values ('sem-sufixo', $1, 'js', 'personal', 'X')`, [user]),
     ).rejects.toThrow(/concept_id_format/);
+  });
+
+  it('live in the personal chapter, without a depth', async () => {
+    const user = await createUser(db);
+    const insert = (chapter: string) =>
+      userQuery(
+        db,
+        user,
+        `insert into public.concepts (id, owner_id, track, chapter, title) values (public.personal_concept_id('p', $1), $1, 'js', $2, 'X')`,
+        [user, chapter],
+      );
+    await expect(insert('closures')).rejects.toThrow(/concept_personal_chapter/);
+    await expect(insert('Não É Slug')).rejects.toThrow(/concept_chapter_is_slug/);
+    // The depth belongs to the catalog: learners can't write it at all, and the table refuses it anyway.
+    await expect(
+      userQuery(db, user, `insert into public.concepts (id, owner_id, track, chapter, depth, title) values (public.personal_concept_id('p', $1), $1, 'js', 'personal', 'deep', 'X')`, [user]),
+    ).rejects.toThrow(/permission denied/);
+    await expect(
+      db.query(`insert into public.concepts (id, owner_id, track, chapter, depth, title) values (public.personal_concept_id('q', $1), $1, 'js', 'personal', 'deep', 'X')`, [user]),
+    ).rejects.toThrow(/concept_personal_chapter/);
+    await expect(
+      db.query(`insert into public.concepts (id, track, chapter, depth, title) values ('novo', 'js', 'personal', 'deep', 'X')`),
+    ).rejects.toThrow(/concept_personal_chapter/);
+    await expect(
+      db.query(`insert into public.concepts (id, track, chapter, depth, title) values ('novo', 'js', 'intro', 'facil', 'X')`),
+    ).rejects.toThrow(/concept_depth_is_known/);
+    await expect(insert('personal')).resolves.toEqual([]);
   });
 
   it(`limits title to ${TEXT_LIMITS.conceptTitle} and summary to ${TEXT_LIMITS.conceptSummary} characters`, async () => {
     const user = await createUser(db);
     const insert = (title: string, summary: string) =>
-      userQuery(db, user, `insert into public.concepts (id, owner_id, area, title, summary) values (public.personal_concept_id('t', $1), $1, 'js', $2, $3)`, [
+      userQuery(db, user, `insert into public.concepts (id, owner_id, track, chapter, title, summary) values (public.personal_concept_id('t', $1), $1, 'js', 'personal', $2, $3)`, [
         user,
         title,
         summary,

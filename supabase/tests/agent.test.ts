@@ -1,5 +1,6 @@
 import type { PGlite } from '@electric-sql/pglite';
-import { LIMITS } from '@lume/core';
+import { LIMITS, TRACKS } from '@lume/core';
+import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { asAnon, createDb, createToken, createUser, userQuery, validQuestion } from './db.ts';
 
@@ -35,9 +36,9 @@ describe('tokens', () => {
       ['agent_list_questions', [token, 'js-closures']],
       ['agent_create_questions', [token, JSON.stringify([validQuestion])]],
       ['agent_retire_question', [token, '00000000-0000-0000-0000-000000000000']],
-      ['agent_add_concept', [token, JSON.stringify({ slug: 'x-y', area: 'js', title: 'X' })]],
+      ['agent_add_concept', [token, JSON.stringify({ slug: 'x-y', track: 'js', title: 'X' })]],
       ['agent_add_journal', [token, JSON.stringify({ kind: 'insight', text: 'x' })]],
-      ['agent_update_profile', [token, 'x', null]],
+      ['agent_update_profile', [token, 'x', null, null]],
     ];
     for (const [fn, args] of calls) await expect(rpc(fn, args), fn).rejects.toThrow(/invalid agent token/);
   });
@@ -112,30 +113,51 @@ describe('agent_create_questions / agent_list_questions / agent_retire_question'
   });
 });
 
+const catalogSize = (track: string) => CONCEPT_CATALOG.filter((concept) => concept.track === track).length;
+
 describe('agent_add_concept', () => {
-  it('adds a personal concept after the catalog and returns its id', async () => {
+  it('adds a personal concept in the personal chapter, after the catalog of its track, and returns its id', async () => {
     const { userId, token } = await learnerWithToken();
     const id = await rpc<string>('agent_add_concept', [
       token,
-      JSON.stringify({ slug: 'closures-na-cozinha', area: 'js', title: 'Closures na cozinha', summary: 'A receita lembra.', prerequisites: ['js-closures'] }),
+      JSON.stringify({ slug: 'closures-na-cozinha', track: 'js', title: 'Closures na cozinha', summary: 'A receita lembra.', prerequisites: ['js-closures'] }),
     ]);
     expect(id).toMatch(/^closures-na-cozinha\.[0-9a-f]{6}$/);
 
-    const [row] = await userQuery(db, userId, 'select owner_id, position, prerequisites from public.concepts where id = $1', [id]);
-    expect(row).toEqual({ owner_id: userId, position: 21, prerequisites: ['js-closures'] });
+    const [row] = await userQuery(db, userId, 'select owner_id, track, chapter, depth, position, prerequisites from public.concepts where id = $1', [id]);
+    expect(row).toEqual({
+      owner_id: userId,
+      track: 'js',
+      chapter: 'personal',
+      depth: null,
+      position: catalogSize('js') + 1,
+      prerequisites: ['js-closures'],
+    });
+
+    const second = await rpc<string>('agent_add_concept', [token, JSON.stringify({ slug: 'outra-ideia', track: 'js', title: 'Outra ideia' })]);
+    const [next] = await userQuery(db, userId, 'select position from public.concepts where id = $1', [second]);
+    expect(next).toEqual({ position: catalogSize('js') + 2 });
 
     const created = await rpc<string[]>('agent_create_questions', [token, JSON.stringify([{ ...validQuestion, conceptId: id }])]);
     expect(created).toHaveLength(1);
   });
 
-  it('refuses bad slugs, duplicates and unknown prerequisites', async () => {
+  it('still accepts the legacy `area` key as the track', async () => {
+    const { userId, token } = await learnerWithToken();
+    const id = await rpc<string>('agent_add_concept', [token, JSON.stringify({ slug: 'antigo', area: 'git', title: 'Antigo' })]);
+    const [row] = await userQuery(db, userId, 'select track, chapter, position from public.concepts where id = $1', [id]);
+    expect(row).toEqual({ track: 'git', chapter: 'personal', position: catalogSize('git') + 1 });
+  });
+
+  it('refuses bad slugs, duplicates, unknown prerequisites and unknown tracks', async () => {
     const { token } = await learnerWithToken();
-    const add = (concept: object) => rpc('agent_add_concept', [token, JSON.stringify({ area: 'js', title: 'X', ...concept })]);
+    const add = (concept: object) => rpc('agent_add_concept', [token, JSON.stringify({ track: 'js', title: 'X', ...concept })]);
     await expect(add({ slug: 'Com Espaço' })).rejects.toThrow(/slug must be/);
     await add({ slug: 'repetido' });
     await expect(add({ slug: 'repetido' })).rejects.toThrow(/concept already exists/);
     await expect(add({ slug: 'outro', prerequisites: ['nao-existe'] })).rejects.toThrow(/unknown prerequisite: nao-existe/);
-    await expect(add({ slug: 'outro', area: 'python' })).rejects.toThrow(/concept_area_is_known/);
+    await expect(add({ slug: 'outro', track: 'python' })).rejects.toThrow(/concept_track_is_known/);
+    await expect(add({ slug: 'outro', track: null })).rejects.toThrow(/null value in column "track"/);
   });
 });
 
@@ -143,8 +165,11 @@ describe('agent_add_journal / agent_update_profile / agent_get_context', () => {
   it('builds the context the agent reads before teaching', async () => {
     const { userId, token } = await learnerWithToken({ display_name: 'Carla' });
 
-    await rpc('agent_update_profile', [token, 'Aprende melhor com exemplos de cozinha.', ['culinária', 'futebol']]);
-    await rpc('agent_update_profile', [token, null, null]);
+    const before = await rpc<{ profile: Record<string, unknown> }>('agent_get_context', [token]);
+    expect(before.profile.studyTracks).toBeNull();
+
+    await rpc('agent_update_profile', [token, 'Aprende melhor com exemplos de cozinha.', ['culinária', 'futebol'], ['react', 'js', 'js']]);
+    await rpc('agent_update_profile', [token, null, null, null]);
     const entryId = await rpc<string>('agent_add_journal', [
       token,
       JSON.stringify({ conceptId: 'js-closures', kind: 'analogy', text: 'Closure é uma marmita.', learnerWords: true }),
@@ -162,6 +187,7 @@ describe('agent_add_journal / agent_update_profile / agent_get_context', () => {
       interests: ['culinária', 'futebol'],
       dailyGoal: 10,
       timezone: 'America/Sao_Paulo',
+      studyTracks: ['js', 'react'],
     });
     expect(context.recentMistakes).toEqual([
       expect.objectContaining({
@@ -177,9 +203,25 @@ describe('agent_add_journal / agent_update_profile / agent_get_context', () => {
     expect(context.limits).toEqual(LIMITS);
 
     const concepts = context.concepts as Record<string, unknown>[];
-    expect(concepts[0]?.id).toBe('js-variables');
+    expect(concepts).toHaveLength(CONCEPT_CATALOG.length);
+    expect(concepts.map((c) => c.id)).toEqual(CONCEPT_CATALOG.map((c) => c.id));
+    expect([...new Set(concepts.map((c) => c.track))]).toEqual([...TRACKS]);
+    const closures = CONCEPT_CATALOG.find((c) => c.id === 'js-closures')!;
+    expect(concepts.find((c) => c.id === 'js-closures')).toMatchObject({
+      track: 'js',
+      chapter: closures.chapter,
+      depth: closures.depth,
+    });
+    expect(concepts[0]).not.toHaveProperty('area');
     expect(concepts.find((c) => c.id === 'js-closures')).toMatchObject({ activeQuestions: 1, box: 1, wrongCount: 1, personal: false });
     expect(concepts.find((c) => c.id === 'js-scope')).toMatchObject({ activeQuestions: 0, box: null });
+  });
+
+  it('lets the learner skip choosing tracks', async () => {
+    const { token } = await learnerWithToken();
+    await rpc('agent_update_profile', [token, null, null, []]);
+    const context = await rpc<{ profile: Record<string, unknown> }>('agent_get_context', [token]);
+    expect(context.profile.studyTracks).toEqual([]);
   });
 
   it('shows no data from other learners', async () => {
@@ -192,9 +234,10 @@ describe('agent_add_journal / agent_update_profile / agent_get_context', () => {
 
   it('keeps the profile limits', async () => {
     const { token } = await learnerWithToken();
-    await expect(rpc('agent_update_profile', [token, null, Array.from({ length: 13 }, (_, i) => `t${i}`)])).rejects.toThrow(
+    await expect(rpc('agent_update_profile', [token, null, Array.from({ length: 13 }, (_, i) => `t${i}`), null])).rejects.toThrow(
       /profile_interests/,
     );
+    await expect(rpc('agent_update_profile', [token, null, null, ['js', 'python']])).rejects.toThrow(/profile_study_tracks_are_known/);
     await expect(rpc('agent_add_journal', [token, JSON.stringify({ kind: 'diario', text: 'x' })])).rejects.toThrow(/journal_kind/);
   });
 });
@@ -206,8 +249,10 @@ describe('delete_my_data', () => {
     for (const { token } of [ana, bruno]) {
       await rpc('agent_create_questions', [token, JSON.stringify([validQuestion])]);
       await rpc('agent_add_journal', [token, JSON.stringify({ kind: 'insight', text: 'x' })]);
-      await rpc('agent_add_concept', [token, JSON.stringify({ slug: 'meu', area: 'js', title: 'Meu' })]);
+      await rpc('agent_add_concept', [token, JSON.stringify({ slug: 'meu', track: 'js', title: 'Meu' })]);
     }
+
+    await rpc('agent_update_profile', [ana.token, null, null, ['js']]);
 
     await userQuery(db, ana.userId, 'select public.delete_my_data()');
 
@@ -216,7 +261,9 @@ describe('delete_my_data', () => {
       expect(await userQuery(db, bruno.userId, `select id from public.${table}`), table).toHaveLength(1);
     }
     expect(await userQuery(db, ana.userId, 'select id from public.concepts where owner_id is not null')).toEqual([]);
-    expect(await userQuery(db, ana.userId, 'select display_name from public.profiles')).toEqual([{ display_name: '' }]);
+    expect(await userQuery(db, ana.userId, 'select display_name, study_tracks from public.profiles')).toEqual([
+      { display_name: '', study_tracks: null },
+    ]);
     await expect(rpc('agent_get_context', [ana.token])).rejects.toThrow(/invalid agent token/);
   });
 });

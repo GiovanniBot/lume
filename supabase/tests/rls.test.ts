@@ -17,7 +17,7 @@ beforeAll(async () => {
   await userQuery(db, ana, `insert into public.mastery (concept_id, box, due_on) values ('js-closures', 1, current_date)`);
   await userQuery(db, ana, `insert into public.journal (kind, text) values ('insight', 'Closure é uma mochila.')`);
   const id = (await db.query<{ id: string }>(`select public.personal_concept_id('minha-ideia', $1) as id`, [ana])).rows[0]!.id;
-  await userQuery(db, ana, `insert into public.concepts (id, owner_id, area, title) values ($1, $2, 'js', 'Minha ideia')`, [id, ana]);
+  await userQuery(db, ana, `insert into public.concepts (id, owner_id, track, chapter, title) values ($1, $2, 'js', 'personal', 'Minha ideia')`, [id, ana]);
   await createToken(db, ana);
 });
 
@@ -77,7 +77,7 @@ describe('row level security', () => {
 
   it('bruno cannot write rows for ana', async () => {
     await expect(
-      userQuery(db, bruno, `insert into public.concepts (id, owner_id, area, title) values (public.personal_concept_id('x-y', $1), $1, 'js', 'X')`, [ana]),
+      userQuery(db, bruno, `insert into public.concepts (id, owner_id, track, chapter, title) values (public.personal_concept_id('x-y', $1), $1, 'js', 'personal', 'X')`, [ana]),
     ).rejects.toThrow(/row-level security/);
     await expect(
       userQuery(db, bruno, `insert into public.questions (user_id, concept_id, prompt, correct_answer, wrong_answers, explanation)
@@ -105,7 +105,7 @@ describe('row level security', () => {
     await expect(userQuery(db, ana, `update public.concepts set title = 'x' where id = 'js-closures'`)).rejects.toThrow(/permission denied/);
     await expect(userQuery(db, ana, `delete from public.concepts where id = 'js-closures'`)).rejects.toThrow(/permission denied/);
     await expect(
-      userQuery(db, ana, `insert into public.concepts (id, owner_id, area, title) values ('novo-global', null, 'js', 'X')`),
+      userQuery(db, ana, `insert into public.concepts (id, owner_id, track, chapter, title) values ('novo-global', null, 'js', 'intro', 'X')`),
     ).rejects.toThrow(/row-level security/);
   });
 });
@@ -143,5 +143,15 @@ describe('server-owned columns', () => {
     await expect(userQuery(db, ana, `update public.profiles set timezone = 'Lua/Cratera'`)).rejects.toThrow(/unknown timezone/);
     const [row] = await userQuery(db, bruno, `update public.profiles set timezone = 'Europe/Lisbon', daily_goal = 15 returning timezone, daily_goal`);
     expect(row).toEqual({ timezone: 'Europe/Lisbon', daily_goal: 15 });
+  });
+
+  it('a profile accepts only known study tracks', async () => {
+    await expect(userQuery(db, bruno, `update public.profiles set study_tracks = '{js,python}'`)).rejects.toThrow(
+      /profile_study_tracks_are_known/,
+    );
+    const [row] = await userQuery(db, bruno, `update public.profiles set study_tracks = '{web,css}' returning study_tracks`);
+    expect(row).toEqual({ study_tracks: ['web', 'css'] });
+    const [skipped] = await userQuery(db, bruno, `update public.profiles set study_tracks = '{}' returning study_tracks`);
+    expect(skipped).toEqual({ study_tracks: [] });
   });
 });

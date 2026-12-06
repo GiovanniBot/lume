@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
-import { CONCEPT_CATALOG, LIMITS, personalConceptId } from '@lume/core';
+import { LIMITS, personalConceptId } from '@lume/core';
+import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { SEED_PATH, buildSeedSql, readCatalog } from '../scripts/seed-sql.ts';
 import { createDb } from './db.ts';
@@ -16,12 +17,12 @@ describe('concept seed', () => {
   });
 
   it('loads the same concepts the web app uses in local mode', async () => {
-    const { rows } = await db.query<{ id: string; area: string; position: number; title: string; summary: string; prerequisites: string[] }>(
-      'select id, area, position, title, summary, prerequisites from public.concepts order by id',
+    const { rows } = await db.query<Record<string, unknown>>(
+      'select id, track, chapter, depth, position, title, summary, prerequisites from public.concepts order by id collate "C"',
     );
-    const expected = CONCEPT_CATALOG.map(({ id, area, position, title, summary, prerequisites }) => ({
-      id, area, position, title, summary, prerequisites,
-    })).sort((a, b) => a.id.localeCompare(b.id));
+    const expected = CONCEPT_CATALOG.map(({ id, track, chapter, depth, position, title, summary, prerequisites }) => ({
+      id, track, chapter, depth, position, title, summary, prerequisites,
+    })).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     expect(rows).toEqual(expected);
   });
 });
