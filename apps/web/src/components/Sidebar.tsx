@@ -1,15 +1,17 @@
 import { motion } from 'motion/react';
 import { NavLink } from 'react-router';
-import { useStudyData } from '../data/useStudyData';
+import { useNews, useStudyData } from '../data/studyDataContext';
 import { streakText } from '../lib/format';
 import { planToday } from '../lib/today';
 import { InstallHint } from './InstallHint';
 import { Logo } from './Logo';
 import { StreakFlame } from './StreakFlame';
+import { NewsDot } from './NewsDot';
 import { TABS } from './tabs';
 
 /** The navigation on wide screens (≥ 1024 px): logo, the four destinations, the streak at the bottom. */
 export function Sidebar() {
+  const unseen = (useNews().news?.count ?? 0) > 0;
   return (
     <aside className="fixed inset-y-0 left-0 z-10 hidden w-64 flex-col border-r border-border bg-background px-4 pt-7 pb-5 lg:flex">
       <NavLink to="/hoje" className="mb-8 self-start rounded-lg px-3 py-1 text-foreground no-underline" aria-label="Lume, ir para Hoje">
@@ -31,7 +33,10 @@ export function Sidebar() {
                     transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                   />
                 )}
-                <Icon size={20} strokeWidth={isActive ? 2.4 : 2} className="relative" aria-hidden />
+                <span className="relative">
+                  <Icon size={20} strokeWidth={isActive ? 2.4 : 2} aria-hidden />
+                  <NewsDot show={unseen && path === '/hoje' && !isActive} className="-top-0.5 -right-1" />
+                </span>
                 <span className="relative">{label}</span>
               </>
             )}

@@ -1,4 +1,5 @@
 import type { Concept, MasteryColor } from '@lume/core';
+import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { MasteryDot } from '../../components/MasteryDot';
 import { DEPTH_LABELS, MASTERY_LABELS } from '../../lib/format';
@@ -15,6 +16,8 @@ interface ConceptTileProps {
   color: MasteryColor;
   /** The recommended next concept of the track. */
   next?: boolean;
+  /** The agent sent new questions or exercises for it, not seen yet. */
+  fresh?: boolean;
   onSelect: (conceptId: string) => void;
 }
 
@@ -24,9 +27,11 @@ function withBreakpoints(title: string) {
 }
 
 /** A concept on a track map: a small tile tinted by mastery. */
-export function ConceptTile({ concept, color, next = false, onSelect }: ConceptTileProps) {
+export function ConceptTile({ concept, color, next = false, fresh = false, onSelect }: ConceptTileProps) {
   const depth = concept.depth ? DEPTH_LABELS[concept.depth] : null;
-  const label = [`${concept.title}: ${MASTERY_LABELS[color]}`, depth, next && 'próximo passo'].filter(Boolean).join(', ');
+  const label = [`${concept.title}: ${MASTERY_LABELS[color]}`, depth, next && 'próximo passo', fresh && 'novo do seu agente']
+    .filter(Boolean)
+    .join(', ');
   return (
     <button
       type="button"
@@ -42,6 +47,16 @@ export function ConceptTile({ concept, color, next = false, onSelect }: ConceptT
         <span className="absolute top-3 right-3 flex">
           <MasteryDot color={color} size={8} />
         </span>
+      )}
+      {/* New from the agent: a tiny amber dot on the corner, apart from the mastery dot. */}
+      {fresh && (
+        <motion.span
+          className="absolute -top-1 -right-1 size-2.5 rounded-full bg-primary shadow-glow-dot ring-2 ring-background"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 520, damping: 24 }}
+          aria-hidden
+        />
       )}
       {next && <span className="text-xs leading-none font-bold text-primary">Próximo</span>}
       <span

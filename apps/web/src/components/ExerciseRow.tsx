@@ -10,7 +10,18 @@ import { EXERCISE_STATUS_LABELS, exerciseProgressText } from '../screens/exercis
  * One coding exercise as a row that opens it: title, a quiet line (tests, last run, or the concept) and its
  * state as a pill (novo, em andamento, resolvido).
  */
-export function ExerciseRow({ exercise, detail, className }: { exercise: Exercise; detail?: string; className?: string }) {
+export function ExerciseRow({
+  exercise,
+  detail,
+  fresh = false,
+  className,
+}: {
+  exercise: Exercise;
+  detail?: string;
+  /** Just sent by the agent (Hoje's news card): an amber "Novo" chip instead of the state. */
+  fresh?: boolean;
+  className?: string;
+}) {
   const status = exerciseStatus(exercise);
   return (
     // The link stays still on hover and its surface lifts a little, so the pointer never slips off its edge.
@@ -33,9 +44,13 @@ export function ExerciseRow({ exercise, detail, className }: { exercise: Exercis
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
           >
-            <Badge variant={status === 'new' ? 'outline' : 'default'} className={cn(status === 'solved' && 'bg-mastery-green/12 text-mastery-green')}>
-              {EXERCISE_STATUS_LABELS[status]}
-            </Badge>
+            {fresh ? (
+              <Badge>Novo</Badge>
+            ) : (
+              <Badge variant={status === 'new' ? 'outline' : 'default'} className={cn(status === 'solved' && 'bg-mastery-green/12 text-mastery-green')}>
+                {EXERCISE_STATUS_LABELS[status]}
+              </Badge>
+            )}
           </motion.span>
         </AnimatePresence>
         <ChevronRight size={18} className="flex-none text-muted-foreground" aria-hidden />

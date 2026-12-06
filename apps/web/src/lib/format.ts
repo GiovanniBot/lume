@@ -26,6 +26,23 @@ export function streakText(days: number, hasQuestions: boolean): string {
   return days === 1 ? '1 dia de estudo.' : `${days} dias seguidos estudando.`;
 }
 
+/** The hour (0–23) in the learner's timezone; the device's own when the zone is unknown. */
+function hourIn(now: Date, timeZone: string): number {
+  try {
+    return Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone }).format(now));
+  } catch {
+    return now.getHours();
+  }
+}
+
+/** Hoje's title: "Bom dia" (5–11 h), "Boa tarde" (12–17 h) or "Boa noite", with the first name when there is one. */
+export function greeting(now: Date, timeZone: string, displayName: string): string {
+  const hour = hourIn(now, timeZone);
+  const part = hour >= 5 && hour < 12 ? 'Bom dia' : hour >= 12 && hour < 18 ? 'Boa tarde' : 'Boa noite';
+  const first = displayName.trim().split(/\s+/)[0];
+  return first ? `${part}, ${first}` : part;
+}
+
 /** When the next review is, in words: "hoje", "amanhã", "em 3 dias", "em 12/01". */
 export function relativeDay(day: Day, today: Day): string {
   const days = daysBetween(today, day);

@@ -1,7 +1,7 @@
 import type { Mastery, Question } from '@lume/core';
 import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import { describe, expect, it } from 'vitest';
-import { planToday, type StudyData } from './today';
+import { nextStudyConcept, planToday, type StudyData } from './today';
 
 const now = new Date('2026-05-10T15:00:00Z');
 const question = (id: string, conceptId: string): Question => ({
@@ -70,5 +70,19 @@ describe('planToday', () => {
       now,
     );
     expect(plan).toMatchObject({ due: 1, done: 1, sessionSize: 0 });
+  });
+});
+
+describe('nextStudyConcept', () => {
+  it('is the next concept of the first chosen track', () => {
+    const base = data({});
+    const first = CONCEPT_CATALOG.filter((c) => c.track === 'css').sort((a, b) => a.position - b.position)[0]!;
+    const next = nextStudyConcept({ ...base, profile: { ...base.profile, studyTracks: ['css', 'js'] } });
+    expect(next?.id).toBe(first.id);
+  });
+
+  it('is undefined with no chosen tracks', () => {
+    const base = data({});
+    expect(nextStudyConcept({ ...base, profile: { ...base.profile, studyTracks: [] } })).toBeUndefined();
   });
 });

@@ -13,6 +13,8 @@ import {
   type StudyDay,
   type WeekDay,
 } from '@lume/core';
+import { masteryColorOf } from './mastery';
+import { nextConcept } from './tracks';
 
 export interface StudyData {
   profile: Profile;
@@ -34,6 +36,20 @@ export interface TodayPlan {
   /** What a normal session would take now: due concepts, up to what's left of the goal. */
   sessionSize: number;
   nextReview: Day | null;
+}
+
+/**
+ * What to ask the agent about next, for Hoje's nudges: the next concept (as on the track maps) of the first
+ * chosen track that still has one; `undefined` with no chosen tracks or when they are all done.
+ */
+export function nextStudyConcept({ profile, concepts, questions, mastery }: StudyData): Concept | undefined {
+  const colorOf = masteryColorOf(questions, mastery);
+  for (const track of profile.studyTracks ?? []) {
+    const inTrack = concepts.filter((concept) => concept.track === track);
+    const next = nextConcept(inTrack, new Map(inTrack.map((concept) => [concept.id, colorOf(concept.id)])));
+    if (next) return next;
+  }
+  return undefined;
 }
 
 /** Everything the Hoje tab and the review need to know about "today". */

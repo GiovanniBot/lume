@@ -22,7 +22,7 @@ import { MasteryBar } from '../../components/MasteryBar';
 import { MasteryDot } from '../../components/MasteryDot';
 import { LoadError, Notice, TabSkeleton } from '../../components/Status';
 import { useStore } from '../../data/storeContext';
-import { useStudyData } from '../../data/useStudyData';
+import { useNews, useStudyData } from '../../data/studyDataContext';
 import type { StudyData } from '../../lib/today';
 import { DEPTH_LABELS, MASTERY_LABELS } from '../../lib/format';
 import { scrollBehavior } from '../../lib/motion';
@@ -112,6 +112,7 @@ function buildMap(data: StudyData & { exercises: Exercise[] }, track: Track) {
 
 function TrackMapScreen({ track }: { track: Track }) {
   const data = useStudyData();
+  const { news } = useNews();
   // `?conceito=` opens a concept's sheet: where an exercise sends the learner back to.
   const [searchParams] = useSearchParams();
   const [selectedId, setSelectedId] = useState<string | null>(() => searchParams.get('conceito'));
@@ -189,6 +190,7 @@ function TrackMapScreen({ track }: { track: Track }) {
               chapter={chapter}
               number={chapter.id === PERSONAL_CHAPTER ? null : index + 1}
               nextId={map.next?.id}
+              freshIds={news?.conceptIds}
               onSelect={setSelectedId}
             />
           ))}
@@ -280,10 +282,12 @@ interface ChapterSectionProps {
   /** `null` for the personal chapter, which has no number. */
   number: number | null;
   nextId: string | undefined;
+  /** Concepts with new questions or exercises from the agent, not seen yet. */
+  freshIds: ReadonlySet<string> | undefined;
   onSelect: (conceptId: string) => void;
 }
 
-function ChapterSection({ chapter, number, nextId, onSelect }: ChapterSectionProps) {
+function ChapterSection({ chapter, number, nextId, freshIds, onSelect }: ChapterSectionProps) {
   const headingId = `chapter-${chapter.id}-title`;
   return (
     <section id={`chapter-${chapter.id}`} className="flex scroll-mt-6 flex-col gap-3" aria-labelledby={headingId}>
@@ -303,7 +307,13 @@ function ChapterSection({ chapter, number, nextId, onSelect }: ChapterSectionPro
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {chapter.concepts.map((info) => (
           <li key={info.concept.id} className="flex">
-            <ConceptTile concept={info.concept} color={info.color} next={info.concept.id === nextId} onSelect={onSelect} />
+            <ConceptTile
+              concept={info.concept}
+              color={info.color}
+              next={info.concept.id === nextId}
+              fresh={freshIds?.has(info.concept.id) ?? false}
+              onSelect={onSelect}
+            />
           </li>
         ))}
       </ul>

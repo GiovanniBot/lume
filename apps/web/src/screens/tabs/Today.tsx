@@ -8,14 +8,15 @@ import {
   type MasteryColor,
   type Track,
 } from '@lume/core';
-import { ArrowRight, CalendarCheck, CheckCircle2, Sparkles } from 'lucide-react';
-import { motion } from 'motion/react';
-import { useState } from 'react';
+import { ArrowRight, CalendarCheck, Sparkles } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion, type HTMLMotionProps } from 'motion/react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
+import { CountUp } from '../../components/CountUp';
 import { ExerciseRow } from '../../components/ExerciseRow';
+import { GoalRing } from '../../components/GoalRing';
 import { InstallHint } from '../../components/InstallHint';
 import { MasteryBar } from '../../components/MasteryBar';
 import { MasteryDot } from '../../components/MasteryDot';
@@ -26,25 +27,39 @@ import { StreakFlame } from '../../components/StreakFlame';
 import { WeekStrip } from '../../components/WeekStrip';
 import type { ImportResult } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
-import { useStudyData } from '../../data/useStudyData';
-import { MASTERY_LABELS, plural, relativeDay, samplePackMessage, streakText } from '../../lib/format';
+import { useNews, useStudyData } from '../../data/studyDataContext';
+import { greeting, MASTERY_LABELS, plural, relativeDay, samplePackMessage, streakText } from '../../lib/format';
 import { masteryCounts, upcomingReviews, type MasteryCounts, type UpcomingReview } from '../../lib/mastery';
-import { planToday, type TodayPlan } from '../../lib/today';
+import { EASE_LUME } from '../../lib/motion';
+import { nextStudyConcept, planToday, type TodayPlan } from '../../lib/today';
 import { TRACK_ICONS } from '../../lib/trackIcons';
 import { trackProgress, type TrackProgress } from '../../lib/tracks';
+import { NewsCard } from './NewsCard';
+
+/** Hoje's cards rise in one after another only the first time it opens in a session, not on every visit. */
+let enteredThisSession = false;
+
+/** How a card enters: its props for a `motion.div`. */
+type Enter = Pick<HTMLMotionProps<'div'>, 'initial' | 'animate' | 'transition'>;
 
 export function Today() {
   const data = useStudyData();
+  const { news, dismiss } = useNews();
   const store = useStore();
   const [message, setMessage] = useState<string | null>(null);
+  const [stagger] = useState(() => !enteredThisSession);
+  useEffect(() => {
+    enteredThisSession = true;
+  }, []);
   if (data.status === 'loading') return <TabSkeleton className="lg:max-w-[1040px]" />;
   if (data.status === 'error') return <LoadError onRetry={data.reload} />;
 
   const { profile } = data.data;
   // First visit: ask what to study (once; skipping saves an empty choice).
   if (profile.studyTracks === null) return <Navigate to="/comecar" replace />;
-  const plan = planToday(data.data, new Date());
-  const greeting = profile.displayName ? `Olá, ${profile.displayName.split(' ')[0]}` : 'Olá';
+  const now = new Date();
+  const plan = planToday(data.data, now);
+  const next = nextStudyConcept(data.data);
 
   function onSampleLoaded(result: ImportResult) {
     setMessage(samplePackMessage(result));
@@ -52,10 +67,18 @@ export function Today() {
   }
 
   const { concepts, questions, mastery, exercises } = data.data;
+  const showNews = news !== null && news.count > 0;
+  // One glowing card per screen: while the news card glows, today's card steps back.
+  const quiet = showNews;
+  const enter = (index: number): Enter => ({
+    initial: stagger ? { opacity: 0, y: 10 } : false,
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.3, ease: EASE_LUME, delay: index * 0.06 },
+  });
 
   return (
     <Screen
-      title={greeting}
+      title={greeting(now, profile.timezone, profile.displayName)}
       subtitle={streakText(plan.streak, plan.hasQuestions) + (plan.streak === 1 ? ' Volte amanhã para manter a chama.' : '')}
       // On wide screens the streak lives in the sidebar.
       aside={<StreakFlame days={plan.streak} className="lg:hidden" />}
@@ -65,26 +88,49 @@ export function Today() {
       {/* Wide screens: today on the left, the map summary (or how Lume works) on the right. */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
         <div className="flex flex-col gap-4">
-          {!plan.hasQuestions ? (
-            <NoQuestions store={store} onSampleLoaded={onSampleLoaded} />
-          ) : plan.sessionSize > 0 ? (
-            <DueCard plan={plan} dailyGoal={profile.dailyGoal} />
-          ) : plan.due > 0 ? (
-            <GoalMetCard plan={plan} />
-          ) : (
-            <UpToDateCard plan={plan} />
-          )}
+          {/* What the agent just sent: rises in with the others, or on its own when it arrives later. */}
+          <AnimatePresence initial={stagger}>
+            {showNews && (
+              <motion.div
+                key="novidades"
+                initial={stagger ? { opacity: 0, y: 10 } : { opacity: 0, y: -8, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, height: 0, marginBottom: -16, transition: { duration: 0.22, ease: EASE_LUME } }}
+                transition={{ duration: 0.3, ease: EASE_LUME }}
+                className="overflow-hidden rounded-xl"
+              >
+                <NewsCard news={news} concepts={concepts} plan={plan} onDismiss={dismiss} />
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          <ExercisesCard exercises={exercises} concepts={concepts} />
+          <motion.div {...enter(1)}>
+            {!plan.hasQuestions ? (
+              <NoQuestions store={store} onSampleLoaded={onSampleLoaded} nudge={<Nudge concept={next} lead="Para começar, peça ao seu agente perguntas sobre" />} />
+            ) : plan.sessionSize > 0 ? (
+              <DueCard plan={plan} dailyGoal={profile.dailyGoal} quiet={quiet} />
+            ) : plan.due > 0 ? (
+              <GoalMetCard plan={plan} dailyGoal={profile.dailyGoal} quiet={quiet} next={next} />
+            ) : (
+              <UpToDateCard plan={plan} dailyGoal={profile.dailyGoal} next={next} />
+            )}
+          </motion.div>
+
+          <ExercisesCard exercises={exercises} concepts={concepts} enter={enter(2)} />
 
           {plan.hasQuestions && (
-            <Card tone="raised">
-              <div className="flex items-baseline justify-between gap-3 text-sm font-bold">
-                <h2 className="text-base leading-[1.5] font-bold">Últimos 7 dias</h2>
-                <span className="text-muted-foreground">{plural(plan.week.filter((day) => day.studied).length, 'dia')} com revisão</span>
-              </div>
-              <WeekStrip days={plan.week} />
-            </Card>
+            <motion.div {...enter(3)}>
+              <Card tone="raised">
+                <div className="flex items-baseline justify-between gap-3 text-sm font-bold">
+                  <h2 className="text-base leading-[1.5] font-bold">Últimos 7 dias</h2>
+                  <span className="text-muted-foreground">
+                    <CountUp value={plan.week.filter((day) => day.studied).length} />{' '}
+                    {plan.week.filter((day) => day.studied).length === 1 ? 'dia' : 'dias'} com revisão
+                  </span>
+                </div>
+                <WeekStrip days={plan.week} />
+              </Card>
+            </motion.div>
           )}
 
           {/* Wide screens show it in the sidebar. */}
@@ -92,32 +138,74 @@ export function Today() {
         </div>
 
         {plan.hasQuestions ? (
-          <div className="hidden flex-col gap-4 lg:flex">
+          <motion.div className="hidden flex-col gap-4 lg:flex" {...enter(2)}>
             {profile.studyTracks.length > 0 ? (
               <TracksSummary tracks={profile.studyTracks} progress={trackProgress(concepts, questions, mastery)} />
             ) : (
               <MapSummary counts={masteryCounts(concepts, questions, mastery)} total={concepts.length} />
             )}
             <NextReviews items={upcomingReviews(concepts, questions, mastery, plan.today)} today={plan.today} />
-          </div>
+          </motion.div>
         ) : (
-          <Card tone="raised">
-            <h2 className="text-base leading-[1.5] font-bold">Como o Lume funciona</h2>
-            <ol className="flex list-decimal flex-col gap-2 pl-6 text-muted-foreground marker:font-extrabold marker:text-primary">
-              <li>Seu agente de IA conversa com você e cria perguntas sob medida.</li>
-              <li>Todo dia você revisa alguns conceitos, mesmo sem internet.</li>
-              <li>O que você já sabe aparece menos; o que ainda confunde volta mais cedo.</li>
-            </ol>
-          </Card>
+          <motion.div {...enter(2)}>
+            <Card tone="raised">
+              <h2 className="text-base leading-[1.5] font-bold">Como o Lume funciona</h2>
+              <ol className="flex list-decimal flex-col gap-2 pl-6 text-muted-foreground marker:font-extrabold marker:text-primary">
+                <li>Seu agente de IA conversa com você e cria perguntas sob medida.</li>
+                <li>Todo dia você revisa alguns conceitos, mesmo sem internet.</li>
+                <li>O que você já sabe aparece menos; o que ainda confunde volta mais cedo.</li>
+              </ol>
+            </Card>
+          </motion.div>
         )}
       </div>
     </Screen>
   );
 }
 
-const LEGEND: MasteryColor[] = ['green', 'yellow', 'red', 'grey'];
+/**
+ * What to do next, by state: ask the agent about the next concept of the chosen tracks (a link to its sheet
+ * on the map), or, with nothing left there, choose what comes next on the Mapa.
+ */
+function Nudge({ concept, lead }: { concept: Concept | undefined; lead: string }) {
+  return (
+    <p className="flex items-start gap-2 text-sm">
+      <Sparkles size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
+      {concept ? (
+        <span>
+          {lead}{' '}
+          <Link to={`/mapa/${concept.track}?conceito=${encodeURIComponent(concept.id)}`} className="font-bold">
+            {concept.title}
+          </Link>
+          .
+        </span>
+      ) : (
+        <span>
+          Veja no <Link to="/mapa" className="font-bold">Mapa</Link> o que vem a seguir.
+        </span>
+      )}
+    </p>
+  );
+}
 
-const EASE = [0.2, 0.8, 0.2, 1] as const;
+/** The icon of a state card: it springs in once (not under reduced motion). */
+function IconDisc({ children }: { children: ReactNode }) {
+  const reduce = useReducedMotion();
+  return (
+    <span className="grid size-[52px] flex-none place-items-center rounded-full bg-accent text-primary" aria-hidden>
+      <motion.span
+        className="grid"
+        initial={reduce ? false : { scale: 0.5, rotate: -25, opacity: 0 }}
+        animate={{ scale: 1, rotate: 0, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 14, delay: 0.15 }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+const LEGEND: MasteryColor[] = ['green', 'yellow', 'red', 'grey'];
 
 /** How many unsolved exercises Hoje lists; the rest are on each concept's sheet. */
 const EXERCISES_SHOWN = 3;
@@ -126,15 +214,15 @@ const EXERCISES_SHOWN = 3;
  * The coding exercises waiting for the learner, unsolved first, and a nudge to ask the agent for more when
  * they are running out. Hidden for someone who never had an exercise (`exercises` includes retired ones).
  */
-function ExercisesCard({ exercises, concepts }: { exercises: Exercise[]; concepts: Concept[] }) {
+function ExercisesCard({ exercises, concepts, enter }: { exercises: Exercise[]; concepts: Concept[]; enter: Enter }) {
   const open = sortExercises(exercises.filter((exercise) => exercise.retiredAt === null && exercise.passedAt === null));
   const low = exercisesRunningLow(exercises);
   if (open.length === 0 && !low) return null;
   const titles = new Map(concepts.map((concept) => [concept.id, concept.title]));
   const rows = open.slice(0, EXERCISES_SHOWN);
-  // The card rises in, then its rows one after another, then the nudge.
+  // The card rises in with the others, then its rows one after another, then the nudge.
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+    <motion.div {...enter}>
       <Card>
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-base leading-[1.5] font-bold">Exercícios de código</h2>
@@ -149,7 +237,7 @@ function ExercisesCard({ exercises, concepts }: { exercises: Exercise[]; concept
                 key={exercise.id}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, ease: EASE, delay: 0.1 + index * 0.06 }}
+                transition={{ duration: 0.25, ease: EASE_LUME, delay: 0.1 + index * 0.06 }}
               >
                 <ExerciseRow exercise={exercise} detail={titles.get(exercise.conceptId)} />
               </motion.li>
@@ -161,7 +249,7 @@ function ExercisesCard({ exercises, concepts }: { exercises: Exercise[]; concept
             className="flex items-start gap-2 text-sm"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, ease: EASE, delay: 0.16 + rows.length * 0.06 }}
+            transition={{ duration: 0.25, ease: EASE_LUME, delay: 0.16 + rows.length * 0.06 }}
           >
             <Sparkles size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
             <span>
@@ -189,7 +277,10 @@ function MapSummary({ counts, total }: { counts: MasteryCounts; total: number })
         </Link>
       </div>
       <p className="font-semibold">
-        <strong className="text-lg text-primary">{counts.green}</strong> de {total} conceitos dominados
+        <strong className="text-lg text-primary">
+          <CountUp value={counts.green} />
+        </strong>{' '}
+        de {total} conceitos dominados
       </p>
       <MasteryBar counts={counts} />
       <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-muted-foreground" aria-label="Conceitos por cor">
@@ -265,59 +356,56 @@ function NextReviews({ items, today }: { items: UpcomingReview[]; today: Day }) 
   );
 }
 
-function DueCard({ plan, dailyGoal }: { plan: TodayPlan; dailyGoal: number }) {
+function DueCard({ plan, dailyGoal, quiet }: { plan: TodayPlan; dailyGoal: number; quiet: boolean }) {
   const navigate = useNavigate();
   const started = plan.done > 0;
-  const total = plan.done + plan.sessionSize;
   return (
-    <Card tone="glow">
+    <Card tone={quiet ? 'default' : 'glow'}>
       <h2 className="sr-only">Revisão de hoje</h2>
-      <p className="text-lg leading-[1.3] font-bold">
-        <strong className="block text-[3rem] leading-none text-primary">{plan.sessionSize}</strong>
+      <div className="flex items-start justify-between gap-4">
+        <p className="text-lg leading-[1.3] font-bold">
+          <strong className="block text-[3rem] leading-none text-primary">
+            <CountUp value={plan.sessionSize} />
+          </strong>
+          {started
+            ? plan.sessionSize === 1
+              ? 'conceito para fechar o dia'
+              : 'conceitos para fechar o dia'
+            : plan.sessionSize === 1
+              ? 'conceito para revisar hoje'
+              : 'conceitos para revisar hoje'}
+        </p>
+        <GoalRing done={plan.done} goal={dailyGoal} />
+      </div>
+      <p className="text-muted-foreground">
         {started
-          ? plan.sessionSize === 1
-            ? 'conceito para fechar o dia'
-            : 'conceitos para fechar o dia'
-          : plan.sessionSize === 1
-            ? 'conceito para revisar hoje'
-            : 'conceitos para revisar hoje'}
-      </p>
-      {started ? (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-3 text-sm font-bold">
-            <span>Hoje</span>
-            <span className="text-muted-foreground">
-              {plan.done} de {total}
-            </span>
-          </div>
-          <Progress aria-label="Revisão de hoje" value={plan.done} max={total} indicatorClassName="duration-600" />
-        </div>
-      ) : (
-        <p className="text-muted-foreground">
-          {plan.due > dailyGoal
+          ? `Você já revisou ${plural(plan.done, 'conceito')} hoje.`
+          : plan.due > dailyGoal
             ? `Hoje vão ${dailyGoal}, a sua meta diária. O resto fica para os próximos dias.`
             : 'Leva poucos minutos.'}
-        </p>
-      )}
-      <Button className="w-full" onClick={() => navigate('/revisao')}>
+      </p>
+      <Button className="w-full" variant={quiet ? 'secondary' : 'default'} onClick={() => navigate('/revisao')}>
         {started ? 'Continuar' : 'Começar'}
       </Button>
     </Card>
   );
 }
 
-function GoalMetCard({ plan }: { plan: TodayPlan }) {
+function GoalMetCard({ plan, dailyGoal, quiet, next }: { plan: TodayPlan; dailyGoal: number; quiet: boolean; next: Concept | undefined }) {
   const navigate = useNavigate();
   return (
-    <Card tone="glow">
-      <span className="grid size-[52px] place-items-center rounded-full bg-accent text-primary" aria-hidden>
-        <CheckCircle2 size={28} />
-      </span>
-      <h2>Meta de hoje cumprida</h2>
-      <p className="text-muted-foreground">
-        Você revisou {plural(plan.done, 'conceito')} hoje. Ainda {plan.due === 1 ? 'há 1 marcado' : `há ${plan.due} marcados`}; se
-        quiser, dá para adiantar.
-      </p>
+    <Card tone={quiet ? 'default' : 'glow'}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lg leading-[1.3]">Meta de hoje cumprida</h2>
+          <p className="text-muted-foreground">
+            Você revisou {plural(plan.done, 'conceito')} hoje. Ainda {plan.due === 1 ? 'há 1 marcado' : `há ${plan.due} marcados`}; se
+            quiser, dá para adiantar.
+          </p>
+        </div>
+        <GoalRing done={plan.done} goal={dailyGoal} />
+      </div>
+      <Nudge concept={next} lead="Quer ir além? Peça ao seu agente perguntas sobre o próximo conceito:" />
       <Button className="w-full" variant="secondary" onClick={() => navigate('/revisao?mais=1')}>
         Revisar mais
       </Button>
@@ -325,16 +413,32 @@ function GoalMetCard({ plan }: { plan: TodayPlan }) {
   );
 }
 
-function UpToDateCard({ plan }: { plan: TodayPlan }) {
+function UpToDateCard({ plan, dailyGoal, next }: { plan: TodayPlan; dailyGoal: number; next: Concept | undefined }) {
+  const reviewed = plan.done > 0;
+  const when = plan.nextReview ? `Próxima revisão ${relativeDay(plan.nextReview, plan.today)}.` : 'Nada marcado por enquanto.';
   return (
     <Card>
-      <span className="grid size-[52px] place-items-center rounded-full bg-accent text-primary" aria-hidden>
-        <CalendarCheck size={28} />
-      </span>
-      <h2>{plan.done > 0 ? 'Revisão de hoje feita' : 'Tudo em dia'}</h2>
-      <p className="text-muted-foreground">
-        {plan.nextReview ? `Próxima revisão ${relativeDay(plan.nextReview, plan.today)}.` : 'Nada marcado por enquanto.'}
-      </p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lg leading-[1.3]">{reviewed ? 'Revisão de hoje feita' : 'Tudo em dia'}</h2>
+          <p className="text-muted-foreground">{reviewed ? `Bom trabalho. ${when}` : `Nada para revisar hoje. ${when}`}</p>
+        </div>
+        {reviewed ? (
+          <GoalRing done={plan.done} goal={dailyGoal} />
+        ) : (
+          <IconDisc>
+            <CalendarCheck size={28} />
+          </IconDisc>
+        )}
+      </div>
+      <Nudge
+        concept={next}
+        lead={
+          reviewed
+            ? 'Sobrou tempo? Peça ao seu agente perguntas sobre o próximo conceito:'
+            : 'Um bom momento para aprender algo novo. Peça ao seu agente perguntas sobre o próximo conceito:'
+        }
+      />
     </Card>
   );
 }
