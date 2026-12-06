@@ -1,0 +1,224 @@
+/*
+ * Lume's one styling system: Tailwind CSS v4 + shadcn/ui, themed with the Lume tokens.
+ * Dark, warm, calm; one glowing accent (lume amber). See docs/DESIGN.md for the rules.
+ */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* Dark theme only for now: the tokens live on :root. Names follow shadcn/ui, values are Lume's. */
+:root {
+  color-scheme: dark;
+
+  --background: #12100e; /* page */
+  --foreground: #f5efe6; /* text */
+  --card: #1c1917; /* surface */
+  --card-foreground: #f5efe6;
+  --popover: #262220; /* raised: sheets, dialogs */
+  --popover-foreground: #f5efe6;
+  --primary: #ffb347; /* lume amber: primary action, flame, focus, progress */
+  --primary-foreground: #1f1405; /* text on amber */
+  --secondary: #262220;
+  --secondary-foreground: #f5efe6;
+  --muted: #262220;
+  --muted-foreground: #a8a29e;
+  /* shadcn's "accent" is the hover/selected tint; in Lume that is a soft amber. */
+  --accent: rgb(255 179 71 / 0.14);
+  --accent-foreground: #ffb347;
+  --destructive: #eb5757;
+  --border: #37322e;
+  --input: #37322e;
+  --ring: #ffb347;
+  --radius: 12px;
+
+  /* Lume extras */
+  --raised: #262220;
+  --primary-strong: #ff9f2e;
+  --success: #6fcf97;
+  --mastery-green: #6fcf97;
+  --mastery-yellow: #f2c94c;
+  --mastery-red: #eb5757;
+  --mastery-grey: #57534e;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--primary-strong);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-surface: var(--card);
+  --color-raised: var(--raised);
+  --color-success: var(--success);
+  --color-mastery-green: var(--mastery-green);
+  --color-mastery-yellow: var(--mastery-yellow);
+  --color-mastery-red: var(--mastery-red);
+  --color-mastery-grey: var(--mastery-grey);
+  /* Syntax colours of the code block. */
+  --color-code-keyword: #f0a868;
+  --color-code-string: #a8d58a;
+  --color-code-number: #c9a8ff;
+  --color-code-comment: #78716c;
+
+  /* 12 px on buttons and inputs, 16 px on cards, 24 px on the sheet's top corners. */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: var(--radius);
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+}
+
+@theme {
+  --font-sans: 'Nunito', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Type scale. Every size keeps the body's 1.5 line height; headings set a tighter one (see @layer base),
+     and a heading given a size utility also gets a leading utility. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 1.5;
+
+  /* The amber halo of the main call to action, and softer glows for lit things. */
+  --shadow-glow: 0 0 0 1px rgb(255 179 71 / 0.25), 0 8px 32px -8px rgb(255 179 71 / 0.45);
+  --shadow-glow-soft: 0 0 24px -6px rgb(255 179 71 / 0.6);
+  --shadow-glow-green: 0 0 24px -6px rgb(111 207 151 / 0.6);
+  --shadow-sheet: 0 -12px 40px rgb(0 0 0 / 0.4);
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
+
+  /* Motion: quick (150–250 ms), easing out. */
+  --ease-lume: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+
+
+
+  --animate-breathe: breathe 4s ease-in-out infinite;
+
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 0.75;
+      transform: scale(0.96);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+  }
+}
+
+/* Layout sizes used by more than one screen. */
+@utility max-w-content {
+  max-width: 480px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #root {
+    min-height: 100dvh;
+  }
+
+  h1 {
+    font-size: var(--text-xl);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-size: var(--text-lg);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  a {
+    color: var(--primary);
+    text-underline-offset: 3px;
+  }
+
+  code,
+  pre {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  /* Icons sit in the text flow like before Tailwind's reset. */
+  svg {
+    display: inline;
+    vertical-align: baseline;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* The amber halo inside a card that holds the main call to action. */
+@utility bg-glow {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgb(255 179 71 / 0.12), transparent 70%),
+    var(--card);
+}
+
+@utility bg-glow-strong {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgb(255 179 71 / 0.16), transparent 70%),
+    var(--card);
+}
+

@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
@@ -7,6 +9,7 @@ const background = '#12100e';
 export default defineConfig({
   plugins: [
     react(),
+    tailwindcss(),
     VitePWA({
       // Our own service worker (src/sw.ts): offline app shell plus the reminder's background check.
       strategies: 'injectManifest',
@@ -40,6 +43,9 @@ export default defineConfig({
       },
     }),
   ],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
   // 5173 is used by another project on the owner's machine.
   server: { port: 5180, strictPort: true },
   preview: { port: 5181, strictPort: true },
