@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Logo } from '../../components/Logo';
+import { LumeMascot } from '../../components/mascot/LumeMascot';
 import { Loading, LoadError, Notice } from '../../components/Status';
 import { TrackPicker } from '../../components/TrackPicker';
 import { useStore } from '../../data/storeContext';
@@ -53,12 +53,9 @@ function ChooseTracksForm({ initial }: { initial: Track[] }) {
       transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
     >
       <div className="relative flex flex-col items-center gap-2">
-        {/* The "small warm light", as on the entry screens. */}
-        <span
-          className="absolute -top-6 size-32 animate-breathe rounded-full bg-halo blur-[6px]"
-          aria-hidden
-        />
-        <Logo size={48} className="relative" />
+        {/* The mascot on its warm halo, as on the entry screens, curious about what comes next. */}
+        <span className="absolute -top-3 size-28 rounded-full bg-halo blur-[6px]" aria-hidden />
+        <LumeMascot state="curioso" size={80} className="relative" />
       </div>
       <div className="flex flex-col gap-2 text-center">
         <h1 className="text-[1.5rem]">O que você quer estudar?</h1>

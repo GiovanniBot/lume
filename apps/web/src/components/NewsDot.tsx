@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '@/lib/utils';
 
 /**
- * The small amber dot on Hoje's nav item while the agent's news is unseen and the learner is elsewhere.
+ * The small accent dot on Hoje's nav item while the agent's news is unseen and the learner is elsewhere.
  * It pops in and shrinks away; its meaning is also read out ("novidades") for screen readers.
  */
 export function NewsDot({ show, className }: { show: boolean; className?: string }) {

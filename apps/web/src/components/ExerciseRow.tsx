@@ -19,7 +19,7 @@ export function ExerciseRow({
 }: {
   exercise: Exercise;
   detail?: string;
-  /** Just sent by the agent (Hoje's news card): an amber "Novo" chip instead of the state. */
+  /** Just sent by the agent (Hoje's news card): an accent "Novo" chip instead of the state. */
   fresh?: boolean;
   /** Router state for the exercise screen, e.g. where its "back" goes. */
   state?: unknown;

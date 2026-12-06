@@ -485,7 +485,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
       {unread && <UnreadDot label="resposta nova" />}
     </>
   );
-  // One amber pill per tab bar slides to the chosen tab.
+  // One accent pill per tab bar slides to the chosen tab.
   const tabTrigger = (pill: string, value: ExerciseTab, label: ReactNode, className?: string) => (
     <TabsTrigger value={value} className={cn('relative data-[state=active]:bg-transparent', className)}>
       {activeTab === value && (
@@ -678,7 +678,7 @@ function Hints({ hints, shown, onShowNext }: { hints: readonly string[]; shown: 
   );
 }
 
-/** A small amber dot: something new in a tab the learner is not looking at. */
+/** A small accent dot: something new in a tab the learner is not looking at. */
 function UnreadDot({ label }: { label: string }) {
   return (
     <>

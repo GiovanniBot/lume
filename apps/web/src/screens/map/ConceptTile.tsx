@@ -48,7 +48,7 @@ export function ConceptTile({ concept, color, next = false, fresh = false, onSel
           <MasteryDot color={color} size={8} />
         </span>
       )}
-      {/* New from the agent: a tiny amber dot on the corner, apart from the mastery dot. */}
+      {/* New from the agent: a tiny accent dot on the corner, apart from the mastery dot. */}
       {fresh && (
         <motion.span
           className="absolute -top-1 -right-1 size-2.5 rounded-full bg-primary shadow-glow-dot ring-2 ring-background"

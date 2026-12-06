@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
-import { Logo } from '../../components/Logo';
+import { LumeMascot } from '../../components/mascot/LumeMascot';
 
 interface AuthLayoutProps {
   title: string;
@@ -9,7 +9,7 @@ interface AuthLayoutProps {
   footer?: ReactNode;
 }
 
-/** The entry screens: the glowing mark on top, one focused card below. */
+/** The entry screens: the mascot and the wordmark on top, one focused card below. */
 export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProps) {
   return (
     <motion.div
@@ -20,14 +20,11 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
     >
       {/* Centred in the free height, so tall phones don't leave a hole under the card. */}
       <div className="flex flex-1 flex-col justify-center gap-6">
-        <div className="relative flex flex-col items-center gap-2">
-          {/* The "small warm light": a soft amber glow behind the mark. */}
-          <span
-            className="absolute -top-6 size-40 animate-breathe rounded-full bg-halo blur-[6px]"
-            aria-hidden
-          />
-          <Logo size={64} className="relative" />
-          <span className="relative text-xl leading-normal font-extrabold tracking-[-0.02em]">Lume</span>
+        <div className="relative flex flex-col items-center gap-1">
+          {/* The mascot says hi, on a soft warm halo, above the wordmark. */}
+          <span className="absolute -top-4 size-36 rounded-full bg-halo blur-[6px]" aria-hidden />
+          <LumeMascot state="oi" size={96} className="relative" />
+          <span className="relative font-brand text-[2.5rem] leading-none">lume</span>
         </div>
         <div className="flex flex-col gap-2 text-center">
           <h1 className="text-[1.5rem]">{title}</h1>

@@ -434,7 +434,7 @@ function DueCard({ plan, dailyGoal, quiet }: { plan: TodayPlan; dailyGoal: numbe
       <h2 className="sr-only">Revisão de hoje</h2>
       <div className="flex items-start justify-between gap-4">
         <p className="text-lg leading-[1.3] font-bold">
-          <strong className="block text-[3rem] leading-none text-primary">
+          <strong className="block font-display text-[3rem] leading-none text-primary">
             <CountUp value={plan.sessionSize} />
           </strong>
           {started

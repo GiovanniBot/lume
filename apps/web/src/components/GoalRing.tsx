@@ -7,7 +7,7 @@ const SIZE = 72;
 const STROKE = 6;
 const RADIUS = (SIZE - STROKE) / 2;
 
-/** Today's goal as an amber ring that fills from empty when it appears: "3 de 10" in the middle. */
+/** Today's goal as a ring in the action colour that fills from empty when it appears: "3 de 10" in the middle. */
 export function GoalRing({ done, goal, className }: { done: number; goal: number; className?: string }) {
   const reduce = useReducedMotion();
   const progress = goal > 0 ? Math.min(1, done / goal) : 0;

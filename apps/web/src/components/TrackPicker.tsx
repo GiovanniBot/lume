@@ -11,7 +11,7 @@ interface TrackPickerProps {
   layout?: 'grid' | 'list';
 }
 
-/** The tracks as toggle cards, in map order. Selected ones get the same amber treatment as a selected option. */
+/** The tracks as toggle cards, in map order. Selected ones get the same treatment as a selected option. */
 export function TrackPicker({ value, onChange, layout = 'grid' }: TrackPickerProps) {
   const selected = new Set(value);
 

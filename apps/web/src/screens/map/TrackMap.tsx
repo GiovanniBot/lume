@@ -268,7 +268,7 @@ function NextStep({ concept, onOpen }: { concept: Concept | undefined; onOpen: (
   );
 }
 
-/** The small amber label, inside the heading so it is part of its name ("Próximo passo: Closures"). */
+/** The small accent label, inside the heading so it is part of its name ("Próximo passo: Closures"). */
 function NextStepLabel({ spaced = true }: { spaced?: boolean }) {
   return (
     <span className={cn('block text-sm leading-[1.5] font-extrabold tracking-[0.08em] text-primary uppercase', spaced && 'mb-3')}>

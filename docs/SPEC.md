@@ -194,7 +194,8 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
 
 1. **Entrar / Criar conta** — e-mail and password, "Continuar com Google". In local mode: "Experimentar sem conta".
 2. **Hoje** — a greeting by time of day in the learner's timezone ("Bom dia" 5–11 h, "Boa tarde" 12–17 h, "Boa
-   noite"), with the first name when the profile has one; streak flame, "N conceitos para revisar hoje" with a ring
+   noite"), with the first name when the profile has one, beside the mascot at the learner's evolution stage (a link to
+   "Sua chama"; "Que bom ter você de volta!" after 3 days or more away); the streak, "N conceitos para revisar hoje" with a ring
    for today's goal ("3 de 10"), **Começar**. Goal met: "Revisar mais". Nothing due: "Tudo em dia" (or "Revisão de
    hoje feita") and when the next review is. Each of these states ends with a nudge that names the next concept of
    the chosen tracks (as on the track maps), linked to its sheet: "Peça ao seu agente perguntas sobre o próximo
@@ -224,14 +225,15 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
      mode the app also listens to Supabase Realtime (`postgres_changes`, INSERT on `questions` and `exercises`
      filtered by `user_id`; migration `20261206000002_realtime.sql` publishes both tables, RLS decides which rows a
      learner receives) and merges each new row in place. The card then rises in, or its numbers roll up; the
-     Hoje item of the tab bar and the sidebar shows a small amber dot while there is news and the learner is on
-     another tab; on a track map, a concept with news gets a small amber dot on its tile; and the installed app's
+     Hoje item of the tab bar and the sidebar shows a small dot while there is news and the learner is on
+     another tab; on a track map, a concept with news gets a small dot on its tile; and the installed app's
      icon shows the count (`navigator.setAppBadge`, cleared when everything is seen, where supported).
 3. **Revisão** — progress bar; card with the prompt and an optional code block; 5 options; immediate animated
    feedback; explanation; **Continuar**. A back arrow (or ←) shows the questions already answered in this
    session again, read-only (the pick, the right answer, the explanation), with **Próxima** and **Voltar para a
    pergunta atual**; it is kept only in memory and never changes or re-saves an answer. End: summary (acertos,
-   sequência, concepts that moved up or down).
+   sequência, concepts that moved up or down), with "Meta de hoje cumprida!" when this session met the daily goal.
+   The mascot reacts along the way (see "Mascot and evolution").
 4. **Mapa** — the list of tracks (chosen ones first); a track opens its map: chapters in order, concepts coloured by
    mastery, with a legend and progress. Tapping a concept
    opens a sheet: summary, colour, right/wrong counts, next review, number of questions, and the concept's coding
@@ -239,7 +241,7 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
 4b. **Código** (`/codigo`) — "Exercícios de código": the active exercises in "Em andamento", "Novos" and
    "Resolvidos" (latest first), each with its track and concept; a track filter when the open ones span two
    tracks or more; a line asking the agent for more when they run low or are all solved; an empty state with the
-   next-concept nudge when there were never any. The tab shows the amber dot while there are unseen new exercises.
+   next-concept nudge when there were never any. The tab shows the dot while there are unseen new exercises.
    An exercise opened here goes back here ("Voltar para os exercícios").
 5. **Agente** — the address of the remote MCP server with a copy button, then steps per agent (ChatGPT, Claude,
    Claude Code). Below them, a quiet link "Seu agente não aceita entrar com conta?" opens the agent keys (create,
@@ -250,8 +252,9 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
    the repository folder) and the pack card (import, export, sample questions; `#pacote`).
 6. **Consentimento** (`/oauth/consentir`, full screen) — "<app> quer acessar o seu Lume", what it will and won't be
    able to do, Permitir / Recusar. Signed out, the learner signs in first and comes back here.
-7. **Perfil** — name, daily goal, reminder time, "IA no app" (the tutor's key, `#ia`), sign out, export my data,
-   delete my data.
+7. **Perfil** — "Sua chama" (the evolution stage, `#chama`), name, daily goal, reminder time, "Neste aparelho"
+   (Aparência and Animações do mascote), "IA no app" (the tutor's key, `#ia`), sign out, export my data, delete my
+   data.
 8. **Exercício** (`/exercicio/:id`, full screen, loaded on demand with the CodeMirror editor) — from 1024 px the
    editor fills the right column with "Rodar testes" (also Ctrl/Cmd+Enter), "Recomeçar" (back to the starter code,
    after a confirmation) and a run summary under it; the left column has the tabs "Enunciado" (prompt, "Dica" one
@@ -263,20 +266,54 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
    conceito" (or "Voltar para os exercícios" when opened from Código) at the top of Console and confetti from it (none under reduced motion); the result is announced to
    screen readers once it all shows.
 
+## Mascot and evolution
+
+- **The mascot.** A small flame in 18 states drawn by the designer (`apps/web/public/lume/svg` animated,
+  `static` still). It greets on the entry screens, is curious on a new question, focused once an option is picked,
+  thinking while an answer saves slowly or tests run, cheers a right answer, nudges ("revisar") after a wrong one,
+  points at a hint, shows "sem rede" when something could not be saved or loaded, and celebrates the daily goal at
+  the end of a review. Rules and every use: `docs/DESIGN.md` → The mascot. It never carries meaning alone: the text
+  beside it says the same thing.
+- **Evolution.** The flame grows in six stages from data Lume already has: Fagulha (1 answer), Brasa (3 study days),
+  Chama (5 concepts mastered), Labareda (15 mastered and 3 exercises solved), Chama azul (40 and 10), Estrela (100
+  and 25). Mastered = green on the Mapa; a study day has at least one review; a solved exercise is non-retired with
+  all tests passed once. Stages are reached in order. The milestones are Lume's own, not the designer's handoff
+  ("one track mastered", "three tracks"): a track has 61 to 225 concepts, so those would take months or years, and
+  coding exercises count as much as review. The copy lives in `apps/web/src/lib/evolution.ts`; `tokens.json`
+  keeps the designer's original.
+- **No level loss, celebrated once.** The highest stage reached is kept per user on the device
+  (`localStorage` `lume:evolution:<userId>`), so a concept slipping back to yellow never takes a stage away. A new
+  stage is celebrated once ("Sua chama evoluiu", on Hoje or at the end of a review). "Sair" and "Apagar meus dados"
+  clear the record; the data recomputes the stage. Nothing about it is stored in the account or shown to anyone else.
+- **Where.** Hoje's header (links to Perfil → "Sua chama"), the desktop sidebar's logo, "Sua chama" on Perfil (the
+  six stages, what the next one needs: "12 de 15 conceitos · 2 de 3 exercícios", a bar at the smaller fraction).
+
+## Settings on this device ("Neste aparelho", Perfil)
+
+- **Aparência**: Sistema (default, follows the device's light or dark mode, live), Claro, Escuro. Stored in
+  `localStorage` (`lume:appearance`), applied before the first paint by an inline script in `index.html`.
+- **Animações do mascote**: on by default; off shows every mascot still (`lume:mascot-motion`). When the device asks
+  for reduced motion the mascot is always still and the switch is disabled with a line saying why.
+- Neither is synced to the account; both survive "Sair" (they describe the device, not the learner).
+
 ## Visual direction
 
-Lume = a small warm light. Dark, warm, calm; one glowing accent. Everything animated but quick (150–250 ms).
+Lume Design System v1.1 (full rules in `docs/DESIGN.md`): a small warm light that grows with you. Warm and calm,
+light or dark; quick motion (150–250 ms).
 
-- Background `#12100e`, surface `#1c1917`, raised `#262220`, border `#37322e`.
-- Text `#f5efe6`, muted `#a8a29e`.
-- Accent (lume amber) `#ffb347`, used for the primary button, the flame, focus rings, progress.
-- Mastery: green `#6fcf97`, yellow `#f2c94c`, red `#eb5757`, grey `#57534e`.
-- Radius 16 px on cards, 12 px on buttons. Generous spacing. Max content width 480 px, centred on desktop.
-- Fonts bundled (no network): Nunito for UI, JetBrains Mono for code (`@fontsource/*`).
+- Palette: coral #FF573D, laranja #FF8500, mel #FFE38A, pêssego #FFCEAE, cacau #3D1D10, creme #FFF6EB, ação
+  #AD311B, sucesso #186449, noite #241815 (azul #377BEB for one stage drawing).
+- Light: creme page, white cards, cacau text, ação actions. Dark: noite page, #382722 cards, creme text, mel actions.
+  Every text pair ≥ 4.5:1 and every control/focus colour ≥ 3:1, checked by a test.
+- Mastery colours per theme (green, yellow, red, grey), always with a label.
+- Radius 20 px on cards, 14 px on controls. Generous spacing. Max content width 480 px on phones, real columns on
+  desktop.
+- Fonts bundled (no network, SIL OFL 1.1): Fredoka 700 for titles, big numbers and the "lume" wordmark, Nunito Sans
+  for UI, JetBrains Mono for code (`@fontsource/*`).
 - Motion: cards slide/fade between questions; the chosen option pulses green or shakes red; the correct one is
-  revealed; the flame pulses when the streak grows; a soft glow burst at the end of a session.
-  Respect `prefers-reduced-motion`.
-- Logo: a simple spark/flame mark in amber, as inline SVG, also used for the PWA icons.
+  revealed; the streak pill springs when it grows; the mascot reacts; a soft halo at the end of a session. Respect
+  `prefers-reduced-motion` (the mascot is then still).
+- Logo: the mascot beside the "lume" wordmark; the favicon and PWA icons are the mascot saying hi on creme.
 
 ## Out of scope for v1
 

@@ -106,7 +106,7 @@ export function ReviewEnd({ results, boxesBefore, streakBefore, doneBefore, sess
 
         <Card>
           <p className="text-lg font-bold">
-            <strong className="text-[2.25rem] text-primary">{summary.correct}</strong> de {summary.total} {summary.total === 1 ? 'acerto' : 'acertos'} de primeira
+            <strong className="font-display text-[2.25rem] text-primary">{summary.correct}</strong> de {summary.total} {summary.total === 1 ? 'acerto' : 'acertos'} de primeira
           </p>
           <ChangeList title="Subiram" icon={<ArrowUp size={16} />} changes={summary.movedUp} {...listProps} />
           <ChangeList title="Voltaram um pouco" icon={<ArrowDown size={16} />} changes={summary.movedDown} {...listProps} />
