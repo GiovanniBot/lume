@@ -1,4 +1,5 @@
 import { Navigate, createBrowserRouter } from 'react-router';
+import { Loading } from '../components/Status';
 import { SignIn } from '../screens/auth/SignIn';
 import { Today } from '../screens/tabs/Today';
 import { AppShell } from './AppShell';
@@ -10,6 +11,8 @@ import { Root } from './Root';
 export const router = createBrowserRouter([
   {
     element: <Root />,
+    // A lazy route opened directly (a bookmark, a reload) shows the breathing logo while its code loads.
+    HydrateFallback: Loading,
     children: [
       { path: '/entrar', element: <RedirectIfSignedIn><SignIn /></RedirectIfSignedIn> },
       {
