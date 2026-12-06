@@ -5,6 +5,8 @@ export interface ViewportBox {
   height: number;
   /** How far the visible area's bottom sits above the layout viewport's bottom (the keyboard, on iOS). */
   bottom: number;
+  /** How far the visible area is scrolled down inside the layout viewport. */
+  top: number;
 }
 
 function subscribe(onChange: () => void) {
@@ -24,16 +26,16 @@ function snapshot(): string {
   const viewport = window.visualViewport;
   if (!viewport) return '';
   const bottom = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
-  return `${Math.round(viewport.height)}|${Math.round(bottom)}`;
+  return `${Math.round(viewport.height)}|${Math.round(bottom)}|${Math.round(viewport.offsetTop)}`;
 }
 
 /**
- * The part of the screen the learner can see, following the on-screen keyboard, so a bottom sheet with a
- * text box can stay above it. `null` where the browser has no visualViewport.
+ * The part of the screen the learner can see, following the on-screen keyboard, so a screen with a text box
+ * at the bottom can stay above it. `null` where the browser has no visualViewport.
  */
 export function useVisualViewport(): ViewportBox | null {
   const value = useSyncExternalStore(subscribe, snapshot, () => '');
   if (!value) return null;
-  const [height, bottom] = value.split('|').map(Number) as [number, number];
-  return { height, bottom };
+  const [height, bottom, top] = value.split('|').map(Number) as [number, number, number];
+  return { height, bottom, top };
 }

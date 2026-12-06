@@ -466,7 +466,7 @@ mastery tiles).
 | `Drawer` (vaul) | `DetailSheet` on phones: concept details | raised, 24 px top corners, grab handle, drag down to close. |
 | `Sheet` | `DetailSheet` on desktop (side panel) | raised, right side, 420 px, slides in 48 px with a fade. |
 | `Switch` | "Avisar neste aparelho" | 52×32 track, amber when on, knob slides with a slight overshoot. |
-| `Tabs` | segmented control (ChatGPT / Claude / Claude Code; Enunciado / Tutor on the exercise) | sunken track, raised active segment; 44 px triggers; three options fit in one row from 390 px. |
+| `Tabs` | segmented control (ChatGPT / Claude / Claude Code; the exercise screen's panels) | sunken track, raised active segment; 44 px triggers; three options fit in one row from 390 px. |
 | `Progress` | review progress, today's progress | amber gradient fill growing in width; `glow` for the review. |
 | `Badge` | question concept, "De novo, para fixar" | uppercase pills; `default` (amber tint) and `outline`. |
 | `DropdownMenu` | the tutor's "⋯" menu | same panel as `Popover` (radius, border, float shadow, fade and zoom), 44 px items with a 16 px muted icon, raised highlight; disabled items read as muted info lines. |
@@ -565,24 +565,33 @@ action that caused them; app-level news (offline ready, new version) uses `Updat
   "Continuar" (disabled until one is picked) and "Pular por agora" (saves an empty choice). Changed later from
   Perfil ("O que estudar") or the Mapa ("Escolher trilhas"), and per track with "Estudar esta trilha".
 
-- **Coding exercise (`/exercicio/:id`).** Full screen, no tab bar. A thin header with a ghost "Conceito" back
-  link (to `/mapa/<track>?conceito=<id>`, which opens that concept's sheet) and the muted label "Exercício de código".
-  From 1024 px, two columns that scroll on their own: the prompt (concept badge, title, prompt, hints) on the left
-  with a hairline divider, the editor and results on the right. Below that, stacked, with a "Esconder o enunciado"
-  toggle. The editor sits in a bordered box (16 px radius) with a file-name bar (`seu-codigo.js`, the Ctrl + Enter
-  hint from 768 px) and is 45 dvh tall (min 260 px; 52 dvh on desktop). Under it, the screen's one primary button,
-  "Rodar testes" (spinner while running), and a secondary "Recomeçar" (disabled while the code is the starter
-  code; asks with `ConfirmDialog`). Hints are a ghost "Dica (1 de 3)" that reveals one card at a time (lightbulb
-  icon). All tests passing: confetti, then a glow card with the icon disc, "Exercício resolvido!" and "Voltar ao
-  conceito" as its primary button. A polite live region reads each run's outcome.
-- **Tutor on the exercise.** From 1024 px the left column starts with `Tabs` "Enunciado" / "Tutor" (both stay
-  mounted). The Tutor tab is a chat panel of its own: a full-height card (16 px radius, border, card surface) from
-  under the tabs to the bottom of the viewport, so the page never scrolls; header, messages scrolling on their own,
-  composer pinned at the bottom. A reply that lands while "Enunciado" is open lights an 8 px amber dot on "Tutor".
-  Below 1024 px a ghost "Pedir ajuda" (message icon, same dot) in the header opens the same `TutorChat` in a
-  `Drawer` 92 dvh tall that follows `visualViewport`, so the composer stays above the on-screen keyboard, with
-  the safe area under it. Failing tests get a "Perguntar ao tutor" text button. The conversation lives in the
-  screen, so closing the sheet or switching tabs does not stop a reply.
+- **Coding exercise (`/exercicio/:id`).** Full screen, no tab bar, no page scroll. A thin header with a ghost
+  "Conceito" back link (to `/mapa/<track>?conceito=<id>`, which opens that concept's sheet) and the muted label
+  "Exercício de código". Panels are Radix `Tabs` (arrow keys move between them).
+  - **From 1024 px**, two columns. Left: the tabs "Enunciado" | "Console" | "Tutor" over one full-height panel.
+    Enunciado scrolls the prompt (concept badge, title, prompt, hints); Console and Tutor are bordered cards (16 px
+    radius, card surface) from under the tabs to the bottom of the viewport, each scrolling on its own. All three
+    stay mounted. Right: only the editor, filling the column, and under it the pinned action bar: the screen's one
+    primary button "Rodar testes" (spinner while running), a secondary "Recomeçar" (disabled while the code is the
+    starter code; asks with `ConfirmDialog`) and, on the right, the run summary.
+  - **Below 1024 px** the whole screen follows `visualViewport` (so the tutor's composer stays above the on-screen
+    keyboard) and the tabs sit under the header: "Enunciado" | "Código" | "Console" | "Tutor", labels only at 14 px.
+    It opens on Código when the learner has saved code, on Enunciado the first time. Código is the editor filling
+    the space with a run bar pinned above the safe area: "Rodar testes", the short summary ("1/4 passando",
+    "Tudo passou", "Não rodou") and "Recomeçar" as a 48 px icon button. Console and Tutor fill the screen.
+  - **Run summary** (`RunSummary`): a dot per test (grey before a run, green, red; a thin bar past 12 tests) and
+    "3 de 4 testes passando" / "Todos os testes passaram" (green) / "Ainda não rodou"; it opens Console.
+  - **Console tab**: a pill badge with the result after the first run ("3/4" red tint, "4/4" green tint). After a
+    run the screen switches to Console, unless the Tutor tab is open with a reply streaming: then Console gets the
+    8 px amber dot instead (the Tutor tab gets the same dot for a reply that lands while it is hidden).
+  - **Console content**: all passing first shows the glow card (icon disc, "Exercício resolvido!", "Voltar ao
+    conceito" as its primary button), then `TestResults` (each failing test has "Perguntar ao tutor", which opens
+    the Tutor tab and asks), then `ConsoleOutput`. Confetti as before. A polite live region reads each run's
+    outcome.
+  - The editor's box: bordered (16 px radius), a file-name bar (`seu-codigo.js`, the Ctrl + Enter hint from 768 px).
+    Hints are a ghost "Dica (1 de 3)" that reveals one card at a time (lightbulb icon).
+- **Tutor on the exercise.** The Tutor tab is `TutorChat`: header, messages scrolling on their own, composer
+  pinned at the bottom. The conversation lives in the screen, so switching tabs does not stop a reply.
 - **Exercises on Hoje.** A card under the review card: "Exercícios de código" with "N em aberto", up to three
   `ExerciseRow`s with the concept as the quiet line, and, when they are running out, a line with a sparkle icon:
   "Seus exercícios estão acabando. **Peça mais ao seu agente.**" (the second sentence links to Agente). Hidden for

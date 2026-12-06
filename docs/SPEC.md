@@ -211,13 +211,14 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
    able to do, Permitir / Recusar. Signed out, the learner signs in first and comes back here.
 7. **Perfil** — name, daily goal, reminder time, "IA no app" (the tutor's key, `#ia`), sign out, export my data,
    delete my data.
-8. **Exercício** (`/exercicio/:id`, full screen, loaded on demand with the CodeMirror editor) — prompt on the left
-   and editor + tests on the right from 1024 px; stacked below that, with a button to hide the prompt. "Rodar
-   testes" (also Ctrl/Cmd+Enter), "Dica" (one hint at a time), "Recomeçar" (back to the starter code, after a
-   confirmation). Each test passing or failing with why, and the console. All passing: confetti (none under reduced
-   motion), "Exercício resolvido!" and "Voltar ao conceito"; the result is announced to screen readers. From 1024 px
-   the left column has two tabs, "Enunciado" and "Tutor" (the chat, full height); below that "Pedir ajuda" in the
-   header opens the chat in a sheet.
+8. **Exercício** (`/exercicio/:id`, full screen, loaded on demand with the CodeMirror editor) — from 1024 px the
+   editor fills the right column with "Rodar testes" (also Ctrl/Cmd+Enter), "Recomeçar" (back to the starter code,
+   after a confirmation) and a run summary under it; the left column has the tabs "Enunciado" (prompt, "Dica" one
+   hint at a time), "Console" (each test passing or failing with why, then the console output) and "Tutor". Below
+   1024 px the tabs are "Enunciado", "Código", "Console" and "Tutor", opening on Código once there is saved code.
+   After a run the screen shows Console (unless a tutor reply is streaming in front of the learner: then a dot on
+   Console). All passing: confetti (none under reduced motion) and "Exercício resolvido!" with "Voltar ao conceito"
+   at the top of Console; the result is announced to screen readers.
 
 ## Visual direction
 

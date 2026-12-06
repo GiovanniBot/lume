@@ -1,6 +1,6 @@
 import { TUTOR_MESSAGE_MAX } from '@lume/core';
 import { ArrowDown, ArrowUp, KeyRound, MoreHorizontal, RotateCcw, Settings2, Square, Trash2 } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactElement, type ReactNode, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -24,24 +24,20 @@ interface TutorChatProps {
   chat: TutorChatState;
   /** The ready text for the learner's own agent (Claude, ChatGPT…), built when copied. */
   handoffText: () => string;
-  /** The composer's text, kept by the screen so "Perguntar ao tutor" can fill it and closing the sheet keeps it. */
+  /** The composer's text, kept by the screen so "Perguntar ao tutor" can fill it and switching tabs keeps it. */
   draft: string;
   onDraftChange: (draft: string) => void;
   /** Changes whenever the chat is shown, to move the focus to the composer. */
   focusKey?: number;
-  /** Wraps the "Tutor" name: the phone's sheet makes it the dialog's title. */
-  renderTitle?: (title: ReactElement) => ReactElement;
-  /** More header buttons after the menu (the sheet's close button). */
-  headerEnd?: ReactNode;
   className?: string;
 }
 
 /**
- * "Tutor": a chat about this exercise on the learner's own AI key, in a panel of its own (the desktop's
- * Tutor tab, the phone's sheet): a header, the messages scrolling on their own and the composer pinned at
+ * "Tutor": a chat about this exercise on the learner's own AI key, in a panel of its own (the
+ * Tutor tab on desktop and on phones): a header, the messages scrolling on their own and the composer pinned at
  * the bottom. Replies stream in, can be stopped, and use the prompt's light Markdown (never HTML).
  */
-export function TutorChat({ chat, handoffText, draft, onDraftChange, focusKey, renderTitle, headerEnd, className }: TutorChatProps) {
+export function TutorChat({ chat, handoffText, draft, onDraftChange, focusKey, className }: TutorChatProps) {
   const connected = Boolean(chat.settings);
   const busy = chat.streaming !== null;
   const composer = useRef<HTMLTextAreaElement>(null);
@@ -102,11 +98,10 @@ export function TutorChat({ chat, handoffText, draft, onDraftChange, focusKey, r
       <header className="flex flex-none items-center gap-3 border-b border-border px-4 py-3">
         <TutorAvatar size="md" />
         <div className="flex min-w-0 flex-1 flex-col">
-          {renderTitle ? renderTitle(title) : title}
+          {title}
           <p className="truncate text-sm text-muted-foreground">Vê seu código e os testes</p>
         </div>
         <TutorMenu chat={chat} />
-        {headerEnd}
       </header>
 
       <div className="relative min-h-0 flex-1">
