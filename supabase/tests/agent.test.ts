@@ -2,7 +2,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import { LIMITS, TRACKS } from '@lume/core';
 import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { asAnon, createDb, createToken, createUser, userQuery, validQuestion } from './db.ts';
+import { asAnon, asUser, createDb, createToken, createUser, userQuery, validQuestion } from './db.ts';
 
 let db: PGlite;
 
@@ -239,6 +239,50 @@ describe('agent_add_journal / agent_update_profile / agent_get_context', () => {
     );
     await expect(rpc('agent_update_profile', [token, null, null, ['js', 'python']])).rejects.toThrow(/profile_study_tracks_are_known/);
     await expect(rpc('agent_add_journal', [token, JSON.stringify({ kind: 'diario', text: 'x' })])).rejects.toThrow(/journal_kind/);
+  });
+});
+
+describe('signed-in user, no token (the OAuth path of the remote MCP server)', () => {
+  /** Calls an RPC as PostgREST does with the learner's own JWT, passing `token => null`. */
+  async function rpcAsUser<T = unknown>(userId: string, fn: string, args: unknown[]): Promise<T> {
+    const placeholders = ['null', ...args.map((_, i) => `$${i + 1}`)].join(', ');
+    return asUser(db, userId, async (tx) => (await tx.query<{ result: T }>(`select public.${fn}(${placeholders}) as result`, args)).rows[0]!.result);
+  }
+
+  it('reads the context of the user behind the JWT', async () => {
+    const ana = await learnerWithToken({ display_name: 'Ana' });
+    const bruno = await createUser(db, { display_name: 'Bruno' });
+    await rpc('agent_add_journal', [ana.token, JSON.stringify({ kind: 'insight', text: 'Só da Ana.' })]);
+
+    const context = await rpcAsUser<{ profile: { displayName: string }; journal: unknown[] }>(bruno, 'agent_get_context', []);
+    expect(context.profile.displayName).toBe('Bruno');
+    expect(context.journal).toEqual([]);
+
+    const own = await rpcAsUser<{ profile: { displayName: string }; journal: { text: string }[] }>(ana.userId, 'agent_get_context', []);
+    expect(own.profile.displayName).toBe('Ana');
+    expect(own.journal.map((entry) => entry.text)).toEqual(['Só da Ana.']);
+  });
+
+  it('writes as that user', async () => {
+    const userId = await createUser(db);
+    const [id] = await rpcAsUser<string[]>(userId, 'agent_create_questions', [JSON.stringify([validQuestion])]);
+    const [row] = await userQuery(db, userId, 'select source from public.questions where id = $1', [id]);
+    expect(row).toEqual({ source: 'agent' });
+  });
+
+  it('refuses an anonymous caller without a token', async () => {
+    await expect(rpc('agent_get_context', [null])).rejects.toThrow(/^invalid agent token$/);
+  });
+
+  it('is held to the hourly limit too', async () => {
+    const userId = await createUser(db);
+    const batch = Array.from({ length: LIMITS.questionsCreatedPerHour + 1 }, (_, i) => ({
+      ...validQuestion,
+      conceptId: i < 20 ? 'js-closures' : 'js-scope',
+    }));
+    await expect(rpcAsUser(userId, 'agent_create_questions', [JSON.stringify(batch)])).rejects.toThrow(
+      /questions\[40\] rejected: limit reached: at most 40 questions created per hour/,
+    );
   });
 });
 

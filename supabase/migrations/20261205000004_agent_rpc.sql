@@ -1,6 +1,10 @@
 -- Agent tokens and the RPC functions the MCP server calls.
--- The MCP server only has the anon key plus the learner's personal token, so every
--- agent_* function is SECURITY DEFINER, resolves the token to a learner first and
+-- The MCP server reaches these RPCs with one of two identities:
+--   * a personal agent token (`lume_...`) sent with the anon key, for clients without OAuth;
+--   * the learner's own JWT (issued by Supabase's OAuth server to ChatGPT, Claude, ...) with
+--     `token => null`, so the request runs as that user through RLS-scoped PostgREST.
+-- Both paths go through the same functions, so validation and rate limits live in one place.
+-- Every agent_* function is SECURITY DEFINER, resolves the caller to a learner first and
 -- touches only that learner's rows. search_path is pinned to '' and names are qualified.
 
 create function private.hash_token(token text) returns text
@@ -10,8 +14,11 @@ as $$
   select encode(sha256(convert_to(token, 'UTF8')), 'hex')
 $$;
 
--- Resolves a token to its learner, or fails with one generic message for any problem
--- (unknown, revoked, malformed), so the error says nothing about which tokens exist.
+-- Resolves the caller to a learner, or fails with one generic message for any problem
+-- (unknown, revoked, malformed token; anonymous caller without one), so the error says
+-- nothing about which tokens exist.
+-- A null token means "the signed-in user": the OAuth path calls with the user's JWT, so the
+-- learner is auth.uid(), and only when the JWT's role is `authenticated` (never anon).
 create function private.agent_user(token text) returns uuid
 language plpgsql
 security definer
@@ -19,7 +26,18 @@ set search_path = ''
 as $$
 declare
   learner uuid;
+  claims jsonb := nullif(current_setting('request.jwt.claims', true), '')::jsonb;
 begin
+  if token is null then
+    if claims ->> 'role' = 'authenticated' then
+      learner := auth.uid();
+    end if;
+    if learner is null then
+      raise exception 'invalid agent token' using errcode = 'invalid_authorization_specification';
+    end if;
+    return learner;
+  end if;
+
   update public.agent_tokens as t
      set last_used_at = now()
    where t.token_hash = private.hash_token(token) and t.revoked_at is null
@@ -106,7 +124,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Called by the MCP server (anon key + personal token)
+-- Called by the MCP server (anon key + personal token, or the user's JWT + null token)
 -- ---------------------------------------------------------------------------
 
 create function public.agent_get_context(token text) returns jsonb
@@ -376,6 +394,8 @@ end;
 $$;
 
 -- Default privileges would expose these to everyone; grant exactly what each caller needs.
+-- The agent_* RPCs go to `anon` (personal token path) and to `authenticated` (OAuth path: the
+-- remote MCP server forwards the learner's JWT and passes `token => null`).
 revoke all on function
   public.create_agent_token(text),
   public.delete_my_data(),
