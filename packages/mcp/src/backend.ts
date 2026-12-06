@@ -1,9 +1,13 @@
-import type { Area, Box, ConceptInput, JournalEntryInput, JournalKind, QuestionInput } from '@lume/core';
+import type { Box, ConceptInput, Depth, JournalEntryInput, JournalKind, QuestionInput, Track } from '@lume/core';
 
 /** A concept as the agent sees it: catalog or personal, with the learner's progress. */
 export interface AgentConcept {
   id: string;
-  area: Area;
+  track: Track;
+  /** Chapter id inside the track; `PERSONAL_CHAPTER` for personal concepts. */
+  chapter: string;
+  /** `null` for personal concepts. */
+  depth: Depth | null;
   title: string;
   summary: string;
   personal: boolean;
@@ -44,6 +48,8 @@ export interface AgentProfile {
   interests: string[];
   dailyGoal: number;
   timezone: string;
+  /** Tracks the learner chose to focus on; `null` until they answer (or skip) the question in the app. */
+  studyTracks: Track[] | null;
 }
 
 /** The shape `agent_get_context` returns (camelCase JSON), shared by both backends. */
@@ -58,6 +64,7 @@ export interface AgentContext {
 export interface ProfilePatch {
   learningProfile?: string | undefined;
   interests?: string[] | undefined;
+  studyTracks?: Track[] | undefined;
 }
 
 /**

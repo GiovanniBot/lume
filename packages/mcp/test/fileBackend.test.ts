@@ -1,7 +1,8 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { LIMITS, questionInputSchema, questionPackSchema } from '@lume/core';
+import { LIMITS, PERSONAL_CHAPTER, TRACKS, questionInputSchema, questionPackSchema } from '@lume/core';
+import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FileBackend, sidecarPath } from '../src/fileBackend';
 import { validQuestion } from './fakeBackend';
@@ -23,8 +24,9 @@ const readPack = async () => JSON.parse(await readFile(packPath, 'utf8'));
 describe('FileBackend', () => {
   it('starts empty and lists the whole catalog', async () => {
     const concepts = await backend().listConcepts();
-    expect(concepts.length).toBeGreaterThan(70);
+    expect(concepts.map((concept) => concept.id)).toEqual(CONCEPT_CATALOG.map((concept) => concept.id));
     expect(concepts.every((concept) => concept.box === null && concept.activeQuestions === 0)).toBe(true);
+    expect(concepts.find((concept) => concept.id === 'js-closures')).toMatchObject({ track: 'js', depth: expect.any(String) });
   });
 
   it('writes a pack the app can import, keeping ids for the agent', async () => {
@@ -71,7 +73,7 @@ describe('FileBackend', () => {
 
   it('adds personal concepts with their slug as id, checking prerequisites and the catalog', async () => {
     const store = backend();
-    const concept = { slug: 'event-delegation', area: 'web' as const, title: 'Delegação de eventos', summary: 'Um ouvinte no pai.', prerequisites: ['js-closures'] };
+    const concept = { slug: 'event-delegation', track: 'browser' as const, title: 'Delegação de eventos', summary: 'Um ouvinte no pai.', prerequisites: ['js-closures'] };
     expect(await store.addConcept(concept)).toBe('event-delegation');
     await expect(store.addConcept(concept)).rejects.toThrow(/já existe/);
     await expect(store.addConcept({ ...concept, slug: 'js-closures' })).rejects.toThrow(/já existe no catálogo/);
@@ -79,19 +81,43 @@ describe('FileBackend', () => {
 
     await store.createQuestions([question({ conceptId: 'event-delegation' })]);
     const listed = (await store.listConcepts()).find((c) => c.id === 'event-delegation');
-    expect(listed).toMatchObject({ personal: true, area: 'web', activeQuestions: 1 });
-    expect(questionPackSchema.safeParse(await readPack()).success).toBe(true);
+    expect(listed).toMatchObject({ personal: true, track: 'browser', chapter: PERSONAL_CHAPTER, depth: null, activeQuestions: 1 });
+    const file = await readPack();
+    expect(file.concepts[0]).toMatchObject({ slug: 'event-delegation', track: 'browser' });
+    expect(file.concepts[0]).not.toHaveProperty('area');
+    expect(questionPackSchema.safeParse(file).success).toBe(true);
+  });
+
+  it('puts personal concepts after the catalog of their track, tracks in map order', async () => {
+    const store = backend();
+    await store.addConcept({ slug: 'minha-ideia', track: 'js', title: 'Minha ideia', summary: 'Algo meu.', prerequisites: [] });
+    const concepts = await store.listConcepts();
+    const index = concepts.findIndex((concept) => concept.id === 'minha-ideia');
+    expect(concepts[index - 1]?.track).toBe('js');
+    expect(concepts[index - 1]?.personal).toBe(false);
+    expect(concepts[index + 1]?.track).toBe(TRACKS[TRACKS.indexOf('js') + 1]);
+  });
+
+  it('reads packs written before tracks existed (area instead of track)', async () => {
+    await backend().createQuestions([question()]);
+    const file = await readPack();
+    file.concepts = [{ slug: 'antigo', area: 'git', title: 'Antigo', summary: 'De antes das trilhas.', prerequisites: [] }];
+    await writeFile(packPath, JSON.stringify(file), 'utf8');
+    const listed = (await backend().listConcepts()).find((concept) => concept.id === 'antigo');
+    expect(listed).toMatchObject({ track: 'git', chapter: PERSONAL_CHAPTER, personal: true });
   });
 
   it('keeps journal and profile in a sidecar file and shows them in the context', async () => {
     const store = backend();
     await store.updateProfile({ learningProfile: 'Aprende com futebol.' });
     await store.updateProfile({ interests: ['futebol'] });
+    expect((await store.getContext()).profile.studyTracks).toBeNull();
+    await store.updateProfile({ studyTracks: ['js', 'react'] });
     await store.addJournal({ conceptId: null, kind: 'insight', text: 'Entendeu closures.', learnerWords: true });
 
     expect(sidecarPath(packPath)).toMatch(/perguntas\.lume-agente\.json$/);
     const context = await store.getContext();
-    expect(context.profile).toMatchObject({ learningProfile: 'Aprende com futebol.', interests: ['futebol'] });
+    expect(context.profile).toMatchObject({ learningProfile: 'Aprende com futebol.', interests: ['futebol'], studyTracks: ['js', 'react'] });
     expect(context.journal).toEqual([expect.objectContaining({ kind: 'insight', text: 'Entendeu closures.', learnerWords: true })]);
     expect(context.recentMistakes).toEqual([]);
   });

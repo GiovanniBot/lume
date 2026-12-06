@@ -1,14 +1,11 @@
-import { AREAS, masteryColor, type Area, type MasteryColor } from '@lume/core';
+import { TRACKS, TRACK_META, masteryColor, type Depth, type MasteryColor, type Track } from '@lume/core';
+import { chapterTitle } from '@lume/core/catalog';
 import type { AgentConcept, AgentContext, AgentQuestion } from './backend';
 
-export const AREA_NAMES: Record<Area, string> = {
-  js: 'JavaScript',
-  ts: 'TypeScript',
-  react: 'React',
-  web: 'Web',
-  git: 'Git',
-  craft: 'Ofício',
-};
+/** `JavaScript (js)`: the title the learner sees plus the id the tools take. */
+export const trackLabel = (track: Track) => `${TRACK_META[track].title} (${track})`;
+
+const DEPTH_NAMES: Record<Depth, string> = { foundation: 'base', essential: 'essencial', deep: 'aprofundamento' };
 
 const COLOR_NAMES: Record<MasteryColor, string> = {
   grey: 'cinza (sem perguntas)',
@@ -35,8 +32,34 @@ function conceptLine(concept: AgentConcept): string {
   return `- ${concept.id} · ${concept.title}${personal}: ${parts.join(', ')}`;
 }
 
-function byArea<T extends { area: Area }>(items: readonly T[]): [Area, T[]][] {
-  return AREAS.map((area) => [area, items.filter((item) => item.area === area)] as [Area, T[]]).filter(([, list]) => list.length > 0);
+const inStudy = (concept: AgentConcept) => concept.activeQuestions > 0 || concept.box !== null;
+
+const shortLine = (concept: AgentConcept) => `${concept.id}: ${concept.title}${concept.personal ? ' [pessoal]' : ''}`;
+
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+/** Groups by track, in map order, skipping empty tracks. */
+function byTrack<T extends { track: Track }>(items: readonly T[]): [Track, T[]][] {
+  return TRACKS.map((track) => [track, items.filter((item) => item.track === track)] as [Track, T[]]).filter(
+    ([, list]) => list.length > 0,
+  );
+}
+
+/** Groups by chapter in the order chapters first appear (concepts come sorted by position, personal last). */
+function byChapter<T extends { chapter: string }>(items: readonly T[]): [string, T[]][] {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const list = groups.get(item.chapter);
+    if (list) list.push(item);
+    else groups.set(item.chapter, [item]);
+  }
+  return [...groups];
+}
+
+function studyTracksText(studyTracks: readonly Track[] | null): string {
+  if (studyTracks === null) return '(ainda não escolheu; o app pergunta no primeiro uso)';
+  if (studyTracks.length === 0) return '(nenhuma)';
+  return studyTracks.map(trackLabel).join(', ');
 }
 
 /** `ler_contexto`: everything the agent needs before teaching, as readable Markdown. */
@@ -51,21 +74,43 @@ export function formatContext(context: AgentContext, mode: 'cloud' | 'local'): s
   out.push(`- Fuso horário: ${profile.timezone}`);
   out.push(`- Como aprende: ${profile.learningProfile || '(ainda nada anotado; use atualizar_perfil quando souber)'}`);
   out.push(`- Interesses: ${profile.interests.length ? profile.interests.join(', ') : '(nenhum anotado)'}`);
+  out.push(`- Trilhas escolhidas: ${studyTracksText(profile.studyTracks)}`);
   out.push('');
 
-  const studied = concepts.filter((concept) => concept.activeQuestions > 0 || concept.box !== null);
-  const rest = concepts.filter((concept) => concept.activeQuestions === 0 && concept.box === null);
+  const chosen = new Set(profile.studyTracks ?? []);
+  const studied = concepts.filter(inStudy);
+  const rest = concepts.filter((concept) => !inStudy(concept));
   out.push('## Conceitos em estudo');
-  if (studied.length === 0) out.push('Nenhum ainda. Comece pelos fundamentos da área que a pessoa quer aprender.');
-  for (const [area, list] of byArea(studied)) {
-    out.push(`### ${AREA_NAMES[area]}`, ...list.map(conceptLine));
+  if (studied.length === 0) {
+    out.push('Nenhum ainda. Comece pelos conceitos de base do primeiro capítulo das trilhas que a pessoa escolheu.');
+  }
+  for (const [track, list] of byTrack(studied)) {
+    out.push(`### ${trackLabel(track)}`);
+    for (const [chapter, chapterList] of byChapter(list)) {
+      out.push(`#### ${chapterTitle(track, chapter)}`, ...chapterList.map(conceptLine));
+    }
   }
   out.push('');
 
   if (rest.length > 0) {
-    out.push('## Ainda sem perguntas (id: título)');
-    for (const [area, list] of byArea(rest)) {
-      out.push(`- ${AREA_NAMES[area]}: ${list.map((concept) => `${concept.id}: ${concept.title}${concept.personal ? ' [pessoal]' : ''}`).join('; ')}`);
+    const restByTrack = byTrack(rest);
+    const detailed = restByTrack.filter(([track]) => chosen.has(track));
+    const others = restByTrack.filter(([track]) => !chosen.has(track));
+    out.push('## Ainda sem perguntas');
+    if (detailed.length > 0) out.push('Nas trilhas escolhidas, por capítulo, em ordem (id: título):');
+    for (const [track, list] of detailed) {
+      out.push(`### ${trackLabel(track)}`);
+      for (const [chapter, chapterList] of byChapter(list)) {
+        out.push(`- ${chapterTitle(track, chapter)}: ${chapterList.map(shortLine).join('; ')}`);
+      }
+    }
+    if (others.length > 0) {
+      out.push(detailed.length > 0 ? '### Outras trilhas' : '### Trilhas');
+      for (const [track, list] of others) {
+        out.push(
+          `- ${trackLabel(track)}: ${plural(list.length, 'conceito', 'conceitos')} — use listar_conceitos com trilha "${track}" para ver`,
+        );
+      }
     }
     out.push('');
   }
@@ -99,15 +144,47 @@ export function formatContext(context: AgentContext, mode: 'cloud' | 'local'): s
   return out.join('\n');
 }
 
-/** `listar_conceitos`: the whole map, grouped by area. */
-export function formatConcepts(concepts: readonly AgentConcept[], mode: 'cloud' | 'local'): string {
-  const out = [`# Conceitos do Lume (${concepts.length})`, ''];
-  if (mode === 'local') out.push(`> ${LOCAL_NOTE}`, '');
-  for (const [area, list] of byArea(concepts)) {
-    out.push(`## ${AREA_NAMES[area]} (área: ${area})`);
-    for (const concept of list) {
+export interface ConceptFilter {
+  track?: Track | undefined;
+  chapter?: string | undefined;
+}
+
+/**
+ * `listar_conceitos`. Without a track, an overview (tracks and chapters with counts), since the full map has
+ * over a thousand concepts; with a track (and optionally a chapter), every concept with summary, depth and
+ * prerequisites.
+ */
+export function formatConcepts(concepts: readonly AgentConcept[], mode: 'cloud' | 'local', filter: ConceptFilter = {}): string {
+  const note = mode === 'local' ? [`> ${LOCAL_NOTE}`, ''] : [];
+  const { track, chapter } = filter;
+
+  if (!track) {
+    const out = [`# Mapa do Lume: ${plural(concepts.length, 'conceito', 'conceitos')} em trilhas e capítulos`, '', ...note];
+    for (const [trackId, list] of byTrack(concepts)) {
+      const studied = list.filter(inStudy).length;
+      out.push(`## ${trackLabel(trackId)} · ${plural(list.length, 'conceito', 'conceitos')}, ${studied} em estudo`);
+      for (const [chapterId, chapterList] of byChapter(list)) {
+        out.push(`- ${chapterId}: ${chapterTitle(trackId, chapterId)} (${chapterList.length})`);
+      }
+      out.push('');
+    }
+    out.push(
+      'Para ver id, resumo, profundidade e pré-requisitos de cada conceito, chame listar_conceitos com trilha (ex.: "js") e, se quiser, capitulo (ex.: o id de um capítulo acima).',
+    );
+    return out.join('\n');
+  }
+
+  const inTrack = concepts.filter((concept) => concept.track === track);
+  const selected = chapter ? inTrack.filter((concept) => concept.chapter === chapter) : inTrack;
+  const scope = chapter ? `${trackLabel(track)} › ${chapterTitle(track, chapter)}` : trackLabel(track);
+  const out = [`# ${scope}: ${plural(selected.length, 'conceito', 'conceitos')}`, '', ...note];
+  if (selected.length === 0) out.push('Nenhum conceito aqui ainda.');
+  for (const [chapterId, chapterList] of byChapter(selected)) {
+    out.push(`## ${chapterTitle(track, chapterId)} (capítulo: ${chapterId})`);
+    for (const concept of chapterList) {
+      const depth = concept.depth ? `[${DEPTH_NAMES[concept.depth]}] ` : '';
       const prerequisites = concept.prerequisites.length ? ` Depois de: ${concept.prerequisites.join(', ')}.` : '';
-      out.push(`${conceptLine(concept)}`, `  ${concept.summary}${prerequisites}`);
+      out.push(conceptLine(concept), `  ${depth}${concept.summary}${prerequisites}`);
     }
     out.push('');
   }

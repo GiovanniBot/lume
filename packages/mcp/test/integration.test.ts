@@ -64,19 +64,27 @@ describe('tools against the real SQL RPCs (PGlite)', () => {
     const { text, isError } = await call('ler_contexto');
     expect(isError, text).toBe(false);
     expect(text).toMatch(/js-closures · .+: vermelho \(começando\), 1 pergunta/);
+    expect(text).toContain('Trilhas escolhidas: (ainda não escolheu');
+    expect(text).toContain('- JavaScript (js): ');
   });
 
   it('criar_conceito, anotar_no_diario and atualizar_perfil write through', async () => {
-    const concept = await call('criar_conceito', { slug: 'event-delegation', area: 'web', title: 'Delegação', summary: 'Um ouvinte no pai.' });
+    const concept = await call('criar_conceito', { slug: 'event-delegation', track: 'browser', title: 'Delegação', summary: 'Um ouvinte no pai.' });
     expect(concept.text).toMatch(/"event-delegation\.[0-9a-f]{6}"/);
     expect((await call('anotar_no_diario', { kind: 'analogy', text: 'Fila do banco.', learnerWords: true })).isError).toBe(false);
-    expect((await call('atualizar_perfil', { learningProfile: 'Gosta de exemplos curtos.', interests: ['xadrez'] })).isError).toBe(false);
+    const profile = await call('atualizar_perfil', { learningProfile: 'Gosta de exemplos curtos.', interests: ['xadrez'], studyTracks: ['browser', 'js'] });
+    expect(profile.isError, profile.text).toBe(false);
 
     const context = await call('ler_contexto');
     expect(context.text).toContain('Gosta de exemplos curtos.');
     expect(context.text).toContain('Interesses: xadrez');
+    expect(context.text).toContain('Trilhas escolhidas: JavaScript (js), JavaScript no navegador (browser)');
     expect(context.text).toContain('Fila do banco.');
-    expect(context.text).toContain('[pessoal]');
+    expect(context.text).toMatch(/- Seus conceitos: event-delegation\.[0-9a-f]{6}: Delegação \[pessoal\]/);
+    expect(context.text).toContain('- React (react): ');
+
+    const personal = await call('listar_conceitos', { trilha: 'browser', capitulo: 'personal' });
+    expect(personal.text).toMatch(/event-delegation\.[0-9a-f]{6} · Delegação \[pessoal\]/);
   });
 
   it('aposentar_pergunta retires, and database errors come back in Portuguese', async () => {

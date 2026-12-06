@@ -2,17 +2,19 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import {
-  AREAS,
-  CONCEPT_CATALOG,
   COUNT_LIMITS,
   LIMITS,
+  PERSONAL_CHAPTER,
+  TRACKS,
   conceptInputSchema,
   normalizeOption,
   questionInputSchema,
+  trackSchema,
   type ConceptInput,
   type JournalEntryInput,
   type QuestionInput,
 } from '@lume/core';
+import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import { z } from 'zod';
 import {
   AgentError,
@@ -40,10 +42,11 @@ const packFileSchema = z.object({
 });
 type PackFile = z.infer<typeof packFileSchema>;
 
-/** What only the agent needs: how the learner learns and the journal. Lives next to the pack. */
+/** What only the agent needs: how the learner learns, what they chose to study and the journal. Lives next to the pack. */
 const sidecarSchema = z.object({
   learningProfile: z.string().default(''),
   interests: z.array(z.string()).default([]),
+  studyTracks: z.array(trackSchema).nullable().default(null),
   journal: z
     .array(
       z.object({
@@ -132,7 +135,9 @@ export class FileBackend implements Backend {
       position: concept.position,
       concept: {
         id: concept.id,
-        area: concept.area,
+        track: concept.track,
+        chapter: concept.chapter,
+        depth: concept.depth,
         title: concept.title,
         summary: concept.summary,
         personal: false,
@@ -141,12 +146,14 @@ export class FileBackend implements Backend {
         ...progress,
       },
     }));
-    // Personal concepts follow the catalog in their area, in the order they were created.
+    // Personal concepts follow the catalog in their track, in the order they were created.
     const personal = pack.concepts.map((concept, index) => ({
-      position: 10_000 + index,
+      position: 100_000 + index,
       concept: {
         id: concept.slug,
-        area: concept.area,
+        track: concept.track,
+        chapter: PERSONAL_CHAPTER,
+        depth: null,
         title: concept.title,
         summary: concept.summary,
         personal: true,
@@ -156,7 +163,7 @@ export class FileBackend implements Backend {
       },
     }));
     return [...catalog, ...personal]
-      .sort((a, b) => AREAS.indexOf(a.concept.area) - AREAS.indexOf(b.concept.area) || a.position - b.position)
+      .sort((a, b) => TRACKS.indexOf(a.concept.track) - TRACKS.indexOf(b.concept.track) || a.position - b.position)
       .map((entry) => entry.concept);
   }
 
@@ -169,6 +176,7 @@ export class FileBackend implements Backend {
         interests: sidecar.interests,
         dailyGoal: COUNT_LIMITS.dailyGoalDefault,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        studyTracks: sidecar.studyTracks,
       },
       concepts,
       recentMistakes: [],
@@ -270,6 +278,7 @@ export class FileBackend implements Backend {
     const sidecar = await this.readSidecar();
     if (patch.learningProfile !== undefined) sidecar.learningProfile = patch.learningProfile;
     if (patch.interests !== undefined) sidecar.interests = patch.interests;
+    if (patch.studyTracks !== undefined) sidecar.studyTracks = patch.studyTracks;
     await writeJson(sidecarPath(this.packPath), sidecar);
   }
 }

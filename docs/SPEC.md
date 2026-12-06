@@ -47,8 +47,8 @@ All tables have RLS: a user reads and writes only rows where `user_id = auth.uid
 
 | table | purpose | main columns |
 |---|---|---|
-| `concepts` | catalog. `owner_id null` = global (read-only, seeded); non-null = personal concept | `id` (slug), `owner_id`, `area` (`js`,`ts`,`react`,`web`,`git`,`craft`), `title`, `summary`, `position`, `prerequisites text[]` |
-| `profiles` | one per user | `display_name`, `learning_profile` (text ≤ 4000: how this person learns), `interests text[]` (≤ 12 items, ≤ 60 chars), `daily_goal` (default 10, 3–20), `reminder_time`, `timezone` |
+| `concepts` | catalog. `owner_id null` = global (read-only, seeded); non-null = personal concept | `id` (slug), `owner_id`, `track` (one of the 12 tracks in `docs/CURRICULUM.md`), `chapter` (chapter id inside the track; `personal` for personal concepts), `depth` (`foundation`,`essential`,`deep`; null for personal), `title`, `summary`, `position` (order inside the track), `prerequisites text[]` |
+| `profiles` | one per user | `display_name`, `learning_profile` (text ≤ 4000: how this person learns), `interests text[]` (≤ 12 items, ≤ 60 chars), `daily_goal` (default 10, 3–20), `reminder_time`, `timezone`, `study_tracks text[]` (tracks the learner chose; null until asked) |
 | `questions` | per learner | `concept_id`, `prompt` (≤ 600), `code` (≤ 1200, optional), `correct_answer` (≤ 300), `wrong_answers text[]` (4–12, each ≤ 300, distinct, none equal to the correct one), `explanation` (≤ 800), `source` (`agent`,`import`), `retired_at` |
 | `mastery` | per learner + concept | `box` (0–5), `due_on` (date), `correct_count`, `wrong_count`, `last_question_id`, `last_reviewed_at` |
 | `answers` | review log | `question_id`, `concept_id`, `correct`, `chosen_answer` (≤ 300), `duration_ms`, `answered_at` |
@@ -68,14 +68,14 @@ All tables have RLS: a user reads and writes only rows where `user_id = auth.uid
 
 ### Agent RPCs (SECURITY DEFINER, callable with the anon key, first argument is the token)
 
-- `agent_get_context(token)` → profile, interests, concepts with mastery and question counts, the last 30 wrong
+- `agent_get_context(token)` → profile (with the chosen study tracks), interests, concepts (track, chapter, depth) with mastery and question counts, the last 30 wrong
   answers (prompt, correct answer, the wrong option chosen), the last 30 journal entries, and the limits.
 - `agent_list_questions(token, concept_id)`
 - `agent_create_questions(token, questions jsonb)` → validates everything, returns created ids or a clear error.
 - `agent_retire_question(token, question_id)`
-- `agent_add_concept(token, concept jsonb)` (personal concept)
+- `agent_add_concept(token, concept jsonb)` (personal concept, in the track's `personal` chapter)
 - `agent_add_journal(token, entry jsonb)`
-- `agent_update_profile(token, learning_profile, interests)`
+- `agent_update_profile(token, learning_profile, interests, study_tracks)` (null leaves a field unchanged)
 
 An invalid or revoked token raises a generic error. Tokens are 32 random bytes, shown once, stored hashed.
 
@@ -98,7 +98,8 @@ An invalid or revoked token raises a generic error. Tokens are 32 random bytes, 
    next review is. No questions at all: explains how to connect the agent (or import a pack in local mode).
 3. **Revisão** — progress bar; card with the prompt and an optional code block; 5 options; immediate animated
    feedback; explanation; **Continuar**. End: summary (acertos, sequência, concepts that moved up or down).
-4. **Mapa** — concepts grouped by area, coloured by mastery, with a legend and overall progress. Tapping a concept
+4. **Mapa** — the list of tracks (chosen ones first); a track opens its map: chapters in order, concepts coloured by
+   mastery, with a legend and progress. Tapping a concept
    opens a sheet: summary, colour, right/wrong counts, next review, number of questions.
 5. **Agente** — step-by-step to connect Claude: create a token (shown once), copy the MCP config. List and revoke
    tokens. In local mode: import / export pack.

@@ -18,18 +18,20 @@ describe('SupabaseBackend request shapes', () => {
     await backend.listQuestions('js-closures');
     await backend.createQuestions([{ ...validQuestion }]);
     await backend.retireQuestion('00000000-0000-4000-8000-000000000000');
-    await backend.addConcept({ slug: 'x-y', area: 'js', title: 'X', summary: 'Y', prerequisites: [] });
+    await backend.addConcept({ slug: 'x-y', track: 'js', title: 'X', summary: 'Y', prerequisites: [] });
     await backend.addJournal({ conceptId: null, kind: 'insight', text: 'Oi', learnerWords: false });
     await backend.updateProfile({ interests: ['futebol'] });
+    await backend.updateProfile({ studyTracks: ['js', 'react'] });
 
     expect(rpc.mock.calls).toEqual([
       ['agent_get_context', { token: TOKEN }],
       ['agent_list_questions', { token: TOKEN, concept_id: 'js-closures' }],
       ['agent_create_questions', { token: TOKEN, questions: [validQuestion] }],
       ['agent_retire_question', { token: TOKEN, question_id: '00000000-0000-4000-8000-000000000000' }],
-      ['agent_add_concept', { token: TOKEN, concept: { slug: 'x-y', area: 'js', title: 'X', summary: 'Y', prerequisites: [] } }],
+      ['agent_add_concept', { token: TOKEN, concept: { slug: 'x-y', track: 'js', title: 'X', summary: 'Y', prerequisites: [] } }],
       ['agent_add_journal', { token: TOKEN, entry: { conceptId: null, kind: 'insight', text: 'Oi', learnerWords: false } }],
-      ['agent_update_profile', { token: TOKEN, learning_profile: null, interests: ['futebol'] }],
+      ['agent_update_profile', { token: TOKEN, learning_profile: null, interests: ['futebol'], study_tracks: null }],
+      ['agent_update_profile', { token: TOKEN, learning_profile: null, interests: null, study_tracks: ['js', 'react'] }],
     ]);
   });
 

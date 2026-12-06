@@ -1,10 +1,21 @@
-import { CONCEPT_CATALOG, LIMITS } from '@lume/core';
+import { LIMITS, PERSONAL_CHAPTER } from '@lume/core';
+import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import { vi } from 'vitest';
 import type { AgentConcept, AgentContext, Backend } from '../src/backend';
 
-export const concepts: AgentConcept[] = CONCEPT_CATALOG.slice(0, 3).map((concept, index) => ({
+/** A slice of the real catalog: three JavaScript concepts over two chapters, two of React, one of web. */
+const sample = [
+  ...CONCEPT_CATALOG.filter((concept) => concept.track === 'js').slice(0, 2),
+  CONCEPT_CATALOG.find((concept) => concept.id === 'js-closures')!,
+  ...CONCEPT_CATALOG.filter((concept) => concept.track === 'react').slice(0, 2),
+  CONCEPT_CATALOG.find((concept) => concept.track === 'web')!,
+];
+
+export const concepts: AgentConcept[] = sample.map((concept, index) => ({
   id: concept.id,
-  area: concept.area,
+  track: concept.track,
+  chapter: concept.chapter,
+  depth: concept.depth,
   title: concept.title,
   summary: concept.summary,
   personal: false,
@@ -15,9 +26,31 @@ export const concepts: AgentConcept[] = CONCEPT_CATALOG.slice(0, 3).map((concept
   correctCount: index === 0 ? 4 : 0,
   wrongCount: index === 0 ? 1 : 0,
 }));
+concepts.push({
+  id: 'js-minha-ideia.abc123',
+  track: 'js',
+  chapter: PERSONAL_CHAPTER,
+  depth: null,
+  title: 'Minha ideia',
+  summary: 'Um conceito que a pessoa criou.',
+  personal: true,
+  prerequisites: [],
+  activeQuestions: 0,
+  box: null,
+  dueOn: null,
+  correctCount: 0,
+  wrongCount: 0,
+});
 
 export const context: AgentContext = {
-  profile: { displayName: 'Ana', learningProfile: 'Gosta de exemplos com futebol.', interests: ['futebol'], dailyGoal: 10, timezone: 'America/Sao_Paulo' },
+  profile: {
+    displayName: 'Ana',
+    learningProfile: 'Gosta de exemplos com futebol.',
+    interests: ['futebol'],
+    dailyGoal: 10,
+    timezone: 'America/Sao_Paulo',
+    studyTracks: ['js'],
+  },
   concepts,
   recentMistakes: [
     { conceptId: concepts[0]!.id, prompt: 'O que imprime?', correctAnswer: '7', chosenAnswer: '3', answeredAt: '2026-12-04T10:00:00Z' },

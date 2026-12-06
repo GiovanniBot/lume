@@ -66,6 +66,7 @@ export class SupabaseBackend implements Backend {
     await this.call('agent_update_profile', {
       learning_profile: patch.learningProfile ?? null,
       interests: patch.interests ?? null,
+      study_tracks: patch.studyTracks ?? null,
     });
   }
 }

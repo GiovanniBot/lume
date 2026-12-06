@@ -1,18 +1,21 @@
 import {
-  AREAS,
   COUNT_LIMITS,
   JOURNAL_KINDS,
+  PERSONAL_CHAPTER,
   TEXT_LIMITS,
+  TRACKS,
   conceptIdSchema,
   conceptInputSchema,
   journalEntryInputSchema,
   profileUpdateSchema,
   questionInputSchema,
+  trackSchema,
 } from '@lume/core';
+import { TRACK_CATALOG } from '@lume/core/catalog';
 import { z } from 'zod';
 import { AgentError, type Backend } from './backend';
 import { formatIssues } from './errors';
-import { formatConcepts, formatContext, formatQuestions } from './format';
+import { formatConcepts, formatContext, formatQuestions, trackLabel } from './format';
 import { TEACHING_INSTRUCTIONS } from './teaching';
 
 /** At most this many questions per call (the database also caps creation per hour). */
@@ -24,11 +27,22 @@ const createQuestionsSchema = z.object({
 const listQuestionsSchema = z.object({ conceito: conceptIdSchema });
 const retireSchema = z.object({ perguntaId: z.string().min(1) });
 const updateProfileSchema = profileUpdateSchema
-  .pick({ learningProfile: true, interests: true })
-  .refine((value) => value.learningProfile !== undefined || value.interests !== undefined, {
-    message: 'Envie learningProfile, interests ou os dois.',
+  .pick({ learningProfile: true, interests: true, studyTracks: true })
+  .refine((value) => value.learningProfile !== undefined || value.interests !== undefined || value.studyTracks !== undefined, {
+    message: 'Envie pelo menos um destes campos: learningProfile, interests, studyTracks.',
   });
-const listConceptsSchema = z.object({ area: z.enum(AREAS).optional() });
+const listConceptsSchema = z
+  .object({ trilha: trackSchema.optional(), capitulo: z.string().trim().min(1).optional() })
+  .refine((value) => value.capitulo === undefined || value.trilha !== undefined, {
+    message: 'Para filtrar por capitulo, envie também a trilha (os ids de capítulo só valem dentro de uma trilha).',
+    path: ['capitulo'],
+  });
+
+/** Catalog chapter ids of a track, plus the personal chapter, in map order. */
+const chapterIds = (track: (typeof TRACKS)[number]) => [
+  ...(TRACK_CATALOG.find((info) => info.id === track)?.chapters.map((chapter) => chapter.id) ?? []),
+  PERSONAL_CHAPTER,
+];
 
 /**
  * What the agent sees in the tool list: the structure, with short descriptions. The precise rules
@@ -83,7 +97,7 @@ export function createTools(backend: Backend): ToolDefinition[] {
       name: 'ler_contexto',
       title: 'Ler o contexto da pessoa',
       description:
-        'Perfil, interesses, conceitos com cor e próxima revisão, últimos erros (com a alternativa errada escolhida), diário e limites. Chame antes de ensinar ou de criar perguntas.',
+        'Perfil, interesses, trilhas que a pessoa escolheu estudar, conceitos em estudo com cor e próxima revisão, os próximos conceitos das trilhas escolhidas, últimos erros (com a alternativa errada escolhida), diário e limites. Chame antes de ensinar ou de criar perguntas.',
       inputShape: {},
       readOnly: true,
       run: async () => formatContext(await backend.getContext(), backend.mode),
@@ -92,13 +106,21 @@ export function createTools(backend: Backend): ToolDefinition[] {
       name: 'listar_conceitos',
       title: 'Listar conceitos',
       description:
-        'O mapa completo de conceitos (catálogo e pessoais), com id, resumo, pré-requisitos e progresso. Use para achar o id certo antes de criar perguntas.',
-      inputShape: { area: z.enum(AREAS).optional().describe('Filtra por área.') },
+        'O mapa de conceitos (catálogo e pessoais), organizado em trilhas e capítulos. Sem filtro, mostra a visão geral: trilhas e capítulos com quantos conceitos têm. ' +
+        'Com trilha (e, se quiser, capitulo), mostra cada conceito com id, resumo, profundidade, pré-requisitos e progresso. Use para achar o id certo antes de criar perguntas.',
+      inputShape: {
+        trilha: z.enum(TRACKS).optional().describe('Id da trilha, ex.: "js". Sem trilha, vem a visão geral.'),
+        capitulo: z.string().optional().describe('Id do capítulo dentro da trilha (da visão geral), ex.: "closures". Exige trilha.'),
+      },
       readOnly: true,
       run: async (args) => {
-        const { area } = parse(listConceptsSchema, args);
-        const concepts = await backend.listConcepts();
-        return formatConcepts(area ? concepts.filter((concept) => concept.area === area) : concepts, backend.mode);
+        const { trilha, capitulo } = parse(listConceptsSchema, args);
+        if (trilha && capitulo && !chapterIds(trilha).includes(capitulo)) {
+          throw new AgentError(
+            `Capítulo desconhecido na trilha ${trackLabel(trilha)}: "${capitulo}". Capítulos dessa trilha: ${chapterIds(trilha).join(', ')}.`,
+          );
+        }
+        return formatConcepts(await backend.listConcepts(), backend.mode, { track: trilha, chapter: capitulo });
       },
     },
     {
@@ -149,10 +171,11 @@ export function createTools(backend: Backend): ToolDefinition[] {
       name: 'criar_conceito',
       title: 'Criar um conceito pessoal',
       description:
-        'Cria um conceito que não existe no mapa (confira antes com listar_conceitos). Slug curto em minúsculas com hífens; título e resumo em português; pré-requisitos com ids existentes.',
+        'Cria um conceito pessoal, só quando nada do catálogo serve: o mapa já tem mais de mil conceitos, então prefira sempre um que já existe (procure com listar_conceitos na trilha do assunto). ' +
+        'O conceito entra no capítulo "Seus conceitos" da trilha. Slug curto em minúsculas com hífens; título e resumo em português; pré-requisitos com ids existentes.',
       inputShape: {
         slug: z.string().describe('Ex.: "event-delegation". Letras minúsculas, números e hífens.'),
-        area: z.enum(AREAS).describe('Área do mapa.'),
+        track: z.enum(TRACKS).describe('Id da trilha do mapa, ex.: "js".'),
         title: z.string().describe(`Título curto, até ${TEXT_LIMITS.conceptTitle} caracteres.`),
         summary: z.string().describe(`Uma frase sobre o conceito, até ${TEXT_LIMITS.conceptSummary} caracteres.`),
         prerequisites: z.array(z.string()).optional().describe('Ids de conceitos que vêm antes.'),
@@ -161,7 +184,7 @@ export function createTools(backend: Backend): ToolDefinition[] {
       run: async (args) => {
         const concept = parse(conceptInputSchema, args);
         const id = await backend.addConcept(concept);
-        return `Conceito criado. Use o id "${id}" em criar_perguntas.`;
+        return `Conceito criado no capítulo "Seus conceitos" da trilha ${trackLabel(concept.track)}. Use o id "${id}" em criar_perguntas.`;
       },
     },
     {
@@ -186,13 +209,18 @@ export function createTools(backend: Backend): ToolDefinition[] {
       name: 'atualizar_perfil',
       title: 'Atualizar o perfil de aprendizagem',
       description:
-        'Atualiza como a pessoa aprende (ritmo, exemplos que funcionam, o que confunde) e os interesses que servem de tema para exemplos. Envie o texto completo: ele substitui o anterior. Nunca dados sensíveis.',
+        'Atualiza como a pessoa aprende (ritmo, exemplos que funcionam, o que confunde) e os interesses que servem de tema para exemplos. Envie o texto completo: ele substitui o anterior. Nunca dados sensíveis. ' +
+        'studyTracks troca as trilhas em que a pessoa quer focar: só quando ela pedir.',
       inputShape: {
         learningProfile: z.string().optional().describe(`Texto completo, até ${TEXT_LIMITS.learningProfile} caracteres.`),
         interests: z
           .array(z.string())
           .optional()
           .describe(`Lista completa, até ${COUNT_LIMITS.interestsMax} itens de até ${TEXT_LIMITS.interest} caracteres.`),
+        studyTracks: z
+          .array(z.enum(TRACKS))
+          .optional()
+          .describe('Lista completa das trilhas que a pessoa quer estudar (ids, ex.: ["js", "react"]); substitui a anterior. Só quando ela pedir.'),
       },
       readOnly: false,
       run: async (args) => {
