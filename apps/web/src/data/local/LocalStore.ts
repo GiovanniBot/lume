@@ -2,10 +2,14 @@ import {
   COUNT_LIMITS,
   LIMITS,
   PERSONAL_CHAPTER,
+  TEXT_LIMITS,
   conceptSlug,
+  exerciseRunSchema,
   localDay,
   profileUpdateSchema,
   type Concept,
+  type Exercise,
+  type ExerciseRun,
   type Profile,
   type ProfileUpdate,
   type QuestionPack,
@@ -161,6 +165,51 @@ export class LocalStore implements LocalDataStore {
     await tx.done;
   }
 
+  // --- coding exercises ----------------------------------------------------
+
+  async listExercises(options: { includeRetired?: boolean } = {}): Promise<Exercise[]> {
+    const all = await (await this.db).getAll('exercises');
+    return options.includeRetired ? all : all.filter((exercise) => exercise.retiredAt === null);
+  }
+
+  async getExercise(id: string): Promise<Exercise | null> {
+    return (await (await this.db).get('exercises', id)) ?? null;
+  }
+
+  async saveExerciseCode(id: string, code: string): Promise<void> {
+    if (code.length > TEXT_LIMITS.exerciseCode) {
+      throw new UserFacingError(`Seu código passou de ${TEXT_LIMITS.exerciseCode} caracteres e não foi salvo.`);
+    }
+    const tx = (await this.db).transaction('exercises', 'readwrite');
+    const exercise = await tx.store.get(id);
+    if (!exercise) throw new UserFacingError('Esse exercício não existe mais.');
+    await tx.store.put({ ...exercise, code });
+    await tx.done;
+  }
+
+  async recordExerciseRun(run: ExerciseRun): Promise<Exercise> {
+    const parsed = exerciseRunSchema.safeParse(run);
+    if (!parsed.success) throw new UserFacingError(parsed.error.issues[0]?.message ?? 'Não deu para salvar o resultado.');
+    const { exerciseId, code, passed, total } = parsed.data;
+    const now = this.now().toISOString();
+    const tx = (await this.db).transaction('exercises', 'readwrite');
+    const exercise = await tx.store.get(exerciseId);
+    if (!exercise) throw new UserFacingError('Esse exercício não existe mais.');
+    const updated: Exercise = {
+      ...exercise,
+      code,
+      attempts: exercise.attempts + 1,
+      lastRunAt: now,
+      lastPassed: passed,
+      lastTotal: total,
+      // The first time every test passed stays (same rule as the database).
+      passedAt: exercise.passedAt ?? (passed === total ? now : null),
+    };
+    await tx.store.put(updated);
+    await tx.done;
+    return updated;
+  }
+
   // --- question packs ------------------------------------------------------
 
   async importPack(raw: unknown): Promise<ImportResult> {
@@ -169,19 +218,21 @@ export class LocalStore implements LocalDataStore {
       userId: LOCAL_USER.id,
       knownConcepts: await this.listConcepts(),
       activeQuestions: await this.listQuestions(),
+      activeExercises: await this.listExercises(),
       now: this.now(),
     });
-    const tx = (await this.db).transaction(['concepts', 'questions'], 'readwrite');
+    const tx = (await this.db).transaction(['concepts', 'questions', 'exercises'], 'readwrite');
     await Promise.all([
       ...plan.concepts.map((concept) => tx.objectStore('concepts').put(concept)),
       ...plan.questions.map((question) => tx.objectStore('questions').put(question)),
+      ...plan.exercises.map((exercise) => tx.objectStore('exercises').put(exercise)),
     ]);
     await tx.done;
-    return { added: plan.questions.length, skipped: plan.skipped };
+    return { added: plan.questions.length, skipped: plan.skipped, exercises: plan.exercises.length };
   }
 
   async exportPack(): Promise<QuestionPack> {
-    const [questions, personal] = await Promise.all([this.listQuestions(), this.personalConcepts()]);
+    const [questions, personal, exercises] = await Promise.all([this.listQuestions(), this.personalConcepts(), this.listExercises()]);
     // Personal ids carry a suffix tied to this learner; the pack uses plain slugs.
     const personalIds = new Set(personal.map((concept) => concept.id));
     const slugOf = (id: string) => (personalIds.has(id) ? conceptSlug(id) : id);
@@ -203,6 +254,16 @@ export class LocalStore implements LocalDataStore {
         wrongAnswers,
         explanation,
       })),
+      // Only what the agent wrote; the learner's code and progress stay here.
+      exercises: exercises.map(({ conceptId, language, title, prompt, starterCode, tests, hints }) => ({
+        conceptId: slugOf(conceptId),
+        language,
+        title,
+        prompt,
+        starterCode,
+        tests,
+        hints,
+      })),
     };
   }
 
@@ -210,7 +271,7 @@ export class LocalStore implements LocalDataStore {
 
   async exportMyData(): Promise<MyDataExport> {
     const db = await this.db;
-    const [profile, personalConcepts, questions, mastery, answers, journal, studyDays] = await Promise.all([
+    const [profile, personalConcepts, questions, mastery, answers, journal, studyDays, exercises] = await Promise.all([
       this.getProfile(),
       this.personalConcepts(),
       db.getAll('questions'),
@@ -218,6 +279,7 @@ export class LocalStore implements LocalDataStore {
       db.getAll('answers'),
       db.getAll('journal'),
       db.getAll('studyDays'),
+      db.getAll('exercises'),
     ]);
     return {
       format: 'lume-export',
@@ -231,12 +293,13 @@ export class LocalStore implements LocalDataStore {
       journal,
       studyDays,
       agentTokens: [],
+      exercises,
     };
   }
 
   /** Erases everything but keeps the session, so the learner lands on a fresh start. */
   async deleteMyData(): Promise<void> {
-    const stores = ['profile', 'concepts', 'questions', 'mastery', 'answers', 'journal', 'studyDays'] as const;
+    const stores = ['profile', 'concepts', 'questions', 'mastery', 'answers', 'journal', 'studyDays', 'exercises'] as const;
     const tx = (await this.db).transaction(stores, 'readwrite');
     await Promise.all(stores.map((name) => tx.objectStore(name).clear()));
     await tx.done;

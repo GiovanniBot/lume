@@ -1,7 +1,8 @@
-import { LIMITS, PERSONAL_CHAPTER, type Profile, type QuestionPack } from '@lume/core';
+import { LIMITS, PERSONAL_CHAPTER, TEXT_LIMITS, type Profile, type QuestionPack } from '@lume/core';
 import { CONCEPT_CATALOG } from '@lume/core/catalog';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { openLumeDB } from './database';
+import { openDB } from 'idb';
+import { DB_VERSION, openLumeDB } from './database';
 import { LocalStore } from './LocalStore';
 
 const question = (prompt: string, conceptId = 'js-closures') => ({
@@ -13,11 +14,29 @@ const question = (prompt: string, conceptId = 'js-closures') => ({
   explanation: 'Porque sim.',
 });
 
-const pack = (questions: QuestionPack['questions'], concepts: QuestionPack['concepts'] = []): QuestionPack => ({
+const pack = (
+  questions: QuestionPack['questions'],
+  concepts: QuestionPack['concepts'] = [],
+  exercises: QuestionPack['exercises'] = [],
+): QuestionPack => ({
   format: 'lume-pack',
   version: 1,
   concepts,
   questions,
+  exercises,
+});
+
+const exercise = (title: string, conceptId = 'js-functions'): QuestionPack['exercises'][number] => ({
+  conceptId,
+  language: 'javascript',
+  title,
+  prompt: 'Escreva `soma(a, b)`.',
+  starterCode: 'function soma(a, b) {}',
+  tests: [
+    { name: 'soma positivos', code: 'expect(soma(2, 3)).toBe(5);' },
+    { name: 'soma negativos', code: 'expect(soma(-2, -3)).toBe(-5);' },
+  ],
+  hints: ['Use +.'],
 });
 
 let dbCounter = 0;
@@ -106,7 +125,7 @@ describe('question packs', () => {
         [{ slug: 'closures-na-cozinha', track: 'js', title: 'Closures na cozinha', summary: 'A receita lembra.', prerequisites: ['js-closures'] }],
       ),
     );
-    expect(result).toEqual({ added: 2, skipped: 0 });
+    expect(result).toEqual({ added: 2, skipped: 0, exercises: 0 });
 
     const questions = await store.listQuestions();
     expect(questions).toHaveLength(2);
@@ -149,7 +168,7 @@ describe('question packs', () => {
 
   it('skips questions already present, so importing twice is harmless', async () => {
     await store.importPack(pack([question('Q1')]));
-    expect(await store.importPack(pack([question(' q1 '), question('Q2')]))).toEqual({ added: 1, skipped: 1 });
+    expect(await store.importPack(pack([question(' q1 '), question('Q2')]))).toEqual({ added: 1, skipped: 1, exercises: 0 });
   });
 
   it('rejects files that are not valid packs, explaining where', async () => {
@@ -215,17 +234,96 @@ describe('my data', () => {
   it('exports everything and deletes it all, keeping the session', async () => {
     await store.startLocalSession();
     await store.updateProfile({ displayName: 'Ana' });
-    await store.importPack(pack([question('Q1')]));
+    await store.importPack(pack([question('Q1')], [], [exercise('Soma')]));
+    await store.saveExerciseCode((await store.listExercises())[0]!.id, 'function soma() {}');
     await store.recordReview({ questionId: (await store.listQuestions())[0]!.id, correct: true, chosenAnswer: 'certa', durationMs: 1, isRepeat: false });
 
     const data = await store.exportMyData();
     expect(data).toMatchObject({ format: 'lume-export', version: 1, profile: { displayName: 'Ana' } });
     expect([data.questions.length, data.mastery.length, data.answers.length, data.studyDays.length]).toEqual([1, 1, 1, 1]);
+    expect(data.exercises).toEqual([expect.objectContaining({ title: 'Soma', code: 'function soma() {}' })]);
 
     await store.deleteMyData();
     const after = await store.exportMyData();
-    expect([after.questions, after.mastery, after.answers, after.studyDays]).toEqual([[], [], [], []]);
+    expect([after.questions, after.mastery, after.answers, after.studyDays, after.exercises]).toEqual([[], [], [], [], []]);
     expect(after.profile.displayName).toBe('');
     expect(await store.getUser()).not.toBeNull();
+  });
+});
+
+describe('coding exercises', () => {
+  it('imports exercises from a pack (once), with no progress, and exports only what the agent wrote', async () => {
+    const result = await store.importPack(pack([], [], [exercise('Soma'), exercise('Dobro')]));
+    expect(result).toEqual({ added: 0, skipped: 0, exercises: 2 });
+    expect((await store.importPack(pack([], [], [exercise('Soma')]))).exercises).toBe(0);
+
+    const exercises = await store.listExercises();
+    expect(exercises.map((e) => e.title).sort()).toEqual(['Dobro', 'Soma']);
+    expect(exercises[0]).toMatchObject({ userId: 'local', code: null, attempts: 0, passedAt: null, lastPassed: null, retiredAt: null });
+
+    const exported = await store.exportPack();
+    expect(exported.exercises).toHaveLength(2);
+    expect(Object.keys(exported.exercises[0]!).sort()).toEqual(['conceptId', 'hints', 'language', 'prompt', 'starterCode', 'tests', 'title']);
+  });
+
+  it('refuses an exercise of an unknown concept or past the per-concept limit, importing nothing', async () => {
+    await expect(store.importPack(pack([], [], [exercise('X', 'nao-existe')]))).rejects.toThrow(/O exercício 1 fala de um conceito que não existe/);
+    const many = Array.from({ length: LIMITS.activeExercisesPerConcept + 1 }, (_, i) => exercise(`E${i}`));
+    await expect(store.importPack(pack([], [], many))).rejects.toThrow(/passaria de 10 exercícios/);
+    expect(await store.listExercises()).toEqual([]);
+  });
+
+  it('autosaves code and records runs; the first full pass stays', async () => {
+    await store.importPack(pack([], [], [exercise('Soma')]));
+    const { id } = (await store.listExercises())[0]!;
+    await store.saveExerciseCode(id, 'function soma(a, b) { return a - b; }');
+    expect((await store.getExercise(id))?.code).toBe('function soma(a, b) { return a - b; }');
+
+    const failed = await store.recordExerciseRun({ exerciseId: id, code: 'function soma(a, b) { return a - b; }', passed: 0, total: 2 });
+    expect(failed).toMatchObject({ attempts: 1, lastPassed: 0, lastTotal: 2, passedAt: null, lastRunAt: now.toISOString() });
+
+    const passed = await store.recordExerciseRun({ exerciseId: id, code: 'function soma(a, b) { return a + b; }', passed: 2, total: 2 });
+    expect(passed).toMatchObject({ attempts: 2, lastPassed: 2, passedAt: now.toISOString(), code: 'function soma(a, b) { return a + b; }' });
+
+    const firstPass = passed.passedAt;
+    now = new Date('2026-05-11T15:00:00Z');
+    const again = await store.recordExerciseRun({ exerciseId: id, code: 'x', passed: 1, total: 2 });
+    expect(again).toMatchObject({ attempts: 3, passedAt: firstPass, lastPassed: 1 });
+  });
+
+  it('refuses an invalid run, an unknown exercise and code that is too long', async () => {
+    await store.importPack(pack([], [], [exercise('Soma')]));
+    const { id } = (await store.listExercises())[0]!;
+    await expect(store.recordExerciseRun({ exerciseId: id, code: 'x', passed: 3, total: 2 })).rejects.toThrow(/Mais testes passaram/);
+    await expect(store.recordExerciseRun({ exerciseId: 'nada', code: 'x', passed: 0, total: 1 })).rejects.toThrow(/não existe mais/);
+    await expect(store.saveExerciseCode(id, 'x'.repeat(TEXT_LIMITS.exerciseCode + 1))).rejects.toThrow(/passou de 20000 caracteres/);
+    expect(await store.getExercise('nada')).toBeNull();
+  });
+
+  it('opens a database from before exercises existed, keeping its data', async () => {
+    const name = `lume-v1-${dbCounter}`;
+    const v1 = await openDB(name, 1, {
+      upgrade(db) {
+        db.createObjectStore('meta');
+        db.createObjectStore('profile', { keyPath: 'userId' });
+        db.createObjectStore('concepts', { keyPath: 'id' });
+        db.createObjectStore('questions', { keyPath: 'id' }).createIndex('byConcept', 'conceptId');
+        db.createObjectStore('mastery', { keyPath: 'conceptId' });
+        db.createObjectStore('answers', { keyPath: 'id' }).createIndex('byTime', 'answeredAt');
+        db.createObjectStore('journal', { keyPath: 'id' }).createIndex('byTime', 'createdAt');
+        db.createObjectStore('studyDays', { keyPath: 'day' });
+      },
+    });
+    await v1.put('meta', { startedAt: '2026-05-01T00:00:00Z' }, 'session');
+    await v1.put('questions', { ...question('Antiga'), id: 'q-old', userId: 'local', source: 'import', createdAt: '2026-05-01T00:00:00Z', retiredAt: null });
+    v1.close();
+
+    const upgraded = new LocalStore(name, () => now);
+    expect(await upgraded.getUser()).not.toBeNull();
+    expect((await upgraded.listQuestions()).map((q) => q.id)).toEqual(['q-old']);
+    expect(await upgraded.listExercises()).toEqual([]);
+    await upgraded.importPack(pack([], [], [exercise('Soma')]));
+    expect(await upgraded.listExercises()).toHaveLength(1);
+    expect((await openLumeDB(name)).version).toBe(DB_VERSION);
   });
 });

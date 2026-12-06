@@ -5,6 +5,7 @@ import {
   personalConceptId,
   questionPackSchema,
   type Concept,
+  type Exercise,
   type Question,
   type QuestionPack,
 } from '@lume/core';
@@ -13,7 +14,9 @@ import { UserFacingError } from '../DataStore';
 export interface ImportPlan {
   concepts: Concept[];
   questions: Question[];
+  /** Questions already present (same concept, prompt and answer). */
   skipped: number;
+  exercises: Exercise[];
 }
 
 interface PlanInput {
@@ -23,6 +26,8 @@ interface PlanInput {
   knownConcepts: readonly Concept[];
   /** The learner's active questions. */
   activeQuestions: readonly Question[];
+  /** The learner's active exercises. */
+  activeExercises?: readonly Exercise[];
   now: Date;
   newId?: () => string;
 }
@@ -42,6 +47,8 @@ function parsePack(raw: unknown): QuestionPack {
   return result.data;
 }
 
+const exerciseKey = (conceptId: string, title: string) => `${conceptId}|${normalizeOption(title)}`;
+
 const duplicateKey = (conceptId: string, prompt: string, answer: string) =>
   [conceptId, normalizeOption(prompt), normalizeOption(answer)].join('\u0000');
 
@@ -55,6 +62,7 @@ export async function planImport({
   userId,
   knownConcepts,
   activeQuestions,
+  activeExercises = [],
   now,
   newId = () => crypto.randomUUID(),
 }: PlanInput): Promise<ImportPlan> {
@@ -128,5 +136,49 @@ export async function planImport({
   if (activeQuestions.length + newQuestions.length > LIMITS.activeQuestionsPerUser) {
     throw new UserFacingError(`O limite é de ${LIMITS.activeQuestionsPerUser} perguntas ativas. Este pacote passaria disso.`);
   }
-  return { concepts: newConcepts, questions: newQuestions, skipped };
+
+  // Exercises: the same concept and title means the same exercise (importing a pack again adds only what is new).
+  const seenExercises = new Set(activeExercises.map((e) => exerciseKey(e.conceptId, e.title)));
+  const exercisesPerConcept = new Map<string, number>();
+  for (const exercise of activeExercises) exercisesPerConcept.set(exercise.conceptId, (exercisesPerConcept.get(exercise.conceptId) ?? 0) + 1);
+  const newExercises: Exercise[] = [];
+  for (const [index, input] of pack.exercises.entries()) {
+    const conceptId = idBySlug.get(input.conceptId) ?? (conceptsById.has(input.conceptId) ? input.conceptId : undefined);
+    if (!conceptId) {
+      throw new UserFacingError(`O exercício ${index + 1} fala de um conceito que não existe ("${input.conceptId}").`);
+    }
+    const key = exerciseKey(conceptId, input.title);
+    if (seenExercises.has(key)) continue;
+    seenExercises.add(key);
+    const count = (exercisesPerConcept.get(conceptId) ?? 0) + 1;
+    if (count > LIMITS.activeExercisesPerConcept) {
+      const title = conceptsById.get(conceptId)?.title ?? conceptId;
+      throw new UserFacingError(`"${title}" passaria de ${LIMITS.activeExercisesPerConcept} exercícios.`);
+    }
+    exercisesPerConcept.set(conceptId, count);
+    newExercises.push({
+      id: newId(),
+      userId,
+      conceptId,
+      language: input.language,
+      title: input.title,
+      prompt: input.prompt,
+      starterCode: input.starterCode,
+      tests: input.tests,
+      hints: input.hints,
+      createdAt: now.toISOString(),
+      retiredAt: null,
+      code: null,
+      attempts: 0,
+      passedAt: null,
+      lastRunAt: null,
+      lastPassed: null,
+      lastTotal: null,
+    });
+  }
+  if (activeExercises.length + newExercises.length > LIMITS.activeExercisesPerUser) {
+    throw new UserFacingError(`O limite é de ${LIMITS.activeExercisesPerUser} exercícios ativos. Este pacote passaria disso.`);
+  }
+
+  return { concepts: newConcepts, questions: newQuestions, skipped, exercises: newExercises };
 }

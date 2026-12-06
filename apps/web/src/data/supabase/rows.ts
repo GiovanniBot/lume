@@ -4,6 +4,9 @@ import type {
   Box,
   Concept,
   Depth,
+  Exercise,
+  ExerciseLanguage,
+  ExerciseTest,
   JournalEntry,
   JournalKind,
   Mastery,
@@ -56,6 +59,26 @@ export type QuestionRow = {
   source: QuestionSource;
   created_at: string;
   retired_at: string | null;
+};
+
+export type ExerciseRow = {
+  id: string;
+  user_id: string;
+  concept_id: string;
+  language: ExerciseLanguage;
+  title: string;
+  prompt: string;
+  starter_code: string;
+  tests: ExerciseTest[];
+  hints: string[];
+  created_at: string;
+  retired_at: string | null;
+  code: string | null;
+  attempts: number;
+  passed_at: string | null;
+  last_run_at: string | null;
+  last_passed: number | null;
+  last_total: number | null;
 };
 
 export type MasteryRow = {
@@ -153,6 +176,26 @@ export const toQuestion = (row: QuestionRow): Question => ({
   source: row.source,
   createdAt: row.created_at,
   retiredAt: row.retired_at,
+});
+
+export const toExercise = (row: ExerciseRow): Exercise => ({
+  id: row.id,
+  userId: row.user_id,
+  conceptId: row.concept_id,
+  language: row.language,
+  title: row.title,
+  prompt: row.prompt,
+  starterCode: row.starter_code,
+  tests: row.tests,
+  hints: row.hints,
+  createdAt: row.created_at,
+  retiredAt: row.retired_at,
+  code: row.code,
+  attempts: row.attempts,
+  passedAt: row.passed_at,
+  lastRunAt: row.last_run_at,
+  lastPassed: row.last_passed,
+  lastTotal: row.last_total,
 });
 
 export const toMastery = (row: MasteryRow): Mastery => ({

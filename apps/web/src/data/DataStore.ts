@@ -2,6 +2,8 @@ import type {
   AgentToken,
   Answer,
   Concept,
+  Exercise,
+  ExerciseRun,
   JournalEntry,
   Mastery,
   Profile,
@@ -40,10 +42,14 @@ export interface MyDataExport {
   journal: JournalEntry[];
   studyDays: StudyDay[];
   agentTokens: AgentToken[];
+  /** All coding exercises, retired ones included, with the learner's code and progress. */
+  exercises: Exercise[];
 }
 
 export interface ImportResult {
   added: number;
+  /** Coding exercises added. */
+  exercises: number;
   /** Questions already present (same concept, prompt and answer). */
   skipped: number;
 }
@@ -66,6 +72,15 @@ interface BaseStore {
   updateProfile(update: ProfileUpdate): Promise<Profile>;
 
   recordReview(review: ReviewInput): Promise<void>;
+
+  /** Active (not retired) coding exercises; with `includeRetired`, every one the learner ever had. */
+  listExercises(options?: { includeRetired?: boolean }): Promise<Exercise[]>;
+  /** One exercise, retired or not; `null` when it does not exist (any more). */
+  getExercise(id: string): Promise<Exercise | null>;
+  /** Autosave of the learner's code, so they can continue later. */
+  saveExerciseCode(id: string, code: string): Promise<void>;
+  /** Saves a run of the tests (and the code that ran) and returns the updated exercise. */
+  recordExerciseRun(run: ExerciseRun): Promise<Exercise>;
 
   exportMyData(): Promise<MyDataExport>;
   deleteMyData(): Promise<void>;

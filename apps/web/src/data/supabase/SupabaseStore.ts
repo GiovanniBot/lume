@@ -1,4 +1,4 @@
-import { localDay, profileUpdateSchema, type ProfileUpdate } from '@lume/core';
+import { TEXT_LIMITS, exerciseRunSchema, localDay, profileUpdateSchema, type ExerciseRun, type ProfileUpdate } from '@lume/core';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database';
 import {
@@ -19,6 +19,7 @@ import {
   toAgentToken,
   toAnswer,
   toConcept,
+  toExercise,
   toJournalEntry,
   toMastery,
   toProfile,
@@ -210,6 +211,53 @@ export class SupabaseStore implements CloudDataStore {
     if (upsert.error) throw dataError(upsert.error);
   }
 
+  // --- coding exercises ----------------------------------------------------
+
+  async listExercises(options: { includeRetired?: boolean } = {}) {
+    const query = this.client.from('exercises').select('*');
+    const rows = unwrap(await (options.includeRetired ? query : query.is('retired_at', null)).order('created_at'));
+    return rows.map(toExercise);
+  }
+
+  async getExercise(id: string) {
+    // Not a uuid: it cannot exist, and Postgres would answer with a type error.
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
+    const row = unwrap(await this.client.from('exercises').select('*').eq('id', id).maybeSingle());
+    return row ? toExercise(row) : null;
+  }
+
+  async saveExerciseCode(id: string, code: string) {
+    if (code.length > TEXT_LIMITS.exerciseCode) {
+      throw new UserFacingError(`Seu código passou de ${TEXT_LIMITS.exerciseCode} caracteres e não foi salvo.`);
+    }
+    const { error } = await this.client.from('exercises').update({ code }).eq('id', id);
+    if (error) throw dataError(error);
+  }
+
+  async recordExerciseRun(run: ExerciseRun) {
+    const parsed = exerciseRunSchema.safeParse(run);
+    if (!parsed.success) throw new UserFacingError(parsed.error.issues[0]?.message ?? 'Não deu para salvar o resultado.');
+    const { exerciseId, code, passed, total } = parsed.data;
+    const current = await this.getExercise(exerciseId);
+    if (!current) throw new UserFacingError('Esse exercício não existe mais.');
+    const now = new Date().toISOString();
+    const row = await this.client
+      .from('exercises')
+      .update({
+        code,
+        attempts: current.attempts + 1,
+        last_run_at: now,
+        last_passed: passed,
+        last_total: total,
+        // The database keeps the first pass; sending one only when every test passed.
+        passed_at: passed === total ? now : null,
+      })
+      .eq('id', exerciseId)
+      .select('*')
+      .single();
+    return toExercise(unwrap(row));
+  }
+
   // --- agent tokens --------------------------------------------------------
 
   async listAgentTokens() {
@@ -233,7 +281,7 @@ export class SupabaseStore implements CloudDataStore {
 
   async exportMyData(): Promise<MyDataExport> {
     const user = await this.requireUser();
-    const [profile, concepts, questions, mastery, answers, journal, studyDays, agentTokens] = await Promise.all([
+    const [profile, concepts, questions, mastery, answers, journal, studyDays, agentTokens, exercises] = await Promise.all([
       this.getProfile(),
       this.client.from('concepts').select('*').eq('owner_id', user.id),
       this.client.from('questions').select('*'),
@@ -242,6 +290,7 @@ export class SupabaseStore implements CloudDataStore {
       this.client.from('journal').select('*').order('created_at'),
       this.listStudyDays(),
       this.listAgentTokens(),
+      this.client.from('exercises').select('*').order('created_at'),
     ]);
     return {
       format: 'lume-export',
@@ -255,6 +304,7 @@ export class SupabaseStore implements CloudDataStore {
       journal: unwrap(journal).map(toJournalEntry),
       studyDays,
       agentTokens,
+      exercises: unwrap(exercises).map(toExercise),
     };
   }
 
