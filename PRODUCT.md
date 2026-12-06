@@ -48,8 +48,8 @@ track, what they have consolidated and what comes next.
   learner's context through MCP tools and writes questions, personal concepts and journal notes.
 - **Mapa:** the list of tracks (chosen ones first, nothing hidden or locked); each track opens its map; a
   concept opens a sheet with its summary, mastery and next review.
-- **Agente:** connecting the agent (an agent key shown once, the exact MCP command to copy), or, in local mode,
-  importing and exporting a question pack.
+- **Agente:** connecting the agent by address (ChatGPT, Claude, Claude Code; an agent key only for agents
+  that can't sign in), or, in local mode, a note that this works with an account plus the sample questions.
 - **Perfil:** name, daily goal, reminder time, what to study, export or delete data.
 - **Register:** the product is used as a tool. Its surfaces are Operate surfaces (the review, the maps,
   settings) with Read moments inside them (the explanation after an answer, the concept sheet, the step-by-step

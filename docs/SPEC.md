@@ -117,17 +117,17 @@ random bytes, shown once, stored hashed.
 
 1. **Entrar / Criar conta** — e-mail and password, "Continuar com Google". In local mode: "Experimentar sem conta".
 2. **Hoje** — streak flame, "N conceitos para revisar hoje", **Começar**. Nothing due: "Tudo em dia" and when the
-   next review is. No questions at all: explains how to connect the agent (or import a pack in local mode).
+   next review is. No questions at all: explains how to connect the agent (in local mode: load the sample questions).
 3. **Revisão** — progress bar; card with the prompt and an optional code block; 5 options; immediate animated
    feedback; explanation; **Continuar**. End: summary (acertos, sequência, concepts that moved up or down).
 4. **Mapa** — the list of tracks (chosen ones first); a track opens its map: chapters in order, concepts coloured by
    mastery, with a legend and progress. Tapping a concept
    opens a sheet: summary, colour, right/wrong counts, next review, number of questions.
 5. **Agente** — the address of the remote MCP server with a copy button, then steps per agent (ChatGPT, Claude,
-   Claude Code, Outros). "Outros" also creates (shown once), lists and revokes agent keys for agents without
-   OAuth. A collapsed "Modo avançado" keeps the local stdio configuration. In local mode: one line saying that
-   connecting by address needs an account, and the advanced section open (stdio configuration, import / export
-   pack).
+   Claude Code). Below them, a quiet link "Seu agente não aceita entrar com conta?" opens the agent keys (create,
+   shown once; list; revoke) for agents without OAuth. No pack import/export and no local stdio setup in the UI
+   (developer docs: `docs/SUPABASE_SETUP.md`). In local mode: one card saying the agent teaches when you have an
+   account, and "Carregar perguntas de exemplo" to try the app.
 6. **Consentimento** (`/oauth/consentir`, full screen) — "<app> quer acessar o seu Lume", what it will and won't be
    able to do, Permitir / Recusar. Signed out, the learner signs in first and comes back here.
 7. **Perfil** — name, daily goal, reminder time, sign out, export my data, delete my data.
