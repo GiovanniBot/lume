@@ -72,6 +72,21 @@ describe('anchorFromRange', () => {
     expect(anchorFromRange(root, range(textNode(outside), 0, textNode(block), 3))).toBeNull();
   });
 
+  it('skips a diagram: nothing inside it, its caption included, can be kept', () => {
+    root = mount(
+      '<p data-block="0">Antes do desenho.</p>' +
+        '<figure data-block="1" data-diagram=""><div role="img"><svg><text>greet</text></svg></div><figcaption>O que ele mostra.</figcaption></figure>' +
+        '<p data-block="2">Depois do desenho.</p>',
+    );
+    const figure = root.querySelector('[data-block="1"]')!;
+    const caption = figure.querySelector('figcaption')!;
+    expect(anchorFromRange(root, range(textNode(caption), 0, textNode(caption), 5))).toBeNull();
+    expect(anchorFromRange(root, range(textNode(figure), 0, textNode(figure), 5))).toBeNull();
+    // From the drawing into the next paragraph: the paragraph alone, its indices untouched.
+    const after = root.querySelector('[data-block="2"]')!;
+    expect(anchorFromRange(root, range(textNode(caption), 2, textNode(after), 6))).toEqual({ block: 2, startOffset: 0, endOffset: 6, quote: 'Depois' });
+  });
+
   it(`cuts the quote at ${TEXT_LIMITS.noteQuote} characters`, () => {
     root = mount(`<p data-block="0">${'a'.repeat(1500)}</p>`);
     const block = root.querySelector('[data-block="0"]')!;
@@ -101,6 +116,17 @@ describe('highlights', () => {
   it('reads each block as the DOM holds it', () => {
     const blocks = parseLesson(body);
     expect(blocks.map(blockDomText)).toEqual(['Uma closure lembra as variáveis.', 'contadoresmemória']);
+  });
+
+  it('gives a diagram no text, so no note ever matches it, and keeps the blocks after it in place', () => {
+    const withDiagram = 'Antes.\n\n```mermaid\nflowchart LR\n  accDescr: A leva a B.\n  A --> B\n```\n\nDepois.';
+    const blocks = parseLesson(withDiagram);
+    expect(blocks.map(blockDomText)).toEqual(['Antes.', '', 'Depois.']);
+    const marks = blockMarks(withDiagram, [
+      { id: 'd', block: 1, startOffset: 0, endOffset: 5, quote: 'A lev', createdAt: '2026-12-01' },
+      { id: 'p', block: 2, startOffset: 0, endOffset: 6, quote: 'Depois', createdAt: '2026-12-01' },
+    ]);
+    expect(Object.fromEntries(marks)).toEqual({ 2: [{ noteId: 'p', start: 0, end: 6 }] });
   });
 
   it('keeps only notes that still match, oldest first', () => {

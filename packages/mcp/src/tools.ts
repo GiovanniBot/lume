@@ -248,7 +248,7 @@ export function createTools(backend: Backend): ToolDefinition[] {
       description:
         'Salva a base de um conceito, que a pessoa lê no caminho antes dos exercícios dele. Cada conceito tem uma lição ativa: criar outra substitui a anterior (e o conceito volta como passo a fazer). ' +
         'Uma ideia só, 200 a 450 palavras, em texto corrido: para que serve, um exemplo curto explicado logo abaixo dele (lendo em português só a linha que costuma travar), e uma frase final que leva ao exercício. ' +
-        'Marcação: parágrafos separados por linha em branco, "## Subtítulo", `código`, blocos com três crases, listas com "- " e **negrito**; sem HTML, imagens nem links. ' +
+        'Marcação: parágrafos separados por linha em branco, "## Subtítulo", `código`, blocos com três crases, listas com "- " e **negrito**; sem HTML, imagens nem links; no máximo um diagrama pequeno (bloco ```mermaid, flowchart ou sequenceDiagram, com uma linha "accDescr: <frase>"), só quando o conceito é um fluxo difícil de dizer em frases. ' +
         'Nunca a solução do exercício do par. Logo depois, crie pelo menos um exercício do mesmo conceito com criar_exercicio.',
       inputShape: {
         conceptId: z.string().describe('Id do conceito (de listar_conceitos), ex.: "js-closures".'),

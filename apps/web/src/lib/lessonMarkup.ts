@@ -1,3 +1,5 @@
+import { diagramDescription } from '@lume/core';
+
 /** A run of text inside a block: plain, `inline code` or **bold**. */
 export type LessonInline = { kind: 'text'; text: string } | { kind: 'code'; text: string } | { kind: 'bold'; text: string };
 
@@ -6,7 +8,9 @@ export type LessonBlock =
   | { kind: 'paragraph'; parts: LessonInline[] }
   | { kind: 'heading'; parts: LessonInline[] }
   | { kind: 'list'; items: LessonInline[][] }
-  | { kind: 'code'; code: string; language: string | null };
+  | { kind: 'code'; code: string; language: string | null }
+  /** A ```mermaid block: drawn by `LessonDiagram`; `description` is its `accDescr` sentence (the caption). */
+  | { kind: 'diagram'; source: string; description: string | null };
 
 /** A fence opens or closes a code block: three backticks, then an optional language (```js). */
 const FENCE = /^\s*```\s*([\w+-]*)\s*$/;
@@ -17,8 +21,9 @@ const BULLET = /^\s{0,3}[-*]\s+(\S.*)$/;
 
 /**
  * Reads the light markup an agent writes in a lesson: paragraphs split by blank lines, `## Subtítulo` lines,
- * fenced code blocks (```, optionally ```js), `- ` lists, `inline code` and `**bold**`. Pure and forgiving:
- * anything it does not know stays plain text in a paragraph, and nothing here ever becomes HTML.
+ * fenced code blocks (```, optionally ```js; a ```mermaid block is a diagram), `- ` lists, `inline code` and
+ * `**bold**`. Pure and forgiving: anything it does not know stays plain text in a paragraph, and nothing here ever
+ * becomes HTML.
  */
 export function parseLesson(body: string): LessonBlock[] {
   const blocks: LessonBlock[] = [];
@@ -49,7 +54,10 @@ export function parseLesson(body: string): LessonBlock[] {
       index++;
       // A block never closed runs to the end of the text.
       while (index < lines.length && !FENCE.test(lines[index]!)) code.push(lines[index++]!);
-      blocks.push({ kind: 'code', code: code.join('\n'), language: fence[1] ? fence[1].toLowerCase() : null });
+      const language = fence[1] ? fence[1].toLowerCase() : null;
+      const source = code.join('\n');
+      if (language === 'mermaid') blocks.push({ kind: 'diagram', source, description: diagramDescription(source) });
+      else blocks.push({ kind: 'code', code: source, language });
       continue;
     }
     if (line.trim() === '') {
@@ -103,6 +111,7 @@ export function parseInline(text: string): LessonInline[] {
 export function blockText(block: LessonBlock): string {
   const join = (parts: LessonInline[]) => parts.map((part) => part.text).join('');
   if (block.kind === 'code') return block.code;
+  if (block.kind === 'diagram') return block.description ?? '';
   if (block.kind === 'list') return block.items.map(join).join('\n');
   return join(block.parts);
 }

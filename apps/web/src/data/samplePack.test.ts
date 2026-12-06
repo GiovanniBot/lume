@@ -99,7 +99,12 @@ describe('sample pack exercises', () => {
 });
 
 describe('sample pack lessons', () => {
-  const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+  /** Words of prose: a diagram's source is not text the learner reads as prose. */
+  const words = (text: string) =>
+    text
+      .replace(/```mermaid\n[\s\S]*?\n```/g, '')
+      .split(/\s+/)
+      .filter(Boolean).length;
 
   it('has one lesson for the concept of each exercise, so local mode shows a real path', () => {
     expect(pack.lessons.map((lesson) => lesson.conceptId).sort()).toEqual(pack.exercises.map((exercise) => exercise.conceptId).sort());

@@ -22,7 +22,8 @@ export interface MarkSegment {
   noteId: string | null;
 }
 
-const BLOCK_SELECTOR = '[data-block]';
+/** The blocks a note can sit in: every block but a diagram (`data-diagram`), whose drawing is not text to keep. */
+const BLOCK_SELECTOR = '[data-block]:not([data-diagram])';
 
 /** The position (node, offset) as a character offset inside `container`'s text (its text nodes, in order). */
 export function textOffset(container: Node, node: Node, offset: number): number {
@@ -42,7 +43,7 @@ function clampText(text: string, max: number): string {
  * The passage a selection covers inside a lesson body (`root`, whose blocks carry `data-block`): the first block it
  * touches, the range inside that block's text (to the end of the block when it goes on into the next ones) and the
  * whole selected text, blocks joined by line breaks. Surrounding spaces are left out. `null` when the selection is
- * collapsed, only whitespace, or not entirely inside the body.
+ * collapsed, only whitespace, not entirely inside the body, or only inside a diagram (diagrams are skipped).
  */
 export function anchorFromRange(root: Element, range: Range): NoteAnchor | null {
   if (range.collapsed || !root.contains(range.startContainer) || !root.contains(range.endContainer)) return null;
@@ -80,10 +81,14 @@ export function anchorMatches(blockText: string, note: { startOffset: number; en
   return note.quote.startsWith(slice) || slice.startsWith(note.quote);
 }
 
-/** A block's text as the DOM holds it (`LessonBody` renders list items side by side, with nothing between them). */
+/**
+ * A block's text as the DOM holds it (`LessonBody` renders list items side by side, with nothing between them). A
+ * diagram has none a note could point at.
+ */
 export function blockDomText(block: LessonBlock): string {
   const join = (parts: LessonInline[]) => parts.map((part) => part.text).join('');
   if (block.kind === 'code') return block.code;
+  if (block.kind === 'diagram') return '';
   if (block.kind === 'list') return block.items.map(join).join('');
   return join(block.parts);
 }

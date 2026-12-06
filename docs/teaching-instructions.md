@@ -143,6 +143,23 @@ entra no caminho quando ganha a sua base (ou, sem base, o primeiro exercício).
 - **Nunca inclua a solução do exercício do par**, nem um exemplo que, copiado, já o resolve.
 - **Marcação permitida**: parágrafos separados por linha em branco, linhas `## Subtítulo`, `código` entre crases,
   blocos com três crases (pode ser ```js), listas com `- ` e `**negrito**`. Sem HTML, imagens ou links.
+- **Um diagrama, só quando ajuda de verdade.** A maioria das bases não precisa de nenhum. Use **um** diagrama
+  pequeno quando o conceito é um fluxo ou uma relação difícil de dizer em frases: pedido e resposta, a ordem do
+  event loop, os ramos do git, as tabelas de um JOIN, quem enxerga qual variável. Escreva num bloco ```mermaid,
+  do tipo `flowchart` (ou `graph`) ou `sequenceDiagram`, com no máximo umas 8 caixas e rótulos curtos no idioma da
+  pessoa (nomes do código ficam em inglês). Sempre com uma linha `accDescr:` e uma frase dizendo o que o diagrama
+  mostra: é o que a pessoa lê se o desenho falhar e o que o leitor de tela anuncia. Sem cores, estilos (`style`,
+  `classDef`), links, `click` nem diretivas `%%{init}`: o app cuida da aparência. Coloque-o logo onde o texto fala
+  dele. Exemplo:
+
+  ```mermaid
+  sequenceDiagram
+    accDescr: O navegador pede a página e o servidor responde com o HTML.
+    participant N as Navegador
+    participant S as Servidor
+    N->>S: GET /produtos
+    S-->>N: 200 + HTML
+  ```
 - Para reescrever uma base, crie outra para o mesmo conceito: a anterior é aposentada, e o conceito volta ao
   caminho como um passo a fazer. Veja a atual com `listar_licoes` antes, para não repetir o mesmo ângulo.
 

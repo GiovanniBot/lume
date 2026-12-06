@@ -78,7 +78,7 @@ All tables have RLS: a user reads and writes only rows where `user_id = auth.uid
 | `study_days` | streak | `day` (date, in the learner's timezone), `reviews` |
 | `agent_tokens` | personal tokens for the MCP | `name`, `token_hash` (sha256), `last_used_at`, `revoked_at` |
 | `exercises` | coding exercises, per learner | content written by the agent and never changed: `concept_id`, `language` (`javascript`), `title` (≤ 120), `prompt` (≤ 4000), `starter_code` (≤ 4000), `tests jsonb` (1–20 of `{name ≤ 160, code ≤ 2000}`), `hints text[]` (≤ 3, each ≤ 300), `retired_at`. **No solution field anywhere.** Learner progress, writable only by the learner: `code` (≤ 20000, autosaved), `attempts`, `passed_at` (first time every test passed; kept), `last_run_at`, `last_passed`, `last_total` |
-| `lessons` | base lessons ("lições"), per learner | written by the agent and never changed: `concept_id`, `title` (≤ 120), `body` (200–6000, plain text with light markup: paragraphs split by blank lines, `## ` subtitle lines, `inline code`, fenced blocks with three backticks (optionally `js`), `- ` lists, `**bold**`; no HTML, images or links), `reason` (`path` default, or `reinforcement`), `retired_at`. **At most one active lesson per concept** (partial unique index): inserting one retires the concept's previous lesson in the same statement. Written only by the learner: `read_at` (first reading kept, server time). No insert or delete by the learner |
+| `lessons` | base lessons ("lições"), per learner | written by the agent and never changed: `concept_id`, `title` (≤ 120), `body` (200–6000, plain text with light markup: paragraphs split by blank lines, `## ` subtitle lines, `inline code`, fenced blocks with three backticks (optionally `js`), `- ` lists, `**bold**`, at most one ```` ```mermaid ```` diagram (see "Diagrams in a base"); no HTML, images or links), `reason` (`path` default, or `reinforcement`), `retired_at`. **At most one active lesson per concept** (partial unique index): inserting one retires the concept's previous lesson in the same statement. Written only by the learner: `read_at` (first reading kept, server time). No insert or delete by the learner |
 | `notes` | passages the learner highlighted in a lesson ("anotações"), per learner | `concept_id`, `lesson_id` (null once the lesson is deleted; the note survives a rewrite or retirement), `lesson_title` (≤ 120, copied from the lesson so an old note still says where it came from), `quote` (1–1000, the text kept), `comment` (optional, 1–1000), and the anchor in the lesson: `block` (index of the body block), `start_offset`, `end_offset` (characters in that block's text; end > start). Insert and delete by the learner; update only `comment` (`updated_at` changes only then). On insert a trigger checks the lesson is the learner's and copies its concept and title. Not in Realtime |
 
 **Seeding the catalog.** `npm run generate:seed -w @lume/db` writes the whole catalog
@@ -468,8 +468,8 @@ requests to copy) still say "trilhas" for the subjects.
    button (to `/revisao` when opened from the review, else the concept's sheet: "Mapa" in path mode, "Conceito" otherwise) and
    "Base do conceito"; one column (680 px) with the "Trilha · Conceito" badge ("Reforço" for a reinforcement lesson,
    with "Seu agente escreveu esta base depois de ver onde você errou." under the title; "Lida" once read), the title
-   and the body (`lib/lessonMarkup.ts` parses the light markup into paragraphs, subtitles, lists, bold, inline code
-   and code blocks; anything else stays a paragraph; never HTML; every block carries `data-block="<index>"` with its
+   and the body (`lib/lessonMarkup.ts` parses the light markup into paragraphs, subtitles, lists, bold, inline code,
+   code blocks and a diagram (see "Diagrams in a base"); anything else stays a paragraph; never HTML; every block carries `data-block="<index>"` with its
    text in reading order, which anchors the notes). Body 16 px with line height 1.65; title 1.5rem (1.75rem from
    1024 px), subtitles 1.125rem. The path bar is always there; the lesson is marked read
    (`markLessonRead`) when the learner presses its **Continuar**, not on opening. A missing or retired lesson shows
@@ -483,7 +483,26 @@ requests to copy) still say "trilhas" for the subjects.
      comment, remove (confirmed inline) or "Ver todas as anotações". A polite live region says "Guardado nas suas
      anotações." with a "Ver" link (6 s). The header has an **Anotações** button with the lesson's count, to
      `/anotacoes?conceito=<id>`. A note whose text no longer matches the block (the lesson was rewritten) is not
-     drawn but stays in the list.
+     drawn but stays in the list. Nothing in a diagram (drawing or caption) can be kept: a selection there opens no
+     menu.
+   - **Diagrams in a base.** A fenced block with the language `mermaid` is a diagram. Rules (`validateLessonDiagrams`
+     in `packages/core/src/lesson-diagram.ts`, a refinement of `lessonInputSchema`'s body, so `criar_licao` and the
+     pack import refuse a broken one with every problem in pt-BR; the database does not check them): at most **one**
+     per base; the first non-empty line is `flowchart` / `graph` or `sequenceDiagram`; an `accDescr: <one
+     sentence>` line (Mermaid's single-line accessibility description) is required; at most 1500 characters of source
+     (`LESSON_DIAGRAM_MAX`; about 8 nodes is the guideline in the teaching instructions, 14 the ceiling); no `click`,
+     `href`, HTML tags, `%%{init}` directives or `classDef` / `class` / `style` / `linkStyle` lines (or `:::`):
+     theming is the app's. The diagram is its own block (`data-block` like any other, so the indices of the others do
+     not change) and `LessonDiagram` draws it: the figure shows at once with its room reserved and the `accDescr`
+     sentence as a muted caption; Mermaid (`mermaid` in apps/web) is imported only when the figure comes near the
+     screen, initialised with `securityLevel: 'strict'` and the `base` theme fed from the current theme's tokens,
+     and drawn again when the theme changes. The SVG fades in, `role="img"` with the sentence as its label; it
+     shrinks to the column down to 520 px (or its own width), and scrolls sideways past that. If Mermaid can't load
+     (offline the first time) or the source fails to parse, the caption stays with "Não foi possível desenhar o
+     diagrama." and the source in a closed `<details>`. **Offline:** Mermaid's chunks (about 110 files, 5.3 MB, 1.5
+     MB gzipped) are left out of the service worker's precache (`mermaidOnlyFiles` in `vite.config.ts`, a manifest
+     transform) and cached cache-first at runtime the first time a diagram is drawn (`src/sw.ts`, cache
+     `lume-diagram-chunks`, at most 120 files, oldest dropped), so a diagram seen once draws offline later.
 10. **The path's steps** — the old `/caminho` page is gone (it redirects to the Mapa). The step list grouped by
    concept and "A seguir" (the next 5 concepts of the chosen tracks not on the path, `upcomingConcepts` in
    `lib/path.ts`, muted rows that open to "Seu agente ainda não preparou este passo." and the request) live in

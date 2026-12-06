@@ -16,6 +16,7 @@ export * from './progress';
 export * from './reminder';
 export * from './exercise';
 export * from './path';
+export * from './lesson-diagram';
 export * from './exercise-protocol';
 export * from './exercise-runtime';
 export * from './exercise-sandbox';

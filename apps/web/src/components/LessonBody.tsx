@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { parseLesson, type LessonInline } from '../lib/lessonMarkup';
 import { blockMarks, splitByMarks, type MarkRange } from '../lib/lessonSelection';
 import { CodeBlock } from './CodeBlock';
+import { LessonDiagram } from './LessonDiagram';
 
 /** What `LessonBody` needs of a note to highlight it. */
 export interface LessonHighlight {
@@ -15,8 +16,8 @@ export interface LessonHighlight {
 }
 
 /**
- * A lesson's body as semantic HTML: paragraphs, subtitles (`h2`), lists, **bold**, `inline code` and code blocks.
- * Plain text only, never HTML. Each block carries `data-block="<index>"` and its text sits in the DOM in reading
+ * A lesson's body as semantic HTML: paragraphs, subtitles (`h2`), lists, **bold**, `inline code`, code blocks and
+ * at most one diagram (`LessonDiagram`, the one place Mermaid's SVG is injected). Plain text only, never HTML. Each block carries `data-block="<index>"` and its text sits in the DOM in reading
  * order (nothing else inside a block adds text), so a selection maps to a block and a range of its text
  * (`lib/lessonSelection.ts`). `highlights`: the notes of this lesson, drawn as `<mark data-note="<id>">` where their
  * words still match (the agent may have rewritten the lesson); the first piece of each note is focusable.
@@ -42,6 +43,7 @@ export function LessonBody({ body, className, highlights = [] }: { body: string;
     <div className={cn('flex min-w-0 flex-col gap-4 text-base leading-[1.65]', className)}>
       {blocks.map((block, index) => {
         const ranges = marks.get(index) ?? [];
+        if (block.kind === 'diagram') return <LessonDiagram key={index} index={index} source={block.source} description={block.description} />;
         if (block.kind === 'code') {
           return <CodeBlock key={index} data-block={index} code={block.code} className="text-[0.875rem]" renderText={ranges.length ? (text, offset) => renderText(text, offset, ranges) : undefined} />;
         }

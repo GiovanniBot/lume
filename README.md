@@ -245,6 +245,8 @@ In Supabase, the Site URL (and so the OAuth consent page) is `https://lume-estud
   from [Simple Icons](https://simpleicons.org), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
   (`apps/web/src/lib/trackLogos.ts`). The names and logos are trademarks of their owners, used only to identify each
   technology.
+- Diagrams in a base: drawn by [Mermaid](https://mermaid.js.org), under the
+  [MIT License](https://github.com/mermaid-js/mermaid/blob/develop/LICENSE), loaded only when a base has a diagram.
 
 ## License
 

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { COUNT_LIMITS, LESSON_BODY_MIN, LIMITS, TEXT_LIMITS } from './limits';
 import { isValidTimeZone } from './dates';
+import { validateLessonDiagrams } from './lesson-diagram';
 import { charLength, normalizeOption } from './text';
 import { EXERCISE_LANGUAGES, JOURNAL_KINDS, LESSON_REASONS, TRACKS } from './types';
 
@@ -139,12 +140,15 @@ export const packExerciseSchema = exerciseInputSchema.extend({
 
 /**
  * A lesson as the agent writes it: one concept, a title and the text. Strict, like exercises: unknown fields are
- * refused. The body keeps the light markup described on `Lesson`.
+ * refused. The body keeps the light markup described on `Lesson`, and its diagram (if any) follows the rules of
+ * `validateLessonDiagrams` (checked on the field, so the pack and file schemas that extend this one keep it).
  */
 export const lessonInputSchema = z.strictObject({
   conceptId: conceptIdSchema,
   title: text(TEXT_LIMITS.lessonTitle),
-  body: text(TEXT_LIMITS.lessonBody, LESSON_BODY_MIN),
+  body: text(TEXT_LIMITS.lessonBody, LESSON_BODY_MIN).superRefine((body, ctx) => {
+    for (const message of validateLessonDiagrams(body)) ctx.addIssue({ code: 'custom', message });
+  }),
   reason: z.enum(LESSON_REASONS).default('path'),
 });
 export type LessonInput = z.infer<typeof lessonInputSchema>;

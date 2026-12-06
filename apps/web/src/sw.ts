@@ -20,6 +20,28 @@ registerRoute(
   new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/privacidade/, /^\/termos/] }),
 );
 
+// Mermaid (the diagram of a base) is left out of the precache (vite.config.ts → mermaidOnlyFiles): its chunks are
+// cached here the first time a diagram is drawn, cache first, so a diagram seen once works offline later. Every other
+// script is precached and answered by the route above, so only those chunks reach this one. Their names carry a
+// content hash, so a cached file never goes stale; the oldest are dropped past DIAGRAM_CACHE_MAX files (old versions).
+const DIAGRAM_CACHE = 'lume-diagram-chunks';
+const DIAGRAM_CACHE_MAX = 120;
+registerRoute(
+  ({ url, request }) => url.origin === self.location.origin && url.pathname.startsWith('/assets/') && request.destination === 'script',
+  async ({ request }) => {
+    const cache = await caches.open(DIAGRAM_CACHE);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    const response = await fetch(request);
+    if (response.ok) {
+      await cache.put(request, response.clone());
+      const keys = await cache.keys();
+      await Promise.all(keys.slice(0, Math.max(0, keys.length - DIAGRAM_CACHE_MAX)).map((key) => cache.delete(key)));
+    }
+    return response;
+  },
+);
+
 // A new version takes over when the page asks (UpdateBanner does it on its own, then reloads).
 self.addEventListener('message', (event) => {
   if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting();

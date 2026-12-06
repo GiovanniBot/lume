@@ -76,6 +76,18 @@ describe('parseLesson', () => {
     expect(parseLesson('  \n\n \n')).toEqual([]);
   });
 
+  it('reads a mermaid block as a diagram with its accDescr sentence, in its place among the blocks', () => {
+    const body = ['Antes.', '', '```mermaid', 'flowchart LR', '  accDescr: A leva a B.', '  A --> B', '```', '', 'Depois.'].join('\n');
+    const blocks = parseLesson(body);
+    expect(blocks).toEqual([
+      { kind: 'paragraph', parts: [{ kind: 'text', text: 'Antes.' }] },
+      { kind: 'diagram', source: 'flowchart LR\n  accDescr: A leva a B.\n  A --> B', description: 'A leva a B.' },
+      { kind: 'paragraph', parts: [{ kind: 'text', text: 'Depois.' }] },
+    ]);
+    expect(blockText(blocks[1]!)).toBe('A leva a B.');
+    expect(parseLesson('```mermaid\ngraph TD\nA --> B\n```')).toEqual([{ kind: 'diagram', source: 'graph TD\nA --> B', description: null }]);
+  });
+
   it('drops closing hashes from a subtitle', () => {
     expect(parseLesson('## Título ##')).toEqual([{ kind: 'heading', parts: [{ kind: 'text', text: 'Título' }] }]);
   });
