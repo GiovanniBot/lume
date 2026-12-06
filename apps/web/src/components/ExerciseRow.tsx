@@ -31,7 +31,7 @@ export function ExerciseRow({
           <CodeXml size={16} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate font-semibold">{exercise.title}</span>
+          <span className="line-clamp-2 font-semibold leading-snug">{exercise.title}</span>
           <span className="truncate text-sm text-muted-foreground">{detail ?? exerciseProgressText(exercise)}</span>
         </span>
         {/* A new state crossfades in place of the old one. */}
