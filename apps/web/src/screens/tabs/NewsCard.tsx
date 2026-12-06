@@ -5,9 +5,12 @@ import { Link, useNavigate } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import { CountUp } from '../../components/CountUp';
 import { ExerciseRow } from '../../components/ExerciseRow';
+import { ModuleBadge } from '../../components/ModuleBadge';
 import { plural } from '../../lib/format';
+import { KIND_TINTS } from '../../lib/identity';
 import { POP } from '../../lib/motion';
 import { newsChips, newsTitleParts, type News } from '../../news/news';
 
@@ -29,6 +32,7 @@ export function NewsCard({ news, concepts }: NewsCardProps) {
   const reduce = useReducedMotion();
   const { chips, more } = newsChips(news, concepts);
   const titles = new Map(concepts.map((concept) => [concept.id, concept.title]));
+  const tracks = new Map(concepts.map((concept) => [concept.id, concept.track]));
   const questions = news.questions.length;
   const exercises = news.exercises;
   const canAnswer = questions > 0;
@@ -37,7 +41,8 @@ export function NewsCard({ news, concepts }: NewsCardProps) {
     <Card tone="highlight" aria-labelledby="novidades-titulo">
       <div className="flex items-start gap-3">
         <motion.span
-          className="grid size-10 flex-none place-items-center rounded-full bg-accent text-primary"
+          // What the agent sent: the agent's sparkle, in its colour.
+          className={cn('grid size-10 flex-none place-items-center rounded-full', KIND_TINTS.agent.soft, KIND_TINTS.agent.mark)}
           initial={reduce ? false : { scale: 0.5, rotate: -45, opacity: 0 }}
           animate={{ scale: 1, rotate: 0, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 380, damping: 14, delay: 0.12 }}
@@ -54,9 +59,9 @@ export function NewsCard({ news, concepts }: NewsCardProps) {
         <ul className="flex flex-wrap gap-2" aria-label="Conceitos das perguntas novas">
           {chips.map((concept) => (
             <motion.li key={concept.id} className="max-w-full min-w-0" initial={reduce ? false : { scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={POP}>
-              <Badge className="max-w-full">
+              <ModuleBadge track={concept.track} className="max-w-full">
                 <span className="truncate">{concept.title}</span>
-              </Badge>
+              </ModuleBadge>
             </motion.li>
           ))}
           {more > 0 && (
@@ -73,7 +78,7 @@ export function NewsCard({ news, concepts }: NewsCardProps) {
         <ul className="flex flex-col gap-2" aria-label="Exercícios de código novos">
           {exercises.slice(0, EXERCISES_SHOWN).map((exercise) => (
             <motion.li key={exercise.id} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
-              <ExerciseRow exercise={exercise} detail={titles.get(exercise.conceptId)} fresh />
+              <ExerciseRow exercise={exercise} detail={titles.get(exercise.conceptId)} track={tracks.get(exercise.conceptId)} fresh />
             </motion.li>
           ))}
         </ul>

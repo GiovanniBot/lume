@@ -22,7 +22,6 @@ import { BookOpen, ChevronLeft, MessageCircle, X } from 'lucide-react';
 import { AnimatePresence, motion, type Variants } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
@@ -32,12 +31,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 import { CodeBlock } from '../../components/CodeBlock';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
+import { ModuleBadge } from '../../components/ModuleBadge';
 import { NoQuestions } from '../../components/NoQuestions';
 import { LoadError, Loading, Notice } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
 import { useSession, useStore } from '../../data/storeContext';
 import { useLoadStudyData, type LoadedStudyData } from '../../data/useStudyData';
 import { relativeDay } from '../../lib/format';
+import { KIND_TINTS } from '../../lib/identity';
 import { activeLessonOf, FROM_REVIEW } from '../../lib/path';
 import { markSeenIfNew, withoutAnswered } from '../../news/markSeen';
 import { findNews } from '../../news/news';
@@ -460,7 +461,7 @@ function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onRe
           >
             {snapshot && <p className="text-sm text-muted-foreground">Revendo uma pergunta que você já respondeu.</p>}
             <div className="flex flex-wrap gap-2">
-              {concept && <Badge variant="outline">{`${TRACK_META[concept.track].title} · ${concept.title}`}</Badge>}
+              {concept && <ModuleBadge track={concept.track}>{`${TRACK_META[concept.track].title} · ${concept.title}`}</ModuleBadge>}
             </div>
             <h1 className="text-[1.375rem] leading-[1.3] lg:text-[1.625rem]">{shown.question.prompt}</h1>
             {shown.question.code && <CodeBlock code={shown.question.code} />}
@@ -524,7 +525,7 @@ function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onRe
                         state={FROM_REVIEW}
                         className="-my-1 inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold no-underline hover:underline"
                       >
-                        <BookOpen size={16} aria-hidden />
+                        <BookOpen size={16} className={KIND_TINTS.lesson.mark} aria-hidden />
                         Rever a base deste conceito
                       </Link>
                     ) : (

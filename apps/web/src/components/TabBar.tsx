@@ -1,6 +1,8 @@
 import { motion } from 'motion/react';
 import { Link, useLocation } from 'react-router';
+import { cn } from '@/lib/utils';
 import { useNews } from '../data/studyDataContext';
+import { AREA_TINTS } from '../lib/identity';
 import { NewsDot } from './NewsDot';
 import { activeTabIndex, TABS } from './tabs';
 
@@ -17,7 +19,7 @@ export function TabBar() {
       aria-label="Navegação principal"
     >
       {TABS.map((tab, index) => {
-        const { path, label, icon: Icon } = tab;
+        const { path, label, icon: Icon, area } = tab;
         // Inner screens (Configurações, the agent, Anotações under Perfil) keep their tab highlighted.
         const isActive = index === active;
         return (
@@ -35,7 +37,8 @@ export function TabBar() {
               />
             )}
             <span className="relative">
-              <Icon size={22} strokeWidth={isActive ? 2.4 : 2} aria-hidden />
+              {/* The active item's icon takes its screen's colour; the rest stay muted. */}
+              <Icon size={22} strokeWidth={isActive ? 2.4 : 2} className={cn(isActive && AREA_TINTS[area].mark)} aria-hidden />
               <NewsDot show={!isActive && ((unseen && path === '/hoje') || (newExercises && path === '/codigo'))} className="-top-0.5 -right-1" />
             </span>
             <span className="relative">{label}</span>

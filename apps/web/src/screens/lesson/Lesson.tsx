@@ -8,13 +8,17 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { KindIcon } from '../../components/KindIcon';
 import { LessonBody } from '../../components/LessonBody';
+import { ModuleBadge } from '../../components/ModuleBadge';
 import { NotePanel, type Measurable } from '../../components/NotePanel';
 import { PathBar } from '../../components/PathBar';
+import { ReinforceBadge } from '../../components/ReinforceBadge';
 import { LoadError, Loading } from '../../components/Status';
 import { UserFacingError } from '../../data/DataStore';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
+import { KIND_TINTS } from '../../lib/identity';
 import { openedFromReview, openedInPath } from '../../lib/path';
 import { useIsDesktop } from '../../lib/useMediaQuery';
 import { NoteCompose, NoteDetails } from './NoteContent';
@@ -191,15 +195,18 @@ function LessonReader({ lesson, concept }: { lesson: LessonData; concept: Concep
             {back.label}
           </Link>
         </Button>
-        <span className="min-w-0 flex-1 truncate text-sm font-bold text-muted-foreground">Base do conceito</span>
+        <span className={cn('flex min-w-0 flex-1 items-center gap-2 text-sm font-bold', KIND_TINTS.lesson.ink)}>
+          <KindIcon kind="lesson" size={16} variant="bare" />
+          <span className="truncate">Base do conceito</span>
+        </span>
         <NotesButton href={notesHref} count={notes.length} />
       </header>
 
       <main className="flex-1 px-4 pt-6 pb-12 lg:pt-10 lg:pb-16">
         <article className="mx-auto flex w-full max-w-[680px] flex-col gap-4" aria-labelledby="lesson-title">
           <div className="flex flex-wrap gap-2">
-            {concept && <Badge variant="outline">{`${TRACK_META[concept.track].title} · ${concept.title}`}</Badge>}
-            {reinforcement && <Badge>Reforço</Badge>}
+            {concept && <ModuleBadge track={concept.track}>{`${TRACK_META[concept.track].title} · ${concept.title}`}</ModuleBadge>}
+            {reinforcement && <ReinforceBadge />}
             {lesson.readAt !== null && <Badge variant="success">Lida</Badge>}
           </div>
           <h1 id="lesson-title" className="text-[1.5rem] leading-[1.25] lg:text-[1.75rem]">

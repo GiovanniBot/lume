@@ -57,7 +57,7 @@ export function NotePanel({ open, title, anchor, onClose, onClosed, children }: 
 /** The kept passage as a quotation: a left rule and a soft highlight tint. */
 export function NoteQuote({ text, clamp = false }: { text: string; clamp?: boolean }) {
   return (
-    <blockquote className="border-l-3 border-primary/60 bg-note-mark/45 py-1.5 pr-2 pl-3 text-[0.9375rem] leading-6 whitespace-pre-line">
+    <blockquote className="border-l-3 border-kind-note bg-note-mark/45 py-1.5 pr-2 pl-3 text-[0.9375rem] leading-6 whitespace-pre-line">
       <span className={clamp ? 'line-clamp-4' : undefined}>{text}</span>
     </blockquote>
   );

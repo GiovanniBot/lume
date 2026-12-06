@@ -1,8 +1,10 @@
 import { motion } from 'motion/react';
 import { Link, NavLink, useLocation } from 'react-router';
+import { cn } from '@/lib/utils';
 import { useNews, useStudyData } from '../data/studyDataContext';
 import { useNotesCount } from '../data/useNotesCount';
 import { streakText } from '../lib/format';
+import { AREA_TINTS } from '../lib/identity';
 import { planToday } from '../lib/today';
 import { InstallHint } from './InstallHint';
 import { Logo } from './Logo';
@@ -24,7 +26,7 @@ export function Sidebar() {
   const active = activeTabIndex([...SIDEBAR_MAIN, ...SIDEBAR_SECONDARY], pathname);
 
   function item(tab: Tab, index: number) {
-    const { path, label, icon: Icon } = tab;
+    const { path, label, icon: Icon, area } = tab;
     const isActive = index === active;
     return (
       <Link
@@ -41,7 +43,8 @@ export function Sidebar() {
           />
         )}
         <span className="relative">
-          <Icon size={20} strokeWidth={isActive ? 2.4 : 2} aria-hidden />
+          {/* The active item's icon takes its screen's colour; the rest stay muted. */}
+          <Icon size={20} strokeWidth={isActive ? 2.4 : 2} className={cn(isActive && AREA_TINTS[area].mark)} aria-hidden />
           <NewsDot show={!isActive && ((unseen && path === '/hoje') || (newExercises && path === '/codigo'))} className="-top-0.5 -right-1" />
         </span>
         <span className="relative flex-1">{label}</span>

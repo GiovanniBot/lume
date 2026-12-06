@@ -77,6 +77,35 @@
   --lume-shadow-float: 0 12px 32px rgb(61 29 16 / 0.16);
   --lume-selection: rgb(173 49 27 / 0.18);
   --halo: rgb(255 206 174 / 0.75);
+
+  /*
+   * Colour as a map (docs/DESIGN.md → Cor como mapa): the same thing has the same colour everywhere. Each id has a
+   * mark (icons, accent bars, progress fills: 3:1), a soft tint (icon discs, chips) and an ink (its text: 4.5:1 on
+   * the page, card, raised, highlight and its own tint). Never colour alone: the logo or icon and the name go with it.
+   * Modules (the 13 tracks), then kinds of content, then the screens' own accents.
+   */
+  --module-web: #d9560e; --module-web-soft: #fae7dd; --module-web-ink: #b4470c;
+  --module-css: #8a3fc8; --module-css-soft: #efe4f7; --module-css-ink: #8a3fc8;
+  --module-js: #8a8600; --module-js-soft: #efeedb; --module-js-ink: #716e00;
+  --module-browser: #0d8077; --module-browser-soft: #ddedec; --module-browser-ink: #0c766d;
+  --module-ts: #2a6cc0; --module-ts-soft: #e1eaf6; --module-ts-ink: #2969ba;
+  --module-react: #0a87ad; --module-react-soft: #ddeef4; --module-react-ink: #087393;
+  --module-git: #cf2e4a; --module-git-soft: #f8e2e6; --module-git-ink: #c32b46;
+  --module-tools: #5a6f8a; --module-tools-soft: #e8ebef; --module-tools-ink: #576c86;
+  --module-testing: #5e8c0a; --module-testing-soft: #e8efdd; --module-testing-ink: #4f7608;
+  --module-backend: #2f6b2a; --module-backend-soft: #e2eae1; --module-backend-ink: #2f6b2a;
+  --module-devops: #4c5bd4; --module-devops-soft: #e6e8f9; --module-devops-ink: #4c5bd4;
+  --module-craft: #a5582c; --module-craft-soft: #f2e8e1; --module-craft-ink: #a0552b;
+  --module-career: #b8358f; --module-career-soft: #f5e3ef; --module-career-ink: #b2338b;
+  --kind-lesson: #2f64d6; --kind-lesson-soft: #e2e9f9; --kind-lesson-ink: #2e62d2;
+  --kind-exercise: #0a7f86; --kind-exercise-soft: #ddedee; --kind-exercise-ink: #09757b;
+  --kind-review: var(--primary); --kind-review-soft: #f4e2df; --kind-review-ink: var(--primary);
+  --kind-note: #a06a00; --kind-note-soft: var(--note-mark); --kind-note-ink: #905f00;
+  --kind-reinforce: #d8571c; --kind-reinforce-soft: #fae7df; --kind-reinforce-ink: #b34817;
+  --kind-agent: #7a52d9; --kind-agent-soft: #ece7fa; --kind-agent-ink: #7650d2;
+  --area-map: #8a6a55; --area-map-soft: #efeae7; --area-map-ink: #826450;
+  --area-trails: #c25e00; --area-trails-soft: #f6e8db; --area-trails-ink: #a75100;
+  --area-settings: #63707d; --area-settings-soft: #e9ebed; --area-settings-ink: #5f6c78;
 }
 
 [data-lume-theme='dark'] {
@@ -131,6 +160,30 @@
   --lume-shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
   --lume-selection: rgb(255 227 138 / 0.3);
   --halo: rgb(255 227 138 / 0.2);
+
+  /* Colour as a map, dark: lighter marks on the cacau surfaces, tints mixed over the card. */
+  --module-web: #ff9d5c; --module-web-soft: #64412f; --module-web-ink: #ffa163;
+  --module-css: #c79bff; --module-css-soft: #574153; --module-css-ink: #cca4ff;
+  --module-js: #f0ec5a; --module-js-soft: #60522e; --module-js-ink: #f0ec5a;
+  --module-browser: #4fd1c1; --module-browser-soft: #3d4c45; --module-browser-ink: #4fd1c1;
+  --module-ts: #6fa8f0; --module-ts-soft: #44434f; --module-ts-ink: #83b4f2;
+  --module-react: #61dafb; --module-react-soft: #414e52; --module-react-ink: #61dafb;
+  --module-git: #ff7a8c; --module-git-soft: #643939; --module-git-ink: #ff92a1;
+  --module-tools: #a6b6cc; --module-tools-soft: #504647; --module-tools-ink: #a9b8ce;
+  --module-testing: #b5e04a; --module-testing-soft: #54502b; --module-testing-ink: #b5e04a;
+  --module-backend: #5fae55; --module-backend-soft: #41452d; --module-backend-ink: #81bf79;
+  --module-devops: #9aa6ff; --module-devops-soft: #4e4353; --module-devops-ink: #a4afff;
+  --module-craft: #e0a070; --module-craft-soft: #5d4233; --module-craft-ink: #e3aa7e;
+  --module-career: #f58fd0; --module-career-soft: #623e48; --module-career-ink: #f698d4;
+  --kind-lesson: #8fb0ff; --kind-lesson-soft: #4b4553; --kind-lesson-ink: #95b4ff;
+  --kind-exercise: #4fd3d0; --kind-exercise-soft: #3d4d48; --kind-exercise-ink: #4fd3d0;
+  --kind-review: var(--primary); --kind-review-soft: #645039; --kind-review-ink: var(--primary);
+  --kind-note: #ffd96a; --kind-note-soft: var(--note-mark); --kind-note-ink: #ffd96a;
+  --kind-reinforce: #ffa06a; --kind-reinforce-soft: #644232; --kind-reinforce-ink: #ffa36e;
+  --kind-agent: #b9a2ff; --kind-agent-soft: #544253; --kind-agent-ink: #bea9ff;
+  --area-map: #d9b8a0; --area-map-soft: #5b473e; --area-map-ink: #d9b8a0;
+  --area-trails: #ffb066; --area-trails-soft: #644531; --area-trails-ink: #ffb066;
+  --area-settings: #b4bfca; --area-settings-soft: #534847; --area-settings-ink: #b4bfca;
 }
 
 @theme inline {
@@ -179,6 +232,73 @@
   --color-lume-pessego: var(--lume-pessego);
   --color-lume-cacau: var(--lume-cacau);
   --color-lume-creme: var(--lume-creme);
+  /* Colour as a map: `text-module-js`, `bg-module-js-soft`, `text-kind-lesson-ink`… (classes per id in lib/identity.ts). */
+  --color-module-web: var(--module-web);
+  --color-module-web-soft: var(--module-web-soft);
+  --color-module-web-ink: var(--module-web-ink);
+  --color-module-css: var(--module-css);
+  --color-module-css-soft: var(--module-css-soft);
+  --color-module-css-ink: var(--module-css-ink);
+  --color-module-js: var(--module-js);
+  --color-module-js-soft: var(--module-js-soft);
+  --color-module-js-ink: var(--module-js-ink);
+  --color-module-browser: var(--module-browser);
+  --color-module-browser-soft: var(--module-browser-soft);
+  --color-module-browser-ink: var(--module-browser-ink);
+  --color-module-ts: var(--module-ts);
+  --color-module-ts-soft: var(--module-ts-soft);
+  --color-module-ts-ink: var(--module-ts-ink);
+  --color-module-react: var(--module-react);
+  --color-module-react-soft: var(--module-react-soft);
+  --color-module-react-ink: var(--module-react-ink);
+  --color-module-git: var(--module-git);
+  --color-module-git-soft: var(--module-git-soft);
+  --color-module-git-ink: var(--module-git-ink);
+  --color-module-tools: var(--module-tools);
+  --color-module-tools-soft: var(--module-tools-soft);
+  --color-module-tools-ink: var(--module-tools-ink);
+  --color-module-testing: var(--module-testing);
+  --color-module-testing-soft: var(--module-testing-soft);
+  --color-module-testing-ink: var(--module-testing-ink);
+  --color-module-backend: var(--module-backend);
+  --color-module-backend-soft: var(--module-backend-soft);
+  --color-module-backend-ink: var(--module-backend-ink);
+  --color-module-devops: var(--module-devops);
+  --color-module-devops-soft: var(--module-devops-soft);
+  --color-module-devops-ink: var(--module-devops-ink);
+  --color-module-craft: var(--module-craft);
+  --color-module-craft-soft: var(--module-craft-soft);
+  --color-module-craft-ink: var(--module-craft-ink);
+  --color-module-career: var(--module-career);
+  --color-module-career-soft: var(--module-career-soft);
+  --color-module-career-ink: var(--module-career-ink);
+  --color-kind-lesson: var(--kind-lesson);
+  --color-kind-lesson-soft: var(--kind-lesson-soft);
+  --color-kind-lesson-ink: var(--kind-lesson-ink);
+  --color-kind-exercise: var(--kind-exercise);
+  --color-kind-exercise-soft: var(--kind-exercise-soft);
+  --color-kind-exercise-ink: var(--kind-exercise-ink);
+  --color-kind-review: var(--kind-review);
+  --color-kind-review-soft: var(--kind-review-soft);
+  --color-kind-review-ink: var(--kind-review-ink);
+  --color-kind-note: var(--kind-note);
+  --color-kind-note-soft: var(--kind-note-soft);
+  --color-kind-note-ink: var(--kind-note-ink);
+  --color-kind-reinforce: var(--kind-reinforce);
+  --color-kind-reinforce-soft: var(--kind-reinforce-soft);
+  --color-kind-reinforce-ink: var(--kind-reinforce-ink);
+  --color-kind-agent: var(--kind-agent);
+  --color-kind-agent-soft: var(--kind-agent-soft);
+  --color-kind-agent-ink: var(--kind-agent-ink);
+  --color-area-map: var(--area-map);
+  --color-area-map-soft: var(--area-map-soft);
+  --color-area-map-ink: var(--area-map-ink);
+  --color-area-trails: var(--area-trails);
+  --color-area-trails-soft: var(--area-trails-soft);
+  --color-area-trails-ink: var(--area-trails-ink);
+  --color-area-settings: var(--area-settings);
+  --color-area-settings-soft: var(--area-settings-soft);
+  --color-area-settings-ink: var(--area-settings-ink);
 
   /* 14 px on buttons, inputs and options; 20 px on cards; 24 px on the sheet's top corners. */
   --radius-sm: 8px;

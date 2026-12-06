@@ -259,7 +259,8 @@ no new global CSS unless it is a token, a base element rule or a named `@utility
   progress and selection.
 - Coral, laranja, mel and pêssego are illustration colours: the mascot, the streak ember, sparks, confetti, halos.
   Never body text.
-- Mastery colours (grey, red, yellow, green) are the only other colour system, always with a label.
+- Mastery colours (grey, red, yellow, green) mean progress, always with a label; identity colours (Cor como mapa)
+  mean what a thing is (a module, a kind of content, a screen), always with its icon and name.
 - Fredoka 700 for titles, big numbers and the wordmark; Nunito Sans for everything else; JetBrains Mono for code.
 - The mascot is the one character: it greets, waits, thinks, cheers and grows (see The mascot).
 - Quick, purposeful motion (150–250 ms) that is never required to understand anything.
@@ -412,6 +413,8 @@ page colour, in `CodeBlock` and the CodeMirror editor. All ≥ 4.5:1, the commen
 | Code colours on page | ≥ 4.5:1 | ≥ 4.5:1 |
 | Text and code on `note-mark` | ≥ 4.5:1 (code comment ≥ 3:1) | ≥ 4.5:1 (code comment ≥ 3:1) |
 | Input edge, focus ring, mastery colours (graphics) | ≥ 3:1 (input 3.33:1) | ≥ 3:1 (input 3.74:1) |
+| Identity inks (module, kind, screen) on page, card, raised, highlight, popover and their tint | ≥ 4.5:1 | ≥ 4.5:1 |
+| Identity marks (icons, logos, bars) on the same grounds | ≥ 3:1 | ≥ 3:1 |
 
 Every text pair passes WCAG AA 4.5:1 and every control, focus and mastery colour 3:1 in both themes; the test fails
 the build if a token change breaks one. `mastery-grey` is decoration (no requirement) and never text.
@@ -421,14 +424,114 @@ Browser surfaces follow the palette (`@layer base`): text selection is the actio
 
 ### Named Rules
 
-**The One Action Colour Rule.** `primary` is the only accent in the UI. It marks the primary action, focus,
-progress, selection and links, and nothing decorative. The palette's warm colours belong to the mascot and its
+**The One Action Colour Rule.** `primary` is the only *action* colour in the UI. It marks the primary action, focus,
+progress, selection and links. The identity colours (Cor como mapa) say what a thing is, never what to do. The palette's warm colours belong to the mascot and its
 small companions (ember, sparks, confetti, halo).
 
 **The No New Hex Rule.** Use opacity modifiers for tints of these (`border-primary/35`, `bg-mastery-red/6`), never
-new hex values. The palette is the designer's: change it in `tokens.css` and `tokens.json` together.
+new hex values outside the token blocks (the identity colours of Cor como mapa are tokens, checked like the rest). The palette is the designer's: change it in `tokens.css` and `tokens.json` together.
 
 **The Never Colour Alone Rule.** Mastery and right/wrong colours always come with a text label, a legend or an icon.
+
+## Cor como mapa
+
+Lume used to be one colour, so every screen looked like every other one and a learner had to read everything to know
+where they were. Colour is now a **map**: surfaces stay calm (creme / noite, white / cacau), and small, consistent
+identity marks say *what a thing is* at a glance. The same thing has the same colour everywhere, and a colour never
+stands alone: the logo or icon and the name are always beside it.
+
+Three systems, all in `styles/index.css` (both themes) and exposed as Tailwind colours. Each id has three tokens:
+
+- **mark** (`--module-js`, `text-module-js`, `bg-module-js`): icons, logos, accent bars. 3:1 on the page, card,
+  raised, highlight, popover and its own tint.
+- **soft** (`--module-js-soft`, `bg-module-js-soft`): the tinted ground of an icon disc or chip (the mark mixed about
+  14 % over white in light, 22 % over the cacau card in dark), a solid hex so its contrast can be checked.
+- **ink** (`--module-js-ink`, `text-module-js-ink`): text in the colour. 4.5:1 on the same grounds.
+
+Ids are dynamic (a track, a step kind) and Tailwind only sees whole class names, so the classes are spelled out once
+in `lib/identity.ts` (`MODULE_TINTS`, `KIND_TINTS`, `AREA_TINTS`, each `{ mark, ink, soft, fill, edge }`). Never build
+a class name from an id. `src/styles/tokens.test.ts` checks every ink and mark below in both themes.
+
+### 1. Modules
+
+Every one of the 13 tracks has its colour, from its technology's own hue tuned for the warm surfaces (JavaScript is a
+greener lemon than mel, so it never reads as the action colour; Testes is a yellow-green apart from mastery green; Git
+is a crimson apart from the web's orange-red). Real technologies show their **real logo** (single colour,
+`currentColor`, 24 × 24, path data from [Simple Icons](https://simpleicons.org), CC0, in `lib/trackLogos.ts`; the names
+and logos are trademarks of their owners, used only to identify the technology); the others keep their lucide icon
+(`lib/trackIcons.ts`). `ModuleIcon` draws either, on its soft disc or bare.
+
+| Id (mark) | Token | Light: mark / soft / ink | Dark: mark / soft / ink |
+|---|---|---|---|
+| web (HTML5 logo) | `module-web` | #d9560e / #fae7dd / #b4470c | #ff9d5c / #64412f / #ffa163 |
+| css (CSS3 logo) | `module-css` | #8a3fc8 / #efe4f7 / #8a3fc8 | #c79bff / #574153 / #cca4ff |
+| js (JavaScript logo) | `module-js` | #8a8600 / #efeedb / #716e00 | #f0ec5a / #60522e / #f0ec5a |
+| browser (lucide AppWindow) | `module-browser` | #0d8077 / #ddedec / #0c766d | #4fd1c1 / #3d4c45 / #4fd1c1 |
+| ts (TypeScript logo) | `module-ts` | #2a6cc0 / #e1eaf6 / #2969ba | #6fa8f0 / #44434f / #83b4f2 |
+| react (React logo) | `module-react` | #0a87ad / #ddeef4 / #087393 | #61dafb / #414e52 / #61dafb |
+| git (Git logo) | `module-git` | #cf2e4a / #f8e2e6 / #c32b46 | #ff7a8c / #643939 / #ff92a1 |
+| tools (lucide Wrench) | `module-tools` | #5a6f8a / #e8ebef / #576c86 | #a6b6cc / #504647 / #a9b8ce |
+| testing (Vitest logo) | `module-testing` | #5e8c0a / #e8efdd / #4f7608 | #b5e04a / #54502b / #b5e04a |
+| backend (Node.js logo) | `module-backend` | #2f6b2a / #e2eae1 / #2f6b2a | #5fae55 / #41452d / #81bf79 |
+| devops (Docker logo) | `module-devops` | #4c5bd4 / #e6e8f9 / #4c5bd4 | #9aa6ff / #4e4353 / #a4afff |
+| craft (lucide Hammer) | `module-craft` | #a5582c / #f2e8e1 / #a0552b | #e0a070 / #5d4233 / #e3aa7e |
+| career (lucide Briefcase) | `module-career` | #b8358f / #f5e3ef / #b2338b | #f58fd0 / #623e48 / #f698d4 |
+
+Where: Mapa track cards (icon disc and a 3 px line along the top edge), the module screen's header (48 px disc and a
+short line over the title), the chapter index's chapter in view, concept tiles (a 3 px line on the left edge when
+something is prepared; "Você está aqui" keeps `primary`), the concept sheet's "MÓDULO · CAPÍTULO" line, `ModuleChips`,
+`TrackPicker`, Hoje's "Sua trilha" rows and the module name in its path card, "Continuar de onde parei", `ModuleBadge`
+(the review's, the base's and the exercise's "Módulo · Conceito"; the Novidades concept chips), `PathSteps` and
+Anotações group headers, the Código tab's filter chips and the logo that leads each `ExerciseRow`'s quiet line.
+The track cards' bar stays the mastery bar (it shows progress by mastery, not the module).
+
+### 2. Kinds of content
+
+| Id (mark) | Token | Light: mark / soft / ink | Dark: mark / soft / ink |
+|---|---|---|---|
+| Base (BookOpen) | `kind-lesson` | #2f64d6 / #e2e9f9 / #2e62d2 | #8fb0ff / #4b4553 / #95b4ff |
+| Exercício (CodeXml) | `kind-exercise` | #0a7f86 / #ddedee / #09757b | #4fd3d0 / #3d4d48 / #4fd3d0 |
+| Pergunta / revisão (MessageCircleQuestion) | `kind-review` | = primary / #f4e2df / = primary | = primary / #645039 / = primary |
+| Anotação (NotebookPen) | `kind-note` | #a06a00 / = note-mark / #905f00 | #ffd96a / = note-mark / #ffd96a |
+| Reforço (RefreshCw) | `kind-reinforce` | #d8571c / #fae7df / #b34817 | #ffa06a / #644232 / #ffa36e |
+| Agente (Sparkles) | `kind-agent` | #7a52d9 / #ece7fa / #7650d2 | #b9a2ff / #544253 / #bea9ff |
+
+Where: `KindIcon` is the left disc of every step and exercise row (`ExerciseRow`, `PathSteps`, the concept sheet's base
+row, `PathBar`'s step, Hoje's path card, "Continuar de onde parei"), Hoje's exercises card title and review cards; the
+concept tile's base and exercise marks; the base's and the exercise's header labels ("Base do conceito", "Exercício de
+código"); "Reforço" (`ReinforceBadge`, wherever it shows); the agent's sparkle on every request box, nudge line,
+the Novidades disc and the "Seu agente de IA" row; the note quote's left rule. **In one row the kind colours the left
+disc; the module is a small logo or a coloured name**, never a second disc.
+
+### 3. Screens
+
+Each main screen has one accent: `Screen`'s `area` puts a 40 px round icon disc in its colour beside the title, and
+the sidebar and tab bar draw the active item's icon in it (inactive icons stay muted, the label stays `primary`). Hoje
+and Perfil use the review's colour (the flame's), Código the exercise's, Anotações the note's, Seu agente the agent's;
+Mapa, Trilhas (and the trail cards' icon) and Configurações have their own:
+
+| Id (mark) | Token | Light: mark / soft / ink | Dark: mark / soft / ink |
+|---|---|---|---|
+| Mapa | `area-map` | #8a6a55 / #efeae7 / #826450 | #d9b8a0 / #5b473e / #d9b8a0 |
+| Trilhas | `area-trails` | #c25e00 / #f6e8db / #a75100 | #ffb066 / #644531 / #ffb066 |
+| Configurações | `area-settings` | #63707d / #e9ebed / #5f6c78 | #b4bfca / #534847 / #b4bfca |
+
+Hoje passes `area`, but its mascot already leads the header, so no disc is drawn there (One Flame Rule).
+
+### Named Rules
+
+**The Colour As A Map Rule.** A colour means one thing everywhere: a module, a kind of content or a screen. Use the
+tint of what the thing *is* (`MODULE_TINTS[track]`, `KIND_TINTS[kind]`), never a colour picked for looks.
+
+**The Logo And Name Rule.** An identity colour always travels with its logo or icon and its name. Thirteen hues cannot
+all stay apart for every kind of colour vision; the icon and the name carry the meaning.
+
+- **Do** put the kind on the left disc and the module as a small logo or coloured name in the same row.
+- **Do** use `ink` for text, `mark` for icons and bars, `soft` for discs and chips.
+- **Do** keep one accent per screen header, and keep "Você está aqui", the primary button and focus in `primary`.
+- **Don't** fill cards or whole surfaces with an identity colour, or put two identity discs in one row.
+- **Don't** use a mark as text (only the ink reaches 4.5:1), or build class names from ids.
+- **Don't** draw a logo that is not the technology's real mark; without one, use the lucide icon.
 
 ## Typography
 
@@ -788,12 +891,15 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 | `DeviceCard` (`screens/tabs/`) | "Aparência" in Configurações: Tema (Sistema / Claro / Escuro as `aria-pressed` buttons with an icon) and the "Animações do mascote" switch. |
 | `WeekStrip` | Seven lit/unlit dots; no generic equivalent. |
 | `MasteryBar`, `MasteryDot` | Mastery colours are a Lume concept. `MasteryBar` takes `className="h-1.5"` for the thin bars on track cards and rows. |
-| `TrackCard` | A chosen track in the Mapa list: an `article` styled like a card whose title link covers it (hover lifts it; focus rings the whole card), with the icon tile, the order number before the title, a state pill (`trackTrails`): "Concluída" success with a check, "Atual" default with a pin (and the card's `border-primary shadow-glow-soft`, the only lit track card), "Em andamento" on the raised surface, "A seguir" outline, none for the rest ("depois": transparent card, raised icon tile); the description, thin mastery bar and "X de Y conceitos dominados", "Caminho: X de Y passos feitos" when the path has steps there, then "N passos prontos" or "Nada preparado ainda" with a quiet "Pedir ao agente" button that opens the request below it (above the covering link). Pills never rely on colour alone. |
+| `TrackCard` | A chosen track in the Mapa list: an `article` styled like a card whose title link covers it (hover lifts it; focus rings the whole card), with the module's `ModuleIcon` and a 3 px line in its colour along the top edge, the order number before the title, a state pill (`trackTrails`): "Concluída" success with a check, "Atual" default with a pin (and the card's `border-primary shadow-glow-soft`, the only lit track card), "Em andamento" on the raised surface, "A seguir" outline, none for the rest ("depois": transparent card); the description, thin mastery bar and "X de Y conceitos dominados", "Caminho: X de Y passos feitos" when the path has steps there, then "N passos prontos" or "Nada preparado ainda" with a quiet "Pedir ao agente" button that opens the request below it (above the covering link). Pills never rely on colour alone. |
 | `RequestBox` / `RequestDisclosure` (`components/AgentRequest.tsx`) | A request for the agent: the quoted text in a dashed sunken box with "Copiar pedido" (and "Como pedir ao agente" when asked); the disclosure is a quiet dashed row that opens the box in place. |
 | `NotesLink` | The ghost "Anotações" link with the count in an `accent` pill, beside the Mapa's title. |
 | `ConceptTile` | A concept on a track map: a dense tile tinted by mastery, with its depth label and what the agent prepared (book for the base, code + count for the exercises, a green check once all its steps are done); the concept of the step to continue from is lit with "Você está aqui" (else the recommended one, "Próximo"). `fresh`: a 10 px `primary` dot with a page-coloured ring on the top-right corner (outside the mastery dot) when the agent sent it something new; "novo do seu agente" in its label. |
 | `TrackPicker` | Controlled multi-select of modules as toggle cards (`aria-pressed`), with a count ("N de 13 módulos escolhidos", polite live region) and a ghost "Selecionar tudo" button that becomes "Limpar seleção" once every module is on; `browse` adds a 44 px eye button "Ver o que tem" beside each, to its map. Used by the onboarding and Trilhas. |
 | `TrailCard` / `ModuleChips` (`components/TrailCards.tsx`) | A ready-made trail: a 40 px round `accent` icon, the title (`h3`), the description, "N módulos · M conceitos", the modules as chips (icon + title on the raised surface; past six, a dashed "+N" that grows the list to show the rest in place), a pill whose room is always kept (shown with `lit`, which also lights the card: `border-primary shadow-glow-select`) and its action below. Used by Trilhas and the onboarding. |
+| `ModuleIcon` (`components/ModuleIcon.tsx`) | A module's identity: its technology's logo (`lib/trackLogos.ts`) or its lucide icon, in the module colour, on its soft disc (`variant="disc"`, 40 px `rounded-lg` by default, sized by `className`) or bare. Decorative; the name is always beside it. See Cor como mapa. |
+| `KindIcon` (`components/KindIcon.tsx`) | What a thing is: base, exercício, pergunta, anotação, reforço or agente, each with its icon and colour, on its soft disc (32 px by default) or bare. Decorative; a label says the same. |
+| `ModuleBadge` / `ReinforceBadge` | "Módulo · Conceito" as an outline pill in the module's ink and edge, with its logo (review, base, exercise, the Novidades chips); "Reforço" in the reinforcement's coral with its icon. |
 | `StableLabel` (`components/StableLabel.tsx`) | Labels that swap in place ("Copiar" / "Copiado", "Selecionar tudo" / "Limpar seleção") stacked in one grid cell, the others `invisible`, so the control never changes width. Used by `CopyButton` and `TrackPicker`. |
 | `CodeBlock`, `Snippet` | Small token highlighter in the Lume palette; snippets add copy and select-all. |
 | `TabBar`, `Sidebar` | Navigation with a gliding highlight (bottom on phones/tablets, left on desktop). |
@@ -806,7 +912,7 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 | `GoalRing` | Today's goal: a 72 px ring (6 px raised track, `primary` arc with round caps, fills from empty), the done count (`CountUp`) over "de 10" in the middle; `role="img"` with "Meta de hoje: 3 de 10". On Hoje's today card, right of the big number or title. |
 | `CountUp` | A number that counts up on mount and rolls when it changes (tabular figures); screen readers get only the final value. Instant under reduced motion. |
 | `NewsDot` | The 8 px `primary` dot (with `shadow-glow-dot`) on the Hoje icon of the tab bar and sidebar while there is unseen news and another tab is open, and on the Código icon while there are unseen new exercises; adds ", novidades" to the link's name. |
-| `ExerciseRow` | A coding exercise as a link row (used on Hoje, the Código tab and the concept sheet; `state` is passed to the link, so the Código tab's rows bring "back" there): 32 px `accent`-tint icon tile, title and a quiet line (tests and last run, or the concept), the state as a `Badge` ("Novo" outline, "Em andamento" `default`, "Resolvido" `success`) and a chevron. |
+| `ExerciseRow` | A coding exercise as a link row (used on Hoje, the Código tab and the concept sheet; `state` is passed to the link, so the Código tab's rows bring "back" there): 32 px `KindIcon` (exercise), title and a quiet line (tests and last run, or the concept, led by the module's logo when `track` is given), the state as a `Badge` ("Novo" outline, "Em andamento" `default`, "Resolvido" `success`) and a chevron. |
 | `CodeEditor` (`screens/exercise/`) | CodeMirror 6 themed with the Lume tokens: page background, JetBrains Mono 14 px at 1.6, line numbers in the placeholder colour, `primary` caret and `--code-selection`, the same syntax colours as `CodeBlock` (the theme follows Aparência through a CodeMirror `Compartment`), two-space indents, bracket closing and completion. Tab indents (Escape, then Tab, leaves); Ctrl/Cmd+Enter runs. Loaded only with the exercise screen. No library editor component fits the kit. |
 | `TestResults`, `ConsoleOutput` (`screens/exercise/`) | The exercise's tests as rows: before a run a grey circle; after, a green check with a `mastery-green/30` border and 6 % tint, or a red cross with the failure message in mono below; the run's error (syntax, load, timeout) above in a red-tinted mono box. The console as a mono `pre` of fixed height (34dvh, at least 11rem, scrolls, the learner can drag it taller) above the tests, so filling it never moves the rows (errors red, warnings yellow). |
 | `ExercisePrompt` (`screens/exercise/`) | The agent's prompt as paragraphs, `inline code` and fenced blocks (`CodeBlock`); never HTML. |

@@ -5,7 +5,9 @@ import { Link, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
+import { ModuleIcon } from '../../components/ModuleIcon';
 import { NoteCommentField } from '../../components/NoteCommentField';
 import { NoteQuote } from '../../components/NotePanel';
 import { Screen } from '../../components/Screen';
@@ -13,6 +15,7 @@ import { LoadError, Notice, TabSkeleton } from '../../components/Status';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
 import { formatDate, plural } from '../../lib/format';
+import { MODULE_TINTS } from '../../lib/identity';
 import { useSubmit } from '../../lib/useSubmit';
 
 const TITLE = 'Anotações';
@@ -68,7 +71,7 @@ export function Notes() {
 
   if (notes.length === 0) {
     return (
-      <Screen title={TITLE} subtitle={SUBTITLE}>
+      <Screen title={TITLE} subtitle={SUBTITLE} area="notes">
         <Card tone="highlight">
           <LumeMascot state="curioso" size={80} />
           <h2 className="text-lg leading-[1.3]">Nenhuma anotação ainda</h2>
@@ -94,7 +97,7 @@ export function Notes() {
     );
 
   return (
-    <Screen title={TITLE} subtitle={SUBTITLE}>
+    <Screen title={TITLE} subtitle={SUBTITLE} area="notes">
       <div className="flex flex-col gap-3">
         <div className="relative">
           <Search size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -142,7 +145,12 @@ function NoteGroupSection({
     <section className="flex flex-col gap-3" aria-labelledby={headingId}>
       <h2 id={headingId} className="flex flex-wrap items-baseline gap-x-3 text-base leading-[1.5] font-bold">
         <span>{concept?.title ?? 'Conceito'}</span>
-        {concept && <span className="text-sm font-semibold text-muted-foreground">{TRACK_META[concept.track].title}</span>}
+        {concept && (
+          <span className={cn('inline-flex items-center gap-1.5 self-center text-sm font-semibold', MODULE_TINTS[concept.track].ink)}>
+            <ModuleIcon track={concept.track} size={14} variant="bare" />
+            {TRACK_META[concept.track].title}
+          </span>
+        )}
       </h2>
       <ul className="flex flex-col gap-3">
         {group.notes.map((note) => (

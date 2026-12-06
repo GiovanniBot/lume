@@ -12,13 +12,14 @@ import {
   type PathStep,
   type Track,
 } from '@lume/core';
-import { ArrowRight, BookOpen, CalendarCheck, Check, CodeXml, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Check, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
 import { CountUp } from '../../components/CountUp';
 import { EvolutionCelebration } from '../../components/mascot/EvolutionCelebration';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
@@ -26,8 +27,10 @@ import { ExerciseRow } from '../../components/ExerciseRow';
 import { GoalRing } from '../../components/GoalRing';
 import { IconDisc } from '../../components/IconDisc';
 import { InstallHint } from '../../components/InstallHint';
+import { KindIcon } from '../../components/KindIcon';
 import { MasteryBar } from '../../components/MasteryBar';
 import { MasteryDot } from '../../components/MasteryDot';
+import { ModuleIcon } from '../../components/ModuleIcon';
 import { NoQuestions } from '../../components/NoQuestions';
 import { Nudge } from '../../components/Nudge';
 import { Screen } from '../../components/Screen';
@@ -40,6 +43,7 @@ import { AGENT_PATH } from '../../components/tabs';
 import { agentStatus, hasAgentContent, readAgentStep, showConnectNudge } from '../../lib/agentSetup';
 import { useStore } from '../../data/storeContext';
 import { useNews, useStudyData } from '../../data/studyDataContext';
+import { KIND_TINTS, MODULE_TINTS } from '../../lib/identity';
 import { greeting, MASTERY_LABELS, plural, relativeDay, samplePackMessage, streakText } from '../../lib/format';
 import { masteryCounts, upcomingReviews, type MasteryCounts, type UpcomingReview } from '../../lib/mastery';
 import { stageMascot } from '../../lib/evolution';
@@ -48,7 +52,6 @@ import { pathCardTarget, PATH_STATE, stepKindLabel, stepTitle } from '../../lib/
 import { daysAway, nextStudyConcept, planToday, WELCOME_BACK_AFTER_DAYS, type StudyData, type TodayPlan } from '../../lib/today';
 import { useLearnerEvolution } from '../../lib/useEvolution';
 import { useIsDesktop } from '../../lib/useMediaQuery';
-import { TRACK_ICONS } from '../../lib/trackIcons';
 import { trackProgress, type TrackProgress } from '../../lib/tracks';
 import { currentTrail, trailName } from '../../lib/trails';
 import { NewsCard } from './NewsCard';
@@ -100,6 +103,7 @@ export function Today() {
   return (
     <Screen
       title={greeting(now, profile.timezone, profile.displayName)}
+      area="today"
       subtitle={
         (welcomeBack ? 'Que bom ter você de volta! ' : '') +
         streakText(plan.streak, plan.hasQuestions) +
@@ -265,7 +269,7 @@ function ConnectAgentCard({ store, enter }: { store: CloudDataStore; enter: Ente
     <motion.div {...enter}>
       <Card className="gap-3 md:flex-row md:items-center md:justify-between">
         <p className="flex items-start gap-2">
-          <Sparkles size={18} className="mt-1 flex-none text-primary" aria-hidden />
+          <Sparkles size={18} className={cn('mt-1 flex-none', KIND_TINTS.agent.mark)} aria-hidden />
           Conecte o seu agente para receber bases, exercícios e perguntas.
         </p>
         <Button asChild variant="secondary" size="sm" className="self-start md:self-auto">
@@ -320,7 +324,6 @@ function PathCard({ steps, concepts, primary, enter }: { steps: PathStep[]; conc
   const { step } = target;
   const concept = concepts.find((item) => item.id === step.conceptId);
   const { done, total } = pathProgress(steps);
-  const Icon = step.kind === 'lesson' ? BookOpen : CodeXml;
   return (
     <motion.div {...enter}>
       <Card>
@@ -331,17 +334,22 @@ function PathCard({ steps, concepts, primary, enter }: { steps: PathStep[]; conc
           </span>
         </div>
         <div className="flex items-start gap-3">
-          <span className="grid size-8 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
-            <Icon size={16} />
-          </span>
+          {/* The next step's kind: a base, an exercise, or a reinforcement written after a mistake. */}
+          <KindIcon kind={target.kind === 'reinforcement' ? 'reinforce' : step.kind} />
           <p className="flex min-w-0 flex-col">
             <span className="font-semibold">
               {target.kind === 'reinforcement' ? `Reforço: ${stepTitle(step)}` : `Próximo: ${stepKindLabel(step)} · ${stepTitle(step)}`}
             </span>
             <span className="text-sm text-muted-foreground">
-              {target.kind === 'reinforcement'
-                ? 'Seu agente preparou uma base sobre algo que você errou.'
-                : concept && `${TRACK_META[concept.track].title} · ${concept.title}`}
+              {target.kind === 'reinforcement' ? (
+                'Seu agente preparou uma base sobre algo que você errou.'
+              ) : (
+                concept && (
+                  <>
+                    <span className={cn('font-semibold', MODULE_TINTS[concept.track].ink)}>{TRACK_META[concept.track].title}</span> · {concept.title}
+                  </>
+                )
+              )}
             </span>
           </p>
         </div>
@@ -379,6 +387,7 @@ function ExercisesCard({ exercises, concepts, next, enter }: { exercises: Exerci
   const solved = active.length - open.length;
   const low = open.length > 0 && exercisesRunningLow(exercises);
   const titles = new Map(concepts.map((concept) => [concept.id, concept.title]));
+  const tracks = new Map(concepts.map((concept) => [concept.id, concept.track]));
   const rows = open.slice(0, EXERCISES_SHOWN);
   // After the rows: the next things in the card rise in one after another.
   const after = (step: number) => ({
@@ -390,8 +399,11 @@ function ExercisesCard({ exercises, concepts, next, enter }: { exercises: Exerci
   return (
     <motion.div {...enter}>
       <Card>
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-base leading-[1.5] font-bold">Exercícios de código</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2.5 text-base leading-[1.5] font-bold">
+            <KindIcon kind="exercise" size={15} className="size-7" />
+            Exercícios de código
+          </h2>
           {active.length > 0 && (
             <span className="text-sm font-bold text-muted-foreground">
               {open.length > 0 ? `${open.length} em aberto` : plural(solved, 'resolvido')}
@@ -423,13 +435,13 @@ function ExercisesCard({ exercises, concepts, next, enter }: { exercises: Exerci
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25, ease: EASE_LUME, delay: 0.1 + index * 0.06 }}
                 >
-                  <ExerciseRow exercise={exercise} detail={titles.get(exercise.conceptId)} />
+                  <ExerciseRow exercise={exercise} detail={titles.get(exercise.conceptId)} track={tracks.get(exercise.conceptId)} />
                 </motion.li>
               ))}
             </ul>
             {low && (
               <motion.p className="flex items-start gap-2 text-sm" {...after(1)}>
-                <Sparkles size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
+                <Sparkles size={18} className={cn('mt-0.5 flex-none', KIND_TINTS.agent.mark)} aria-hidden />
                 <span>
                   Seus exercícios estão acabando.{' '}
                   <Link to="/configuracoes/agente" className="font-bold">
@@ -500,7 +512,6 @@ function TracksSummary({ tracks, progress }: { tracks: readonly Track[]; progres
       </h2>
       <ul className="-mx-2 flex flex-col">
         {tracks.map((track) => {
-          const Icon = TRACK_ICONS[track];
           const { counts, total } = progress[track];
           return (
             <li key={track}>
@@ -508,9 +519,7 @@ function TracksSummary({ tracks, progress }: { tracks: readonly Track[]; progres
                 to={`/mapa/${track}`}
                 className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-2 text-foreground no-underline transition-colors duration-200 ease-lume hover:bg-raised"
               >
-                <span className="grid size-8 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
-                  <Icon size={16} />
-                </span>
+                <ModuleIcon track={track} size={16} className="size-8" />
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <span className="truncate text-sm font-semibold">{TRACK_META[track].title}</span>
                   <MasteryBar counts={counts} className="h-1.5" />
@@ -561,6 +570,7 @@ function DueCard({ plan, dailyGoal, quiet }: { plan: TodayPlan; dailyGoal: numbe
       <h2 className="sr-only">Revisão de hoje</h2>
       <div className="flex items-start justify-between gap-4">
         <p className="text-lg leading-[1.3] font-bold">
+          <KindIcon kind="review" size={15} className="mb-3 size-7" />
           <strong className="block font-display text-[3rem] leading-none text-primary">
             <CountUp value={plan.sessionSize} />
           </strong>
@@ -594,7 +604,10 @@ function GoalMetCard({ plan, dailyGoal, quiet }: { plan: TodayPlan; dailyGoal: n
     <Card tone={quiet ? 'default' : 'highlight'}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg leading-[1.3]">Meta de hoje cumprida</h2>
+          <h2 className="flex items-center gap-2.5 text-lg leading-[1.3]">
+            <KindIcon kind="review" size={15} className="size-7" />
+            Meta de hoje cumprida
+          </h2>
           <p className="text-muted-foreground">
             Você revisou {plural(plan.done, 'conceito')} hoje. Ainda {plan.due === 1 ? 'há 1 marcado' : `há ${plan.due} marcados`}; se
             quiser, dá para adiantar.

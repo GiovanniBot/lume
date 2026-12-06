@@ -1,6 +1,6 @@
 import { stepHref, stepKey, TRACK_META, type Concept, type Day, type Mastery, type MasteryColor, type PathStep } from '@lume/core';
 import { chapterTitle } from '@lume/core/catalog';
-import { ArrowRight, BookOpen, ChevronRight, MessageSquarePlus } from 'lucide-react';
+import { ArrowRight, ChevronRight, MessageSquarePlus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
@@ -8,9 +8,13 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { RequestBox, RequestDisclosure } from '../../components/AgentRequest';
 import { ExerciseRow } from '../../components/ExerciseRow';
+import { KindIcon } from '../../components/KindIcon';
 import { MasteryDot } from '../../components/MasteryDot';
+import { ModuleIcon } from '../../components/ModuleIcon';
+import { ReinforceBadge } from '../../components/ReinforceBadge';
 import { useStore } from '../../data/storeContext';
 import { DEPTH_LABELS, DEPTH_MEANING, MASTERY_LABELS, MASTERY_MEANING, relativeDay } from '../../lib/format';
+import { MODULE_TINTS } from '../../lib/identity';
 import { conceptRequest, exerciseRequest, lessonRequest, PATH_STATE } from '../../lib/path';
 import { missingHalf, type ConceptMarks } from '../../lib/trail';
 
@@ -40,10 +44,14 @@ export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsP
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm font-extrabold tracking-[0.08em] text-primary uppercase">
-        {TRACK_META[concept.track].title}
-        {/* A chapter named like the concept would only repeat the title above. */}
-        {chapter !== concept.title && ` · ${chapter}`}
+      {/* Where it lives, in its module's colour, beside its logo. */}
+      <p className={cn('flex items-center gap-2 text-sm font-extrabold tracking-[0.08em] uppercase', MODULE_TINTS[concept.track].ink)}>
+        <ModuleIcon track={concept.track} size={16} variant="bare" />
+        <span>
+          {TRACK_META[concept.track].title}
+          {/* A chapter named like the concept would only repeat the title above. */}
+          {chapter !== concept.title && ` · ${chapter}`}
+        </span>
       </p>
       <p>{concept.summary}</p>
 
@@ -169,15 +177,13 @@ function LessonRow({ step }: { step: Extract<PathStep, { kind: 'lesson' }> }) {
   return (
     <Link to={stepHref(step)} state={PATH_STATE} className="group block rounded-lg text-foreground no-underline">
       <span className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 transition-[translate,border-color,box-shadow] duration-200 ease-lume group-hover:-translate-y-0.5 group-hover:border-muted-foreground group-hover:shadow-float">
-        <span className="grid size-8 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
-          <BookOpen size={16} />
-        </span>
+        <KindIcon kind="lesson" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="line-clamp-2 leading-snug font-semibold">{lesson.title}</span>
           <span className="truncate text-sm text-muted-foreground">Base</span>
         </span>
         <span className="flex flex-none flex-wrap justify-end gap-1">
-          {lesson.reason === 'reinforcement' && <Badge>Reforço</Badge>}
+          {lesson.reason === 'reinforcement' && <ReinforceBadge />}
           {step.done ? <Badge variant="success">Lida</Badge> : <Badge variant="outline">Nova</Badge>}
         </span>
         <ChevronRight size={18} className="flex-none text-muted-foreground" aria-hidden />

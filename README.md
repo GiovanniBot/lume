@@ -241,6 +241,10 @@ In Supabase, the Site URL (and so the OAuth consent page) is `https://lume-estud
   and [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono), all under the
   [SIL Open Font License 1.1](https://openfontlicense.org). The licence text ships with each package
   (`node_modules/@fontsource/*/LICENSE`).
+- Technology logos on the modules (HTML5, CSS3, JavaScript, TypeScript, React, Git, Node.js, Docker, Vitest): path data
+  from [Simple Icons](https://simpleicons.org), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+  (`apps/web/src/lib/trackLogos.ts`). The names and logos are trademarks of their owners, used only to identify each
+  technology.
 
 ## License
 

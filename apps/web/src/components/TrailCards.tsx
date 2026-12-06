@@ -7,7 +7,8 @@ import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { EASE_LUME } from '../lib/motion';
 import type { Trail, TrailId } from '../lib/trails';
-import { TRACK_ICONS } from '../lib/trackIcons';
+import { AREA_TINTS } from '../lib/identity';
+import { ModuleIcon } from './ModuleIcon';
 
 const TRAIL_ICONS: Record<TrailId, LucideIcon> = {
   'from-zero': Sprout,
@@ -48,15 +49,12 @@ export function ModuleChips({ tracks, label = 'Módulos', collapse = true }: { t
 
   return (
     <ul ref={list} className="flex flex-wrap gap-2" aria-label={label}>
-      {shown.map((track) => {
-        const Icon = TRACK_ICONS[track];
-        return (
-          <li key={track} className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-raised px-3 py-1 text-sm font-semibold">
-            <Icon size={16} className="text-primary" aria-hidden />
-            {TRACK_META[track].title}
-          </li>
-        );
-      })}
+      {shown.map((track) => (
+        <li key={track} className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-raised px-3 py-1 text-sm font-semibold">
+          <ModuleIcon track={track} size={16} variant="bare" />
+          {TRACK_META[track].title}
+        </li>
+      ))}
       {hidden > 0 && (
         <li>
           <button
@@ -97,7 +95,8 @@ export function TrailCard({ trail, concepts, pill, lit = false, children }: Trai
       className={cn('relative h-full border-[1.5px] transition-[border-color,background-color,box-shadow] duration-200 ease-lume', lit && 'border-primary shadow-glow-select')}
     >
       <div className="flex items-start gap-3">
-        <span className="grid size-10 flex-none place-items-center rounded-full bg-accent text-primary" aria-hidden>
+        {/* A trail is a signpost: the Trilhas screen's colour. */}
+        <span className={cn('grid size-10 flex-none place-items-center rounded-full', AREA_TINTS.trails.soft, AREA_TINTS.trails.mark)} aria-hidden>
           <Icon size={20} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">

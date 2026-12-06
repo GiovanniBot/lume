@@ -3,7 +3,7 @@ import { Check, CheckCheck, Eye, X } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { TRACK_ICONS } from '../lib/trackIcons';
+import { ModuleIcon } from './ModuleIcon';
 import { StableLabel } from './StableLabel';
 
 interface TrackPickerProps {
@@ -48,7 +48,6 @@ export function TrackPicker({ value, onChange, layout = 'grid', browse = false }
       </div>
       <ul className={cn('grid gap-2', layout === 'grid' && 'md:grid-cols-2 lg:grid-cols-3')} aria-label="Módulos">
         {TRACKS.map((track) => {
-          const Icon = TRACK_ICONS[track];
           const on = selected.has(track);
           return (
             <li key={track} className="flex gap-2">
@@ -61,9 +60,7 @@ export function TrackPicker({ value, onChange, layout = 'grid', browse = false }
                   on && 'border-primary bg-accent shadow-glow-select hover:border-primary',
                 )}
               >
-                <span className="grid size-10 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
-                  <Icon size={20} />
-                </span>
+                <ModuleIcon track={track} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="font-bold">{TRACK_META[track].title}</span>
                   <span className="text-sm text-muted-foreground">{TRACK_META[track].description}</span>

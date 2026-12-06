@@ -7,8 +7,9 @@ import { cn } from '@/lib/utils';
 import { RequestBox } from '../../components/AgentRequest';
 import { MasteryBar } from '../../components/MasteryBar';
 import { MasteryDot } from '../../components/MasteryDot';
+import { ModuleIcon } from '../../components/ModuleIcon';
 import { MASTERY_LABELS, plural } from '../../lib/format';
-import { TRACK_ICONS } from '../../lib/trackIcons';
+import { MODULE_TINTS } from '../../lib/identity';
 import type { TrackTrail } from '../../lib/trail';
 import type { TrackProgress } from '../../lib/tracks';
 
@@ -26,7 +27,6 @@ interface TrackCardProps {
  * title is the link and covers the card; "Pedir ao agente" sits above it and opens the request in place.
  */
 export function TrackCard({ track, progress, trail, request }: TrackCardProps) {
-  const Icon = TRACK_ICONS[track];
   const { title, description } = TRACK_META[track];
   const { counts, total } = progress;
   const { state, order, ready, pathDone, pathTotal } = trail;
@@ -39,10 +39,10 @@ export function TrackCard({ track, progress, trail, request }: TrackCardProps) {
         state === 'later' && 'bg-transparent',
       )}
     >
+      {/* The module's colour: a thin line along the top edge, and its logo on its tint. */}
+      <span className={cn('absolute inset-x-5 -top-px h-[3px] rounded-b-full', MODULE_TINTS[track].fill)} aria-hidden />
       <div className="flex items-start justify-between gap-3">
-        <span className={cn('grid size-10 flex-none place-items-center rounded-lg', state === 'later' ? 'bg-raised text-muted-foreground' : 'bg-accent text-primary')} aria-hidden>
-          <Icon size={20} />
-        </span>
+        <ModuleIcon track={track} />
         <StatePill state={state} />
       </div>
       <div className="flex flex-col gap-1">

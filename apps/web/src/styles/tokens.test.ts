@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { TRACKS } from '@lume/core';
 import { describe, expect, it } from 'vitest';
+import { KINDS } from '../lib/identity';
 import tokens from './lume/tokens.json';
 
 const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8');
@@ -43,6 +45,13 @@ function contrast(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
+/**
+ * Colour as a map: every module, kind of content and screen accent (`--module-js`, `--kind-lesson`, `--area-map`).
+ * Its ink is text, 4.5:1; its mark is an icon or a bar, 3:1; both on every surface it sits on and on its own tint.
+ */
+const IDENTITIES = [...TRACKS.map((id) => `--module-${id}`), ...KINDS.map((id) => `--kind-${id}`), ...['map', 'trails', 'settings'].map((id) => `--area-${id}`)];
+const SURFACES = ['--background', '--card', '--raised', '--highlight', '--popover'];
+
 /** Text (and icons read as text) on its grounds: WCAG AA for normal text, 4.5:1. */
 const TEXT: [string, string[]][] = [
   ['--foreground', ['--background', '--card', '--raised', '--highlight', '--popover']],
@@ -66,6 +75,7 @@ const TEXT: [string, string[]][] = [
   ['--code-string', ['--note-mark']],
   ['--code-number', ['--note-mark']],
   ['--code-function', ['--note-mark']],
+  ...IDENTITIES.map((id): [string, string[]] => [`${id}-ink`, [...SURFACES, `${id}-soft`]]),
 ];
 
 /** Controls, focus and meaningful graphics: 3:1 against what is next to them. */
@@ -78,6 +88,7 @@ const GRAPHICS: [string, string[]][] = [
   ['--mastery-red', ['--background', '--card']],
   // A code comment inside a highlighted passage: muted on purpose, still 3:1.
   ['--code-comment', ['--note-mark']],
+  ...IDENTITIES.map((id): [string, string[]] => [id, [...SURFACES, `${id}-soft`]]),
 ];
 
 describe.each([

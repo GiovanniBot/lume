@@ -3,6 +3,7 @@ import { useCallback, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Screen } from '../../components/Screen';
 import { LoadError, Notice, TabSkeleton } from '../../components/Status';
@@ -14,6 +15,7 @@ import { useStudyData } from '../../data/studyDataContext';
 import { useLoad } from '../../data/useLoad';
 import { AGENT_STATUS_TEXT, agentStatus } from '../../lib/agentSetup';
 import { datedFilename, downloadJson } from '../../lib/download';
+import { KIND_TINTS } from '../../lib/identity';
 import { useSubmit } from '../../lib/useSubmit';
 import { syncReminder } from '../../reminder/notifications';
 import { clearNewsDeviceData } from '../../news/seenStore';
@@ -35,7 +37,7 @@ export function Settings() {
   if (profile.status === 'error') return <LoadError onRetry={profile.reload} />;
 
   return (
-    <Screen title="Configurações" back={{ to: '/perfil', label: 'Perfil' }}>
+    <Screen title="Configurações" area="settings" back={{ to: '/perfil', label: 'Perfil' }}>
       <AgentRow store={store} />
       {/* Wide screens: the app's settings on the left, data, account and links on the right. */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
@@ -71,7 +73,8 @@ function AgentRow({ store }: { store: DataStore }) {
     : null;
   return (
     <Card as="section" aria-labelledby="settings-agent" className="gap-4 md:flex-row md:items-center">
-      <span className="grid size-12 flex-none place-items-center rounded-xl bg-accent text-primary" aria-hidden>
+      {/* The agent's own colour, as on its screen. */}
+      <span className={cn('grid size-12 flex-none place-items-center rounded-xl', KIND_TINTS.agent.soft, KIND_TINTS.agent.mark)} aria-hidden>
         <Sparkles size={24} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">

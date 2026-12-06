@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { KindIcon } from '../../components/KindIcon';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
 import type { MascotState } from '../../components/mascot/mascotStates';
+import { ModuleBadge } from '../../components/ModuleBadge';
 import { PathBar } from '../../components/PathBar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LoadError, Loading, Notice } from '../../components/Status';
@@ -17,6 +19,7 @@ import { UserFacingError } from '../../data/DataStore';
 import { useSession, useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
 import { usePathSteps } from '../../data/usePathSteps';
+import { KIND_TINTS } from '../../lib/identity';
 import { openedInPath } from '../../lib/path';
 import { tokenColor } from '../../lib/motion';
 import { useIsDesktop } from '../../lib/useMediaQuery';
@@ -358,7 +361,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   const promptSection = (
     <section className="flex flex-col gap-4" aria-labelledby="exercise-title">
       <div className="flex flex-wrap gap-2">
-        {concept && <Badge variant="outline">{concept.title}</Badge>}
+        {concept && <ModuleBadge track={concept.track}>{concept.title}</ModuleBadge>}
         {(solvedBefore || solvedNow) && <Badge className="bg-mastery-green/12 text-mastery-green">Resolvido</Badge>}
       </div>
       <h1 id="exercise-title" className="text-[1.375rem] leading-[1.3] lg:text-[1.625rem]">
@@ -541,7 +544,10 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
           {back.short}
         </Link>
       </Button>
-      <span className="min-w-0 flex-1 truncate text-sm font-bold text-muted-foreground">Exercício de código</span>
+      <span className={cn('flex min-w-0 flex-1 items-center gap-2 text-sm font-bold', KIND_TINTS.exercise.ink)}>
+        <KindIcon kind="exercise" size={16} variant="bare" />
+        <span className="truncate">Exercício de código</span>
+      </span>
     </header>
   );
 

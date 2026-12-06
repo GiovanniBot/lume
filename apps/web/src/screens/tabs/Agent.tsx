@@ -9,6 +9,7 @@ export function Agent() {
   return (
     <Screen
       title="Seu agente de IA"
+      area="agent"
       back={{ to: '/configuracoes', label: 'Configurações' }}
       subtitle="Seu ChatGPT ou Claude vira seu tutor e deixa aqui as perguntas da revisão. O Lume nunca vê suas conversas."
     >

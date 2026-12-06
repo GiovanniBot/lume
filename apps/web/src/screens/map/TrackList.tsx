@@ -1,11 +1,13 @@
 import { buildPath, pathProgress, stepHref, TRACK_META, type MasteryColor, type PathStep, type Track } from '@lume/core';
-import { ArrowRight, BookOpen, CodeXml, Signpost } from 'lucide-react';
+import { ArrowRight, Signpost } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import { RequestBox } from '../../components/AgentRequest';
+import { KindIcon } from '../../components/KindIcon';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
 import { MasteryBar } from '../../components/MasteryBar';
 import { MasteryDot } from '../../components/MasteryDot';
@@ -16,6 +18,7 @@ import { useStudyData } from '../../data/studyDataContext';
 import type { LoadedStudyData } from '../../data/useStudyData';
 import { useFirstCelebration } from '../../lib/celebrated';
 import { MASTERY_LABELS } from '../../lib/format';
+import { MODULE_TINTS } from '../../lib/identity';
 import { emptyCounts, masteryColorOf } from '../../lib/mastery';
 import { EASE_LUME } from '../../lib/motion';
 import { PATH_START_REQUEST, PATH_STATE, pathCardTarget, pathMoreRequest, stepKindLabel, stepTitle } from '../../lib/path';
@@ -70,7 +73,7 @@ export function TrackList() {
 
   if (mine.length === 0) {
     return (
-      <Screen title={TITLE} subtitle={SUBTITLE} aside={<NotesLink />} className="lg:max-w-[1120px]">
+      <Screen title={TITLE} subtitle={SUBTITLE} area="map" aside={<NotesLink />} className="lg:max-w-[1120px]">
         <motion.div {...rise()}>
           <Card tone="highlight" className="items-start">
             <LumeMascot state="curioso" size={80} />
@@ -83,7 +86,7 @@ export function TrackList() {
   }
 
   return (
-    <Screen title={TITLE} subtitle={trailLine(studyTracks)} aside={<NotesLink />} className="lg:max-w-[1120px]">
+    <Screen title={TITLE} subtitle={trailLine(studyTracks)} area="map" aside={<NotesLink />} className="lg:max-w-[1120px]">
       <motion.div {...rise()}>
         <TotalCard tracks={mine} progress={progress} steps={steps} />
       </motion.div>
@@ -170,21 +173,26 @@ function ContinueCard({ data, steps, atEnd }: { data: LoadedStudyData; steps: re
   }
 
   const concept = data.concepts.find((item) => item.id === pending.conceptId);
-  const Icon = pending.kind === 'lesson' ? BookOpen : CodeXml;
   const reinforcement = target.kind === 'reinforcement';
   return (
     <Card tone="highlight">
       <h2 className="text-base leading-[1.5] font-bold">Continuar de onde parei</h2>
       <div className="flex items-start gap-3">
-        <span className="grid size-10 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
-          <Icon size={20} />
-        </span>
+        <KindIcon kind={reinforcement ? 'reinforce' : pending.kind} size={20} className="size-10" />
         <p className="flex min-w-0 flex-col">
           <span className="font-semibold">
             {reinforcement ? 'Reforço' : stepKindLabel(pending)} · {stepTitle(pending)}
           </span>
           <span className="text-sm text-muted-foreground">
-            {reinforcement ? 'Seu agente preparou uma base sobre algo que você errou.' : concept && `${concept.title} · ${TRACK_META[concept.track].title}`}
+            {reinforcement ? (
+              'Seu agente preparou uma base sobre algo que você errou.'
+            ) : (
+              concept && (
+                <>
+                  {concept.title} · <span className={cn('font-semibold', MODULE_TINTS[concept.track].ink)}>{TRACK_META[concept.track].title}</span>
+                </>
+              )
+            )}
           </span>
         </p>
       </div>

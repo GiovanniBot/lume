@@ -1,6 +1,6 @@
 import { exerciseStatus, TRACK_META, type Concept, type PathStep } from '@lume/core';
 import { chapterTitle } from '@lume/core/catalog';
-import { BookOpen, Check, ChevronDown, ChevronRight, CodeXml, MessageSquarePlus } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, ChevronRight, MessageSquarePlus } from 'lucide-react';
 import { motion, type HTMLMotionProps } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -9,9 +9,13 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { MODULE_TINTS } from '../lib/identity';
 import { exerciseRequest, groupContents, groupPath, PATH_STATE, prepareBatchRequest, prepareStepRequest, stepKindLabel, stepPosition, stepTitle, type PathGroup } from '../lib/path';
 import { RequestBox, RequestDisclosure } from './AgentRequest';
 import { CopyButton } from './CopyButton';
+import { KindIcon } from './KindIcon';
+import { ModuleIcon } from './ModuleIcon';
+import { ReinforceBadge } from './ReinforceBadge';
 import { EXERCISE_STATUS_LABELS } from '../screens/exercise/exerciseText';
 
 /** How a row enters (the path panel doesn't animate; a caller may stagger the rows). */
@@ -79,7 +83,12 @@ function PathGroupSection({
     <section className="flex flex-col gap-3" aria-labelledby={headingId}>
       <motion.h2 id={headingId} className="flex flex-wrap items-baseline gap-x-3 text-base leading-[1.5] font-bold" {...enter()}>
         <span className={cn(group.done && 'text-muted-foreground')}>{concept?.title ?? 'Conceito'}</span>
-        {concept && <span className="text-sm font-semibold text-muted-foreground">{TRACK_META[concept.track].title}</span>}
+        {concept && (
+          <span className={cn('inline-flex items-center gap-1.5 self-center text-sm font-semibold', MODULE_TINTS[concept.track].ink)}>
+            <ModuleIcon track={concept.track} size={14} variant="bare" />
+            {TRACK_META[concept.track].title}
+          </span>
+        )}
         <span className="text-sm font-semibold text-muted-foreground">{contents.label}</span>
         {contents.missing && (
           <Badge variant="outline" className="self-center border-mastery-yellow/50 text-foreground normal-case">
@@ -204,20 +213,16 @@ export function UpcomingSteps({ upcoming, hasTracks, idPrefix = 'caminho' }: Upc
   );
 }
 
+/** What the step is (a base to read, an exercise to practise), in its kind's colour; muted once its concept is done. */
 function StepIcon({ step, quiet = false }: { step: PathStep; quiet?: boolean }) {
-  const Icon = step.kind === 'lesson' ? BookOpen : CodeXml;
-  return (
-    <span className={cn('grid size-8 flex-none place-items-center rounded-lg', quiet ? 'bg-raised text-muted-foreground' : 'bg-accent text-primary')} aria-hidden>
-      <Icon size={16} />
-    </span>
-  );
+  return <KindIcon kind={step.kind} className={cn(quiet && 'bg-raised text-muted-foreground')} />;
 }
 
 /** The state of a step as a pill: a lesson is "Nova", "Reforço" or "Lida"; an exercise uses the Código tab's words. */
 function StepState({ step }: { step: PathStep }) {
   if (step.kind === 'lesson') {
     if (step.done) return <Badge variant="success">Lida</Badge>;
-    return step.lesson.reason === 'reinforcement' ? <Badge>Reforço</Badge> : <Badge variant="outline">Nova</Badge>;
+    return step.lesson.reason === 'reinforcement' ? <ReinforceBadge /> : <Badge variant="outline">Nova</Badge>;
   }
   const status = exerciseStatus(step.exercise);
   return (

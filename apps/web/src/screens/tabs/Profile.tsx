@@ -25,7 +25,7 @@ export function Profile() {
   if (profile.status === 'error') return <LoadError onRetry={profile.reload} />;
 
   return (
-    <Screen title="Perfil" aside={<SettingsLink />} className="lg:max-w-[640px]">
+    <Screen title="Perfil" area="profile" aside={<SettingsLink />} className="lg:max-w-[640px]">
       <FlameCard />
       <ProfileForm initial={profile.data} />
       <StudyTracksCard initial={profile.data.studyTracks} />

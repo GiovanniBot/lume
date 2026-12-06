@@ -8,13 +8,14 @@ import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { ExerciseRow } from '../../components/ExerciseRow';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
+import { ModuleIcon } from '../../components/ModuleIcon';
 import { Nudge } from '../../components/Nudge';
 import { Screen } from '../../components/Screen';
 import { LoadError, TabSkeleton } from '../../components/Status';
 import { useNews, useStudyData } from '../../data/studyDataContext';
+import { KIND_TINTS } from '../../lib/identity';
 import { EASE_LUME } from '../../lib/motion';
 import { nextStudyConcept } from '../../lib/today';
-import { TRACK_ICONS } from '../../lib/trackIcons';
 import { exerciseDetail, exercisesSubtitle, filterGroups, filterTracks, FROM_EXERCISES, groupExercises } from './exercisesList';
 
 /** Like Hoje, the list rises in one row after another only the first time the tab opens in a session. */
@@ -69,7 +70,7 @@ export function Exercises() {
         <ul className="flex flex-col gap-2">
           {list.map((exercise) => (
             <motion.li key={exercise.id} {...enter()}>
-              <ExerciseRow exercise={exercise} detail={exerciseDetail(exercise, byId)} fresh={fresh.has(exercise.id)} state={FROM_EXERCISES} />
+              <ExerciseRow exercise={exercise} detail={exerciseDetail(exercise, byId)} track={byId.get(exercise.conceptId)?.track} fresh={fresh.has(exercise.id)} state={FROM_EXERCISES} />
             </motion.li>
           ))}
         </ul>
@@ -77,7 +78,7 @@ export function Exercises() {
     );
 
   return (
-    <Screen title="Exercícios de código" subtitle={exercisesSubtitle(groups)}>
+    <Screen title="Exercícios de código" area="code" subtitle={exercisesSubtitle(groups)}>
       {path.total > 0 && (
         <motion.div {...enter()}>
           <PathLink done={path.done} total={path.total} />
@@ -99,15 +100,12 @@ export function Exercises() {
               <FilterChip on={chosen === null} onClick={() => setTrack(null)}>
                 Todas
               </FilterChip>
-              {tracks.map((id) => {
-                const Icon = TRACK_ICONS[id];
-                return (
-                  <FilterChip key={id} on={chosen === id} onClick={() => setTrack(id)}>
-                    <Icon size={16} aria-hidden />
-                    {TRACK_META[id].title}
-                  </FilterChip>
-                );
-              })}
+              {tracks.map((id) => (
+                <FilterChip key={id} on={chosen === id} onClick={() => setTrack(id)}>
+                  <ModuleIcon track={id} size={16} variant="bare" />
+                  {TRACK_META[id].title}
+                </FilterChip>
+              ))}
             </motion.div>
           )}
           <div className="flex flex-col gap-6">
@@ -164,7 +162,7 @@ function PathLink({ done, total }: { done: number; total: number }) {
 function AgentLine({ children, enter }: { children: ReactNode; enter: Enter }) {
   return (
     <motion.p className="flex items-start gap-2 text-sm" {...enter}>
-      <Sparkles size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
+      <Sparkles size={18} className={cn('mt-0.5 flex-none', KIND_TINTS.agent.mark)} aria-hidden />
       <span>
         {children}{' '}
         <Link to="/configuracoes/agente" className="font-bold">

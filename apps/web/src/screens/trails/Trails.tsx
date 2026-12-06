@@ -52,7 +52,7 @@ export function Trails() {
   }
 
   return (
-    <Screen title={TITLE} subtitle={SUBTITLE} className="lg:max-w-[1040px]">
+    <Screen title={TITLE} subtitle={SUBTITLE} area="trails" className="lg:max-w-[1040px]">
       <NowCard tracks={chosen} name={trailName(current)} progress={progress} />
 
       <section className="mt-2 flex flex-col gap-3" aria-labelledby="trilhas-prontas">
@@ -214,7 +214,7 @@ function Customize({ initial, onSave }: { initial: readonly Track[]; onSave: (tr
 function TrailsSkeleton() {
   return (
     <div role="status">
-      <Screen title={TITLE} subtitle={SUBTITLE} className="lg:max-w-[1040px]">
+      <Screen title={TITLE} subtitle={SUBTITLE} area="trails" className="lg:max-w-[1040px]">
         <Skeleton className="h-56" />
         <Skeleton className="mt-2 h-6 w-36 rounded-lg" />
         <div className="grid gap-3 md:grid-cols-2">

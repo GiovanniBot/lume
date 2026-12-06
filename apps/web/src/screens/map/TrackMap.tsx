@@ -24,15 +24,16 @@ import { RequestDisclosure } from '../../components/AgentRequest';
 import { DetailSheet } from '../../components/DetailSheet';
 import { MasteryBar } from '../../components/MasteryBar';
 import { MasteryDot } from '../../components/MasteryDot';
+import { ModuleIcon } from '../../components/ModuleIcon';
 import { LoadError, Notice, TabSkeleton } from '../../components/Status';
 import { useStore } from '../../data/storeContext';
 import { useNews, useStudyData } from '../../data/studyDataContext';
 import type { StudyData } from '../../lib/today';
 import { DEPTH_LABELS, MASTERY_LABELS } from '../../lib/format';
+import { MODULE_TINTS } from '../../lib/identity';
 import { scrollBehavior } from '../../lib/motion';
 import { emptyCounts, masteryColorOf } from '../../lib/mastery';
 import { conceptRequest, PATH_STATE, stepKindLabel, stepTitle } from '../../lib/path';
-import { TRACK_ICONS } from '../../lib/trackIcons';
 import { conceptMarks, continueStep, stepsByConcept } from '../../lib/trail';
 import { nextConcept } from '../../lib/tracks';
 import { useIsDesktop } from '../../lib/useMediaQuery';
@@ -139,7 +140,6 @@ function TrackMapScreen({ track }: { track: Track }) {
   if (data.status === 'loading') return <TabSkeleton className="lg:max-w-[1120px]" />;
   if (data.status === 'error' || !ready || !map) return <LoadError onRetry={data.reload} />;
 
-  const Icon = TRACK_ICONS[track];
   const { title, description } = TRACK_META[track];
   const today = localDay(new Date(), ready.profile.timezone);
   const selected = selectedId ? map.infos.get(selectedId) : undefined;
@@ -160,10 +160,10 @@ function TrackMapScreen({ track }: { track: Track }) {
 
       <header className="mb-2 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="flex items-start gap-4">
-          <span className="grid size-12 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
-            <Icon size={24} />
-          </span>
+          <ModuleIcon track={track} size={26} className="size-12" />
           <div className="flex flex-col gap-1">
+            {/* The module's colour as a short line over its name. */}
+            <span className={cn('h-1 w-10 rounded-full', MODULE_TINTS[track].fill)} aria-hidden />
             <h1>{title}</h1>
             <p className="text-muted-foreground">{description}</p>
           </div>
@@ -171,7 +171,7 @@ function TrackMapScreen({ track }: { track: Track }) {
         <div className="flex flex-wrap items-start gap-2 md:justify-end">
           {studying && <StudyToggle track={track} studyTracks={studyTracks} onSaved={setSavedTracks} />}
           {/* Phones and tablets have no chapter index beside the map: the same list opens in a sheet. */}
-          <ChaptersButton chapters={map.chapters} />
+          <ChaptersButton chapters={map.chapters} track={track} />
         </div>
       </header>
 
@@ -198,12 +198,13 @@ function TrackMapScreen({ track }: { track: Track }) {
       </div>
 
       <div className="mt-4 flex flex-col gap-8 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-10">
-        <ChapterIndex chapters={map.chapters} />
+        <ChapterIndex chapters={map.chapters} track={track} />
         <div className="flex flex-col gap-8">
           {map.chapters.map((chapter, index) => (
             <ChapterSection
               key={chapter.id}
               chapter={chapter}
+              track={track}
               number={chapter.id === PERSONAL_CHAPTER ? null : index + 1}
               hereId={map.step?.conceptId}
               nextId={map.step ? undefined : map.next?.id}
@@ -348,6 +349,7 @@ function NextStepLabel({ spaced = true }: { spaced?: boolean }) {
 
 interface ChapterSectionProps {
   chapter: Chapter;
+  track: Track;
   /** `null` for the personal chapter, which has no number. */
   number: number | null;
   /** The concept of the step to continue from: "Você está aqui". */
@@ -358,7 +360,7 @@ interface ChapterSectionProps {
   onSelect: (conceptId: string) => void;
 }
 
-function ChapterSection({ chapter, number, hereId, nextId, freshIds, onSelect }: ChapterSectionProps) {
+function ChapterSection({ chapter, track, number, hereId, nextId, freshIds, onSelect }: ChapterSectionProps) {
   const headingId = `chapter-${chapter.id}-title`;
   return (
     <section id={`chapter-${chapter.id}`} className="flex scroll-mt-6 flex-col gap-3" aria-labelledby={headingId}>
@@ -380,6 +382,7 @@ function ChapterSection({ chapter, number, hereId, nextId, freshIds, onSelect }:
           <li key={info.concept.id} className="flex">
             <ConceptTile
               concept={info.concept}
+              track={track}
               color={info.color}
               here={info.concept.id === hereId}
               next={info.concept.id === nextId}
@@ -395,7 +398,7 @@ function ChapterSection({ chapter, number, hereId, nextId, freshIds, onSelect }:
 }
 
 /** Desktop only: the chapters as a sticky list, the one in view highlighted. */
-function ChapterIndex({ chapters }: { chapters: readonly Chapter[] }) {
+function ChapterIndex({ chapters, track }: { chapters: readonly Chapter[]; track: Track }) {
   const [active, setActive] = useState(chapters[0]?.id);
   const navRef = useRef<HTMLElement>(null);
 
@@ -437,7 +440,7 @@ function ChapterIndex({ chapters }: { chapters: readonly Chapter[] }) {
       aria-label="Capítulos"
       className="sticky top-12 hidden max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain lg:block"
     >
-      <ChapterList chapters={chapters} active={active} onJump={jump} />
+      <ChapterList chapters={chapters} track={track} active={active} onJump={jump} />
     </nav>
   );
 }
@@ -451,7 +454,7 @@ function jumpToChapter(id: string) {
 }
 
 /** Below `lg`: "Capítulos" opens the chapter list in a sheet; picking one closes it and scrolls there. */
-function ChaptersButton({ chapters }: { chapters: readonly Chapter[] }) {
+function ChaptersButton({ chapters, track }: { chapters: readonly Chapter[]; track: Track }) {
   const isDesktop = useIsDesktop();
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -469,7 +472,7 @@ function ChaptersButton({ chapters }: { chapters: readonly Chapter[] }) {
         Capítulos
       </Button>
       <DetailSheet open={open} title="Capítulos" onClose={close} restoreFocus={false}>
-        <ChapterList chapters={chapters} onJump={jump} />
+        <ChapterList chapters={chapters} track={track} onJump={jump} />
       </DetailSheet>
     </>
   );
@@ -477,12 +480,15 @@ function ChaptersButton({ chapters }: { chapters: readonly Chapter[] }) {
 
 interface ChapterListProps {
   chapters: readonly Chapter[];
+  /** Its module: the chapter in view takes the module's colour. */
+  track: Track;
   /** The chapter in view (desktop index); none in the sheet. */
   active?: string;
   onJump: (id: string) => void;
 }
 
-function ChapterList({ chapters, active, onJump }: ChapterListProps) {
+function ChapterList({ chapters, track, active, onJump }: ChapterListProps) {
+  const tint = MODULE_TINTS[track];
   function onClick(event: MouseEvent<HTMLAnchorElement>, id: string) {
     event.preventDefault();
     onJump(id);
@@ -499,10 +505,11 @@ function ChapterList({ chapters, active, onJump }: ChapterListProps) {
               onClick={(event) => onClick(event, chapter.id)}
               aria-current={current ? 'true' : undefined}
               className={cn(
-                'flex min-h-9 items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-muted-foreground no-underline transition-colors duration-200 ease-lume hover:bg-card hover:text-foreground',
+                'flex min-h-9 items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold no-underline transition-colors duration-200 ease-lume',
                 // In the sheet the rows are touch targets.
                 active === undefined && 'min-h-11',
-                current && 'bg-accent text-primary hover:bg-accent hover:text-primary',
+                // The chapter in view, in the module's colour.
+                current ? cn(tint.soft, tint.ink) : 'text-muted-foreground hover:bg-card hover:text-foreground',
               )}
             >
               <span className="min-w-0 truncate">{chapter.title}</span>

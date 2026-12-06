@@ -1,18 +1,24 @@
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, Sparkles } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { cn } from '@/lib/utils';
+import { KIND_TINTS } from '../lib/identity';
 import { CopyButton } from './CopyButton';
 
+const AGENT = KIND_TINTS.agent;
+
 /**
- * A request for the agent, ready to copy: the quoted text in a dashed sunken box and "Copiar pedido"; `howTo` adds
- * the link "Como pedir ao agente".
+ * A request for the agent, ready to copy: the quoted text in a dashed sunken box edged in the agent's colour, with its
+ * sparkle, and "Copiar pedido"; `howTo` adds the link "Como pedir ao agente".
  */
 export function RequestBox({ text, howTo = false }: { text: string; howTo?: boolean }) {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-dashed border-input/60 bg-background p-3">
-      <p className="text-sm">
-        <span className="sr-only">Pedido para o agente: </span>“{text}”
+    <div className={cn('flex flex-col gap-3 rounded-lg border border-dashed bg-background p-3', AGENT.edge)}>
+      <p className="flex items-start gap-2 text-sm">
+        <Sparkles size={16} className={cn('mt-0.5 flex-none', AGENT.mark)} aria-hidden />
+        <span>
+          <span className="sr-only">Pedido para o agente: </span>“{text}”
+        </span>
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <CopyButton text={text} label="Copiar pedido" />
@@ -40,7 +46,7 @@ export function RequestDisclosure({ label, icon, request, className }: { label: 
         onClick={() => setOpen((value) => !value)}
         className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-left text-sm font-semibold text-muted-foreground transition-colors duration-200 ease-lume hover:border-input hover:text-foreground"
       >
-        {icon}
+        {icon && <span className={cn('flex flex-none', AGENT.mark)}>{icon}</span>}
         <span className="flex-1">{label}</span>
         <ChevronDown size={16} className={cn('flex-none transition-transform duration-200 ease-lume', open && 'rotate-180')} aria-hidden />
       </button>

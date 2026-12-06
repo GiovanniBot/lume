@@ -1,6 +1,8 @@
 import type { Concept } from '@lume/core';
 import { Sparkles } from 'lucide-react';
 import { Link } from 'react-router';
+import { cn } from '@/lib/utils';
+import { KIND_TINTS } from '../lib/identity';
 
 /**
  * What to do next, by state: ask the agent about the next concept of the chosen tracks (a link to its sheet
@@ -9,7 +11,8 @@ import { Link } from 'react-router';
 export function Nudge({ concept, lead }: { concept: Concept | undefined; lead: string }) {
   return (
     <p className="flex items-start gap-2 text-sm">
-      <Sparkles size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
+      {/* A request for the agent: its sparkle, in its colour. */}
+      <Sparkles size={18} className={cn('mt-0.5 flex-none', KIND_TINTS.agent.mark)} aria-hidden />
       {concept ? (
         <span>
           {lead}{' '}

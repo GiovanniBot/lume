@@ -13,6 +13,7 @@ import { useLoad } from '../data/useLoad';
 import { usePathSteps } from '../data/usePathSteps';
 import { EASE_LUME } from '../lib/motion';
 import { PATH_STATE, stepKindLabel, stepPosition, stepTitle, upcomingConcepts } from '../lib/path';
+import { KindIcon } from './KindIcon';
 import { PathSteps, UpcomingSteps } from './PathSteps';
 
 interface PathBarProps {
@@ -127,9 +128,14 @@ export function PathBar({ current, canContinue, onContinue, skippable = false, s
         type="button"
         className="group flex min-h-12 min-w-0 flex-1 items-center gap-3 self-stretch rounded-xl px-2 text-left text-foreground transition-[background-color,scale] duration-200 ease-lume hover:bg-card active:scale-[0.99] aria-expanded:bg-card"
       >
-        <span className="grid size-9 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
-          <Route size={18} />
-        </span>
+        {/* The step's kind (a base, an exercise) in its colour; the path's own icon before the step is known. */}
+        {step ? (
+          <KindIcon kind={step.kind} size={18} className="size-9" />
+        ) : (
+          <span className="grid size-9 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
+            <Route size={18} />
+          </span>
+        )}
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="text-xs font-bold text-muted-foreground tabular-nums">
             {position ? (

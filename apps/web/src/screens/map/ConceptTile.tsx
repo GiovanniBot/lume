@@ -1,9 +1,10 @@
-import type { Concept, MasteryColor } from '@lume/core';
+import type { Concept, MasteryColor, Track } from '@lume/core';
 import { BookOpen, Check, CodeXml } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { MasteryDot } from '../../components/MasteryDot';
 import { DEPTH_LABELS, MASTERY_LABELS, plural } from '../../lib/format';
+import { KIND_TINTS, MODULE_TINTS } from '../../lib/identity';
 import type { ConceptMarks } from '../../lib/trail';
 
 const TILE: Record<MasteryColor, string> = {
@@ -15,6 +16,8 @@ const TILE: Record<MasteryColor, string> = {
 
 interface ConceptTileProps {
   concept: Concept;
+  /** Its module: a prepared concept carries the module's colour on its left edge. */
+  track: Track;
   color: MasteryColor;
   /** The recommended next concept of the track (when the path has no step here). */
   next?: boolean;
@@ -33,7 +36,7 @@ function withBreakpoints(title: string) {
 }
 
 /** A concept on a track map: a small tile tinted by mastery. */
-export function ConceptTile({ concept, color, next = false, here = false, marks, fresh = false, onSelect }: ConceptTileProps) {
+export function ConceptTile({ concept, track, color, next = false, here = false, marks, fresh = false, onSelect }: ConceptTileProps) {
   const depth = concept.depth ? DEPTH_LABELS[concept.depth] : null;
   const lesson = marks !== undefined && marks.lesson !== 'none';
   const exercises = marks?.exercises ?? 0;
@@ -61,6 +64,10 @@ export function ConceptTile({ concept, color, next = false, here = false, marks,
         marked && 'border-primary shadow-glow-soft hover:border-primary',
       )}
     >
+      {/* Something prepared to study here: a short line in the module's colour on the left edge. */}
+      {(lesson || exercises > 0) && !marked && (
+        <span className={cn('absolute inset-y-3 -left-px w-[3px] rounded-r-full', MODULE_TINTS[track].fill)} aria-hidden />
+      )}
       {color !== 'grey' && (
         <span className="absolute top-3 right-3 flex">
           <MasteryDot color={color} size={8} />
@@ -90,9 +97,9 @@ export function ConceptTile({ concept, color, next = false, here = false, marks,
           <span>{depth}</span>
           {/* What the agent prepared: the base, the exercises (with their count), a check once all is done. */}
           <span className="flex items-center gap-2">
-            {lesson && <BookOpen size={14} className="text-primary" />}
+            {lesson && <BookOpen size={14} className={KIND_TINTS.lesson.mark} />}
             {exercises > 0 && (
-              <span className="inline-flex items-center gap-0.5 font-bold text-primary tabular-nums">
+              <span className={cn('inline-flex items-center gap-0.5 font-bold tabular-nums', KIND_TINTS.exercise.ink)}>
                 <CodeXml size={14} />
                 {exercises}
               </span>
