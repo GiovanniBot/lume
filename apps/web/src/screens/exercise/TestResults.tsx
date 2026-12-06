@@ -306,7 +306,7 @@ export function ConsoleOutput({ result, visible, reducedMotion }: { result: RunR
         Console
       </h2>
       <pre
-        className="m-0 h-32 overflow-auto rounded-lg border border-border bg-background p-4 font-mono text-sm leading-[1.6] whitespace-pre-wrap"
+        className="m-0 h-[34dvh] min-h-44 overflow-auto resize-y rounded-lg border border-border bg-background p-4 font-mono text-sm leading-[1.6] whitespace-pre-wrap"
         tabIndex={0}
         aria-label="Saída do console"
       >
