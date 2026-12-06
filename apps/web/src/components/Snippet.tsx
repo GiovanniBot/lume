@@ -11,7 +11,7 @@ export function Snippet({ text, label, wrap = false, className }: { text: string
       <pre
         className={cn(
           'm-0 overflow-x-auto rounded-lg border border-border bg-background px-4 py-3 font-mono text-[0.8125rem] leading-[1.6] whitespace-pre select-all',
-          wrap && 'break-all whitespace-pre-wrap',
+          wrap && 'whitespace-pre-wrap wrap-anywhere',
         )}
         tabIndex={0}
         aria-label={label}
