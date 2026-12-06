@@ -1,86 +1,296 @@
 import { allPassed, type ExerciseTest, type RunResult } from '@lume/core';
-import { Check, Circle, MessageCircle, X } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { runHeadline } from './exerciseText';
+import { revealTone, type RevealTone } from './reveal';
+
+const EASE = [0.2, 0.8, 0.2, 1] as const;
+/** The pop of a mark that just resolved: from 0.6 to full size, with a little overshoot. */
+const POP = { type: 'spring', stiffness: 520, damping: 22 } as const;
 
 interface TestResultsProps {
   tests: readonly ExerciseTest[];
   result: RunResult | null;
+  /** The runner is busy (no result yet): every test waits, the first one spinning. */
   running: boolean;
+  /** How many tests show their result (the run's reveal, one at a time). */
+  shown: number;
+  /** The reveal is still going. */
+  revealing: boolean;
+  /** Under reduced motion: no movement, results fade in together. */
+  reducedMotion: boolean;
   /** "Perguntar ao tutor" on a failing test. */
   onAskTutor?: (testName: string) => void;
 }
 
+type RowState = 'pending' | 'current' | 'pass' | 'fail';
+
 /**
- * The exercise's tests: before the first run, just their names; after, each one passing (green check) or
- * failing (red cross, with why), and the error that kept the code from reaching them.
+ * The exercise's tests: before the first run, just their names; during a run, a progress line and the tests
+ * resolving one at a time (a spinner, then a drawn check or a shaking cross); after, each one passing or failing
+ * (with why), and the error that kept the code from reaching them.
  */
-export function TestResults({ tests, result, running, onAskTutor }: TestResultsProps) {
-  const solved = result !== null && allPassed(result);
+export function TestResults({ tests, result, running, shown, revealing, reducedMotion, onAskTutor }: TestResultsProps) {
+  const busy = running || revealing;
+  const done = result !== null && !revealing;
+  const solved = done && allPassed(result);
+  const total = tests.length;
+  const firstFailing = done && result.status === 'done' ? result.tests.findIndex((test) => !test.passed) : -1;
+
+  // At the end of a run with failures, the first one asks for a look: it comes into view and pulses once.
+  const rows = useRef<(HTMLLIElement | null)[]>([]);
+  useEffect(() => {
+    if (!done || firstFailing < 0) return;
+    const row = rows.current[firstFailing];
+    if (!row) return;
+    row.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+    row.animate(
+      [
+        { boxShadow: '0 0 0 0 rgb(235 87 87 / 0)' },
+        { boxShadow: '0 0 0 4px rgb(235 87 87 / 0.28)', offset: 0.35 },
+        { boxShadow: '0 0 0 0 rgb(235 87 87 / 0)' },
+      ],
+      { duration: 700, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    );
+  }, [done, firstFailing, result, reducedMotion]);
+
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="exercise-tests" aria-busy={running}>
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="exercise-tests" className="text-base leading-[1.5] font-bold">
-          Testes
-        </h2>
-        {result && (
-          <span className={cn('text-sm font-bold', solved ? 'text-success' : 'text-muted-foreground')}>{runHeadline(result)}</span>
-        )}
+    <section className="flex flex-col gap-3" aria-labelledby="exercise-tests" aria-busy={busy}>
+      <div className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="exercise-tests" className="text-base leading-[1.5] font-bold">
+            Testes
+          </h2>
+          {busy ? (
+            <span className="text-sm font-bold text-muted-foreground tabular-nums">
+              Rodando testes… <RollingNumber value={shown} />/{total}
+            </span>
+          ) : (
+            result && (
+              <motion.span
+                key={runHeadline(result)}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.2, ease: EASE }}
+                className={cn('text-sm font-bold', solved ? 'text-success' : 'text-muted-foreground')}
+              >
+                {runHeadline(result)}
+              </motion.span>
+            )
+          )}
+        </div>
+        {(busy || result) && <ProgressBar value={total === 0 ? 0 : shown / total} tone={revealTone(result, shown)} />}
       </div>
 
-      {result && result.status !== 'done' && result.error && (
-        <p role="alert" className="rounded-lg border border-mastery-red/35 bg-mastery-red/6 px-4 py-3 font-mono text-sm whitespace-pre-wrap">
+      {done && result.status !== 'done' && result.error && (
+        <motion.p
+          role="alert"
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: EASE }}
+          className="rounded-lg border border-mastery-red/35 bg-mastery-red/6 px-4 py-3 font-mono text-sm whitespace-pre-wrap"
+        >
           {result.error}
-        </p>
+        </motion.p>
       )}
 
       <ul className="flex flex-col gap-2">
         {tests.map((test, index) => {
-          const outcome = result?.tests[index];
+          const outcome = index < shown ? result?.tests[index] : undefined;
+          const state: RowState = outcome ? (outcome.passed ? 'pass' : 'fail') : busy && index === shown ? 'current' : 'pending';
           return (
-            <li
+            <TestRow
               key={index}
-              className={cn(
-                'flex items-start gap-3 rounded-lg border px-4 py-3',
-                !outcome && 'border-border bg-card',
-                outcome?.passed && 'border-mastery-green/30 bg-mastery-green/6',
-                outcome && !outcome.passed && 'border-mastery-red/30 bg-mastery-red/6',
-              )}
-            >
-              <span className="mt-0.5 flex-none" aria-hidden>
-                {!outcome ? (
-                  <Circle size={18} className="text-mastery-grey" />
-                ) : outcome.passed ? (
-                  <Check size={18} className="text-mastery-green" />
-                ) : (
-                  <X size={18} className="text-mastery-red" />
-                )}
-              </span>
-              <div className="flex min-w-0 flex-col gap-1">
-                <span className="font-semibold">
-                  <span className="sr-only">{!outcome ? 'Ainda não rodou: ' : outcome.passed ? 'Passou: ' : 'Falhou: '}</span>
-                  {test.name}
-                </span>
-                {outcome && !outcome.passed && outcome.message && (
-                  <span className="font-mono text-sm wrap-anywhere whitespace-pre-wrap text-muted-foreground">{outcome.message}</span>
-                )}
-                {outcome && !outcome.passed && onAskTutor && (
-                  <button
-                    type="button"
-                    onClick={() => onAskTutor(test.name)}
-                    className="-ml-1 inline-flex min-h-9 items-center gap-1.5 self-start rounded-md px-1 text-sm font-bold text-primary hover:underline"
-                  >
-                    <MessageCircle size={16} aria-hidden />
-                    Perguntar ao tutor
-                    <span className="sr-only"> sobre o teste “{test.name}”</span>
-                  </button>
-                )}
-              </div>
-            </li>
+              ref={(element) => {
+                rows.current[index] = element;
+              }}
+              name={test.name}
+              state={state}
+              message={outcome?.message ?? null}
+              reducedMotion={reducedMotion}
+              onAskTutor={onAskTutor}
+            />
           );
         })}
       </ul>
     </section>
+  );
+}
+
+interface TestRowProps {
+  ref: (element: HTMLLIElement | null) => void;
+  name: string;
+  state: RowState;
+  message: string | null;
+  reducedMotion: boolean;
+  onAskTutor?: (testName: string) => void;
+}
+
+function TestRow({ ref, name, state, message, reducedMotion, onAskTutor }: TestRowProps) {
+  const element = useRef<HTMLLIElement | null>(null);
+  const previous = useRef(state);
+
+  // A test that just resolved: a soft flash of its colour, and a short shake when it failed.
+  useLayoutEffect(() => {
+    const row = element.current;
+    const before = previous.current;
+    previous.current = state;
+    if (!row || before === state || (state !== 'pass' && state !== 'fail')) return;
+    const flash = state === 'pass' ? 'rgb(111 207 151 / 0.22)' : 'rgb(235 87 87 / 0.2)';
+    row.animate([{ backgroundColor: flash }, {}], { duration: reducedMotion ? 200 : 600, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    if (state === 'fail' && !reducedMotion) {
+      row.animate(
+        [
+          { transform: 'translateX(0)' },
+          { transform: 'translateX(-4px)' },
+          { transform: 'translateX(4px)' },
+          { transform: 'translateX(-4px)' },
+          { transform: 'translateX(4px)' },
+          { transform: 'translateX(0)' },
+        ],
+        { duration: 250, easing: 'ease-out' },
+      );
+    }
+  }, [state, reducedMotion]);
+
+  const failed = state === 'fail';
+  return (
+    <li
+      ref={(node) => {
+        element.current = node;
+        ref(node);
+      }}
+      className={cn(
+        'flex items-start gap-3 rounded-lg border px-4 py-3 transition-[background-color,border-color] duration-200 ease-lume',
+        (state === 'pending' || state === 'current') && 'border-border bg-card',
+        state === 'current' && 'border-primary/40',
+        state === 'pass' && 'border-mastery-green/30 bg-mastery-green/6',
+        failed && 'border-mastery-red/30 bg-mastery-red/6',
+      )}
+    >
+      <span className="mt-0.5 grid size-5 flex-none place-items-center" aria-hidden>
+        <StatusMark state={state} reducedMotion={reducedMotion} />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="font-semibold">
+          <span className="sr-only">
+            {state === 'pending' ? 'Ainda não rodou: ' : state === 'current' ? 'Rodando: ' : state === 'pass' ? 'Passou: ' : 'Falhou: '}
+          </span>
+          {name}
+        </span>
+        <AnimatePresence initial={false}>
+          {failed && (message || onAskTutor) && (
+            <motion.div
+              key="why"
+              className="overflow-hidden"
+              initial={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1, transition: { duration: reducedMotion ? 0.15 : 0.26, ease: EASE } }}
+              exit={{ height: 0, opacity: 0, transition: { duration: reducedMotion ? 0 : 0.16, ease: EASE } }}
+            >
+              <div className="flex flex-col gap-1 pt-1">
+                {message && <span className="font-mono text-sm wrap-anywhere whitespace-pre-wrap text-muted-foreground">{message}</span>}
+                {onAskTutor && (
+                  <button
+                    type="button"
+                    onClick={() => onAskTutor(name)}
+                    className="-ml-1 inline-flex min-h-9 items-center gap-1.5 self-start rounded-md px-1 text-sm font-bold text-primary hover:underline"
+                  >
+                    <MessageCircle size={16} aria-hidden />
+                    Perguntar ao tutor
+                    <span className="sr-only"> sobre o teste “{name}”</span>
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </li>
+  );
+}
+
+/** A grey ring waiting, a spinner while its turn runs, then a green check drawn in or a red cross. */
+function StatusMark({ state, reducedMotion }: { state: RowState; reducedMotion: boolean }) {
+  if (state === 'current') {
+    return <span className="block size-[18px] animate-[spin_700ms_linear_infinite] rounded-full border-2 border-primary border-r-transparent" />;
+  }
+  const resolved = state === 'pass' || state === 'fail';
+  return (
+    <motion.svg
+      key={state}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn('size-5', state === 'pass' ? 'text-mastery-green' : state === 'fail' ? 'text-mastery-red' : 'text-mastery-grey')}
+      initial={resolved ? (reducedMotion ? { opacity: 0 } : { scale: 0.6, opacity: 0 }) : false}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={reducedMotion ? { duration: 0.15 } : { scale: POP, opacity: { duration: 0.1 } }}
+    >
+      {/* Waiting: a grey ring. Resolved: a filled disc with the check or cross cut out in the background colour. */}
+      <circle cx="10" cy="10" r={resolved ? 10 : 8.25} className={cn(resolved && 'fill-current')} strokeWidth={resolved ? 0 : 2} />
+      {state === 'pass' && (
+        <motion.path
+          d="M5.75 10.25l2.85 2.85 5.65-5.85"
+          className="stroke-background"
+          strokeWidth={2.25}
+          initial={reducedMotion ? false : { pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 0.24, ease: EASE, delay: 0.06 }}
+        />
+      )}
+      {state === 'fail' && (
+        <g className="stroke-background" strokeWidth={2.25}>
+          <path d="M7 7l6 6" />
+          <path d="M13 7l-6 6" />
+        </g>
+      )}
+    </motion.svg>
+  );
+}
+
+const BAR_TONE: Record<RevealTone, string> = {
+  none: 'bg-mastery-grey',
+  green: 'bg-mastery-green',
+  amber: 'bg-mastery-yellow',
+  red: 'bg-mastery-red',
+};
+
+/** A thin bar that fills with each resolved test, coloured by how the run is going. */
+function ProgressBar({ value, tone }: { value: number; tone: RevealTone }) {
+  return (
+    <div className="h-1 overflow-hidden rounded-full bg-mastery-grey/40" aria-hidden>
+      <motion.div
+        className={cn('h-full origin-left rounded-full transition-[background-color] duration-200 ease-lume', BAR_TONE[tone])}
+        initial={false}
+        animate={{ scaleX: value }}
+        transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+      />
+    </div>
+  );
+}
+
+/** A count that rolls up to its new value. */
+function RollingNumber({ value }: { value: number }) {
+  return (
+    <span className="relative inline-flex overflow-hidden align-bottom">
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span
+          key={value}
+          className="inline-block"
+          initial={{ y: '70%', opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: '-70%', opacity: 0 }}
+          transition={{ duration: 0.18, ease: EASE }}
+        >
+          {value}
+        </motion.span>
+      </AnimatePresence>
+    </span>
   );
 }
 

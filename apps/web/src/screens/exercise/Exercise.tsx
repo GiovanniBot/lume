@@ -1,7 +1,7 @@
 import { agentAskText, agentHandoffText, allPassed, buildTutorContext, passedCount, type Concept, type Exercise as ExerciseData, type RunResult } from '@lume/core';
 import { ChevronLeft, Lightbulb, Play, RotateCcw, Sparkles } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { animate, AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,17 +15,27 @@ import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
 import { useIsDesktop } from '../../lib/useMediaQuery';
 import { useVisualViewport } from '../../lib/useVisualViewport';
-import { celebrate } from './celebrate';
+import { celebrate, originOf } from './celebrate';
 import { CodeEditor } from './CodeEditor';
 import { ExercisePrompt } from './ExercisePrompt';
 import { runAnnouncement, runHeadline } from './exerciseText';
 import { browserRunnerHost, ExerciseRunner } from './runner';
 import { ConsoleOutput, TestResults } from './TestResults';
 import { TutorChat } from './TutorChat';
+import { revealPassed } from './reveal';
+import { useTestReveal } from './useTestReveal';
 import { useTutorChat, type TutorProfile } from './useTutorChat';
 
 /** Phones show one of these at a time; desktop shows the editor beside the other three. */
 type ExerciseTab = 'enunciado' | 'codigo' | 'console' | 'tutor';
+
+/** The tabs in screen order, for the direction a panel slides in from. */
+const DESKTOP_TABS: readonly ExerciseTab[] = ['enunciado', 'console', 'tutor'];
+const MOBILE_TABS: readonly ExerciseTab[] = ['enunciado', 'codigo', 'console', 'tutor'];
+
+const EASE = [0.2, 0.8, 0.2, 1] as const;
+/** A pop for badges and dots that appear: from small to full size, with a little overshoot. */
+const POP = { type: 'spring', stiffness: 520, damping: 24 } as const;
 
 /** How long typing must pause before the code is saved. */
 const AUTOSAVE_MS = 800;
@@ -74,7 +84,6 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   const [editorKey, setEditorKey] = useState(0);
   const [result, setResult] = useState<RunResult | null>(null);
   const [running, setRunning] = useState(false);
-  const [announcement, setAnnouncement] = useState('');
   const [hintsShown, setHintsShown] = useState(0);
   const [solvedBefore] = useState(exercise.passedAt !== null);
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +99,13 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   const [draft, setDraft] = useState('');
   // Bumped each time the chat is shown, to move the focus to its composer.
   const [focusKey, setFocusKey] = useState(0);
+  // Counts the runs, so each one's badge pops anew.
+  const [runCount, setRunCount] = useState(0);
   const backTo = conceptPath(concept);
+  // The results are known at once; the Console reveals them one test at a time.
+  const reveal = useTestReveal(result);
+  const busy = running || reveal.revealing;
+  const reducedMotion = useReducedMotion() ?? false;
 
   // One sandboxed runner for this screen; it goes away with it.
   const runner = useRef<ExerciseRunner | null>(null);
@@ -189,23 +204,26 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
     [agentSeesExercise, exercise.title, buildContext, tutor.profile],
   );
 
+  const skipReveal = reveal.skip;
   const run = useCallback(async () => {
     const current = runner.current;
     if (!current || current.running) return;
+    // A run while the last one is still being revealed: that one ends now, this one starts over.
+    skipReveal();
     setRunning(true);
-    setAnnouncement('');
-    const source = latest.current;
-    const outcome = await current.run(source, exercise.tests);
-    if (runner.current !== current) return;
-    setRunning(false);
-    setResult(outcome);
-    setAnnouncement(runAnnouncement(outcome));
-    if (allPassed(outcome)) void celebrate();
+    setResult(null);
+    setRunCount((value) => value + 1);
+    // The Console comes to the front to play the run, unless the learner is reading a reply as it streams.
     if (watchingReply.current) setConsoleUnread(true);
     else {
       setTab('console');
       setConsoleUnread(false);
     }
+    const source = latest.current;
+    const outcome = await current.run(source, exercise.tests);
+    if (runner.current !== current) return;
+    setRunning(false);
+    setResult(outcome);
     // The run is saved with the code it ran, so the agent sees what was tried.
     window.clearTimeout(saveTimer.current);
     saved.current = source;
@@ -215,7 +233,41 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
         () => setError(null),
         (cause: unknown) => setError(cause instanceof UserFacingError ? cause.message : 'Não conseguimos salvar o resultado desta vez.'),
       );
-  }, [exercise, store]);
+  }, [exercise, store, skipReveal]);
+
+  // When the reveal ends: read the outcome out, and celebrate a solved exercise from its card, with a glow on the
+  // editor. Once per run (a skipped reveal ends too; under reduced motion it ends at once).
+  const finished = reveal.done ? result : null;
+  const solvedCardRef = useRef<HTMLDivElement>(null);
+  const editorFrame = useRef<HTMLDivElement>(null);
+  // Screen readers hear the outcome once, when it all shows.
+  const announcement = finished ? runAnnouncement(finished) : '';
+  useEffect(() => {
+    if (!finished || !allPassed(finished)) return;
+    // After the card has laid out (it springs in from just above its place).
+    const frame = window.requestAnimationFrame(() => void celebrate(originOf(solvedCardRef.current) ?? undefined));
+    editorFrame.current?.animate(
+      [
+        { boxShadow: '0 0 0 0 rgb(111 207 151 / 0)' },
+        { boxShadow: '0 0 0 3px rgb(111 207 151 / 0.35), 0 0 32px -6px rgb(111 207 151 / 0.55)', offset: 0.3 },
+        { boxShadow: '0 0 0 0 rgb(111 207 151 / 0)' },
+      ],
+      { duration: 1100, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    );
+    return () => window.cancelAnimationFrame(frame);
+  }, [finished]);
+
+  // The panel coming in slides a little from the side of its tab (from the right when the tab is to the right).
+  const shownTab = useRef(activeTab);
+  useLayoutEffect(() => {
+    const from = shownTab.current;
+    shownTab.current = activeTab;
+    const panel = document.querySelector<HTMLElement>(`[data-exercise-panel="${activeTab}"]`);
+    if (from === activeTab || reducedMotion || !panel) return;
+    const order = desktop ? DESKTOP_TABS : MOBILE_TABS;
+    const direction = Math.sign(order.indexOf(activeTab) - order.indexOf(from)) || 1;
+    animate(panel, { opacity: [0, 1], x: [direction * 14, 0] }, { duration: 0.24, ease: EASE });
+  }, [activeTab, desktop, reducedMotion]);
 
   // Ctrl/Cmd+Enter also works with the focus outside the editor (the editor handles its own).
   useEffect(() => {
@@ -237,7 +289,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
     saveNow();
   }
 
-  const solvedNow = result !== null && allPassed(result);
+  const solvedNow = result !== null && reveal.done && allPassed(result);
   const hints = exercise.hints;
 
   const promptSection = (
@@ -260,12 +312,19 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   );
 
   const passed = result ? passedCount(result) : 0;
+  const pillTransition = reducedMotion ? { duration: 0 } : ({ type: 'spring', stiffness: 420, damping: 34 } as const);
   const total = exercise.tests.length;
 
   const solvedCard = (
     <AnimatePresence>
       {solvedNow && (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
+        <motion.div
+          ref={solvedCardRef}
+          initial={{ opacity: 0, y: -16, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.15 } }}
+          transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+        >
           <Card tone="glow" as="div">
             <span className="grid size-[52px] place-items-center rounded-full bg-accent text-primary" aria-hidden>
               <Sparkles size={28} />
@@ -288,42 +347,67 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   );
 
   // "Console": the celebration when everything passes, the tests (each failing one can ask the tutor), the output.
+  // A click or tap anywhere in it during the reveal skips to the end.
   const consolePanel = (
-    <div className="flex flex-col gap-4 *:shrink-0">
+    <div className="flex flex-col gap-4 *:shrink-0" onPointerDown={reveal.revealing ? reveal.skip : undefined}>
       {solvedCard}
-      <TestResults tests={exercise.tests} result={result} running={running} onAskTutor={askTutor} />
-      {result && <ConsoleOutput result={result} />}
+      <TestResults
+        tests={exercise.tests}
+        result={result}
+        running={running}
+        shown={reveal.shown}
+        revealing={reveal.revealing}
+        reducedMotion={reducedMotion}
+        onAskTutor={askTutor}
+      />
+      {result && reveal.done && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25, ease: EASE, delay: reducedMotion ? 0 : 0.1 }}>
+          <ConsoleOutput result={result} />
+        </motion.div>
+      )}
     </div>
   );
 
   const editorBox = (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border focus-within:border-primary/60">
+    <div ref={editorFrame} className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border focus-within:border-primary/60">
       <div className="flex flex-none items-center justify-between gap-3 border-b border-border bg-card px-4 py-2 text-sm">
         <span className="font-mono text-muted-foreground">seu-codigo.js</span>
         <span className="hidden text-muted-foreground md:inline">
           <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd> roda os testes
         </span>
       </div>
-      <CodeEditor
+      {/* "Recomeçar" fades the starting code in. */}
+      <motion.div
         key={editorKey}
-        initialCode={code}
-        onChange={onChange}
-        onRun={() => void run()}
-        label={`Código do exercício ${exercise.title}`}
-        className="min-h-0 flex-1"
-      />
+        className="flex min-h-0 flex-1 flex-col"
+        initial={editorKey === 0 ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.25, ease: EASE }}
+      >
+        <CodeEditor
+          initialCode={code}
+          onChange={onChange}
+          onRun={() => void run()}
+          label={`Código do exercício ${exercise.title}`}
+          className="min-h-0 flex-1"
+        />
+      </motion.div>
     </div>
   );
 
   const errorNotice = error && <Notice tone="error">{error}</Notice>;
   const summary = (compact = false) => (
-    <RunSummary result={result} running={running} total={total} onOpen={() => showTab('console')} compact={compact} />
+    <RunSummary result={result} shown={reveal.shown} busy={busy} total={total} onOpen={() => showTab('console')} compact={compact} />
   );
   const consoleLabel = (
     <>
       Console
-      {result && (
-        <span
+      {result && reveal.done && (
+        <motion.span
+          key={runCount}
+          initial={reducedMotion ? { opacity: 0 } : { scale: 0.5, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={reducedMotion ? { duration: 0.15 } : { scale: POP, opacity: { duration: 0.12 } }}
           className={cn(
             'rounded-full px-1.5 text-[0.6875rem] leading-5 font-bold tabular-nums',
             allPassed(result) ? 'bg-mastery-green/15 text-mastery-green' : 'bg-mastery-red/15 text-mastery-red',
@@ -332,7 +416,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
           <span className="sr-only">: </span>
           {passed}/{total}
           <span className="sr-only"> testes passando</span>
-        </span>
+        </motion.span>
       )}
       {consoleUnread && activeTab !== 'console' && <UnreadDot label="resultado novo" />}
     </>
@@ -343,7 +427,24 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
       {unread && <UnreadDot label="resposta nova" />}
     </>
   );
-  const trigger = 'inline-flex items-center justify-center gap-1.5';
+  // One amber pill per tab bar slides to the chosen tab.
+  const tabTrigger = (pill: string, value: ExerciseTab, label: ReactNode, className?: string) => (
+    <TabsTrigger value={value} className={cn('relative data-[state=active]:bg-transparent', className)}>
+      {activeTab === value && (
+        <motion.span layoutId={pill} className="absolute inset-0 rounded-sm bg-raised" transition={pillTransition} aria-hidden />
+      )}
+      <span className="relative inline-flex items-center justify-center gap-1.5">{label}</span>
+    </TabsTrigger>
+  );
+  const runButton = (className?: string) => (
+    <Button className={className} onClick={() => void run()} aria-busy={busy || undefined} icon={busy ? <RunSpinner /> : <Play size={18} aria-hidden />}>
+      {/* Both labels take the same room, so the bar never shifts while a run plays. */}
+      <span className="grid">
+        <span className={cn('col-start-1 row-start-1 transition-opacity duration-150', busy && 'invisible opacity-0')}>Rodar testes</span>
+        <span className={cn('col-start-1 row-start-1 transition-opacity duration-150', !busy && 'invisible opacity-0')}>Rodando…</span>
+      </span>
+    </Button>
+  );
 
   const header = (
     <header className="flex flex-none items-center gap-2 border-b border-border bg-background px-2 py-2 pt-[calc(0.5rem+env(safe-area-inset-top))] lg:px-6">
@@ -388,23 +489,19 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
           <Tabs value={activeTab} onValueChange={(value) => showTab(value as ExerciseTab)} className="min-h-0 gap-0 border-r border-border">
             <div className="px-6 pt-5 pb-4">
               <TabsList aria-label="Painel da esquerda">
-                <TabsTrigger value="enunciado">Enunciado</TabsTrigger>
-                <TabsTrigger value="console" className={trigger}>
-                  {consoleLabel}
-                </TabsTrigger>
-                <TabsTrigger value="tutor" className={trigger}>
-                  {tutorLabel}
-                </TabsTrigger>
+                {tabTrigger('desktop-tab', 'enunciado', 'Enunciado')}
+                {tabTrigger('desktop-tab', 'console', consoleLabel)}
+                {tabTrigger('desktop-tab', 'tutor', tutorLabel)}
               </TabsList>
             </div>
             {/* All stay mounted: the prompt keeps its scroll and a reply keeps streaming in another tab. */}
-            <TabsContent value="enunciado" forceMount className="relative min-h-0 flex-1 overflow-y-auto px-8 pt-2 pb-8 data-[state=inactive]:hidden">
+            <TabsContent data-exercise-panel="enunciado" value="enunciado" forceMount className="relative min-h-0 flex-1 overflow-y-auto px-8 pt-2 pb-8 data-[state=inactive]:hidden">
               <div className="mx-auto flex max-w-[640px] flex-col gap-6">{promptSection}</div>
             </TabsContent>
-            <TabsContent value="console" forceMount className="min-h-0 flex-1 px-6 pb-6 data-[state=inactive]:hidden">
+            <TabsContent data-exercise-panel="console" value="console" forceMount className="min-h-0 flex-1 px-6 pb-6 data-[state=inactive]:hidden">
               <div className="relative h-full overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-5">{consolePanel}</div>
             </TabsContent>
-            <TabsContent value="tutor" forceMount className="min-h-0 flex-1 px-6 pb-6 data-[state=inactive]:hidden">
+            <TabsContent data-exercise-panel="tutor" value="tutor" forceMount className="min-h-0 flex-1 px-6 pb-6 data-[state=inactive]:hidden">
               {tutorChat('overflow-hidden rounded-2xl border border-border bg-card')}
             </TabsContent>
           </Tabs>
@@ -423,9 +520,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
               >
                 Recomeçar
               </Button>
-              <Button className="min-w-48" onClick={() => void run()} loading={running} icon={<Play size={18} aria-hidden />}>
-                {running ? 'Rodando…' : 'Rodar testes'}
-              </Button>
+              {runButton('min-w-48')}
             </div>
           </div>
         </div>
@@ -446,31 +541,21 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
       <Tabs value={activeTab} onValueChange={(value) => showTab(value as ExerciseTab)} className="min-h-0 flex-1 gap-0">
         <div className="flex-none border-b border-border px-3 py-2">
           <TabsList aria-label="Exercício" className="mx-auto max-w-[640px]">
-            <TabsTrigger value="enunciado" className="px-1 text-sm">
-              Enunciado
-            </TabsTrigger>
-            <TabsTrigger value="codigo" className="px-1 text-sm">
-              Código
-            </TabsTrigger>
-            <TabsTrigger value="console" className={cn(trigger, 'gap-1 px-1 text-sm')}>
-              {consoleLabel}
-            </TabsTrigger>
-            <TabsTrigger value="tutor" className={cn(trigger, 'gap-1 px-1 text-sm')}>
-              {tutorLabel}
-            </TabsTrigger>
+            {tabTrigger('mobile-tab', 'enunciado', 'Enunciado', 'px-1 text-sm')}
+            {tabTrigger('mobile-tab', 'codigo', 'Código', 'px-1 text-sm')}
+            {tabTrigger('mobile-tab', 'console', consoleLabel, 'px-1 text-sm [&>span:last-child]:gap-1')}
+            {tabTrigger('mobile-tab', 'tutor', tutorLabel, 'px-1 text-sm [&>span:last-child]:gap-1')}
           </TabsList>
         </div>
-        <TabsContent value="enunciado" forceMount className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
+        <TabsContent data-exercise-panel="enunciado" value="enunciado" forceMount className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
           <div className="mx-auto flex max-w-[640px] flex-col gap-6">{promptSection}</div>
         </TabsContent>
-        <TabsContent value="codigo" forceMount className="min-h-0 flex-1 gap-3 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
+        <TabsContent data-exercise-panel="codigo" value="codigo" forceMount className="min-h-0 flex-1 gap-3 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
           {editorBox}
           {errorNotice}
           {/* The run bar, pinned above the safe area. */}
           <div className="flex flex-none items-center gap-2">
-            <Button className="px-4" onClick={() => void run()} loading={running} icon={<Play size={18} aria-hidden />}>
-              {running ? 'Rodando…' : 'Rodar testes'}
-            </Button>
+            {runButton('px-4')}
             <div className="min-w-0 flex-1">{summary(true)}</div>
             <Button
               variant="secondary"
@@ -483,10 +568,10 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
             </Button>
           </div>
         </TabsContent>
-        <TabsContent value="console" forceMount className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
+        <TabsContent data-exercise-panel="console" value="console" forceMount className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))] data-[state=inactive]:hidden">
           <div className="mx-auto max-w-[640px]">{consolePanel}</div>
         </TabsContent>
-        <TabsContent value="tutor" forceMount className="min-h-0 flex-1 pb-[env(safe-area-inset-bottom)] data-[state=inactive]:hidden">
+        <TabsContent data-exercise-panel="tutor" value="tutor" forceMount className="min-h-0 flex-1 pb-[env(safe-area-inset-bottom)] data-[state=inactive]:hidden">
           {tutorChat('mx-auto max-w-[640px]')}
         </TabsContent>
       </Tabs>
@@ -502,20 +587,23 @@ function Hints({ hints, shown, onShowNext }: { hints: readonly string[]; shown: 
       <h2 id="exercise-hints" className="sr-only">
         Dicas
       </h2>
-      <ol className="flex flex-col gap-2">
+      {/* A new hint opens its room and fades in (the gap is inside the item, so it opens too). */}
+      <ol className="flex flex-col">
         {hints.slice(0, shown).map((hint, index) => (
           <motion.li
             key={index}
-            className="flex gap-3 rounded-lg border border-border bg-card px-4 py-3"
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.18 }}
+            className="overflow-hidden not-first:pt-2"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            transition={{ height: { duration: 0.26, ease: EASE }, opacity: { duration: 0.2, delay: 0.06 } }}
           >
-            <Lightbulb size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
-            <span>
-              <span className="sr-only">Dica {index + 1}: </span>
-              {hint}
-            </span>
+            <div className="flex gap-3 rounded-lg border border-border bg-card px-4 py-3">
+              <Lightbulb size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
+              <span>
+                <span className="sr-only">Dica {index + 1}: </span>
+                {hint}
+              </span>
+            </div>
           </motion.li>
         ))}
       </ol>
@@ -532,19 +620,40 @@ function Hints({ hints, shown, onShowNext }: { hints: readonly string[]; shown: 
 function UnreadDot({ label }: { label: string }) {
   return (
     <>
-      <span className="size-2 flex-none rounded-full bg-primary shadow-glow-dot" aria-hidden />
+      <motion.span
+        className="size-2 flex-none rounded-full bg-primary shadow-glow-dot"
+        initial={{ scale: 0, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ scale: POP, opacity: { duration: 0.12 } }}
+        aria-hidden
+      />
       <span className="sr-only"> ({label})</span>
     </>
   );
 }
 
+/** The run button's spinner while a run plays (the button stays pressable: a press skips to the end and runs again). */
+function RunSpinner() {
+  return <span className="size-[18px] animate-[spin_700ms_linear_infinite] rounded-full border-2 border-current border-r-transparent" aria-hidden />;
+}
+
+interface RunSummaryProps {
+  result: RunResult | null;
+  /** How many tests show their result so far (the dots fill along with the Console). */
+  shown: number;
+  busy: boolean;
+  total: number;
+  onOpen: () => void;
+  compact?: boolean;
+}
+
 /**
  * The last run in one line under the editor: a dot per test and "3 de 4 testes passando" ("Todos os testes
- * passaram", "Ainda não rodou"). It opens the Console tab.
+ * passaram", "Ainda não rodou"). The dots fill as the run plays; the line settles at the end. It opens the Console.
  */
-function RunSummary({ result, running, total, onOpen, compact = false }: { result: RunResult | null; running: boolean; total: number; onOpen: () => void; compact?: boolean }) {
-  const green = result !== null && allPassed(result);
-  const full = running
+function RunSummary({ result, shown, busy, total, onOpen, compact = false }: RunSummaryProps) {
+  const green = !busy && result !== null && allPassed(result);
+  const full = busy
     ? 'Rodando…'
     : !result
       ? 'Ainda não rodou'
@@ -554,7 +663,7 @@ function RunSummary({ result, running, total, onOpen, compact = false }: { resul
           ? `${passedCount(result)} de ${total} ${total === 1 ? 'teste passando' : 'testes passando'}`
           : runHeadline(result);
   // The phone's run bar is narrow: the same news in fewer words (the full sentence stays the button's name).
-  const text = !compact || running
+  const text = !compact || busy
     ? full
     : !result
       ? 'Não rodou'
@@ -569,7 +678,7 @@ function RunSummary({ result, running, total, onOpen, compact = false }: { resul
       onClick={onOpen}
       aria-label={`${full}. Abrir o console`}
       className={cn(
-        'flex min-h-11 w-full min-w-0 items-center rounded-lg text-sm font-bold transition-[background-color] duration-200 ease-lume hover:bg-card',
+        'relative flex min-h-11 w-full min-w-0 items-center rounded-lg text-sm font-bold transition-[background-color,color] duration-200 ease-lume hover:bg-card',
         compact ? 'gap-1.5 px-1' : 'gap-2 px-2',
         green ? 'text-success' : 'text-muted-foreground',
       )}
@@ -577,21 +686,41 @@ function RunSummary({ result, running, total, onOpen, compact = false }: { resul
       {total <= 12 ? (
         <span className={cn('flex flex-none items-center', compact ? 'gap-0.5' : 'gap-1')} aria-hidden>
           {Array.from({ length: total }, (_, index) => {
-            const test = result?.tests[index];
+            const test = index < shown ? result?.tests[index] : undefined;
+            const state = !test ? 'pending' : test.passed ? 'pass' : 'fail';
             return (
-              <span
-                key={index}
-                className={cn('size-2 rounded-full', !test ? 'bg-mastery-grey' : test.passed ? 'bg-mastery-green' : 'bg-mastery-red')}
+              <motion.span
+                key={`${index}-${state}`}
+                className={cn('size-2 rounded-full', state === 'pending' ? 'bg-mastery-grey' : state === 'pass' ? 'bg-mastery-green' : 'bg-mastery-red')}
+                initial={state === 'pending' ? false : { scale: 0.3 }}
+                animate={{ scale: 1 }}
+                transition={POP}
               />
             );
           })}
         </span>
       ) : (
         <span className="h-1 w-12 flex-none overflow-hidden rounded-full bg-mastery-grey" aria-hidden>
-          <span className="block h-full bg-mastery-green" style={{ width: `${result ? (passedCount(result) / total) * 100 : 0}%` }} />
+          <motion.span
+            className="block h-full origin-left bg-mastery-green"
+            initial={false}
+            animate={{ scaleX: result && total > 0 ? revealPassed(result, shown) / total : 0 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+          />
         </span>
       )}
-      <span className="truncate">{text}</span>
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span
+          key={text}
+          className="truncate"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.1 } }}
+          transition={{ duration: 0.2, ease: EASE }}
+        >
+          {text}
+        </motion.span>
+      </AnimatePresence>
     </button>
   );
 }
