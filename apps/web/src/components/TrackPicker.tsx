@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TRACK_ICONS } from '../lib/trackIcons';
+import { StableLabel } from './StableLabel';
 
 interface TrackPickerProps {
   value: readonly Track[];
@@ -31,7 +32,8 @@ export function TrackPicker({ value, onChange, layout = 'grid', browse = false }
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground" aria-live="polite">
-          <strong className="font-bold text-foreground tabular-nums">{value.length}</strong> de {TRACKS.length}{' '}
+          {/* A fixed two-digit slot: the count never pushes the words beside it. */}
+          <strong className="inline-block min-w-[2ch] text-right font-bold text-foreground tabular-nums">{value.length}</strong> de {TRACKS.length}{' '}
           {value.length === 1 ? 'módulo escolhido' : 'módulos escolhidos'}
         </p>
         <Button
@@ -41,7 +43,7 @@ export function TrackPicker({ value, onChange, layout = 'grid', browse = false }
           icon={all ? <X size={16} aria-hidden /> : <CheckCheck size={16} aria-hidden />}
           onClick={() => onChange(all ? [] : [...TRACKS])}
         >
-          {all ? 'Limpar seleção' : 'Selecionar tudo'}
+          <StableLabel labels={['Selecionar tudo', 'Limpar seleção']} current={all ? 'Limpar seleção' : 'Selecionar tudo'} />
         </Button>
       </div>
       <ul className={cn('grid gap-2', layout === 'grid' && 'md:grid-cols-2 lg:grid-cols-3')} aria-label="Módulos">

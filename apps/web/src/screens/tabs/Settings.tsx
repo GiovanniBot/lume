@@ -1,13 +1,18 @@
-import { Download, ExternalLink, LogOut, Trash2 } from 'lucide-react';
+import { ChevronRight, Download, ExternalLink, LogOut, Sparkles, Trash2 } from 'lucide-react';
 import { useCallback, useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Screen } from '../../components/Screen';
 import { LoadError, Notice, TabSkeleton } from '../../components/Status';
 import { TimePicker } from '../../components/TimePicker';
+import { AGENT_PATH } from '../../components/tabs';
+import type { DataStore } from '../../data/DataStore';
 import { useSession, useStore } from '../../data/storeContext';
+import { useStudyData } from '../../data/studyDataContext';
 import { useLoad } from '../../data/useLoad';
+import { AGENT_STATUS_TEXT, agentStatus } from '../../lib/agentSetup';
 import { datedFilename, downloadJson } from '../../lib/download';
 import { useSubmit } from '../../lib/useSubmit';
 import { syncReminder } from '../../reminder/notifications';
@@ -20,7 +25,8 @@ import { ReminderToggle } from './ReminderToggle';
 
 /**
  * `/configuracoes`: how the app works for the learner, apart from who they are (Perfil). An inner screen of the
- * Perfil tab: the reminder, appearance, the AI key, their data, the account and links about the app.
+ * Perfil tab on phones, a sidebar destination on desktop: the agent first, then the reminder, appearance, the AI key,
+ * their data, the account and links about the app.
  */
 export function Settings() {
   const store = useStore();
@@ -30,6 +36,7 @@ export function Settings() {
 
   return (
     <Screen title="Configurações" back={{ to: '/perfil', label: 'Perfil' }}>
+      <AgentRow store={store} />
       {/* Wide screens: the app's settings on the left, data, account and links on the right. */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
         <div className="flex flex-col gap-4 lg:gap-6">
@@ -45,6 +52,40 @@ export function Settings() {
         </div>
       </div>
     </Screen>
+  );
+}
+
+/** "Seu agente de IA": whether it is set up, and "Configurar" to its screen. The first and most important setting. */
+function AgentRow({ store }: { store: DataStore }) {
+  const data = useStudyData();
+  const tokens = useLoad(useCallback(async () => (store.mode === 'cloud' ? store.listAgentTokens() : []), [store]));
+  const ready = data.status === 'ready' ? data.data : undefined;
+  const status = ready
+    ? agentStatus({
+        mode: store.mode,
+        questions: ready.questions.length,
+        lessons: ready.lessons.length,
+        exercises: ready.exercises.length,
+        tokens: tokens.status === 'ready' ? tokens.data : undefined,
+      })
+    : null;
+  return (
+    <Card as="section" aria-labelledby="settings-agent" className="gap-4 md:flex-row md:items-center">
+      <span className="grid size-12 flex-none place-items-center rounded-xl bg-accent text-primary" aria-hidden>
+        <Sparkles size={24} />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <h2 id="settings-agent">Seu agente de IA</h2>
+        {/* Holds its line while loading, so nothing moves. */}
+        <p className="min-h-6 text-muted-foreground">{status ? AGENT_STATUS_TEXT[status] : ''}</p>
+      </div>
+      <Button asChild variant="secondary" className="w-full md:w-auto">
+        <Link to={AGENT_PATH} className="no-underline">
+          Configurar
+          <ChevronRight size={18} aria-hidden />
+        </Link>
+      </Button>
+    </Card>
   );
 }
 

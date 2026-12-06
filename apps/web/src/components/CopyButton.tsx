@@ -1,6 +1,7 @@
 import { Check, Copy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { StableLabel } from './StableLabel';
 
 interface CopyButtonProps {
   text: string;
@@ -9,7 +10,7 @@ interface CopyButtonProps {
   block?: boolean;
 }
 
-/** Copies `text` and says so for two seconds. */
+/** Copies `text` and says so for two seconds, keeping its width ("Copiado" takes the label's room). */
 export function CopyButton({ text, label = 'Copiar', variant = 'secondary', block }: CopyButtonProps) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
@@ -35,7 +36,9 @@ export function CopyButton({ text, label = 'Copiar', variant = 'secondary', bloc
       icon={state === 'copied' ? <Check size={18} /> : <Copy size={18} />}
       onClick={() => void copy()}
     >
-      <span aria-live="polite">{state === 'copied' ? 'Copiado' : state === 'failed' ? 'Selecione e copie' : label}</span>
+      <span aria-live="polite">
+        {state === 'failed' ? 'Selecione e copie' : <StableLabel labels={[label, 'Copiado']} current={state === 'copied' ? 'Copiado' : label} />}
+      </span>
     </Button>
   );
 }

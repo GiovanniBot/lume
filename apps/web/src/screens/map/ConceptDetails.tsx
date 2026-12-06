@@ -66,10 +66,10 @@ export function ConceptDetails({ info, infos, today, onSelect }: ConceptDetailsP
       {questions === 0 && (
         // Where questions come from: the agent (cloud) or a pack file (local).
         <Link
-          to={store.mode === 'cloud' ? '/agente' : '/agente#pacote'}
+          to={store.mode === 'cloud' ? '/configuracoes/agente' : '/configuracoes/agente#pacote'}
           className="-mt-1 inline-flex min-h-11 items-center gap-2 self-start font-bold no-underline hover:underline"
         >
-          {store.mode === 'cloud' ? 'Abrir o Agente' : 'Importar um pacote'}
+          {store.mode === 'cloud' ? 'Configurar o agente' : 'Importar um pacote'}
           <ArrowRight size={18} aria-hidden />
         </Link>
       )}

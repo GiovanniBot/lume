@@ -10,10 +10,13 @@ import { claudeCodeRemoteCommand } from '../../../lib/agentConfig';
 import { cn } from '@/lib/utils';
 import { AgentKeys, type NewKey } from './AgentKeys';
 
-/** The address to paste in the agent, big and easy to copy: the one thing most learners need here. */
-export function AddressCard({ url }: { url: string }) {
+/**
+ * The address to paste in the agent, big and easy to copy: the one thing most learners need here. `primary`: the
+ * screen's main button and highlighted card (off on the first-run step, whose own button leads).
+ */
+export function AddressCard({ url, primary = true }: { url: string; primary?: boolean }) {
   return (
-    <Card tone="highlight">
+    <Card tone={primary ? 'highlight' : 'default'}>
       <h2>Endereço do Lume para o seu agente</h2>
       <p className="text-muted-foreground">
         Cole no ChatGPT, no Claude ou em outro agente. Ao conectar, ele pede para você entrar no Lume e permitir o
@@ -26,7 +29,7 @@ export function AddressCard({ url }: { url: string }) {
       >
         {url}
       </pre>
-      <CopyButton text={url} label="Copiar endereço" variant="default" block />
+      <CopyButton text={url} label="Copiar endereço" variant={primary ? 'default' : 'secondary'} block />
     </Card>
   );
 }
@@ -47,8 +50,11 @@ function Steps({ children }: { children: ReactNode[] }) {
   );
 }
 
-/** How to add the address in each agent, one tab per agent; agent keys sit behind a quiet link at the end. */
-export function ConnectGuides({ store, url }: { store: CloudDataStore; url: string }) {
+/**
+ * How to add the address in each agent, one tab per agent; agent keys sit behind a quiet link at the end (`keys`,
+ * off on the first-run step).
+ */
+export function ConnectGuides({ store, url, keys = true }: { store: CloudDataStore; url: string; keys?: boolean }) {
   return (
     <Card>
       <h2>Como conectar</h2>
@@ -117,14 +123,14 @@ export function ConnectGuides({ store, url }: { store: CloudDataStore; url: stri
       <p className="border-t border-border pt-3 text-sm text-muted-foreground">
         Depois de conectar, peça, por exemplo: “me ensina closures do jeito que eu aprendo”.
       </p>
-      <WithoutSignIn store={store} />
+      {keys && <WithoutSignIn store={store} />}
     </Card>
   );
 }
 
 /**
  * For agents that can't sign in to the Lume (no OAuth): a quiet link that opens the agent keys.
- * Closed, nothing loads; the key just created stays here while the Agente tab is open.
+ * Closed, nothing loads; the key just created stays here while the agent screen is open.
  */
 function WithoutSignIn({ store }: { store: CloudDataStore }) {
   const [open, setOpen] = useState(false);

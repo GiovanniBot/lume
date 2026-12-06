@@ -19,7 +19,7 @@ export interface NewKey {
 
 interface AgentKeysProps {
   store: CloudDataStore;
-  /** The key just created. It lives only in memory, only while the Agente tab is open. */
+  /** The key just created. It lives only in memory, only while the agent screen is open. */
   newKey: NewKey | null;
   onNewKey: (key: NewKey | null) => void;
 }

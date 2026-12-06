@@ -196,25 +196,25 @@ O código da função é gerado a partir de `packages/mcp`: depois de mudar algo
 
 - Abra `https://SEU_REF.supabase.co/functions/v1/mcp/.well-known/oauth-protected-resource` no navegador:
   deve aparecer um JSON com `"resource_name": "Lume"`.
-- Em **Agente**, o endereço aparece no topo, com o passo a passo para cada agente.
+- Em **Configurações › Seu agente**, o endereço aparece no topo, com o passo a passo para cada agente.
 
 ### Agentes sem OAuth: chave do agente
 
 Agentes que aceitam MCP remoto mas não fazem OAuth usam o mesmo endereço com uma **chave do agente**
-(criada em **Agente → Outros**) no cabeçalho `Authorization: Bearer lume_…`. A chave vale só para o
+(criada em **Configurações › Seu agente → "Seu agente não aceita entrar com conta?"**) no cabeçalho `Authorization: Bearer lume_…`. A chave vale só para o
 agente, aparece uma vez e pode ser revogada a qualquer momento.
 
 ## 8. Testar
 
 1. `npm run dev` e abra `http://localhost:5180`.
 2. Crie uma conta com e-mail, confirme pelo e-mail e entre. Teste também o Google, se ativou.
-3. Em **Agente**, copie o endereço do Lume e siga os passos do seu agente (ChatGPT, Claude ou Claude
+3. Em **Configurações › Seu agente** (ou no passo "Conecte o seu agente", logo depois de escolher a trilha), copie o endereço do Lume e siga os passos do seu agente (ChatGPT, Claude ou Claude
    Code). Ao conectar, ele abre a tela de consentimento do Lume: entre e toque em **Permitir**.
 4. Peça ao agente: "me ensina closures do jeito que eu aprendo".
 5. Quando ele criar perguntas, elas aparecem em **Hoje** na hora.
 
-Para usar o servidor no seu computador em vez do endereço, abra **Agente → Modo avançado**, crie uma chave
-em **Outros**, rode `npm run build -w @lume/mcp` (uma vez) e cole o comando no terminal.
+Para usar o servidor no seu computador em vez do endereço, abra **Configurações › Seu agente**, crie uma chave
+em "Seu agente não aceita entrar com conta?", rode `npm run build -w @lume/mcp` (uma vez) e cole o comando no terminal.
 
 ## Se algo der errado
 
@@ -222,7 +222,7 @@ em **Outros**, rode `npm run build -w @lume/mcp` (uma vez) e cole o comando no t
 - **Google volta para uma página de erro:** o Callback URL no Google tem que ser exatamente o do
   Supabase, e o endereço do app tem que estar nas Redirect URLs do passo 6.
 - **O agente diz que a chave não foi aceita:** ela foi revogada ou copiada pela metade. Crie outra em
-  **Agente → Outros** e atualize a configuração.
+  **Configurações › Seu agente** e atualize a configuração.
 - **O ChatGPT ou o Claude não conseguem conectar pelo endereço:** confira o passo 7 inteiro, em especial o
   registro dinâmico de clientes (7.3) e se a função foi publicada com `--no-verify-jwt`.
 - **"Esse pedido expirou ou já foi usado":** o pedido de acesso vale por pouco tempo. Volte ao agente e

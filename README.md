@@ -48,7 +48,7 @@ flowchart LR
 
 | Folder | What it is |
 | --- | --- |
-| `apps/web` | React 19 + TypeScript + Vite. Hoje, daily review, Mapa, Agente, Perfil. Offline app shell and reminders via a service worker. |
+| `apps/web` | React 19 + TypeScript + Vite. Hoje, daily review, Mapa, Código, Trilhas, Perfil (with Configurações and the agent setup). Offline app shell and reminders via a service worker. |
 | `packages/core` | Pure TypeScript shared by app and server: types, limits, zod schemas, Leitner boxes, review flow, streak, the concept catalog. |
 | `packages/mcp` | The `lume` MCP server: Portuguese tools for the agent. The same tools run over stdio (`dist/index.js`) and remotely (`src/remote.ts`, bundled for the Edge Function). |
 | `supabase/` | The whole backend: SQL migrations (schema, row level security, limits, agent RPCs) and the `mcp` Edge Function. |
@@ -87,7 +87,7 @@ for self-hosting: a developer who clones this repository and runs it without Sup
 
 - **Local mode** (no configuration, self-hosting only): no account, everything stays in the browser
   (IndexedDB). The agent uses the local MCP server, writes questions to a pack file on the computer
-  and the learner imports it in Agente → Importar pacote; the Agente tab builds the exact
+  and the learner imports it in Configurações › Seu agente → Importar pacote; that screen builds the exact
   command. "Carregar perguntas de exemplo" fills the app with a sample pack.
 - **Cloud mode**: copy `apps/web/.env.example` to `apps/web/.env.local` with the Supabase URL
   and anon key. Accounts (e-mail or Google), sync between devices, and the agent writes straight
@@ -100,7 +100,7 @@ What works in each mode:
 |---|---|---|
 | Account and sync between devices | No: one browser, data in its IndexedDB | Yes |
 | Agent reads progress, journal and exercise code live | **No.** The agent cannot see the browser: no review results, mistakes or colours, no saved exercise code, no test runs. It only sees its own pack file and the notes it wrote itself (profile, interests, journal, in a file next to the pack) | Yes (`ler_contexto`, `listar_exercicios`) |
-| Agent writes questions and exercises into the app | Through a pack file the learner imports (Agente → Importar pacote) | Straight into the app |
+| Agent writes questions and exercises into the app | Through a pack file the learner imports (Configurações › Seu agente → Importar pacote) | Straight into the app |
 | Exercises and tests in the editor | Yes (exercises come in the pack) | Yes |
 | "Pedir ajuda ao agente" on an exercise | Copies a text with the exercise, the code and the last run (failing tests), to paste in the agent | The agent finds the exercise and reads the saved code and last run itself |
 | Tutor chat with your own AI key | Yes (key and chats stay in the browser) | Yes (key and chats stay in the browser) |
@@ -134,7 +134,7 @@ tested here** (it needs Docker).
 4. Serve the MCP server: `npx supabase functions serve mcp --no-verify-jwt`. Its address is
    `http://127.0.0.1:54321/functions/v1/mcp`. Only agents running on your computer can reach it (Claude Code,
    for one); ChatGPT and claude.ai connect from their own servers and would need a public tunnel.
-5. Connect the agent. The simplest way locally is an agent key: in the app, Agente → "Seu agente não aceita
+5. Connect the agent. The simplest way locally is an agent key: in the app, Configurações › Seu agente → "Seu agente não aceita
    entrar com conta?" → create a key, then
    `claude mcp add --transport http lume http://127.0.0.1:54321/functions/v1/mcp --header "Authorization: Bearer lume_…"`.
    Signing in by OAuth instead needs more, all from the hosted setup: dynamic client registration on
@@ -155,11 +155,11 @@ In cloud mode the agent connects **by address**, like any remote MCP connector:
 https://<project-ref>.supabase.co/functions/v1/mcp
 ```
 
-The Agente tab shows that address with the steps for ChatGPT, Claude and Claude Code
+The agent screen (Configurações › Seu agente, `/configuracoes/agente`) shows that address with the steps for ChatGPT, Claude and Claude Code
 (`claude mcp add --transport http lume <address>`, then `/mcp` to sign in). The agent signs the
 learner in through Supabase's OAuth 2.1 server and the consent screen at `/oauth/consentir`;
 the server then runs every tool as that learner. Agents without OAuth send a personal agent key
-instead (`Authorization: Bearer lume_…`, created in Agente → "Seu agente não aceita entrar com conta?"). Deploying the function and
+instead (`Authorization: Bearer lume_…`, created in Configurações › Seu agente → "Seu agente não aceita entrar com conta?"). Deploying the function and
 turning on the OAuth server: [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 
 The handler lives in `packages/mcp/src/remote.ts` and reaches Deno as a committed bundle,
@@ -172,8 +172,8 @@ The handler lives in `packages/mcp/src/remote.ts` and reaches Deno as a committe
 npm run build -w @lume/mcp           # → packages/mcp/dist/index.js
 ```
 
-In local mode the Agente tab builds this command; in cloud mode the app no longer shows it, so
-write it by hand with an agent key (created in the Agente tab, shown once, stored only as a
+In local mode the agent screen builds this command; in cloud mode the app no longer shows it, so
+write it by hand with an agent key (created in Configurações › Seu agente, shown once, stored only as a
 SHA-256 hash, revocable):
 
 ```sh

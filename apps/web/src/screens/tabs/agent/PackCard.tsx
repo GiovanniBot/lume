@@ -17,7 +17,7 @@ export function PackCard({ store }: { store: LocalDataStore }) {
   const [message, setMessage] = useState<string | null>(null);
   const { busy, error, run } = useSubmit();
 
-  // Links that say "Importar um pacote" land here (`/agente#pacote`): bring the card into view once the page is in.
+  // Links that say "Importar um pacote" land here (`/configuracoes/agente#pacote`): bring the card into view once the page is in.
   const { hash } = useLocation();
   useEffect(() => {
     if (hash !== '#pacote') return;

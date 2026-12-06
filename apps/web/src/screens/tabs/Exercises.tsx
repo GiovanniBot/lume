@@ -132,8 +132,8 @@ function EmptyState({ next }: { next: Concept | undefined }) {
       </p>
       <Nudge concept={next} lead="Peça ao seu agente um exercício sobre" />
       <Button asChild variant="secondary" className="w-full sm:w-auto sm:self-start">
-        <Link to="/agente" className="no-underline">
-          Abrir o Agente
+        <Link to="/configuracoes/agente" className="no-underline">
+          Configurar o agente
         </Link>
       </Button>
     </Card>
@@ -167,7 +167,7 @@ function AgentLine({ children, enter }: { children: ReactNode; enter: Enter }) {
       <Sparkles size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
       <span>
         {children}{' '}
-        <Link to="/agente" className="font-bold">
+        <Link to="/configuracoes/agente" className="font-bold">
           Peça mais ao seu agente.
         </Link>
       </span>

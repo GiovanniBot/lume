@@ -2,12 +2,13 @@ import { motion } from 'motion/react';
 import { Link, useLocation } from 'react-router';
 import { useNews } from '../data/studyDataContext';
 import { NewsDot } from './NewsDot';
-import { isTabActive, TABS } from './tabs';
+import { activeTabIndex, TABS } from './tabs';
 
 /** The bottom navigation on phones and tablets; wide screens use the Sidebar. */
 export function TabBar() {
   const { news } = useNews();
   const { pathname } = useLocation();
+  const active = activeTabIndex(TABS, pathname);
   const unseen = (news?.count ?? 0) > 0;
   const newExercises = (news?.exercises.length ?? 0) > 0;
   return (
@@ -15,10 +16,10 @@ export function TabBar() {
       className="fixed inset-x-0 bottom-0 z-10 mx-auto grid w-full max-w-content auto-cols-fr grid-flow-col md:max-w-[640px] lg:hidden border-t border-border bg-background/88 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md"
       aria-label="Navegação principal"
     >
-      {TABS.map((tab) => {
+      {TABS.map((tab, index) => {
         const { path, label, icon: Icon } = tab;
-        // Inner screens (Configurações under Perfil) keep their tab highlighted.
-        const isActive = isTabActive(tab, pathname);
+        // Inner screens (Configurações, the agent, Anotações under Perfil) keep their tab highlighted.
+        const isActive = index === active;
         return (
           <Link
             key={path}

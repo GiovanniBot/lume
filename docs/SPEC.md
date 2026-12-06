@@ -60,7 +60,7 @@ One `DataStore` interface (in `apps/web/src/data/`), two implementations:
 - `LocalStore` — used when they are not set ("modo local"). **Only for self-hosting: a developer who clones the
   repository and runs the Lume without a Supabase project.** Data in IndexedDB, no login ("Experimentar sem
   conta" appears only here), same screens. The agent connects through the local stdio MCP server, which writes a
-  pack file; the Agente tab shows that setup and can **import / export a question pack** (JSON, validated with the
+  pack file; the agent screen (Configurações › Seu agente) shows that setup and can **import / export a question pack** (JSON, validated with the
   same zod schema the agent RPC uses) or load the sample questions.
 
 ## Data model (Postgres)
@@ -203,7 +203,7 @@ to 3 hints. The learner solves them in an editor in the app; the tests run in th
   exercises card: up to 3 unsolved exercises and a link to Código, "you solved them all", or, for someone who
   never had one, a nudge to ask the agent for one. **Low-stock notice:** when the learner has had at least one
   exercise (solved or retired ones count) and 1 or 0 unsolved remain, it says "Seus exercícios estão acabando.
-  Peça mais ao seu agente." with a link to the Agente tab (`exercisesRunningLow` in `packages/core/exercise.ts`).
+  Peça mais ao seu agente." with a link to the agent screen (`/configuracoes/agente`) (`exercisesRunningLow` in `packages/core/exercise.ts`).
   Someone who never had an exercise does not see it.
 - **Local mode.** Exercises come in the pack file (`exercises` in the pack, next to `questions`) and live in
   IndexedDB (database version 2). The sample pack has two.
@@ -280,7 +280,14 @@ The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one r
   a certa?" when right) and "Me dá outro exemplo". Without a key, "Copiar pedido para o agente" copies the whole
   context (`agentReviewHandoffText`).
 
-## Screens (mobile first, bottom tab bar: Hoje · Mapa · Código · Trilhas · Agente · Perfil)
+## Screens (mobile first, bottom tab bar: Hoje · Mapa · Código · Trilhas · Perfil)
+
+**Navigation.** Phones and tablets: the five tabs above; Anotações, Configurações and the agent screen live under
+Perfil (the tab stays highlighted there). Desktop sidebar: Hoje · Mapa · Código · Trilhas · Anotações (with the
+count) · Perfil, and apart, near the bottom, **Seu agente** (`/configuracoes/agente`) and **Configurações**; the most
+specific item is the highlighted one (`activeTabIndex` in `apps/web/src/components/tabs.ts`). Inner screens show a
+"‹ Perfil" / "‹ Configurações" back button on phones and tablets; from 1024 px the sidebar is the way back, so it
+hides. `/agente` (the old tab) redirects to `/configuracoes/agente` with its query and hash.
 
 **Trilhas and módulos (UI language).** A *trilha* is a route ("Full-stack", "Back-end"…) made of *módulos*, the
 subjects the code calls tracks (`TRACKS`: JavaScript, React, Git…). The learner's trail is not stored: it is derived
@@ -297,7 +304,15 @@ requests to copy) still say "trilhas" for the subjects.
 1b. **O que estudar** (`/comecar`, once, skippable) — "O que você quer estudar?": **Trilhas prontas** (the
    catalog's cards, as on the Trilhas tab, two columns from tablets up: "Usar esta trilha" **replaces** the choice;
    the one whose modules equal the choice shows "Selecionada" with a check), then **Personalizar** (the 13 modules
-   as toggle cards), and "Continuar" / "Pular por agora".
+   as toggle cards), and "Continuar" / "Pular por agora". Nothing moves after the first paint: the choices show at
+   once (inert until the saved choice loads), the pill and the "Usar esta trilha" button keep their room, the counter
+   is a fixed tabular slot and an error has its own line above the buttons.
+1c. **Conecte o seu agente** (`/comecar/agente`, full screen, loaded on demand) — the second first-run step, shown
+   once per device (`lume:agent-step` in localStorage: `unseen` → `later` / `done`) right after `/comecar`. The
+   mascot, why it matters ("O Lume não tem IA própria: é o seu agente — Claude, ChatGPT ou outro — que cria as bases,
+   os exercícios e as perguntas para você."), the address card and the per-agent guides of the agent screen (without
+   the agent keys), "Você encontra isso depois em Perfil › Configurações › Seu agente." and "Já conectei, continuar"
+   / "Fazer isso depois", both to Hoje. Local mode: one sentence and "Ver como configurar" to the agent screen.
 2. **Hoje** — a greeting by time of day in the learner's timezone ("Bom dia" 5–11 h, "Boa tarde" 12–17 h, "Boa
    noite"), with the first name when the profile has one, beside the mascot at the learner's evolution stage (a link to
    "Sua chama"; "Que bom ter você de volta!" after 3 days or more away); the streak, "N conceitos para revisar hoje" with a ring
@@ -306,7 +321,9 @@ requests to copy) still say "trilhas" for the subjects.
    the chosen tracks (as on the track maps), linked to its sheet: "Peça ao seu agente perguntas sobre o próximo
    conceito: <title>" (with no chosen tracks or nothing left there: "Veja na sua trilha o que vem a seguir"). No questions
    at all: explains how to connect the agent (in local mode: load the sample questions or import a pack), with the
-   same nudge. A card, always there, lists the unsolved coding exercises (up to 3, with "Ver todos" to Código), with the
+   same nudge. **Conectar o agente** (cloud): a quiet card "Conecte o seu agente para receber bases, exercícios e
+   perguntas." with "Configurar", only when the first-run step was skipped ("Fazer isso depois"), the agent never
+   connected (no agent content, no agent key ever used) and there is nothing from the agent yet. A card, always there, lists the unsolved coding exercises (up to 3, with "Ver todos" to Código), with the
    low-stock notice when they are running out; all solved or none yet, it says so and points to the agent.
    - **Sua trilha.** Right after the day's review card, a card with the path's next step: "Próximo: Base · <título>"
      (or "Exercício") with the concept, the progress ("3 de 8" and a bar), **Continuar** (opens the step in path
@@ -390,7 +407,7 @@ requests to copy) still say "trilhas" for the subjects.
      "Reforço" when written after a mistake, "Nova" / "Lida") and the exercises (their state) in path order, each
      opening in path mode, and "Começar" / "Continuar" for the first step not done. Nothing prepared: "Seu agente
      ainda não preparou este conceito." and the request; one half missing: a quiet row "Sem exercício ainda" / "Sem
-     base ainda" that opens the request for it. Then the colour, "Abrir o Agente" (no questions), right/wrong
+     base ainda" that opens the request for it. Then the colour, "Configurar o agente" (no questions), right/wrong
      counts, next review and "Vem antes".
 4b. **Código** (`/codigo`) — "Exercícios de código": the active exercises in "Em andamento", "Novos" and
    "Resolvidos" (latest first), each with its track and concept; a track filter when the open ones span two
@@ -398,7 +415,8 @@ requests to copy) still say "trilhas" for the subjects.
    next-concept nudge when there were never any. The tab shows the dot while there are unseen new exercises.
    An exercise opened here goes back here ("Voltar para os exercícios"). While the path has steps, a "Seguir a
    trilha" row at the top leads to `/mapa`.
-5. **Agente** — the address of the remote MCP server with a copy button, then steps per agent (ChatGPT, Claude,
+5. **Seu agente de IA** (`/configuracoes/agente`, loaded on demand) — an inner screen of Configurações ("‹
+   Configurações" on phones and tablets; its own sidebar item, "Seu agente", on desktop): the address of the remote MCP server with a copy button, then steps per agent (ChatGPT, Claude,
    Claude Code). Below them, a quiet link "Seu agente não aceita entrar com conta?" opens the agent keys (create,
    shown once; list; revoke) for agents without OAuth. No pack import/export and no local stdio setup in the UI
    (developer docs: `docs/SUPABASE_SETUP.md`). In local mode (self-hosting): one muted line saying it is the
@@ -422,7 +440,10 @@ requests to copy) still say "trilhas" for the subjects.
    enabled once the choice changed); and a muted closing line "Novas trilhas chegam com o tempo. Volte aqui para ver o
    que há de novo." Saving writes `studyTracks` in map order and updates the shared study data at once.
 7b. **Configurações** (`/configuracoes`, loaded on demand) — an inner screen of the Perfil tab (the tab stays
-   highlighted) with "‹ Perfil" above the title; cards, two columns from 1024 px: **Lembrete** (the time and "Avisar
+   highlighted) with "‹ Perfil" above the title; first **Seu agente de IA** (the status: "Conectado", "Ainda não
+   conectado" or, in local mode, the self-hosted line; "Configurar" to `/configuracoes/agente`; connected means the
+   agent left content or an agent key was used, since an OAuth connection is not visible to the app), then cards, two
+   columns from 1024 px: **Lembrete** (the time and "Avisar
    neste aparelho", with its own "Salvar lembrete"), **Aparência** (Tema: Sistema / Claro / Escuro, and Animações do
    mascote), **IA no app** (the tutor's key, `#ia`), **Seus dados** (export, delete), **Conta** (who is signed in,
    or the local-mode line, and "Sair") and **Sobre** (Privacidade, Termos de uso).

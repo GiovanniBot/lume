@@ -17,7 +17,7 @@ export function RequestBox({ text, howTo = false }: { text: string; howTo?: bool
       <div className="flex flex-wrap items-center gap-3">
         <CopyButton text={text} label="Copiar pedido" />
         {howTo && (
-          <Link to="/agente" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold no-underline hover:underline">
+          <Link to="/configuracoes/agente" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold no-underline hover:underline">
             Como pedir ao agente
             <ChevronRight size={16} aria-hidden />
           </Link>

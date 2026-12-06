@@ -521,9 +521,10 @@ Desktop layouts — use the space, never stretch a phone column:
   scroll. Once answered (and when looking back), a secondary "Conversar com o tutor" (`MessageCircle`) closes the
   feedback card; it opens the tutor chat in a right-side `Sheet` (460 px) on desktop and an 85dvh `Drawer` on phones.
 - **Código** (max 880): one column of `ExerciseRow`s under section headings; no second column.
-- **Agente / Configurações** (max 880): two columns where it helps (on Agente, the address card on the left and
-  "Como conectar" on the right; on Configurações, Lembrete, Aparência and IA no app on the left, Seus dados, Conta and
-  Sobre on the right); wide cards (the pack card in local mode) span both.
+- **Seu agente / Configurações** (max 880): two columns where it helps (on the agent screen, the address card on the
+  left and "Como conectar" on the right; on Configurações, the full-width "Seu agente de IA" row first, then Lembrete,
+  Aparência and IA no app on the left, Seus dados, Conta and Sobre on the right); wide cards (the pack card in local
+  mode) span both.
 - **Perfil** (max 640): one centred column: "Sua chama", the name and goal form, "O que estudar" and the Anotações
   row; the gear "Configurações" (a 48 px round ghost icon button) beside the title.
 - **Entry screens** (and the OAuth consent screen): the centred card under the waving mascot on its halo and the
@@ -737,10 +738,14 @@ mastery tiles).
 
 ### Navigation
 
-- Bottom tab bar on phones and tablets (Hoje · Mapa · Código · Trilhas · Agente · Perfil; equal columns, one per tab); fixed left `Sidebar` on desktop. The
-  active destination is `primary` with a gliding `accent` highlight; inactive icons are `muted-foreground`.
-  An inner screen keeps its tab highlighted (a track map under Mapa, Configurações under Perfil; `isTabActive` in
-  `components/tabs.ts`) and shows a ghost "‹ <tab>" link above its title (`Screen`'s `back`).
+- Bottom tab bar on phones and tablets (Hoje · Mapa · Código · Trilhas · Perfil; equal columns, one per tab). The
+  desktop `Sidebar` is not a mirror of it: Hoje · Mapa · Código · Trilhas · Anotações (with its count) · Perfil, then,
+  apart near the bottom, "Seu agente" and "Configurações". The active destination is `primary` with a gliding
+  `accent` highlight (one across both sidebar groups); inactive icons are `muted-foreground`. The most specific item
+  wins (`activeTabIndex` in `components/tabs.ts`): on phones an inner screen keeps its tab highlighted (a track map
+  under Mapa; Configurações, the agent screen and Anotações under Perfil); on desktop `/configuracoes/agente` is "Seu
+  agente". Inner screens show a ghost "‹ <tab>" link above the title (`Screen`'s `back`), hidden from 1024 px where
+  the sidebar is the way back.
 
 ### Review option (signature component)
 
@@ -788,7 +793,8 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 | `NotesLink` | The ghost "Anotações" link with the count in an `accent` pill, beside the Mapa's title. |
 | `ConceptTile` | A concept on a track map: a dense tile tinted by mastery, with its depth label and what the agent prepared (book for the base, code + count for the exercises, a green check once all its steps are done); the concept of the step to continue from is lit with "Você está aqui" (else the recommended one, "Próximo"). `fresh`: a 10 px `primary` dot with a page-coloured ring on the top-right corner (outside the mastery dot) when the agent sent it something new; "novo do seu agente" in its label. |
 | `TrackPicker` | Controlled multi-select of modules as toggle cards (`aria-pressed`), with a count ("N de 13 módulos escolhidos", polite live region) and a ghost "Selecionar tudo" button that becomes "Limpar seleção" once every module is on; `browse` adds a 44 px eye button "Ver o que tem" beside each, to its map. Used by the onboarding and Trilhas. |
-| `TrailCard` / `ModuleChips` (`components/TrailCards.tsx`) | A ready-made trail: a 40 px round `accent` icon, the title (`h3`), the description, "N módulos · M conceitos", the modules as chips (icon + title on the raised surface; past six, a dashed "+N" that shows the rest in place), an optional pill (lit card: `border-primary shadow-glow-select`) and its action below. Used by Trilhas and the onboarding. |
+| `TrailCard` / `ModuleChips` (`components/TrailCards.tsx`) | A ready-made trail: a 40 px round `accent` icon, the title (`h3`), the description, "N módulos · M conceitos", the modules as chips (icon + title on the raised surface; past six, a dashed "+N" that grows the list to show the rest in place), a pill whose room is always kept (shown with `lit`, which also lights the card: `border-primary shadow-glow-select`) and its action below. Used by Trilhas and the onboarding. |
+| `StableLabel` (`components/StableLabel.tsx`) | Labels that swap in place ("Copiar" / "Copiado", "Selecionar tudo" / "Limpar seleção") stacked in one grid cell, the others `invisible`, so the control never changes width. Used by `CopyButton` and `TrackPicker`. |
 | `CodeBlock`, `Snippet` | Small token highlighter in the Lume palette; snippets add copy and select-all. |
 | `TabBar`, `Sidebar` | Navigation with a gliding highlight (bottom on phones/tablets, left on desktop). |
 | Burst (`ReviewEnd`) | One-off celebratory halo behind the end-of-review mascot. |
@@ -877,11 +883,11 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
   box; one half missing, a dashed row "Sem exercício ainda: peça um ao seu agente" / "Sem base ainda: peça ao seu
   agente" that opens its request. Then the mastery, facts, the review date and "Vem antes" chips that name the other
   track when they come from one; the chapter part of the top line is left out when it repeats the concept's title;
-  a grey concept adds one arrow link to where questions come from: "Abrir o Agente" or, in local mode, "Importar um
-  pacote" to `/agente#pacote`. Desktop adds a sticky chapter index on the left that highlights the chapter in view
+  a grey concept adds one arrow link to where questions come from: "Configurar o agente" or, in local mode, "Importar
+  um pacote" to `/configuracoes/agente#pacote`. Desktop adds a sticky chapter index on the left that highlights the chapter in view
   and scrolls smoothly to the one clicked; below `lg` the same list opens from a secondary "Capítulos" button, in a
   `DetailSheet`, and picking a chapter closes it and scrolls there.
-- **Connecting an agent (Agente, cloud).** One highlighted card with the address of the Lume MCP server in a large
+- **Connecting an agent (Seu agente, cloud).** One highlighted card with the address of the Lume MCP server in a large
   dashed mono field and the screen's primary button, "Copiar endereço". Beside it, "Como conectar": `Tabs` per
   agent (ChatGPT, Claude, Claude Code), each 2–4 numbered steps (number in a 28 px raised disc), a quiet
   note where the plan or menu varies, and commands in a `Snippet`; then the hairline hint "Depois de conectar,
@@ -899,7 +905,18 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 - **Choosing what to study.** Asked once, full screen, after entering (`/comecar`; Hoje sends the learner there
   while the choice is `null`): "Trilhas prontas" (`TrailCard`s, "Usar esta trilha", "Selecionada") and
   "Personalizar" (`TrackPicker`), "Continuar" (disabled until one is picked) and "Pular por agora" (saves an empty
-  choice). Changed later on the Trilhas tab (reached also from Perfil's "O que estudar" and the Mapa's "Trocar trilha"), and per track with "Adicionar à minha trilha" (a track outside the choice) or "Estudando" (pressed, to remove it).
+  choice). Then, once per device, **Conecte o seu agente** (`/comecar/agente`): the `oi` mascot on its halo, the why
+  paragraph, the address card (secondary here: the step's primary is "Já conectei, continuar") and the per-agent
+  guides without the agent keys, a muted "Você encontra isso depois em Perfil › Configurações › Seu agente.", and
+  the same bottom bar as `/comecar` with "Já conectei, continuar" and a ghost "Fazer isso depois". Skipped, Hoje shows
+  a quiet default card "Conecte o seu agente para receber bases, exercícios e perguntas." with a secondary
+  "Configurar" until the agent connects or sends something. **No layout shift on these screens and on Trilhas:** the
+  mascot sits in a fixed 80 px box, titles have an explicit line height, the choices render at once (inert while
+  loading) and Trilhas loads as its real heading plus blocks of the same shape; pills ("Selecionada", "Atual") and
+  the "Usar esta trilha" button keep their room when hidden (`invisible`); labels that swap ("Selecionar tudo" /
+  "Limpar seleção", "Copiar" / "Copiado") share one cell (`StableLabel`); the module counter is a two-digit tabular
+  slot; "+N" grows the chip list to its new height; messages have a reserved line; entrances animate only opacity and
+  transform. Changed later on the Trilhas tab (reached also from Perfil's "O que estudar" and the Mapa's "Trocar trilha"), and per track with "Adicionar à minha trilha" (a track outside the choice) or "Estudando" (pressed, to remove it).
 
 - **Exercises (Código, `/codigo`).** "Exercícios de código" with "3 em aberto · 5 resolvidos" under it. Sections
   "Em andamento", "Novos" and "Resolvidos" (latest first), each an `h2` with its count and `ExerciseRow`s whose
@@ -907,7 +924,7 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
   open exercises span two tracks or more, track chips ("Todas", then each track) filter the lists. A sparkle line
   at the top asks for more when they are running out or all solved ("Você resolveu todos. Peça mais ao seu
   agente."). Never had one: the highlighted empty state (the `pensando` mascot, what the exercises are, the next-concept nudge,
-  "Abrir o Agente"). Hoje's exercises card is always there: up to 3 open rows and "Ver todos os exercícios" (or
+  "Configurar o agente"). Hoje's exercises card is always there: up to 3 open rows and "Ver todos os exercícios" (or
   "Ver todos (7)"); all solved, a line and "Ver resolvidos"; never had one, a compact line and the nudge.
 - **Coding exercise (`/exercicio/:id`).** Full screen, no tab bar, no page scroll. A thin header with a ghost
   "Conceito" back link (to `/mapa/<track>?conceito=<id>`, which opens that concept's sheet; "Exercícios" to
@@ -966,7 +983,7 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
 - **Novidades on Hoje.** The news card (`NewsCard`) sits first, above today's card, whenever the agent sent
   something not answered or opened yet (see the spec for what counts). Without news, the same slot holds "Quer
   mais?": a compact `default` card (never highlighted; today's card is then) with the nudge "Peça ao seu agente
-  perguntas ou um exercício sobre **Closures**." and an arrow link "Como pedir ao agente" to `/agente`; hidden
+  perguntas ou um exercício sobre **Closures**." and an arrow link "Como pedir ao agente" to `/configuracoes/agente`; hidden
   when there are no questions at all (the no-questions card covers it). Copy: "Seu agente preparou 13 perguntas novas e 2 exercícios
   de código"; exercises alone: "2 exercícios de código novos". Hoje's title greets by time of day ("Bom dia, Ana").
   Today's card carries the `GoalRing` on the right; the state cards end with a nudge line (sparkle icon, like the
@@ -976,7 +993,7 @@ action that caused them; app-level news (offline ready) uses `UpdateBanner`. A n
   sobre **…**." (no questions).
 - **Exercises on Hoje.** A card under the review card: "Exercícios de código" with "N em aberto", up to three
   `ExerciseRow`s with the concept as the quiet line, and, when they are running out, a line with a sparkle icon:
-  "Seus exercícios estão acabando. **Peça mais ao seu agente.**" (the second sentence links to Agente). Hidden for
+  "Seus exercícios estão acabando. **Peça mais ao seu agente.**" (the second sentence links to the agent screen). Hidden for
   someone who never had an exercise. On the concept sheet, an "Exercícios de código" section (same small uppercase
   heading as "Vem antes") lists the concept's exercises, or says to ask the agent for one.
 
@@ -989,8 +1006,9 @@ Every screen and where the system's pieces land (route → file → what it uses
 | Entrar, Criar conta, Recuperar senha, Nova senha (`/entrar`, `/criar-conta`, `/recuperar-senha`, `/nova-senha`) | `screens/auth/*`, `AuthLayout` | `oi` 96 on the halo, "lume" wordmark | the form card; "Entrar" / "Criar conta" | Google button keeps Google's colours (`GoogleIcon`). |
 | Consentimento (`/oauth/consentir`) | `screens/oauth/OAuthConsent.tsx` | via `AuthLayout` | the card; "Permitir" | `primary`-tint check discs, `success` shield. |
 | O que estudar (`/comecar`) | `screens/start/ChooseTracks.tsx` | `curioso` 80 on the halo | "Continuar" | `TrailCard`, `TrackPicker`. |
+| Conecte o seu agente (`/comecar/agente`, once per device) | `screens/start/ConnectAgent.tsx`, `lib/agentSetup.ts` | `oi` 80 on the halo | "Já conectei, continuar" | `AddressCard` (secondary), `ConnectGuides` (no keys). |
 | Trilhas (`/trilhas`, tab) | `screens/trails/Trails.tsx`, `lib/trails.ts` | — | "Salvar" (Personalizar); "Sua trilha agora" is the highlighted card | `TrailCard`, `ModuleChips`, `TrackPicker` (`browse`), `MasteryBar`, `Badge` ("Atual"), `Notice`. |
-| Hoje (`/hoje`) | `screens/tabs/Today.tsx`, `NewsCard` | header: the stage mascot (or `retorno`), 60 / 72, links to `/perfil#chama` | news card or today's card; "Responder as N novas" / "Começar" | `StreakPill`, `GoalRing`, `WeekStrip`, `CountUp`, `NoQuestions` (no mascot here), `EvolutionCelebration`, the "Sua trilha" card. |
+| Hoje (`/hoje`) | `screens/tabs/Today.tsx`, `NewsCard` | header: the stage mascot (or `retorno`), 60 / 72, links to `/perfil#chama` | news card or today's card; "Responder as N novas" / "Começar" | `StreakPill`, `GoalRing`, `WeekStrip`, `CountUp`, `NoQuestions` (no mascot here), `EvolutionCelebration`, the "Sua trilha" card, the "Conecte o seu agente" card. |
 | Revisão (`/revisao`) | `screens/review/Review.tsx`, `OptionButton` | the review priority, 56 in the header / 96 sticky left | "Confirmar" → "Continuar" | `Progress glow`, `Badge`, `CodeBlock`; `Loading` "Preparando a revisão…"; "Nada para revisar" with `oi`. |
 | Fim da revisão | `screens/review/ReviewEnd.tsx` | `conquista` 160 (goal met), else `acerto` / `oi` 128, on the burst | "Voltar para Hoje" | big number in Fredoka, `StreakPill`, `EvolutionCelebration`. |
 | Mapa, "Sua trilha" (`/mapa`, `/mapa/:track`; `/caminho` redirects here) | `screens/map/*`, `lib/trail.ts` | empty path or no chosen tracks: `curioso` 80; end: `conquista` 80 | "Continuar" (list), "Continuar: Base · …" or "Ver conceito" (track), "Começar" / "Continuar" (concept sheet) | `TrackCard`, `ConceptTile`, `MasteryBar`, `MasteryDot`, `DetailSheet`, `RequestBox`, `RequestDisclosure`, `ExerciseRow`, `NotesLink`. |
@@ -998,9 +1016,9 @@ Every screen and where the system's pieces land (route → file → what it uses
 | Base (`/licao/:id`) | `screens/lesson/Lesson.tsx`, `LessonBody` | — (a calm reading page) | "Continuar" in the `PathBar` | `Badge`, `CodeBlock`; "Base não encontrada" card with "Ver a trilha". |
 | Anotações (`/anotacoes`) | `screens/notes/Notes.tsx` | empty: `curioso` 80 | — | `Input` (search), `NoteQuote`, `NoteCommentField`, `Card`. |
 | Exercício (`/exercicio/:id`) | `screens/exercise/*` | the exercise priority, 56 in the desktop action bar / 40 in the phone run bar | the success card; "Rodar testes" | `CodeEditor` (themed per Aparência), `TestResults`, `TutorChat` (avatar = still `oi`), confetti in the palette. |
-| Agente (`/agente`) | `screens/tabs/Agent.tsx`, `agent/*` | — | the address card; "Copiar endereço" | `Tabs`, `Snippet`, `Disclosure`; agent keys in a highlighted box. |
+| Seu agente de IA (`/configuracoes/agente`, inner screen of Configurações, "‹ Configurações"; `/agente` redirects) | `screens/tabs/Agent.tsx`, `agent/*` | — | the address card; "Copiar endereço" | `Tabs`, `Snippet`, `Disclosure`; agent keys in a highlighted box. |
 | Perfil (`/perfil`) | `screens/tabs/Profile.tsx` | `FlameCard` (96, the stage grid at 48) | "Salvar" (name and daily goal) | `FlameCard` (`#chama`), `TextField`, `Stepper`, `ModuleChips`, the Anotações row; the gear link to Configurações. |
-| Configurações (`/configuracoes`, inner screen of Perfil, "‹ Perfil") | `screens/tabs/Settings.tsx` | — | — (each card saves on its own; "Salvar lembrete" is secondary) | `ReminderToggle`, `TimePicker`, `DeviceCard` (Aparência), `AiSettingsCard` (`#ia`), `ConfirmDialog`, the Sobre links. |
+| Configurações (`/configuracoes`, inner screen of Perfil, "‹ Perfil") | `screens/tabs/Settings.tsx` | — | — (each card saves on its own; "Salvar lembrete" is secondary) | the "Seu agente de IA" row (status, "Configurar"), `ReminderToggle`, `TimePicker`, `DeviceCard` (Aparência), `AiSettingsCard` (`#ia`), `ConfirmDialog`, the Sobre links. |
 | App shell | `Sidebar`, `TabBar`, `UpdateBanner`, `InstallHint` | sidebar `Logo` (`oi`, 40 px) | — | Hoje's tab icon is a calendar (One Flame Rule); `NewsDot`; the banner is `raised` with `shadow-float`. |
 | Loading / offline | `components/Status.tsx` | `carregando` 72 / `sem-rede` 80 | "Tentar de novo" (secondary) | visible text with both. |
 | Legal pages | `public/privacidade`, `public/termos` | — | — | static HTML in the palette, light or dark by `prefers-color-scheme`. |

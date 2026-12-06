@@ -9,7 +9,7 @@ const store = {} as LocalDataStore;
 
 describe('LocalAgent (self-hosted from the repository)', () => {
   const html = renderToStaticMarkup(
-    <MemoryRouter initialEntries={['/agente']}>
+    <MemoryRouter initialEntries={['/configuracoes/agente']}>
       <LocalAgent store={store} />
     </MemoryRouter>,
   );

@@ -32,7 +32,7 @@ export function NoQuestions({
       {nudge}
       {store.mode === 'local' && <SamplePackButton store={store} onLoaded={onSampleLoaded} />}
       <Link
-        to={store.mode === 'cloud' ? '/agente' : '/agente#pacote'}
+        to={store.mode === 'cloud' ? '/configuracoes/agente' : '/configuracoes/agente#pacote'}
         className="inline-flex min-h-11 items-center gap-2 self-start font-bold no-underline hover:underline"
       >
         {store.mode === 'cloud' ? 'Conectar o agente' : 'Importar um pacote'}

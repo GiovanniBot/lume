@@ -3,11 +3,13 @@ import { useStore } from '../../data/storeContext';
 import { CloudAgent } from './agent/CloudAgent';
 import { LocalAgent } from './agent/LocalAgent';
 
+/** `/configuracoes/agente`: how to connect the learner's agent (an inner screen of Configurações). */
 export function Agent() {
   const store = useStore();
   return (
     <Screen
-      title="Agente"
+      title="Seu agente de IA"
+      back={{ to: '/configuracoes', label: 'Configurações' }}
       subtitle="Seu ChatGPT ou Claude vira seu tutor e deixa aqui as perguntas da revisão. O Lume nunca vê suas conversas."
     >
       {/* Wide screens: two columns (the address on the left, how to connect on the right); wide sections span both. */}

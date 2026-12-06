@@ -3,7 +3,7 @@ import { Loading } from '../components/Status';
 import { SignIn } from '../screens/auth/SignIn';
 import { Today } from '../screens/tabs/Today';
 import { AppShell } from './AppShell';
-import { CloudOnly, PathRedirect, RedirectIfSignedIn, RequireSession } from './guards';
+import { AgentRedirect, CloudOnly, PathRedirect, RedirectIfSignedIn, RequireSession } from './guards';
 import { Root } from './Root';
 
 // Hoje and Entrar (the screens the app opens on) are in the main bundle; the others load when first
@@ -57,10 +57,12 @@ export const router = createBrowserRouter([
           // The path used to have its own page; it lives in the Trilha now (`?fim=1` kept for the end card).
           { path: '/caminho', element: <PathRedirect /> },
           { path: '/anotacoes', lazy: async () => ({ Component: (await import('../screens/notes/Notes')).Notes }) },
-          { path: '/agente', lazy: async () => ({ Component: (await import('../screens/tabs/Agent')).Agent }) },
+          // The agent setup lives in Configurações now; old links (and their #pacote) still land there.
+          { path: '/agente', element: <AgentRedirect /> },
           { path: '/perfil', lazy: async () => ({ Component: (await import('../screens/tabs/Profile')).Profile }) },
           // An inner screen of Perfil (its tab stays highlighted): the reminder, appearance, AI, data and account.
           { path: '/configuracoes', lazy: async () => ({ Component: (await import('../screens/tabs/Settings')).Settings }) },
+          { path: '/configuracoes/agente', lazy: async () => ({ Component: (await import('../screens/tabs/Agent')).Agent }) },
         ],
       },
       // Full screen, without the tab bar: "O que você quer estudar?", asked once after entering.
@@ -69,6 +71,14 @@ export const router = createBrowserRouter([
         lazy: async () => {
           const { ChooseTracks } = await import('../screens/start/ChooseTracks');
           return { element: <RequireSession><ChooseTracks /></RequireSession> };
+        },
+      },
+      // Full screen, the second first-run step: "Conecte o seu agente" (once per device).
+      {
+        path: '/comecar/agente',
+        lazy: async () => {
+          const { ConnectAgent } = await import('../screens/start/ConnectAgent');
+          return { element: <RequireSession><ConnectAgent /></RequireSession> };
         },
       },
       // Full screen, without the tab bar: the review is a focused moment.

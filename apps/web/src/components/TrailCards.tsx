@@ -1,8 +1,11 @@
 import { TRACK_META, type Track } from '@lume/core';
 import { Briefcase, Layers, MonitorSmartphone, Server, Sprout, type LucideIcon } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { animate, useReducedMotion } from 'motion/react';
+import { useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { EASE_LUME } from '../lib/motion';
 import type { Trail, TrailId } from '../lib/trails';
 import { TRACK_ICONS } from '../lib/trackIcons';
 
@@ -17,13 +20,34 @@ const TRAIL_ICONS: Record<TrailId, LucideIcon> = {
 /** How many module chips show before "+N". */
 const CHIPS_SHOWN = 6;
 
-/** A trail's modules as chips (icon + title), in order; past six, a "+N" button shows the rest in place. */
+/**
+ * A trail's modules as chips (icon + title), in order; past six, a "+N" button shows the rest in place, the list
+ * growing smoothly to its new height instead of jumping.
+ */
 export function ModuleChips({ tracks, label = 'Módulos', collapse = true }: { tracks: readonly Track[]; label?: string; collapse?: boolean }) {
   const [open, setOpen] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
+  const reduce = useReducedMotion();
   const shown = collapse && !open ? tracks.slice(0, CHIPS_SHOWN) : tracks;
   const hidden = tracks.length - shown.length;
+
+  function expand() {
+    const element = list.current;
+    const from = element?.offsetHeight ?? 0;
+    // Render the rest now, then grow from the old height to the new one.
+    flushSync(() => setOpen(true));
+    if (!element || reduce) return;
+    const to = element.offsetHeight;
+    if (to === from) return;
+    element.style.overflow = 'hidden';
+    void animate(element, { height: [from, to] }, { duration: 0.25, ease: EASE_LUME }).then(() => {
+      element.style.height = '';
+      element.style.overflow = '';
+    });
+  }
+
   return (
-    <ul className="flex flex-wrap gap-2" aria-label={label}>
+    <ul ref={list} className="flex flex-wrap gap-2" aria-label={label}>
       {shown.map((track) => {
         const Icon = TRACK_ICONS[track];
         return (
@@ -37,7 +61,7 @@ export function ModuleChips({ tracks, label = 'Módulos', collapse = true }: { t
         <li>
           <button
             type="button"
-            onClick={() => setOpen(true)}
+            onClick={expand}
             className="inline-flex min-h-8 items-center rounded-full border border-dashed border-border px-3 py-1 text-sm font-bold text-muted-foreground transition-colors duration-200 ease-lume hover:border-input hover:text-foreground"
             aria-label={`Ver mais ${hidden} ${hidden === 1 ? 'módulo' : 'módulos'}`}
           >
@@ -53,14 +77,16 @@ interface TrailCardProps {
   trail: Trail;
   /** "M conceitos" beside the module count, when known. */
   concepts?: number;
-  /** A pill on the right ("Atual", "Selecionada"); the card is lit when set. */
+  /** The pill on the right ("Atual", "Selecionada"). Its room is always kept, so lighting a card never rewraps it. */
   pill?: ReactNode;
+  /** Shows the pill and lights the card. */
+  lit?: boolean;
   /** The card's action ("Usar esta trilha") and whatever opens under it (the inline confirmation). */
   children?: ReactNode;
 }
 
 /** A ready-made trail: icon, title, description, "N módulos · M conceitos", its modules, and an action. */
-export function TrailCard({ trail, concepts, pill, children }: TrailCardProps) {
+export function TrailCard({ trail, concepts, pill, lit = false, children }: TrailCardProps) {
   const Icon = TRAIL_ICONS[trail.id];
   const titleId = `trilha-${trail.id}`;
   const count = trail.tracks.length;
@@ -68,7 +94,7 @@ export function TrailCard({ trail, concepts, pill, children }: TrailCardProps) {
     <Card
       as="article"
       aria-labelledby={titleId}
-      className={cn('h-full border-[1.5px] transition-[border-color,background-color,box-shadow] duration-200 ease-lume', pill && 'border-primary shadow-glow-select')}
+      className={cn('h-full border-[1.5px] transition-[border-color,background-color,box-shadow] duration-200 ease-lume', lit && 'border-primary shadow-glow-select')}
     >
       <div className="flex items-start gap-3">
         <span className="grid size-10 flex-none place-items-center rounded-full bg-accent text-primary" aria-hidden>
@@ -80,7 +106,7 @@ export function TrailCard({ trail, concepts, pill, children }: TrailCardProps) {
           </h3>
           <p className="text-sm text-muted-foreground">{trail.description}</p>
         </div>
-        {pill}
+        {pill && <div className={cn('flex-none transition-opacity duration-200 ease-lume', !lit && 'invisible opacity-0')}>{pill}</div>}
       </div>
       <p className="text-sm font-semibold text-muted-foreground tabular-nums">
         {count} {count === 1 ? 'módulo' : 'módulos'}

@@ -14,7 +14,7 @@ import {
 } from '@lume/core';
 import { ArrowRight, BookOpen, CalendarCheck, Check, CodeXml, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -34,7 +34,10 @@ import { Screen } from '../../components/Screen';
 import { LoadError, Notice, TabSkeleton } from '../../components/Status';
 import { StreakPill } from '../../components/StreakPill';
 import { WeekStrip } from '../../components/WeekStrip';
-import type { ImportResult } from '../../data/DataStore';
+import type { CloudDataStore, ImportResult } from '../../data/DataStore';
+import { useLoad } from '../../data/useLoad';
+import { AGENT_PATH } from '../../components/tabs';
+import { agentStatus, hasAgentContent, readAgentStep, showConnectNudge } from '../../lib/agentSetup';
 import { useStore } from '../../data/storeContext';
 import { useNews, useStudyData } from '../../data/studyDataContext';
 import { greeting, MASTERY_LABELS, plural, relativeDay, samplePackMessage, streakText } from '../../lib/format';
@@ -172,6 +175,11 @@ export function Today() {
             )}
           </motion.div>
 
+          {/* Left the first-run agent step for later and nothing arrived yet: one quiet reminder (never highlighted). */}
+          {store.mode === 'cloud' && !hasAgentContent({ questions: questions.length, lessons: lessons.length, exercises: exercises.length }) && (
+            <ConnectAgentCard store={store} enter={enter(2)} />
+          )}
+
           {/* The path's next step; its button is the screen's primary one only when nothing else asks for it. */}
           <PathCard steps={path} concepts={concepts} primary={!showNews && plan.hasQuestions && plan.sessionSize === 0} enter={enter(2)} />
 
@@ -246,13 +254,37 @@ function useWelcomeBack(data: StudyData | null): boolean {
 
 const LEGEND: MasteryColor[] = ['green', 'yellow', 'red', 'grey'];
 
+/** "Conecte o seu agente…" with "Configurar", until the agent is seen (a used key; content hides this card above). */
+function ConnectAgentCard({ store, enter }: { store: CloudDataStore; enter: Enter }) {
+  const [step] = useState(readAgentStep);
+  const tokens = useLoad(useCallback(() => (step === 'later' ? store.listAgentTokens() : Promise.resolve([])), [store, step]));
+  if (tokens.status !== 'ready') return null;
+  const status = agentStatus({ mode: 'cloud', questions: 0, lessons: 0, exercises: 0, tokens: tokens.data });
+  if (!showConnectNudge(step, status)) return null;
+  return (
+    <motion.div {...enter}>
+      <Card className="gap-3 md:flex-row md:items-center md:justify-between">
+        <p className="flex items-start gap-2">
+          <Sparkles size={18} className="mt-1 flex-none text-primary" aria-hidden />
+          Conecte o seu agente para receber bases, exercícios e perguntas.
+        </p>
+        <Button asChild variant="secondary" size="sm" className="self-start md:self-auto">
+          <Link to={AGENT_PATH} className="no-underline">
+            Configurar
+          </Link>
+        </Button>
+      </Card>
+    </motion.div>
+  );
+}
+
 /** No news: a quiet way to ask the agent for more (not glowing: today's card glows then). */
 function WantMoreCard({ next }: { next: Concept | undefined }) {
   return (
     <Card>
       <h2 className="text-base leading-[1.5] font-bold">Quer mais?</h2>
       <Nudge concept={next} lead="Peça ao seu agente perguntas ou um exercício sobre" />
-      <Link to="/agente" className="-my-2 inline-flex min-h-11 items-center gap-1 self-start text-sm font-bold no-underline hover:underline">
+      <Link to="/configuracoes/agente" className="-my-2 inline-flex min-h-11 items-center gap-1 self-start text-sm font-bold no-underline hover:underline">
         Como pedir ao agente
         <ArrowRight size={16} aria-hidden />
       </Link>
@@ -375,7 +407,7 @@ function ExercisesCard({ exercises, concepts, next, enter }: { exercises: Exerci
           <>
             <p className="text-muted-foreground">
               Você resolveu todos os seus exercícios.{' '}
-              <Link to="/agente" className="font-bold">
+              <Link to="/configuracoes/agente" className="font-bold">
                 Peça mais ao seu agente.
               </Link>
             </p>
@@ -400,7 +432,7 @@ function ExercisesCard({ exercises, concepts, next, enter }: { exercises: Exerci
                 <Sparkles size={18} className="mt-0.5 flex-none text-primary" aria-hidden />
                 <span>
                   Seus exercícios estão acabando.{' '}
-                  <Link to="/agente" className="font-bold">
+                  <Link to="/configuracoes/agente" className="font-bold">
                     Peça mais ao seu agente.
                   </Link>
                 </span>

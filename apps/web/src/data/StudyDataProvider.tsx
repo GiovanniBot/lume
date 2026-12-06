@@ -54,7 +54,7 @@ export function StudyDataProvider({ children }: { children: ReactNode }) {
     };
   }, [refresh, reloadSeen]);
 
-  // Every tab shows fresh data (a goal changed in Perfil, a pack imported in Agente), without a skeleton.
+  // Every tab shows fresh data (a goal changed in Perfil, a pack imported in the agent screen), without a skeleton.
   const firstPath = useRef(pathname);
   useEffect(() => {
     if (pathname === firstPath.current) return;

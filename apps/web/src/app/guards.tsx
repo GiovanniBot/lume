@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { Loading } from '../components/Status';
+import { AGENT_PATH } from '../components/tabs';
 import { useSession, useStore } from '../data/storeContext';
 import { afterSignIn, returnPath } from './returnTo';
 
@@ -36,4 +37,10 @@ export function CloudOnly({ children }: { children: ReactNode }) {
 export function PathRedirect() {
   const { search } = useLocation();
   return <Navigate to={{ pathname: '/mapa', search }} replace />;
+}
+
+/** `/agente`, the old Agente tab: the agent setup in Configurações, with the same query and hash (`#pacote`). */
+export function AgentRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: AGENT_PATH, search, hash }} replace />;
 }

@@ -5,25 +5,52 @@ import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { LumeMascot } from '../../components/mascot/LumeMascot';
-import { Loading, LoadError, Notice } from '../../components/Status';
+import { LoadError, Notice } from '../../components/Status';
 import { TrackPicker } from '../../components/TrackPicker';
 import { TrailCard } from '../../components/TrailCards';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
+import { readAgentStep } from '../../lib/agentSetup';
+import { EASE_LUME } from '../../lib/motion';
 import { inMapOrder, sameTracks, TRAILS } from '../../lib/trails';
 import { useSubmit } from '../../lib/useSubmit';
 
-/** `/comecar`: "O que você quer estudar?" (a ready-made trail or the modules one by one), asked once (Hoje sends the learner here until they answer or skip). */
+/**
+ * `/comecar`: "O que você quer estudar?" (a ready-made trail or the modules one by one), asked once (Hoje sends the
+ * learner here until they answer or skip). Nothing moves after the first paint: the heading and the choices show at
+ * once (inert until the profile arrives), the pills and buttons keep their room, and an error has its own line.
+ */
 export function ChooseTracks() {
   const store = useStore();
   const profile = useLoad(useCallback(() => store.getProfile(), [store]));
-  if (profile.status === 'loading') return <Loading />;
   if (profile.status === 'error') return <LoadError onRetry={profile.reload} />;
-  return <ChooseTracksForm initial={profile.data.studyTracks ?? []} />;
+  const ready = profile.status === 'ready';
+  return (
+    <motion.div
+      className="mx-auto flex min-h-dvh w-full max-w-content flex-col gap-6 px-4 pt-8 md:max-w-[640px] lg:max-w-[880px] lg:pt-12"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: EASE_LUME }}
+    >
+      {/* The mascot on its warm halo, as on the entry screens, curious about what comes next, in a fixed box. */}
+      <div className="relative flex h-20 flex-none flex-col items-center">
+        <span className="absolute -top-3 size-28 rounded-full bg-halo blur-[6px]" aria-hidden />
+        <LumeMascot state="curioso" size={80} className="relative" />
+      </div>
+      <div className="flex flex-col gap-2 text-center">
+        <h1 className="min-h-[1.2em] text-[1.5rem]">O que você quer estudar?</h1>
+        <p className="mx-auto max-w-[560px] text-muted-foreground">
+          Escolha uma trilha pronta ou monte a sua com os módulos que quiser. Ela guia o seu agente. Dá para trocar quando quiser.
+        </p>
+      </div>
+      <ChooseTracksForm key={ready ? 'ready' : 'loading'} initial={ready ? (profile.data.studyTracks ?? []) : []} pending={!ready} />
+    </motion.div>
+  );
 }
 
-function ChooseTracksForm({ initial }: { initial: Track[] }) {
+function ChooseTracksForm({ initial, pending }: { initial: Track[]; pending: boolean }) {
   const store = useStore();
   const navigate = useNavigate();
   const [value, setValue] = useState<Track[]>(initial);
@@ -35,29 +62,14 @@ function ChooseTracksForm({ initial }: { initial: Track[] }) {
     setSaving(which);
     void run(async () => {
       await store.updateProfile({ studyTracks });
-      navigate('/hoje', { replace: true });
+      // The second first-run step, once per device: connecting the agent.
+      navigate(readAgentStep() === 'unseen' ? '/comecar/agente' : '/hoje', { replace: true });
     });
   }
 
   return (
-    <motion.div
-      className="mx-auto flex min-h-dvh w-full max-w-content flex-col gap-6 px-4 pt-8 md:max-w-[640px] lg:max-w-[880px] lg:pt-12"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
-    >
-      <div className="relative flex flex-col items-center gap-2">
-        {/* The mascot on its warm halo, as on the entry screens, curious about what comes next. */}
-        <span className="absolute -top-3 size-28 rounded-full bg-halo blur-[6px]" aria-hidden />
-        <LumeMascot state="curioso" size={80} className="relative" />
-      </div>
-      <div className="flex flex-col gap-2 text-center">
-        <h1 className="text-[1.5rem]">O que você quer estudar?</h1>
-        <p className="mx-auto max-w-[560px] text-muted-foreground">
-          Escolha uma trilha pronta ou monte a sua com os módulos que quiser. Ela guia o seu agente. Dá para trocar quando quiser.
-        </p>
-      </div>
-
+    // `contents`: the sections stay items of the page column; `inert` while the saved choice is still loading.
+    <div className="contents" inert={pending} aria-busy={pending || undefined}>
       <section className="flex flex-col gap-3" aria-labelledby="comecar-prontas">
         <h2 id="comecar-prontas" className="text-lg leading-[1.3]">
           Trilhas prontas
@@ -69,20 +81,18 @@ function ChooseTracksForm({ initial }: { initial: Track[] }) {
               <li key={trail.id} className="flex flex-col">
                 <TrailCard
                   trail={trail}
+                  lit={on}
                   pill={
-                    on ? (
-                      <Badge className="flex-none">
-                        <Check size={14} strokeWidth={3} aria-hidden />
-                        Selecionada
-                      </Badge>
-                    ) : undefined
+                    <Badge>
+                      <Check size={14} strokeWidth={3} aria-hidden />
+                      Selecionada
+                    </Badge>
                   }
                 >
-                  {!on && (
-                    <Button variant="secondary" size="sm" className="self-start" onClick={() => setValue(inMapOrder(trail.tracks))}>
-                      Usar esta trilha
-                    </Button>
-                  )}
+                  {/* Hidden, not removed, once chosen: the card keeps its height. */}
+                  <Button variant="secondary" size="sm" className={cn('self-start', on && 'invisible')} onClick={() => setValue(inMapOrder(trail.tracks))}>
+                    Usar esta trilha
+                  </Button>
                 </TrailCard>
               </li>
             );
@@ -101,20 +111,23 @@ function ChooseTracksForm({ initial }: { initial: Track[] }) {
       </section>
 
       {/* Phones and tablets: within thumb reach at the bottom, like the review. Desktop: inline. */}
-      {error && <Notice tone="error">{error}</Notice>}
-      <footer className="sticky bottom-0 mt-auto flex flex-col gap-2 bg-linear-to-t from-background from-70% to-transparent pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:mt-0 lg:flex-row-reverse lg:items-center lg:justify-start lg:gap-3 lg:bg-none lg:pt-0 lg:pb-12">
-        <Button
-          className="w-full lg:w-auto lg:min-w-48"
-          disabled={value.length === 0 || busy}
-          loading={busy && saving === 'continue'}
-          onClick={() => save(value, 'continue')}
-        >
-          Continuar
-        </Button>
-        <Button variant="ghost" className="w-full lg:w-auto" disabled={busy} loading={busy && saving === 'skip'} onClick={() => save([], 'skip')}>
-          Pular por agora
-        </Button>
+      <footer className="sticky bottom-0 mt-auto flex flex-col gap-2 bg-linear-to-t from-background from-70% to-transparent pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:mt-0 lg:bg-none lg:pt-0 lg:pb-12">
+        {/* The error's line is always there, so it never pushes the buttons. */}
+        <div className="min-h-5">{error && <Notice tone="error">{error}</Notice>}</div>
+        <div className="flex flex-col gap-2 lg:flex-row-reverse lg:items-center lg:justify-start lg:gap-3">
+          <Button
+            className="w-full lg:w-auto lg:min-w-48"
+            disabled={value.length === 0 || busy}
+            loading={busy && saving === 'continue'}
+            onClick={() => save(value, 'continue')}
+          >
+            Continuar
+          </Button>
+          <Button variant="ghost" className="w-full lg:w-auto" disabled={busy} loading={busy && saving === 'skip'} onClick={() => save([], 'skip')}>
+            Pular por agora
+          </Button>
+        </div>
       </footer>
-    </motion.div>
+    </div>
   );
 }
