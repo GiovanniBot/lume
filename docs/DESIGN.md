@@ -506,7 +506,8 @@ Desktop layouts — use the space, never stretch a phone column:
   action becomes "Próxima" and, at the last one, "Voltar para a pergunta atual" (shortcuts "← anterior · → ou Enter
   próxima"); going back slides in from the left. The arrow is dimmed when there is nothing earlier, and the live
   question keeps its unconfirmed pick meanwhile. Code blocks fit normal snippets (≤ ~75 columns) without horizontal
-  scroll.
+  scroll. Once answered (and when looking back), a secondary "Conversar com o tutor" (`MessageCircle`) closes the
+  feedback card; it opens the tutor chat in a right-side `Sheet` (460 px) on desktop and an 85dvh `Drawer` on phones.
 - **Código** (max 880): one column of `ExerciseRow`s under section headings; no second column.
 - **Agente / Perfil** (max 880): two columns where it helps (on Agente, the address card on the left and "Como
   conectar" on the right; on Perfil, "Sua chama", "Neste aparelho" and the settings on the left, data and account on

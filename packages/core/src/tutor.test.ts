@@ -3,11 +3,16 @@ import type { RunResult } from './exercise-protocol';
 import {
   agentAskText,
   agentHandoffText,
+  agentReviewHandoffText,
+  buildReviewTutorContext,
   buildTutorContext,
   buildTutorTurns,
+  contextualMessage,
   TUTOR_CONTEXT_LIMITS,
   TUTOR_HISTORY_SENT,
+  TUTOR_REVIEW_SYSTEM_PROMPT,
   TUTOR_SYSTEM_PROMPT,
+  type ReviewTutorContextInput,
   type TutorContextInput,
   type TutorTurn,
 } from './tutor';
@@ -133,6 +138,14 @@ describe('buildTutorTurns', () => {
     expect(turns[0]!.text).toMatch(/^primeira\n\n<estado_do_exercicio>/);
   });
 
+  it('keeps the exercise tag by default and wraps a review question in its own', () => {
+    expect(contextualMessage('C', 'oi')).toBe('<estado_do_exercicio>\nC\n</estado_do_exercicio>\n\nMensagem da pessoa:\noi');
+    expect(contextualMessage('C', 'oi', 'estado_do_exercicio')).toBe(contextualMessage('C', 'oi'));
+    expect(buildTutorTurns([], 'oi', 'C')).toEqual(buildTutorTurns([], 'oi', 'C', 'estado_do_exercicio'));
+    const [turn] = buildTutorTurns([], 'oi', 'C', 'estado_da_pergunta');
+    expect(turn!.text).toBe('<estado_da_pergunta>\nC\n</estado_da_pergunta>\n\nMensagem da pessoa:\noi');
+  });
+
   it('does not copy the history objects', () => {
     const history: TutorTurn[] = [{ role: 'user', text: 'a' }];
     buildTutorTurns(history, 'b', 'C');
@@ -155,5 +168,68 @@ describe('tutor prompt', () => {
     const text = agentAskText('Soma de pares');
     expect(text).toContain('exercício que estou fazendo no Lume ("Soma de pares")');
     expect(text).toContain('listar_exercicios');
+  });
+});
+
+describe('buildReviewTutorContext', () => {
+  const review: ReviewTutorContextInput = {
+    question: {
+      prompt: 'O que este código mostra no console?',
+      code: 'const parents = { b: "a" };\nconsole.log(parents.b);',
+      correctAnswer: 'a',
+      explanation: 'O valor da chave `b` é "a".',
+    },
+    conceptTitle: 'Objetos',
+    trackTitle: 'JavaScript',
+    options: ['b', 'a', 'undefined'],
+    chosen: 0,
+  };
+
+  it('has the question, the options as shown, the choice, the right answer and the explanation', () => {
+    const context = buildReviewTutorContext(review);
+    expect(context).toContain('# Pergunta de revisão (JavaScript · Objetos)');
+    expect(context).toContain('O que este código mostra no console?');
+    expect(context).toContain('```js\nconst parents = { b: "a" };\nconsole.log(parents.b);\n```');
+    expect(context).toContain('## Alternativas\n1. b\n2. a\n3. undefined');
+    expect(context).toContain('Escolheu a 1: b (errou)');
+    expect(context).toContain('Resposta certa: a');
+    expect(context).toContain('## Explicação do app\nO valor da chave `b` é "a".');
+    expect(context).not.toContain('Sobre a pessoa');
+  });
+
+  it('says when the choice was right and leaves out a missing code block', () => {
+    const context = buildReviewTutorContext({ ...review, chosen: 1, question: { ...review.question, code: null } });
+    expect(context).toContain('Escolheu a 2: a (acertou)');
+    expect(context).not.toContain('```');
+  });
+
+  it('truncates long text and adds the same note about the person as the exercise', () => {
+    const profile = { displayName: 'Ana Souza', interests: ['futebol'], learningProfile: 'Com exemplos.' };
+    const context = buildReviewTutorContext({
+      ...review,
+      question: { ...review.question, code: 'x'.repeat(TUTOR_CONTEXT_LIMITS.code * 2), explanation: 'e'.repeat(TUTOR_CONTEXT_LIMITS.explanation * 2) },
+      options: ['o'.repeat(TUTOR_CONTEXT_LIMITS.option * 2), 'a'],
+      profile,
+    });
+    expect(context).not.toContain('x'.repeat(TUTOR_CONTEXT_LIMITS.code));
+    expect(context).not.toContain('e'.repeat(TUTOR_CONTEXT_LIMITS.explanation));
+    expect(context).not.toContain('o'.repeat(TUTOR_CONTEXT_LIMITS.option));
+    const exercisePart = buildTutorContext({ exercise, hintsShown: 0, code: '', result: null, profile });
+    expect(context.endsWith(exercisePart.slice(exercisePart.indexOf('\n\n## Sobre a pessoa')))).toBe(true);
+  });
+});
+
+describe('review tutor prompt', () => {
+  it('reads code aloud, may explain the answer and stays stable', () => {
+    expect(TUTOR_REVIEW_SYSTEM_PROMPT).toContain('Ela já respondeu');
+    expect(TUTOR_REVIEW_SYSTEM_PROMPT).toContain('linha por linha');
+    expect(TUTOR_REVIEW_SYSTEM_PROMPT).toContain('Não use HTML');
+    expect(TUTOR_REVIEW_SYSTEM_PROMPT).not.toMatch(/\$\{|Date|\d{4}-\d{2}-\d{2}/);
+  });
+
+  it('builds the text for the learner’s own agent', () => {
+    const text = agentReviewHandoffText('CTX');
+    expect(text).toMatch(/^Estou revisando uma pergunta no Lume/);
+    expect(text).toMatch(/por que errei\/acertei\.\n\nCTX$/);
   });
 });

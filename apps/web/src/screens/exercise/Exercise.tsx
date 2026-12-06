@@ -1,4 +1,4 @@
-import { agentAskText, agentHandoffText, allPassed, buildTutorContext, passedCount, type Concept, type Exercise as ExerciseData, type RunResult } from '@lume/core';
+import { agentAskText, agentHandoffText, allPassed, buildTutorContext, passedCount, TUTOR_SYSTEM_PROMPT, type Concept, type Exercise as ExerciseData, type RunResult } from '@lume/core';
 import { ChevronLeft, Lightbulb, Play, RotateCcw, Sparkles } from 'lucide-react';
 import { animate, AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -45,6 +45,10 @@ const POP = { type: 'spring', stiffness: 520, damping: 24 } as const;
 
 /** How long typing must pause before the code is saved. */
 const AUTOSAVE_MS = 800;
+
+/** The tutor's first message and quick replies, while the conversation is empty. */
+const TUTOR_GREETING = 'Oi! Estou vendo o enunciado, o seu código e o resultado dos testes. Em que posso ajudar?';
+const TUTOR_CHIPS: readonly string[] = ['Não sei por onde começar', 'Por que este teste falha?', 'Explica o erro do console'];
 
 export function Exercise() {
   const { id = '' } = useParams();
@@ -196,7 +200,7 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
     (profile: TutorProfile | null) => buildTutorContext({ exercise, hintsShown, code: latest.current, result, profile }),
     [exercise, hintsShown, result],
   );
-  const tutor = useTutorChat(exercise.id, buildContext);
+  const tutor = useTutorChat(exercise.id, buildContext, TUTOR_SYSTEM_PROMPT);
   const chatVisible = activeTab === 'tutor';
 
   // A reply that lands while the chat is hidden lights a dot on "Tutor" until it is seen.
@@ -517,7 +521,18 @@ function ExerciseWorkspace({ exercise, concept }: { exercise: ExerciseData; conc
   );
 
   const tutorChat = (className?: string) => (
-    <TutorChat chat={tutor} handoffText={handoffText} draft={draft} onDraftChange={setDraft} focusKey={focusKey} className={className} />
+    <TutorChat
+      chat={tutor}
+      greeting={TUTOR_GREETING}
+      chips={TUTOR_CHIPS}
+      subtitle="Vê seu código e os testes"
+      agentSees="Ele já vê o exercício."
+      handoffText={handoffText}
+      draft={draft}
+      onDraftChange={setDraft}
+      focusKey={focusKey}
+      className={className}
+    />
   );
 
   const dialogs = (

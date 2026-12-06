@@ -9,8 +9,8 @@ UI language: **Brazilian Portuguese**. Code, identifiers, commits and docs: **En
 ## Principles
 
 1. **The AI is the learner's, not ours.** The agent runs on the learner's own ChatGPT, Claude or other agent. Lume's
-   servers never call an AI API. The only AI call in the app is the optional exercise tutor, made from the learner's
-   browser with the learner's own key (see "Tutor on the exercise screen").
+   servers never call an AI API. The only AI call in the app is the optional tutor (exercises and answered review
+   questions), made from the learner's browser with the learner's own key (see "Tutor on the exercise screen").
 2. **Questions are created ahead of time**, stored per learner, and reviewed without AI.
 3. **No memorising positions:** each question has 1 correct answer and up to 12 wrong ones; a review shows 5 options
    (the correct one + 4 wrong ones picked at random), shuffled.
@@ -189,6 +189,28 @@ A small chat about the open exercise, on the learner's own AI key. Nothing goes 
   copies the whole context (`agentHandoffText`).
 - **From a failing test**, "Perguntar ao tutor" opens the chat and asks "Por que o teste '<name>' falha?" (without
   a key it leaves the question in the composer).
+
+#### Tutor on a review question
+
+The same chat (`useTutorChat`, `TutorChat`, same key and providers), about one review question.
+
+- **Only after answering.** "Conversar com o tutor" sits in the feedback card, under the explanation, once the answer
+  is confirmed, and also on a question looked back at. Never before: it would give the answer away. "Continuar"
+  stays the main action; moving on closes the panel.
+- **Where.** Desktop: a panel on the right (`Sheet`, 460 px). Phones: a bottom sheet at 85 % of the screen
+  (`Drawer`). Closing keeps the conversation and a reply still arriving. While it is open the review's shortcuts
+  are off (`reviewKeyAction` with `tutorOpen`): Enter sends, Escape closes the panel.
+- **Prompt.** `TUTOR_REVIEW_SYSTEM_PROMPT`: the person already answered, so the tutor may explain the right answer;
+  it reads the code in Portuguese line by line, counts loop laps in sentences, says what the shape of the code does
+  not mean when it misleads, explains a wrong pick from the confusion behind it, asks the person to explain in their
+  own words, and ends with a small check question when it fits. Same formatting rules as the exercise tutor.
+- **Context** (`buildReviewTutorContext`, wrapped in `<estado_da_pergunta>`): track · concept, the prompt, the
+  code, the options as shown (numbered), the pick and whether it was right, the right answer, the explanation and
+  the same note on the learner.
+- **History** per question in `lume-ai`, under `question:<id>` (the store's key field is still `exerciseId`).
+  Quick replies: "Lê esse código em português pra mim", "Por que a minha resposta está errada?" (or "Por que essa é
+  a certa?" when right) and "Me dá outro exemplo". Without a key, "Copiar pedido para o agente" copies the whole
+  context (`agentReviewHandoffText`).
 
 ## Screens (mobile first, bottom tab bar: Hoje · Mapa · Código · Agente · Perfil)
 

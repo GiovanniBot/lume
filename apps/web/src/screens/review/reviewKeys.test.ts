@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { reviewKeyAction } from './reviewKeys';
 
-const base = { key: 'Enter', modifier: false, onOwnControl: false, answered: false, optionCount: 5, peeking: false, canGoBack: false };
+const base = { key: 'Enter', modifier: false, onOwnControl: false, answered: false, optionCount: 5, peeking: false, canGoBack: false, tutorOpen: false };
 
 describe('reviewKeyAction', () => {
   it('selects with the number keys before answering', () => {
@@ -52,6 +52,16 @@ describe('reviewKeyAction', () => {
     expect(reviewKeyAction({ ...peeking, key: 'Enter' })).toEqual({ type: 'forward' });
     expect(reviewKeyAction({ ...peeking, key: 'Enter', onOwnControl: true })).toBeNull();
     expect(reviewKeyAction({ ...peeking, key: 'Escape' })).toEqual({ type: 'leave' });
+  });
+
+  it('leaves every key to the tutor while its panel is open', () => {
+    const open = { ...base, tutorOpen: true, answered: true, canGoBack: true };
+    expect(reviewKeyAction(open)).toBeNull();
+    expect(reviewKeyAction({ ...open, key: 'Escape' })).toBeNull();
+    expect(reviewKeyAction({ ...open, key: 'ArrowLeft' })).toBeNull();
+    expect(reviewKeyAction({ ...open, key: 'ArrowRight', peeking: true })).toBeNull();
+    expect(reviewKeyAction({ ...open, key: 'Enter', peeking: true })).toBeNull();
+    expect(reviewKeyAction({ ...open, key: '2', answered: false })).toBeNull();
   });
 
   it('does not select while looking back, even before the live question is answered', () => {

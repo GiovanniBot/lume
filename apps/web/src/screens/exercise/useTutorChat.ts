@@ -1,4 +1,4 @@
-import { buildTutorTurns, TUTOR_MESSAGE_MAX, TUTOR_SYSTEM_PROMPT, type Profile } from '@lume/core';
+import { buildTutorTurns, TUTOR_MESSAGE_MAX, type Profile, type TutorContextTag } from '@lume/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '../../data/storeContext';
 import { clearChat, loadAiSettings, loadChat, saveChat, type AiSettings, type StoredTurn } from '../../tutor/aiSettings';
@@ -29,11 +29,17 @@ const END_NOTES: Partial<Record<ChatEnd, string>> = {
 };
 
 /**
- * The tutor conversation of one exercise. It lives in the exercise screen (not in the panel), so closing the
- * phone's sheet does not stop a reply. Each message is sent with the exercise as it is right now
- * (`buildContext`), and the conversation is saved on this device.
+ * The tutor conversation of one exercise (`chatId`: its id) or of one review question (`question:<id>`). It lives
+ * in the screen (not in the panel), so closing the panel does not stop a reply. Each message is sent with the
+ * exercise or the question as it is right now (`buildContext`, wrapped in `tag`) under `systemPrompt`, and the
+ * conversation is saved on this device.
  */
-export function useTutorChat(exerciseId: string, buildContext: (profile: TutorProfile | null) => string): TutorChat {
+export function useTutorChat(
+  chatId: string,
+  buildContext: (profile: TutorProfile | null) => string,
+  systemPrompt: string,
+  tag: TutorContextTag = 'estado_do_exercicio',
+): TutorChat {
   const store = useStore();
   const [settings, setSettings] = useState<AiSettings | null | undefined>(undefined);
   const [turns, setTurns] = useState<StoredTurn[]>([]);
@@ -44,14 +50,27 @@ export function useTutorChat(exerciseId: string, buildContext: (profile: TutorPr
   const controller = useRef<AbortController | null>(null);
   // Bumped by "Limpar conversa": a reply still arriving for the cleared conversation is dropped.
   const generation = useRef(0);
+  // The conversation on screen: a reply still arriving for an earlier question is saved there, not shown here.
+  const shownChat = useRef(chatId);
   const contextRef = useRef(buildContext);
   useEffect(() => {
     contextRef.current = buildContext;
   });
 
+  // Another conversation (the next review question): start from empty until it loads.
+  const [loadedChat, setLoadedChat] = useState(chatId);
+  if (loadedChat !== chatId) {
+    setLoadedChat(chatId);
+    setTurns([]);
+    setStreaming(null);
+    setError(null);
+    setNote(null);
+  }
+
   useEffect(() => {
     let active = true;
-    Promise.all([loadAiSettings(), loadChat(exerciseId)]).then(
+    shownChat.current = chatId;
+    Promise.all([loadAiSettings(), loadChat(chatId)]).then(
       ([loaded, history]) => {
         if (!active) return;
         setSettings(loaded);
@@ -68,7 +87,7 @@ export function useTutorChat(exerciseId: string, buildContext: (profile: TutorPr
       active = false;
       controller.current?.abort();
     };
-  }, [exerciseId, store]);
+  }, [chatId, store]);
 
   // Sends `raw` after `history` (the conversation before it).
   const ask = useCallback(
@@ -82,22 +101,23 @@ export function useTutorChat(exerciseId: string, buildContext: (profile: TutorPr
       setError(null);
       setNote(null);
       setStreaming('');
-      void saveChat(exerciseId, withUser);
+      void saveChat(chatId, withUser);
 
       const abort = new AbortController();
       controller.current = abort;
       let reply = '';
       const current = generation.current;
+      const shown = () => current === generation.current && shownChat.current === chatId;
       provider
         .streamChat({
           apiKey: settings.apiKey,
           model: settings.model,
-          system: TUTOR_SYSTEM_PROMPT,
-          turns: buildTutorTurns(history, message, contextRef.current(profile)),
+          system: systemPrompt,
+          turns: buildTutorTurns(history, message, contextRef.current(profile), tag),
           signal: abort.signal,
           onText: (delta) => {
             reply += delta;
-            if (current === generation.current) setStreaming(reply);
+            if (shown()) setStreaming(reply);
           },
         })
         .then(
@@ -105,28 +125,28 @@ export function useTutorChat(exerciseId: string, buildContext: (profile: TutorPr
             if (current !== generation.current) return;
             if (reply.trim()) {
               const next = [...withUser, { role: 'assistant' as const, text: reply, at: new Date().toISOString(), ...(end === 'stopped' ? { stopped: true } : {}) }];
-              setTurns(next);
-              void saveChat(exerciseId, next);
+              void saveChat(chatId, next);
+              if (shown()) setTurns(next);
             }
-            setNote(END_NOTES[end] ?? null);
+            if (shown()) setNote(END_NOTES[end] ?? null);
           },
           (caught: unknown) => {
             if (current !== generation.current) return;
             // Whatever streamed before the error stays visible as a cut-off reply.
             if (reply.trim()) {
               const next = [...withUser, { role: 'assistant' as const, text: reply, at: new Date().toISOString(), stopped: true }];
-              setTurns(next);
-              void saveChat(exerciseId, next);
+              void saveChat(chatId, next);
+              if (shown()) setTurns(next);
             }
-            setError(caught instanceof TutorError ? caught.message : TUTOR_ERROR_TEXT.other);
+            if (shown()) setError(caught instanceof TutorError ? caught.message : TUTOR_ERROR_TEXT.other);
           },
         )
         .finally(() => {
           if (controller.current === abort) controller.current = null;
-          setStreaming(null);
+          if (shownChat.current === chatId) setStreaming(null);
         });
     },
-    [settings, exerciseId, profile],
+    [settings, chatId, profile, systemPrompt, tag],
   );
 
   const send = useCallback((raw: string) => ask(turns, raw), [ask, turns]);
@@ -142,12 +162,12 @@ export function useTutorChat(exerciseId: string, buildContext: (profile: TutorPr
     generation.current += 1;
     controller.current?.abort();
     // The screen empties once the device copy is gone, so a reload right after never brings it back.
-    void clearChat(exerciseId).finally(() => {
+    void clearChat(chatId).finally(() => {
       setTurns([]);
       setError(null);
       setNote(null);
     });
-  }, [exerciseId]);
+  }, [chatId]);
 
   return { settings, turns, streaming, error, note, profile, send, retry, stop, clear };
 }

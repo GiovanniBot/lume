@@ -1,7 +1,9 @@
 import {
   advance,
+  agentReviewHandoffText,
   answeredCount,
   buildQuestionSession,
+  buildReviewTutorContext,
   buildSession,
   confirmSelection,
   currentItem,
@@ -9,20 +11,23 @@ import {
   selectOption,
   startReview,
   TRACK_META,
+  TUTOR_REVIEW_SYSTEM_PROMPT,
   type Box,
   type Question,
   type ReviewOptions,
   type ReviewState,
   type SessionItem,
 } from '@lume/core';
-import { ChevronLeft, X } from 'lucide-react';
+import { ChevronLeft, MessageCircle, X } from 'lucide-react';
 import { AnimatePresence, motion, type Variants } from 'motion/react';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { Progress } from '@/components/ui/progress';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { CodeBlock } from '../../components/CodeBlock';
@@ -40,6 +45,8 @@ import { scrollBehavior } from '../../lib/motion';
 import { planToday, type StudyData, type TodayPlan } from '../../lib/today';
 import { useDelayedFlag } from '../../lib/useDelayedFlag';
 import { useIsDesktop } from '../../lib/useMediaQuery';
+import { TutorChat } from '../exercise/TutorChat';
+import { useTutorChat, type TutorProfile } from '../exercise/useTutorChat';
 import { OptionButton } from './OptionButton';
 import { optionState } from './optionState';
 import { resultAnnouncement } from './resultAnnouncement';
@@ -116,6 +123,31 @@ interface Snapshot {
 }
 
 type Direction = 'forward' | 'back';
+
+/** The question the tutor talks about: the one on screen, once answered (never before: it would give the answer away). */
+interface TutorTarget {
+  question: Question;
+  conceptId: string;
+  options: string[];
+  chosen: number;
+}
+
+function tutorTargetOf(state: ReviewState, peek: Peek, history: readonly Snapshot[], questions: ReadonlyMap<string, Question>): TutorTarget | null {
+  if (peek !== null) {
+    const snapshot = history[peek];
+    return snapshot ? { question: snapshot.question, conceptId: snapshot.item.conceptId, options: snapshot.options.options, chosen: snapshot.chosen } : null;
+  }
+  const item = currentItem(state);
+  const question = item && questions.get(item.questionId);
+  if (!item || !question || !state.options || state.chosen === null) return null;
+  return { question, conceptId: item.conceptId, options: state.options.options, chosen: state.chosen };
+}
+
+const TUTOR_GREETING = 'Oi! Estou vendo esta pergunta, as alternativas e o que você escolheu. O que ficou confuso?';
+
+function tutorChips(right: boolean): string[] {
+  return ['Lê esse código em português pra mim', right ? 'Por que essa é a certa?' : 'Por que a minha resposta está errada?', 'Me dá outro exemplo'];
+}
 
 // Questions slide in from the right going forward, and from the left when looking back.
 const SLIDE: Variants = {
@@ -199,6 +231,35 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
     setPeek((current) => peekForward(current, history.length));
   }, [history.length]);
 
+  // The tutor: one conversation per question, saved on this device. The hook lives here, so closing the panel
+  // keeps a reply arriving; moving on to the next question closes the panel.
+  const [tutorOpen, setTutorOpen] = useState(false);
+  const [tutorDraft, setTutorDraft] = useState('');
+  const [tutorFocus, setTutorFocus] = useState(0);
+  const tutorTarget = useMemo(() => tutorTargetOf(state, peek, history, setup.questions), [state, peek, history, setup.questions]);
+  const shownQuestionId = peek === null ? currentItem(state)?.questionId : history[peek]?.question.id;
+  const buildTutorContext = useCallback(
+    (profile: TutorProfile | null) => {
+      if (!tutorTarget) return '';
+      const concept = data.concepts.find((c) => c.id === tutorTarget.conceptId);
+      return buildReviewTutorContext({
+        question: tutorTarget.question,
+        conceptTitle: concept?.title ?? '',
+        trackTitle: concept ? TRACK_META[concept.track].title : '',
+        options: tutorTarget.options,
+        chosen: tutorTarget.chosen,
+        profile,
+      });
+    },
+    [tutorTarget, data.concepts],
+  );
+  const tutor = useTutorChat(`question:${shownQuestionId ?? ''}`, buildTutorContext, TUTOR_REVIEW_SYSTEM_PROMPT, 'estado_da_pergunta');
+  const tutorHandoff = useCallback(() => agentReviewHandoffText(buildTutorContext(tutor.profile)), [buildTutorContext, tutor.profile]);
+  const openTutor = useCallback(() => {
+    setTutorOpen(true);
+    setTutorFocus((value) => value + 1);
+  }, []);
+
   const next = useCallback(() => {
     const item = currentItem(state);
     const question = item && setup.questions.get(item.questionId);
@@ -208,6 +269,8 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
     }
     setDirection('forward');
     setReturned(null);
+    setTutorOpen(false);
+    setTutorDraft('');
     setState((current) => advance(current, setup.questions));
   }, [state, setup.questions]);
 
@@ -240,6 +303,7 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
         optionCount: state.options?.options.length ?? 0,
         peeking: peek !== null,
         canGoBack,
+        tutorOpen,
       });
       if (!action) return;
       // Enter is handled here for the options and the action button too, so a focused button is not also clicked.
@@ -251,9 +315,11 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
       else if (action.type === 'forward') goForward();
       else confirm();
     }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [reviewing, state, peek, canGoBack, select, confirm, next, goBack, goForward, navigate]);
+    // Capture: the review sees a key before the tutor's panel does, so the Escape that closes the panel is still
+    // read with the panel open (and ignored here) instead of leaving the review a moment later.
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [reviewing, state, peek, canGoBack, tutorOpen, select, confirm, next, goBack, goForward, navigate]);
 
   if (setup.items.length === 0) {
     return <NothingToReview plan={setup.plan} onReload={onReload} />;
@@ -446,6 +512,9 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
                   <h2 className="text-base leading-[1.3]">{shownRight ? 'Isso mesmo!' : 'Quase. A certa está marcada em verde.'}</h2>
                   <p>{shown.question.explanation}</p>
                   {!snapshot && comesBack && <p className="text-sm text-muted-foreground">Ela volta no fim da revisão, para fixar.</p>}
+                  <Button variant="secondary" size="sm" className="mt-1 self-start" icon={<MessageCircle size={16} aria-hidden />} onClick={openTutor}>
+                    Conversar com o tutor
+                  </Button>
                 </motion.section>
               )}
             </AnimatePresence>
@@ -461,7 +530,52 @@ function ReviewSession({ data, onReload, newIds }: { data: StudyData; onReload: 
           {action}
         </footer>
       )}
+
+      <TutorPanel open={tutorOpen && tutorTarget !== null} onClose={() => setTutorOpen(false)} desktop={desktop}>
+        <TutorChat
+          chat={tutor}
+          greeting={TUTOR_GREETING}
+          chips={tutorChips(shownRight)}
+          subtitle="Vê a pergunta e a sua resposta"
+          agentSees="O pedido já leva a pergunta e a sua resposta."
+          onClose={() => setTutorOpen(false)}
+          handoffText={tutorHandoff}
+          draft={tutorDraft}
+          onDraftChange={setTutorDraft}
+          focusKey={tutorFocus}
+          className="min-h-0 flex-1"
+        />
+      </TutorPanel>
     </div>
+  );
+}
+
+/**
+ * The tutor over the review: a panel on the right on wide screens, a tall bottom sheet on phones. Escape, the X,
+ * a tap outside or dragging the sheet down closes it; the conversation stays.
+ */
+function TutorPanel({ open, onClose, desktop, children }: { open: boolean; onClose: () => void; desktop: boolean; children: ReactNode }) {
+  const onOpenChange = (next: boolean) => !next && onClose();
+  const description = 'Conversa com o tutor sobre esta pergunta';
+  if (desktop) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent side="right" className="max-w-[460px] gap-0 p-0">
+          <SheetTitle className="sr-only">Tutor</SheetTitle>
+          <SheetDescription className="sr-only">{description}</SheetDescription>
+          {children}
+        </SheetContent>
+      </Sheet>
+    );
+  }
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent className="h-[85dvh] px-0 pb-[env(safe-area-inset-bottom)]">
+        <DrawerTitle className="sr-only">Tutor</DrawerTitle>
+        <DrawerDescription className="sr-only">{description}</DrawerDescription>
+        {children}
+      </DrawerContent>
+    </Drawer>
   );
 }
 

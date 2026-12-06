@@ -1,5 +1,5 @@
 import { TUTOR_MESSAGE_MAX } from '@lume/core';
-import { ArrowDown, ArrowUp, KeyRound, MoreHorizontal, RotateCcw, Settings2, Square, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, KeyRound, MoreHorizontal, RotateCcw, Settings2, Square, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -13,11 +13,6 @@ import { PROVIDERS } from '../../tutor/providers';
 import { ExercisePrompt } from './ExercisePrompt';
 import type { TutorChat as TutorChatState } from './useTutorChat';
 
-/** One tap for the questions learners ask most; shown only while the conversation is empty. */
-const TUTOR_CHIPS = ['Não sei por onde começar', 'Por que este teste falha?', 'Explica o erro do console'] as const;
-
-const GREETING = 'Oi! Estou vendo o enunciado, o seu código e o resultado dos testes. Em que posso ajudar?';
-
 /** How close to the end (px) still counts as "at the bottom" for following new messages. */
 const NEAR_BOTTOM = 64;
 
@@ -27,6 +22,16 @@ const EXIT = { duration: 0.12, ease: [0.2, 0.8, 0.2, 1] } as const;
 
 interface TutorChatProps {
   chat: TutorChatState;
+  /** The tutor's first message while the conversation is empty. */
+  greeting: string;
+  /** Quick replies under the greeting: one tap for the questions learners ask most; shown only while the conversation is empty. */
+  chips: readonly string[];
+  /** Under the title: what the tutor sees. */
+  subtitle: string;
+  /** Without a key, after "Peça ajuda ao seu agente…": what the copied text carries. */
+  agentSees: string;
+  /** Shows a close button in the header (the review's panel). */
+  onClose?: () => void;
   /** The ready text for the learner's own agent (Claude, ChatGPT…), built when copied. */
   handoffText: () => string;
   /** The composer's text, kept by the screen so "Perguntar ao tutor" can fill it and switching tabs keeps it. */
@@ -38,11 +43,11 @@ interface TutorChatProps {
 }
 
 /**
- * "Tutor": a chat about this exercise on the learner's own AI key, in a panel of its own (the
- * Tutor tab on desktop and on phones): a header, the messages scrolling on their own and the composer pinned at
+ * "Tutor": a chat about this exercise (or an answered review question) on the learner's own AI key, in a panel of
+ * its own (the Tutor tab of an exercise; a side panel or bottom sheet in the review): a header, the messages scrolling on their own and the composer pinned at
  * the bottom. Replies stream in, can be stopped, and use the prompt's light Markdown (never HTML).
  */
-export function TutorChat({ chat, handoffText, draft, onDraftChange, focusKey, className }: TutorChatProps) {
+export function TutorChat({ chat, greeting, chips, subtitle, agentSees, onClose, handoffText, draft, onDraftChange, focusKey, className }: TutorChatProps) {
   const connected = Boolean(chat.settings);
   const busy = chat.streaming !== null;
   const composer = useRef<HTMLTextAreaElement>(null);
@@ -104,9 +109,14 @@ export function TutorChat({ chat, handoffText, draft, onDraftChange, focusKey, c
         <TutorAvatar size="md" />
         <div className="flex min-w-0 flex-1 flex-col">
           {title}
-          <p className="truncate text-sm text-muted-foreground">Vê seu código e os testes</p>
+          <p className="truncate text-sm text-muted-foreground">{subtitle}</p>
         </div>
         <TutorMenu chat={chat} />
+        {onClose && (
+          <Button variant="ghost" size="icon" className="-mr-2 flex-none rounded-full text-muted-foreground" aria-label="Fechar o tutor" onClick={onClose}>
+            <X size={20} />
+          </Button>
+        )}
       </header>
 
       <div className="relative min-h-0 flex-1">
@@ -119,7 +129,7 @@ export function TutorChat({ chat, handoffText, draft, onDraftChange, focusKey, c
             aria-label="Conversa com o tutor"
             className="flex min-h-full flex-col justify-end py-4"
           >
-            <Messages chat={chat} handoffText={handoffText} onQuickReply={send} />
+            <Messages chat={chat} greeting={greeting} chips={chips} agentSees={agentSees} handoffText={handoffText} onQuickReply={send} />
           </ol>
         </div>
         <AnimatePresence>
@@ -193,10 +203,19 @@ function TutorMenu({ chat }: { chat: TutorChatState }) {
 type Item =
   | { kind: 'tutor'; key: string; contentKey?: string; body: ReactNode; label?: string; tone?: 'error'; hidden?: boolean }
   | { kind: 'learner'; key: string; text: string }
-  | { kind: 'chips'; key: string }
+  | { kind: 'chips'; key: string; chips: readonly string[] }
   | { kind: 'note'; key: string; text: string };
 
-function Messages({ chat, handoffText, onQuickReply }: { chat: TutorChatState; handoffText: () => string; onQuickReply: (text: string) => void }) {
+interface MessagesProps {
+  chat: TutorChatState;
+  greeting: string;
+  chips: readonly string[];
+  agentSees: string;
+  handoffText: () => string;
+  onQuickReply: (text: string) => void;
+}
+
+function Messages({ chat, greeting, chips, agentSees, handoffText, onQuickReply }: MessagesProps) {
   if (chat.settings === undefined) return null;
 
   const items: Item[] = [];
@@ -206,7 +225,7 @@ function Messages({ chat, handoffText, onQuickReply }: { chat: TutorChatState; h
       key: 'agent',
       body: (
         <div className="flex flex-col gap-3">
-          <p>Peça ajuda ao seu agente (Claude, ChatGPT…): copie o pedido e cole na conversa com ele. Ele já vê o exercício.</p>
+          <p>Peça ajuda ao seu agente (Claude, ChatGPT…): copie o pedido e cole na conversa com ele. {agentSees}</p>
           <div className="self-start">
             {/* Built on each render, so it carries the code as it is now. */}
             <CopyButton text={handoffText()} label="Copiar pedido para o agente" />
@@ -232,8 +251,8 @@ function Messages({ chat, handoffText, onQuickReply }: { chat: TutorChatState; h
       ),
     });
   } else if (chat.turns.length === 0 && chat.streaming === null) {
-    items.push({ kind: 'tutor', key: 'greeting', body: <p>{GREETING}</p> });
-    items.push({ kind: 'chips', key: 'chips' });
+    items.push({ kind: 'tutor', key: 'greeting', body: <p>{greeting}</p> });
+    if (chips.length > 0) items.push({ kind: 'chips', key: 'chips', chips });
   }
 
   chat.turns.forEach((turn, index) => {
@@ -309,7 +328,7 @@ function Row({ item, className, firstOfGroup, onQuickReply }: { item: Item; clas
     return (
       <motion.li {...entrance(item)} className={cn('mt-3 flex flex-col items-end gap-2', className)}>
         <span className="sr-only">Perguntas rápidas:</span>
-        {TUTOR_CHIPS.map((chip, index) => (
+        {item.chips.map((chip, index) => (
           <motion.button
             key={chip}
             type="button"

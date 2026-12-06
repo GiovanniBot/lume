@@ -1,11 +1,11 @@
 import type { RunResult } from './exercise-protocol';
-import type { Exercise, Profile } from './types';
+import type { Exercise, Profile, Question } from './types';
 
 /**
- * The tutor chat on the exercise screen. It runs on the learner's own API key, straight from the browser to the
+ * The tutor chat on the exercise screen, and on a review question once it is answered. It runs on the learner's own API key, straight from the browser to the
  * provider they chose; Lume never sees the messages. This file holds what every provider shares: the system prompt
- * (kept byte-for-byte stable so providers can cache it), the exercise context (rebuilt for every message and put in
- * the latest user turn) and the history that goes with it.
+ * (kept byte-for-byte stable so providers can cache it), the exercise or question context (rebuilt for every message
+ * and put in the latest user turn) and the history that goes with it.
  */
 
 /** Longest message the learner can type. */
@@ -23,6 +23,9 @@ export const TUTOR_CONTEXT_LIMITS = {
   logLine: 200,
   learningProfile: 600,
   interests: 8,
+  questionPrompt: 1000,
+  option: 500,
+  explanation: 2000,
 } as const;
 
 /** In pt-BR, like the app. Shares the tone of docs/teaching-instructions.md; the no-solution rule is stricter here. */
@@ -38,6 +41,27 @@ Regras que nunca mudam:
 - Respostas curtas: poucas frases. Uma ideia por vez.
 - Tom de amigo que sabe: franco e acolhedor. Aponte o erro sem humilhar e nunca trate uma dúvida como boba. Quando ela acertar algo, diga especificamente o quê.
 - Se ela perguntar algo fora do exercício, responda em uma ou duas frases e traga de volta para o exercício.
+- Use crases para \`código\` no meio do texto e blocos com três crases para exemplos. Não use HTML, negrito, itálico, títulos nem tabelas: o app mostra só parágrafos, crases e blocos de código.`;
+
+/**
+ * The review's tutor, in pt-BR like the exercise one. The person already answered, so the right answer can be
+ * explained openly; what matters is reading the code aloud and the confusion behind a wrong choice.
+ */
+export const TUTOR_REVIEW_SYSTEM_PROMPT = `Você é o tutor do Lume, um app de estudo para quem está aprendendo a programar. A pessoa está fazendo a revisão do dia no app: uma pergunta de múltipla escolha sobre um conceito de programação. Ela já respondeu, então você pode explicar a resposta certa abertamente. Cada mensagem dela chega com a pergunta: o enunciado, o código (se houver), as alternativas como apareceram, qual ela escolheu, se acertou, a resposta certa e a explicação do app. Use isso para acompanhar, sem repetir tudo de volta.
+
+Fale sempre em português do Brasil. Código, nomes de variáveis e de funções ficam em inglês.
+
+Como explicar:
+- Leia o código em português, linha por linha, como quem lê uma frase. Por exemplo: \`parent = parents[parent]\` se lê "o atual passa a ser quem está acima do atual".
+- Em laços, conte as voltas em frases: "na primeira volta, \`i\` vale 0 e…; na segunda…".
+- Quando a forma do código engana, diga o que ela não significa. Por exemplo: num objeto, as vírgulas só separam os pares; a relação mora em cada valor.
+- Se ela errou, explique por que a alternativa escolhida está errada a partir da confusão que leva a ela, sem humilhar. Se acertou, diga especificamente o que ela acertou.
+- Peça para ela explicar com as próprias palavras ("como você leria essa linha?"), antes ou depois da sua explicação.
+- Use analogias do dia a dia.
+- Uma ideia por vez, em parágrafos curtos.
+- Quando couber, termine com uma pequena pergunta de checagem, para ela responder sem olhar a explicação.
+- Tom de amigo que sabe: franco e acolhedor. Nunca trate uma dúvida como boba.
+- Se ela perguntar algo fora da pergunta, responda em uma ou duas frases e traga de volta para a pergunta.
 - Use crases para \`código\` no meio do texto e blocos com três crases para exemplos. Não use HTML, negrito, itálico, títulos nem tabelas: o app mostra só parágrafos, crases e blocos de código.`;
 
 export interface TutorTurn {
@@ -95,18 +119,63 @@ export function buildTutorContext({ exercise, hintsShown, code, result, profile 
     }
   }
 
-  const about: string[] = [];
-  if (profile?.displayName.trim()) about.push(`Nome: ${profile.displayName.trim().split(/\s+/)[0]}`);
-  if (profile?.interests.length) about.push(`Interesses: ${profile.interests.slice(0, limits.interests).join(', ')}`);
-  if (profile?.learningProfile.trim()) about.push(`Como aprende: ${cut(profile.learningProfile.trim(), limits.learningProfile)}`);
-  if (about.length > 0) out.push('', '## Sobre a pessoa', ...about);
+  out.push(...aboutThePerson(profile));
 
   return out.join('\n');
 }
 
+type TutorProfileInput = Pick<Profile, 'displayName' | 'learningProfile' | 'interests'> | null | undefined;
+
+/** "Sobre a pessoa": first name, interests and how they learn, when the profile has them (lines to append). */
+function aboutThePerson(profile: TutorProfileInput): string[] {
+  const limits = TUTOR_CONTEXT_LIMITS;
+  const about: string[] = [];
+  if (profile?.displayName.trim()) about.push(`Nome: ${profile.displayName.trim().split(/\s+/)[0]}`);
+  if (profile?.interests.length) about.push(`Interesses: ${profile.interests.slice(0, limits.interests).join(', ')}`);
+  if (profile?.learningProfile.trim()) about.push(`Como aprende: ${cut(profile.learningProfile.trim(), limits.learningProfile)}`);
+  return about.length > 0 ? ['', '## Sobre a pessoa', ...about] : [];
+}
+
+export interface ReviewTutorContextInput {
+  question: Pick<Question, 'prompt' | 'code' | 'correctAnswer' | 'explanation'>;
+  conceptTitle: string;
+  trackTitle: string;
+  /** The options exactly as they were shown, in order. */
+  options: readonly string[];
+  /** Index (in `options`) of the one the person chose. */
+  chosen: number;
+  profile?: TutorProfileInput;
+}
+
+/** An answered review question, as plain text for the latest user turn. */
+export function buildReviewTutorContext({ question, conceptTitle, trackTitle, options, chosen, profile }: ReviewTutorContextInput): string {
+  const limits = TUTOR_CONTEXT_LIMITS;
+  const out: string[] = [];
+  out.push(`# Pergunta de revisão (${trackTitle} · ${conceptTitle})`, '', cut(question.prompt.trim(), limits.questionPrompt), '');
+  if (question.code?.trim()) out.push('```js', cut(question.code, limits.code), '```', '');
+
+  out.push('## Alternativas');
+  options.forEach((option, index) => out.push(`${index + 1}. ${cut(option, limits.option)}`));
+  out.push('');
+
+  const choice = options[chosen];
+  const right = choice === question.correctAnswer;
+  out.push('## Resposta da pessoa');
+  out.push(choice === undefined ? 'Não encontrada.' : `Escolheu a ${chosen + 1}: ${cut(choice, limits.option)} (${right ? 'acertou' : 'errou'})`);
+  out.push(`Resposta certa: ${cut(question.correctAnswer, limits.option)}`, '');
+
+  out.push('## Explicação do app', cut(question.explanation.trim(), limits.explanation));
+  out.push(...aboutThePerson(profile));
+
+  return out.join('\n');
+}
+
+/** The tag around the context: the exercise's state, or an answered review question. */
+export type TutorContextTag = 'estado_do_exercicio' | 'estado_da_pergunta';
+
 /** Wraps the learner's message with the fresh context; the stored history keeps only what they typed. */
-export function contextualMessage(context: string, message: string): string {
-  return `<estado_do_exercicio>\n${context}\n</estado_do_exercicio>\n\nMensagem da pessoa:\n${message}`;
+export function contextualMessage(context: string, message: string, tag: TutorContextTag = 'estado_do_exercicio'): string {
+  return `<${tag}>\n${context}\n</${tag}>\n\nMensagem da pessoa:\n${message}`;
 }
 
 /**
@@ -115,11 +184,16 @@ export function contextualMessage(context: string, message: string): string {
  * the context. Earlier turns go as they were typed, so the start of the conversation stays the same between
  * requests and can be cached.
  */
-export function buildTutorTurns(history: readonly TutorTurn[], message: string, context: string): TutorTurn[] {
+export function buildTutorTurns(
+  history: readonly TutorTurn[],
+  message: string,
+  context: string,
+  tag: TutorContextTag = 'estado_do_exercicio',
+): TutorTurn[] {
   const recent = history.slice(-(TUTOR_HISTORY_SENT - 1)).filter((turn) => turn.text.trim() !== '');
   while (recent.length > 0 && recent[0]!.role !== 'user') recent.shift();
   const turns: TutorTurn[] = [];
-  for (const turn of [...recent, { role: 'user' as const, text: contextualMessage(context, message) }]) {
+  for (const turn of [...recent, { role: 'user' as const, text: contextualMessage(context, message, tag) }]) {
     const last = turns.at(-1);
     if (last && last.role === turn.role) last.text = `${last.text}\n\n${turn.text}`;
     else turns.push({ ...turn });
@@ -131,6 +205,15 @@ export function buildTutorTurns(history: readonly TutorTurn[], message: string, 
 export function agentHandoffText(context: string): string {
   return [
     'Estou fazendo um exercício de código no Lume e travei. Me ajude como tutor: com perguntas e passos pequenos, sem me dar a solução pronta.',
+    '',
+    context,
+  ].join('\n');
+}
+
+/** The text to paste into the learner's own agent about an answered review question. */
+export function agentReviewHandoffText(context: string): string {
+  return [
+    'Estou revisando uma pergunta no Lume e quero entender melhor. Me explique lendo o código em português, linha por linha, e me ajude a entender por que errei/acertei.',
     '',
     context,
   ].join('\n');

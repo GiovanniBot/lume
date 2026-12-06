@@ -21,6 +21,10 @@ export interface StoredTurn extends TutorTurn {
 
 interface DeviceDB extends DBSchema {
   settings: { key: 'ai'; value: AiSettings };
+  /**
+   * One conversation per exercise or review question. The key field keeps its first name (`exerciseId`, the
+   * keyPath since version 1), but holds a chat id: an exercise's id, or `question:<id>` for a review question.
+   */
   chats: { key: string; value: { exerciseId: string; turns: StoredTurn[]; updatedAt: string } };
 }
 
@@ -82,18 +86,19 @@ export async function removeAiSettings(): Promise<void> {
   await (await db()).delete('settings', 'ai');
 }
 
-export async function loadChat(exerciseId: string): Promise<StoredTurn[]> {
-  const record = await (await db()).get('chats', exerciseId);
+/** `chatId`: an exercise's id, or `question:<id>` for a review question. */
+export async function loadChat(chatId: string): Promise<StoredTurn[]> {
+  const record = await (await db()).get('chats', chatId);
   return record?.turns ?? [];
 }
 
 /** Saves the conversation, keeping the newest `TUTOR_HISTORY_KEPT` messages. */
-export async function saveChat(exerciseId: string, turns: readonly StoredTurn[]): Promise<void> {
-  await (await db()).put('chats', { exerciseId, turns: turns.slice(-TUTOR_HISTORY_KEPT), updatedAt: new Date().toISOString() });
+export async function saveChat(chatId: string, turns: readonly StoredTurn[]): Promise<void> {
+  await (await db()).put('chats', { exerciseId: chatId, turns: turns.slice(-TUTOR_HISTORY_KEPT), updatedAt: new Date().toISOString() });
 }
 
-export async function clearChat(exerciseId: string): Promise<void> {
-  await (await db()).delete('chats', exerciseId);
+export async function clearChat(chatId: string): Promise<void> {
+  await (await db()).delete('chats', chatId);
 }
 
 /** "Sair" and "Apagar meus dados": the key and every conversation go. */

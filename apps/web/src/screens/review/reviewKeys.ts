@@ -20,14 +20,17 @@ interface ReviewKeyInput {
   peeking: boolean;
   /** Whether there is an earlier answered question to look at. */
   canGoBack: boolean;
+  /** The tutor's panel is open: its keys (Enter sends, Escape closes the panel) are its own. */
+  tutorOpen: boolean;
 }
 
 /**
  * The review's keyboard: 1–5 select, Enter confirms and then continues, Escape leaves (answers are saved),
  * ← looks back at the questions already answered. While looking back, → or Enter moves forward again.
+ * None of them while the tutor's panel is open.
  */
-export function reviewKeyAction({ key, modifier, onOwnControl, answered, optionCount, peeking, canGoBack }: ReviewKeyInput): ReviewKeyAction {
-  if (modifier) return null;
+export function reviewKeyAction({ key, modifier, onOwnControl, answered, optionCount, peeking, canGoBack, tutorOpen }: ReviewKeyInput): ReviewKeyAction {
+  if (modifier || tutorOpen) return null;
   if (key === 'Escape') return { type: 'leave' };
   // The arrows mean nothing to the header's buttons, so they work wherever the focus is.
   if (key === 'ArrowLeft') return canGoBack ? { type: 'back' } : null;
