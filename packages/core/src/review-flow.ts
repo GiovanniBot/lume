@@ -24,7 +24,9 @@ export interface ReviewState {
   position: number;
   /** Options for the question on screen, sampled once per showing. */
   options: ReviewOptions | null;
-  /** The option picked for the question on screen, `null` while unanswered. */
+  /** The option tapped but not yet confirmed; can change freely until the answer is confirmed. */
+  selected: number | null;
+  /** The confirmed answer for the question on screen, `null` while unanswered. */
   chosen: number | null;
   results: readonly ReviewResult[];
 }
@@ -36,7 +38,7 @@ function optionsAt(queue: readonly SessionItem[], position: number, questions: Q
 }
 
 export function startReview(items: readonly SessionItem[], questions: QuestionLookup, rng: Rng = Math.random): ReviewState {
-  return { queue: items, position: 0, options: optionsAt(items, 0, questions, rng), chosen: null, results: [] };
+  return { queue: items, position: 0, options: optionsAt(items, 0, questions, rng), selected: null, chosen: null, results: [] };
 }
 
 export function currentItem(state: ReviewState): SessionItem | undefined {
@@ -52,6 +54,18 @@ export function answeredCount(state: ReviewState): number {
   return state.position + (state.chosen === null ? 0 : 1);
 }
 
+/** Marks an option as the tentative answer. Ignored once the answer is confirmed or for an unknown option. */
+export function selectOption(state: ReviewState, optionIndex: number): ReviewState {
+  if (state.chosen !== null || state.options?.options[optionIndex] === undefined) return state;
+  return state.selected === optionIndex ? state : { ...state, selected: optionIndex };
+}
+
+/** "Confirmar": records the selected option as the answer. Nothing happens without a selection. */
+export function confirmSelection(state: ReviewState): { state: ReviewState; result: ReviewResult | null } {
+  if (state.selected === null) return { state, result: null };
+  return chooseOption(state, state.selected);
+}
+
 /** Records the pick for the question on screen. Returns the state unchanged if it was already answered. */
 export function chooseOption(state: ReviewState, optionIndex: number): { state: ReviewState; result: ReviewResult | null } {
   const item = currentItem(state);
@@ -61,7 +75,7 @@ export function chooseOption(state: ReviewState, optionIndex: number): { state: 
   const correct = optionIndex === state.options.correctIndex;
   const result: ReviewResult = { conceptId: item.conceptId, questionId: item.questionId, isRepeat: item.isRepeat, correct, chosenAnswer };
   return {
-    state: { ...state, chosen: optionIndex, queue: requeueIfWrong(state.queue, item, correct), results: [...state.results, result] },
+    state: { ...state, selected: optionIndex, chosen: optionIndex, queue: requeueIfWrong(state.queue, item, correct), results: [...state.results, result] },
     result,
   };
 }
@@ -70,5 +84,5 @@ export function chooseOption(state: ReviewState, optionIndex: number): { state: 
 export function advance(state: ReviewState, questions: QuestionLookup, rng: Rng = Math.random): ReviewState {
   if (state.chosen === null) return state;
   const position = state.position + 1;
-  return { ...state, position, chosen: null, options: optionsAt(state.queue, position, questions, rng) };
+  return { ...state, position, selected: null, chosen: null, options: optionsAt(state.queue, position, questions, rng) };
 }
