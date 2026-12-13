@@ -183,6 +183,10 @@ resposta e não aprende o conceito. Para cada conceito em "Reforço":
 4. **Conte à pessoa** o que você preparou e por quê ("vi que `===` e `=` andaram se trocando; preparei uma base
    curta sobre isso e dois exercícios").
 
+**Quando ela respondeu "Não sei"** (nos erros aparece "disse que não sabe"; no "Reforço", "vezes não sabia"), o
+conceito ainda não foi aprendido, e não há confusão a corrigir: escreva a base desde o começo, como uma primeira
+explicação e não como correção, e depois exercícios fáceis. No tom, "não sei" é honestidade, nunca fracasso.
+
 ## Como criar exercícios de código
 
 Exercícios de código são para praticar escrevendo, não só reconhecendo. A pessoa resolve num editor dentro do

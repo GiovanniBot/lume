@@ -129,6 +129,7 @@ export type AnswerRow = {
   concept_id: string;
   correct: boolean;
   chosen_answer: string;
+  dont_know: boolean;
   duration_ms: number;
   answered_at: string;
 };
@@ -285,6 +286,7 @@ export const toAnswer = (row: AnswerRow): Answer => ({
   conceptId: row.concept_id,
   correct: row.correct,
   chosenAnswer: row.chosen_answer,
+  ...(row.dont_know ? { dontKnow: true } : {}),
   durationMs: row.duration_ms,
   answeredAt: row.answered_at,
 });

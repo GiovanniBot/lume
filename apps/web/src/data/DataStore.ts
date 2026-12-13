@@ -26,7 +26,10 @@ export interface SessionUser {
 export interface ReviewInput {
   questionId: string;
   correct: boolean;
+  /** `''` for "Não sei". */
   chosenAnswer: string;
+  /** "Não sei": saved and scheduled as a wrong answer, flagged so the agent teaches it from the start. */
+  dontKnow?: boolean;
   durationMs: number;
   /**
    * Another question on a concept already answered in this session ("Responder as novas"): logged, but it doesn't

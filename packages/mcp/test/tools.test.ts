@@ -446,6 +446,25 @@ describe('lessons and the path', () => {
     expect((await localCall('ler_contexto')).text).toContain('Não disponível no modo local: as respostas das revisões ficam só no app.');
   });
 
+  it('ler_contexto tells "Não sei" from a wrong pick, in the mistakes and in the reinforcement', async () => {
+    const { call, backend } = setup();
+    const [mistake] = context.recentMistakes;
+    const [item] = context.reinforcement!;
+    backend.getContext.mockResolvedValueOnce({
+      ...context,
+      recentMistakes: [{ ...mistake!, chosenAnswer: '', dontKnow: true }, mistake!],
+      reinforcement: [{ ...item!, wrongCount: 3, dontKnowCount: 1 }],
+    });
+    const { text } = await call('ler_contexto');
+    expect(text).toContain(`- [${mistake!.conceptId}] 2026-12-04 · "O que imprime?" · certa: "7" · disse que não sabe\n`);
+    expect(text).not.toContain('escolheu: ""');
+    expect(text).toContain('escolheu: "3"');
+    expect(text).toContain(`- ${concepts[0]!.id} · ${concepts[0]!.title}: 3 erros em 14 dias (1 vez não sabia); escolheu: "3"`);
+
+    backend.getContext.mockResolvedValueOnce({ ...context, reinforcement: [{ ...item!, dontKnowCount: 2 }] });
+    expect((await call('ler_contexto')).text).toContain('2 erros em 14 dias (2 vezes não sabia);');
+  });
+
   it('ler_contexto shows the learner comments on the bases, compactly', async () => {
     const { call, backend } = setup();
     const { text } = await call('ler_contexto');

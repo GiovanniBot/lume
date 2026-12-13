@@ -18,6 +18,7 @@
 | `20261207000003_lessons.sql` | lessons (one active per concept), their limits and RPCs, the path and reinforcement in the context, Realtime |
 | `20261207000004_notes.sql` | notes ("anotações") the learner keeps from a lesson, their limits and RPCs |
 | `20261207000005_seed_concepts.sql` | **generated** global concept catalog (current): the roadmap.sh front-end and back-end topics |
+| `20261213000001_dont_know.sql` | "Não sei" answers (`dont_know`) and how the agent context tells them from a wrong pick |
 
 The limits mirror `packages/core/src/limits.ts`. The catalog's single source is
 `packages/core/src/catalog/tracks/*.json`; after editing it, run:

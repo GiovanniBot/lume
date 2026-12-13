@@ -106,7 +106,10 @@ export interface Answer {
   questionId: string | null;
   conceptId: string;
   correct: boolean;
+  /** `''` for "Não sei". */
   chosenAnswer: string;
+  /** "Não sei": a wrong answer that means the concept was never learned (not a confusion). */
+  dontKnow?: boolean;
   durationMs: number;
   answeredAt: Timestamp;
 }

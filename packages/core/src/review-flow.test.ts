@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { seededRng } from './random';
 import {
   advance,
+  answerDontKnow,
   answeredCount,
   chooseOption,
   confirmSelection,
   currentItem,
+  DONT_KNOW,
   isFinished,
   selectOption,
   startReview,
@@ -105,6 +107,34 @@ describe('review flow', () => {
     const state = startReview([{ conceptId: 'x', questionId: 'q1', extra: true }], questions, seededRng(1));
     expect(pickCorrect(state).result).toMatchObject({ questionId: 'q1', extra: true });
     expect(pickCorrect(startReview(items, questions, seededRng(1))).result).not.toHaveProperty('extra');
+  });
+
+  it('records "Não sei" as a wrong answer with no option chosen, and moves on', () => {
+    const rng = seededRng(8);
+    const start = selectOption(startReview(items, questions, rng), 1);
+    const { state, result } = answerDontKnow(start);
+    expect(result).toEqual({ conceptId: 'x', questionId: 'q1', correct: false, chosenAnswer: '', dontKnow: true });
+    // No option is marked: the selection is dropped and `chosen` is the sentinel.
+    expect(state.chosen).toBe(DONT_KNOW);
+    expect(state.selected).toBeNull();
+    expect(answeredCount(state)).toBe(1);
+    // Locked like any answer: no new selection, confirm or second "Não sei".
+    expect(selectOption(state, 0)).toBe(state);
+    expect(confirmSelection(state)).toEqual({ state, result: null });
+    expect(answerDontKnow(state)).toEqual({ state, result: null });
+
+    const next = advance(state, questions, rng);
+    expect(currentItem(next)?.questionId).toBe('q2');
+    expect(next.chosen).toBeNull();
+    expect(next.results).toEqual([result]);
+  });
+
+  it('ignores "Não sei" once the question was answered, and keeps an extra question extra', () => {
+    const answered = pickWrong(startReview(items, questions, seededRng(9))).state;
+    expect(answerDontKnow(answered)).toEqual({ state: answered, result: null });
+    const extra = startReview([{ conceptId: 'x', questionId: 'q1', extra: true }], questions, seededRng(1));
+    expect(answerDontKnow(extra).result).toMatchObject({ extra: true, dontKnow: true });
+    expect(answerDontKnow(startReview([], questions))).toMatchObject({ result: null });
   });
 
   it('is finished right away with nothing due', () => {

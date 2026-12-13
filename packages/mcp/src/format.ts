@@ -131,7 +131,8 @@ export function formatContext(context: AgentContext, mode: 'cloud' | 'local'): s
   else if (recentMistakes.length === 0) out.push('Nenhum erro recente.');
   for (const mistake of recentMistakes) {
     out.push(
-      `- [${mistake.conceptId}] ${mistake.answeredAt.slice(0, 10)} · "${mistake.prompt}" · certa: "${mistake.correctAnswer}" · escolheu: "${mistake.chosenAnswer}"`,
+      `- [${mistake.conceptId}] ${mistake.answeredAt.slice(0, 10)} · "${mistake.prompt}" · certa: "${mistake.correctAnswer}" · ` +
+        (mistake.dontKnow ? 'disse que não sabe' : `escolheu: "${mistake.chosenAnswer}"`),
     );
   }
   out.push('');
@@ -334,6 +335,7 @@ const shortOption = (text: string) => (text.length > MAX_OPTION_SHOWN ? `${text.
 function reinforcementLine(item: AgentReinforcement, concepts: readonly AgentConcept[]): string {
   const title = concepts.find((concept) => concept.id === item.conceptId)?.title;
   const errors = item.wrongCount > 0 ? plural(item.wrongCount, 'erro em 14 dias', 'erros em 14 dias') : 'errou a última resposta';
+  const dontKnow = item.dontKnowCount ? ` (${plural(item.dontKnowCount, 'vez não sabia', 'vezes não sabia')})` : '';
   const chosen = item.topWrongAnswers.length ? `; escolheu: ${item.topWrongAnswers.map((answer) => `"${shortOption(answer)}"`).join(', ')}` : '';
   let lesson = '; sem lição';
   if (item.lessonCreatedAt) {
@@ -344,7 +346,7 @@ function reinforcementLine(item: AgentReinforcement, concepts: readonly AgentCon
         : `; lição ${kind} depois do último erro`;
   }
   const exercises = `; ${plural(item.openExercises, 'exercício em aberto', 'exercícios em aberto')}`;
-  return `- ${item.conceptId}${title ? ` · ${title}` : ''}: ${errors}${chosen}${lesson}${exercises}`;
+  return `- ${item.conceptId}${title ? ` · ${title}` : ''}: ${errors}${dontKnow}${chosen}${lesson}${exercises}`;
 }
 
 /**

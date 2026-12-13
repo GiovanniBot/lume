@@ -222,6 +222,19 @@ describe('recordReview', () => {
     expect((await store.listStudyDays())[0]?.reviews).toBe(2);
   });
 
+  it('saves "Não sei" flagged and schedules it exactly like a wrong answer', async () => {
+    const id = await firstQuestionId();
+    await review(id, true);
+    await store.recordReview({ questionId: id, correct: false, chosenAnswer: '', dontKnow: true, durationMs: 900 });
+    const [mastery] = await store.listMastery();
+    expect(mastery).toMatchObject({ box: 1, dueOn: '2026-05-11', correctCount: 1, wrongCount: 1, lastQuestionId: id });
+    const { answers } = await store.exportMyData();
+    const saved = answers.map(({ correct, chosenAnswer, dontKnow }) => ({ correct, chosenAnswer, dontKnow }));
+    expect(saved).toHaveLength(2);
+    expect(saved).toContainEqual({ correct: true, chosenAnswer: 'certa', dontKnow: undefined });
+    expect(saved).toContainEqual({ correct: false, chosenAnswer: '', dontKnow: true });
+  });
+
   it('does not move the box on an extra question of a concept already answered in the session', async () => {
     const [first, second] = (await store.listQuestions()).map((question) => question.id);
     await review(first!, true);

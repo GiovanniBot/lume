@@ -1,6 +1,7 @@
 import type { RunResult } from './exercise-protocol';
 import { lessonTextWithoutDiagrams } from './lesson-diagram';
 import { TEXT_LIMITS } from './limits';
+import { DONT_KNOW } from './review-flow';
 import type { Exercise, JournalKind, Lesson, Note, Profile, Question } from './types';
 
 /**
@@ -70,6 +71,7 @@ Como explicar:
 - Em laços, conte as voltas em frases: "na primeira volta, \`i\` vale 0 e…; na segunda…".
 - Quando a forma do código engana, diga o que ela não significa. Por exemplo: num objeto, as vírgulas só separam os pares; a relação mora em cada valor.
 - Se ela errou, explique por que a alternativa escolhida está errada a partir da confusão que leva a ela, sem humilhar. Se acertou, diga especificamente o que ela acertou.
+- Se ela respondeu "Não sei", ela ainda não estudou isto: explique do zero, como uma primeira explicação, sem falar em erro.
 - Peça para ela explicar com as próprias palavras ("como você leria essa linha?"), antes ou depois da sua explicação.
 - Use analogias do dia a dia.
 - Uma ideia por vez, em parágrafos curtos.
@@ -210,7 +212,7 @@ export interface ReviewTutorContextInput {
   trackTitle: string;
   /** The options exactly as they were shown, in order. */
   options: readonly string[];
-  /** Index (in `options`) of the one the person chose. */
+  /** Index (in `options`) of the one the person chose, or `DONT_KNOW` after "Não sei". */
   chosen: number;
   profile?: TutorProfileInput;
   /** The learner's diary notes about this concept, newest first. */
@@ -231,7 +233,8 @@ export function buildReviewTutorContext({ question, conceptTitle, trackTitle, op
   const choice = options[chosen];
   const right = choice === question.correctAnswer;
   out.push('## Resposta da pessoa');
-  out.push(choice === undefined ? 'Não encontrada.' : `Escolheu a ${chosen + 1}: ${cut(choice, limits.option)} (${right ? 'acertou' : 'errou'})`);
+  if (chosen === DONT_KNOW) out.push('Respondeu: Não sei (ainda não estudou)');
+  else out.push(choice === undefined ? 'Não encontrada.' : `Escolheu a ${chosen + 1}: ${cut(choice, limits.option)} (${right ? 'acertou' : 'errou'})`);
   out.push(`Resposta certa: ${cut(question.correctAnswer, limits.option)}`, '');
 
   out.push('## Explicação do app', cut(question.explanation.trim(), limits.explanation));

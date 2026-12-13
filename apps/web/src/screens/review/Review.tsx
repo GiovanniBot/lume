@@ -1,12 +1,14 @@
 import {
   advance,
   agentReviewHandoffText,
+  answerDontKnow,
   answeredCount,
   buildQuestionSession,
   buildReviewTutorContext,
   buildSession,
   confirmSelection,
   currentItem,
+  DONT_KNOW,
   isFinished,
   selectOption,
   startReview,
@@ -15,10 +17,11 @@ import {
   type Box,
   type Question,
   type ReviewOptions,
+  type ReviewResult,
   type ReviewState,
   type SessionItem,
 } from '@lume/core';
-import { BookOpen, ChevronLeft, MessageCircle, X } from 'lucide-react';
+import { BookOpen, ChevronLeft, CircleQuestionMark, MessageCircle, X } from 'lucide-react';
 import { AnimatePresence, motion, type Variants } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -119,6 +122,7 @@ interface Snapshot {
   item: SessionItem;
   question: Question;
   options: ReviewOptions;
+  /** The option confirmed, or `DONT_KNOW`. */
   chosen: number;
   position: number;
 }
@@ -146,8 +150,9 @@ function tutorTargetOf(state: ReviewState, peek: Peek, history: readonly Snapsho
 
 const TUTOR_GREETING = 'Oi! Estou vendo esta pergunta, as alternativas e o que você escolheu. O que ficou confuso?';
 
-function tutorChips(right: boolean): string[] {
-  return ['Lê esse código em português pra mim', right ? 'Por que essa é a certa?' : 'Por que a minha resposta está errada?', 'Me dá outro exemplo'];
+function tutorChips(right: boolean, dontKnow: boolean): string[] {
+  const why = dontKnow ? 'Me explica isso do começo' : right ? 'Por que essa é a certa?' : 'Por que a minha resposta está errada?';
+  return ['Lê esse código em português pra mim', why, 'Me dá outro exemplo'];
 }
 
 // Questions slide in from the right going forward, and from the left when looking back.
@@ -185,27 +190,32 @@ function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onRe
     setState((current) => selectOption(current, index));
   }, []);
 
-  // The answer is recorded on "Confirmar"; the time counts until then.
-  const confirm = useCallback(() => {
-    const { state: next, result } = confirmSelection(state);
-    if (!result) return;
-    setState(next);
-    setReturned(null);
-    setPendingSaves((count) => count + 1);
-    const durationMs = performance.now() - shownAt.current;
-    const question = setup.questions.get(result.questionId);
-    saving.current = saving.current
-      .then(() => store.recordReview({ ...result, durationMs }))
-      // An agent's new question stays new ("Novidades" on Hoje) until it is answered.
-      .then(() => {
-        if (userId && question) void markSeenIfNew(userId, { questions: [question] });
-      })
-      .catch((error: unknown) => {
-        setSaveError(error instanceof UserFacingError ? error.message : 'Não conseguimos salvar uma resposta.');
-        setSaveFailures((count) => count + 1);
-      })
-      .finally(() => setPendingSaves((count) => count - 1));
-  }, [state, store, setup.questions, userId]);
+  // The answer is recorded on "Confirmar" or "Não sei"; the time counts until then.
+  const record = useCallback(
+    ({ state: next, result }: { state: ReviewState; result: ReviewResult | null }) => {
+      if (!result) return;
+      setState(next);
+      setReturned(null);
+      setPendingSaves((count) => count + 1);
+      const durationMs = performance.now() - shownAt.current;
+      const question = setup.questions.get(result.questionId);
+      saving.current = saving.current
+        .then(() => store.recordReview({ ...result, durationMs }))
+        // An agent's new question stays new ("Novidades" on Hoje) until it is answered.
+        .then(() => {
+          if (userId && question) void markSeenIfNew(userId, { questions: [question] });
+        })
+        .catch((error: unknown) => {
+          setSaveError(error instanceof UserFacingError ? error.message : 'Não conseguimos salvar uma resposta.');
+          setSaveFailures((count) => count + 1);
+        })
+        .finally(() => setPendingSaves((count) => count - 1));
+    },
+    [store, setup.questions, userId],
+  );
+  const confirm = useCallback(() => record(confirmSelection(state)), [record, state]);
+  // "Não sei": one tap, no confirm step. Saved as a wrong answer, without an option, so the agent teaches it from the start.
+  const dontKnow = useCallback(() => record(answerDontKnow(state)), [record, state]);
 
   // After answering, bring the explanation into view (it may sit below the fold on small phones).
   const feedbackRef = useRef<HTMLElement>(null);
@@ -303,8 +313,8 @@ function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onRe
       const action = reviewKeyAction({
         key: event.key,
         modifier: event.altKey || event.ctrlKey || event.metaKey,
-        // The header's buttons and links (the feedback's "Rever a base") keep their own Enter.
-        onOwnControl: event.target instanceof Element && event.target.closest('header, a[href]') !== null,
+        // The header's buttons, links (the feedback's "Rever a base") and "Não sei" keep their own Enter.
+        onOwnControl: event.target instanceof Element && event.target.closest('header, a[href], [data-own-keys]') !== null,
         answered: state.chosen !== null,
         optionCount: state.options?.options.length ?? 0,
         peeking: peek !== null,
@@ -351,12 +361,15 @@ function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onRe
   const total = state.queue.length;
   const options = state.options!;
   const right = state.chosen === options.correctIndex;
+  const liveDontKnow = state.chosen === DONT_KNOW;
 
   // What is on screen: the live question, or an answered one being looked back at (read-only).
   const snapshot = peek === null ? null : history[peek];
   const shown = snapshot ?? { item, question, options, chosen: state.chosen, position: state.position };
   const shownSelected = snapshot ? snapshot.chosen : state.selected;
   const shownRight = shown.chosen === shown.options.correctIndex;
+  // "Não sei": not a mistake, so the feedback is neutral (the right option is still revealed).
+  const shownDontKnow = shown.chosen === DONT_KNOW;
   const concept = data.concepts.find((c) => c.id === shown.item.conceptId);
   // A wrong answer does not come back in this session: the concept's base is the way to look at it again.
   const lesson = activeLessonOf(data.lessons, shown.item.conceptId);
@@ -385,9 +398,15 @@ function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onRe
       {hasLater ? 'Próxima' : 'Voltar para a pergunta atual'}
     </Button>
   ) : state.chosen === null ? (
-    <Button key="confirm" className="w-full lg:w-auto lg:min-w-48" onClick={confirm} disabled={state.selected === null}>
-      Confirmar
-    </Button>
+    // Phones: one row, Confirmar taking the room "Não sei" leaves. Tab reaches both; "Não sei" keeps its own Enter.
+    <div key="confirm" className="flex items-center gap-2">
+      <Button className="min-w-0 flex-1 lg:min-w-48 lg:flex-none" onClick={confirm} disabled={state.selected === null}>
+        Confirmar
+      </Button>
+      <Button variant="ghost" className="flex-none" icon={<CircleQuestionMark size={18} aria-hidden />} onClick={dontKnow} data-own-keys>
+        Não sei
+      </Button>
+    </div>
   ) : (
     <Button key="continue" className="w-full lg:w-auto lg:min-w-48" onClick={next} autoFocus>
       Continuar
@@ -399,7 +418,7 @@ function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onRe
       {/* Always in the DOM, so screen readers announce the result when it is filled in after "Confirmar".
           It follows only the live question, so looking back announces nothing. */}
       <p className="sr-only" aria-live="polite">
-        {state.chosen !== null && resultAnnouncement({ right, correctText: options.options[options.correctIndex] ?? '' })}
+        {state.chosen !== null && resultAnnouncement({ right, dontKnow: liveDontKnow, correctText: options.options[options.correctIndex] ?? '' })}
       </p>
       {/* The fade under the header keeps scrolled content from being cut by a hard line. */}
       <header className="sticky top-0 z-5 flex items-center gap-3 bg-background px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:from-background after:to-transparent lg:pt-6">
@@ -508,13 +527,19 @@ function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onRe
                   className={cn(
                     // scroll-margin: room for the sticky button when scrolled into view.
                     'flex scroll-mb-24 flex-col gap-2 rounded-xl border p-4',
-                    shownRight ? 'border-mastery-green/35 bg-mastery-green/6' : 'border-mastery-red/35 bg-mastery-red/6',
+                    shownRight
+                      ? 'border-mastery-green/35 bg-mastery-green/6'
+                      : shownDontKnow
+                        ? 'border-kind-lesson/35 bg-kind-lesson-soft/60'
+                        : 'border-mastery-red/35 bg-mastery-red/6',
                   )}
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.22, delay: 0.12 }}
                 >
-                  <h2 className="text-base leading-[1.3]">{shownRight ? 'Isso mesmo!' : 'Quase. A certa está marcada em verde.'}</h2>
+                  <h2 className="text-base leading-[1.3]">
+                    {shownRight ? 'Isso mesmo!' : shownDontKnow ? 'Tudo bem, essa é para aprender' : 'Quase. A certa está marcada em verde.'}
+                  </h2>
                   <p>{shown.question.explanation}</p>
                   {!shownRight &&
                     (lesson ? (
@@ -558,7 +583,7 @@ function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onRe
         <TutorChat
           chat={tutor}
           greeting={TUTOR_GREETING}
-          chips={tutorChips(shownRight)}
+          chips={tutorChips(shownRight, shownDontKnow)}
           subtitle="Vê a pergunta e a sua resposta"
           agentSees="O pedido já leva a pergunta e a sua resposta."
           onClose={() => setTutorOpen(false)}

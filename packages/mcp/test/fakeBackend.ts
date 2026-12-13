@@ -53,7 +53,7 @@ export const context: AgentContext = {
   },
   concepts,
   recentMistakes: [
-    { conceptId: concepts[0]!.id, prompt: 'O que imprime?', correctAnswer: '7', chosenAnswer: '3', answeredAt: '2026-12-04T10:00:00Z' },
+    { conceptId: concepts[0]!.id, prompt: 'O que imprime?', correctAnswer: '7', chosenAnswer: '3', dontKnow: false, answeredAt: '2026-12-04T10:00:00Z' },
   ],
   journal: [
     { id: 'j1', conceptId: null, kind: 'analogy', text: 'Closure é uma mochila.', learnerWords: true, createdAt: '2026-12-03T10:00:00Z' },
@@ -69,6 +69,7 @@ export const context: AgentContext = {
     {
       conceptId: concepts[0]!.id,
       wrongCount: 2,
+      dontKnowCount: 0,
       lastWrongAt: '2026-12-04T10:00:00Z',
       topWrongAnswers: ['3', 'x'.repeat(100)],
       lessonCreatedAt: '2026-12-01T10:00:00Z',

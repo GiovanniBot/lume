@@ -272,6 +272,7 @@ describe('agent_get_context and delete_my_data', () => {
       {
         conceptId: 'js-closures',
         wrongCount: 3,
+        dontKnowCount: 0,
         lastWrongAt: expect.any(String),
         topWrongAnswers: ['undefined', 'ReferenceError'],
         lessonCreatedAt: expect.any(String),
@@ -281,6 +282,7 @@ describe('agent_get_context and delete_my_data', () => {
       {
         conceptId: 'js-scope',
         wrongCount: 0,
+        dontKnowCount: 0,
         lastWrongAt: expect.any(String),
         topWrongAnswers: ['null'],
         lessonCreatedAt: null,

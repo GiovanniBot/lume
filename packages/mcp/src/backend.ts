@@ -42,7 +42,10 @@ export interface AgentMistake {
   conceptId: string;
   prompt: string;
   correctAnswer: string;
+  /** The wrong option picked; `''` when the learner answered "Não sei". */
   chosenAnswer: string;
+  /** "Não sei": never learned (teach from the start), not a confusion. Missing from servers that predate it. */
+  dontKnow?: boolean;
   answeredAt: string;
 }
 
@@ -97,8 +100,10 @@ export interface AgentReinforcement {
   conceptId: string;
   /** Wrong answers in the last 14 days (0 when only the latest answer, an older one, was wrong). */
   wrongCount: number;
+  /** How many of those were "Não sei" (never learned). Missing from servers that predate it. */
+  dontKnowCount?: number;
   lastWrongAt: string;
-  /** The wrong options chosen most, up to 3: where the confusion is. */
+  /** The wrong options chosen most, up to 3: where the confusion is ("Não sei" picks no option, so it is left out). */
   topWrongAnswers: string[];
   /** The concept's active lesson, if any: when it was written and why. */
   lessonCreatedAt: string | null;

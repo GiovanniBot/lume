@@ -151,6 +151,7 @@ export class LocalStore implements LocalDataStore {
       conceptId: question.conceptId,
       correct: review.correct,
       chosenAnswer: review.chosenAnswer,
+      ...(review.dontKnow ? { dontKnow: true } : {}),
       durationMs: Math.max(0, Math.round(review.durationMs)),
       answeredAt: now.toISOString(),
     });

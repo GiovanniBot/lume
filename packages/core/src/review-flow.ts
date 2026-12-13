@@ -11,8 +11,17 @@ export interface ReviewResult {
   /** See `SessionItem.extra`: saved, but it doesn't move the box. */
   extra?: boolean;
   correct: boolean;
+  /** The option's text; `''` for "Não sei". */
   chosenAnswer: string;
+  /**
+   * "Não sei": the learner said they never studied it instead of guessing. Saved as a wrong answer (the concept is
+   * scheduled the same way), but the agent reads it as a gap to teach from the start, not a confusion to correct.
+   */
+  dontKnow?: boolean;
 }
+
+/** `ReviewState.chosen` after "Não sei": answered, with no option picked (the right one is revealed). */
+export const DONT_KNOW = -1;
 
 /**
  * A daily review in progress. Pure data: the screen keeps it in state and the
@@ -27,7 +36,7 @@ export interface ReviewState {
   options: ReviewOptions | null;
   /** The option tapped but not yet confirmed; can change freely until the answer is confirmed. */
   selected: number | null;
-  /** The confirmed answer for the question on screen, `null` while unanswered. */
+  /** The confirmed answer for the question on screen, `null` while unanswered, `DONT_KNOW` after "Não sei". */
   chosen: number | null;
   results: readonly ReviewResult[];
 }
@@ -83,6 +92,27 @@ export function chooseOption(state: ReviewState, optionIndex: number): { state: 
   };
   return {
     state: { ...state, selected: optionIndex, chosen: optionIndex, results: [...state.results, result] },
+    result,
+  };
+}
+
+/**
+ * "Não sei": records the question on screen as not known, without picking an option. Counts as a wrong answer;
+ * ignored once the question was answered.
+ */
+export function answerDontKnow(state: ReviewState): { state: ReviewState; result: ReviewResult | null } {
+  const item = currentItem(state);
+  if (!item || !state.options || state.chosen !== null) return { state, result: null };
+  const result: ReviewResult = {
+    conceptId: item.conceptId,
+    questionId: item.questionId,
+    ...(item.extra ? { extra: true } : {}),
+    correct: false,
+    chosenAnswer: '',
+    dontKnow: true,
+  };
+  return {
+    state: { ...state, selected: null, chosen: DONT_KNOW, results: [...state.results, result] },
     result,
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fromMastery, fromProfileUpdate, toConcept, toProfile, type ProfileRow } from './rows';
+import { fromMastery, fromProfileUpdate, toAnswer, toConcept, toProfile, type AnswerRow, type ProfileRow } from './rows';
 
 const profileRow: ProfileRow = {
   user_id: 'u',
@@ -41,6 +41,22 @@ describe('row mapping', () => {
       prerequisites: [],
     });
     expect(concept).toMatchObject({ track: 'js', chapter: 'personal', depth: null, position: 300 });
+  });
+
+  it('reads "Não sei" on an answer, and leaves the flag out otherwise', () => {
+    const row: AnswerRow = {
+      id: 'a',
+      user_id: 'u',
+      question_id: 'q',
+      concept_id: 'js-scope',
+      correct: false,
+      chosen_answer: '',
+      dont_know: true,
+      duration_ms: 900,
+      answered_at: '2026-05-10T15:00:00Z',
+    };
+    expect(toAnswer(row)).toMatchObject({ correct: false, chosenAnswer: '', dontKnow: true });
+    expect(toAnswer({ ...row, chosen_answer: 'e1', dont_know: false })).not.toHaveProperty('dontKnow');
   });
 
   it('never sends user_id for mastery (the database takes it from the JWT)', () => {

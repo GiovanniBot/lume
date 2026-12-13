@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RunResult } from './exercise-protocol';
+import { DONT_KNOW } from './review-flow';
 import {
   agentAskText,
   agentHandoffText,
@@ -211,6 +212,13 @@ describe('buildReviewTutorContext', () => {
     const context = buildReviewTutorContext({ ...review, chosen: 1, question: { ...review.question, code: null } });
     expect(context).toContain('Escolheu a 2: a (acertou)');
     expect(context).not.toContain('```');
+  });
+
+  it('says "Não sei" instead of a choice when the person did not know', () => {
+    const context = buildReviewTutorContext({ ...review, chosen: DONT_KNOW });
+    expect(context).toContain('## Resposta da pessoa\nRespondeu: Não sei (ainda não estudou)\nResposta certa: a');
+    expect(context).not.toContain('Escolheu');
+    expect(TUTOR_REVIEW_SYSTEM_PROMPT).toContain('Se ela respondeu "Não sei"');
   });
 
   it('truncates long text and adds the same note about the person as the exercise', () => {

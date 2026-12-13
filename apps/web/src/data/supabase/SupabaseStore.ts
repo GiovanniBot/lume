@@ -209,6 +209,7 @@ export class SupabaseStore implements CloudDataStore {
       question_id: review.questionId,
       correct: review.correct,
       chosen_answer: review.chosenAnswer,
+      ...(review.dontKnow ? { dont_know: true } : {}),
       duration_ms: Math.max(0, Math.round(review.durationMs)),
     });
     if (error) throw dataError(error);
