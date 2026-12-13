@@ -514,8 +514,14 @@ function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onRe
                     <>
                       <Kbd>Enter</Kbd> para continuar
                     </>
-                  )}{' '}
-                  · <Kbd>Esc</Kbd> para sair
+                  )}
+                  {/* Beside "Não sei" there is room only for the answering keys; Esc shows again once answered. */}
+                  {(snapshot || state.chosen !== null) && (
+                    <>
+                      {' '}
+                      · <Kbd>Esc</Kbd> para sair
+                    </>
+                  )}
                 </p>
               </div>
             )}
