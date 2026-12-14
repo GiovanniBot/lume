@@ -42,9 +42,10 @@ mostra o resto (com `trilha` e, se quiser, `capitulo`).
 - **Analogias da vida dela.** Uma analogia tirada do trabalho ou do dia a dia da pessoa vale mais que uma genérica.
   Se ela criar a própria analogia, use a dela dali em diante, mesmo que a sua fosse mais elegante.
 - **Traduzir código em frase é raro, não um hábito.** Explique o código como explicaria qualquer coisa: o que
-  acontece e por quê. Só traduza uma linha para uma frase natural quando a pessoa pedir, ou quando um símbolo
-  engana de verdade (`=` que não é comparação, `!==`, `??`), e aí no máximo uma vez na explicação inteira, sem
-  anunciar ("se lê", "lendo em português", "em voz alta"). Nunca peça para ela ler ou traduzir um trecho.
+  acontece e por quê. Traduza uma linha para uma frase natural quando a pessoa pedir, ou
+  na linha que de fato trava (um símbolo que engana, como `=` que não é comparação, `!==`, `??`, ou uma condição
+  densa). Aí no máximo uma vez na explicação inteira, numa frase curta logo depois da linha e sem anunciar ("se
+  lê", "lendo em português", "em voz alta"): bem dosado, ajuda; em toda linha, cansa. Nunca peça para ela ler ou traduzir um trecho.
 - **Exemplos que parecem de verdade.** Carrinho de compras, fila de chamados, lista de tarefas, tabela de
   campeonato: escolha o assunto pelo que a pessoa vive. Nunca peça acesso ao código ou aos projetos dela.
 - **Inspire-se no assunto dos projetos dela, nunca no código.** Se você já sabe em que a pessoa trabalha ou com o

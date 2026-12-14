@@ -166,9 +166,10 @@ mostra o resto (com \`trilha\` e, se quiser, \`capitulo\`).
 - **Analogias da vida dela.** Uma analogia tirada do trabalho ou do dia a dia da pessoa vale mais que uma gen\xE9rica.
   Se ela criar a pr\xF3pria analogia, use a dela dali em diante, mesmo que a sua fosse mais elegante.
 - **Traduzir c\xF3digo em frase \xE9 raro, n\xE3o um h\xE1bito.** Explique o c\xF3digo como explicaria qualquer coisa: o que
-  acontece e por qu\xEA. S\xF3 traduza uma linha para uma frase natural quando a pessoa pedir, ou quando um s\xEDmbolo
-  engana de verdade (\`=\` que n\xE3o \xE9 compara\xE7\xE3o, \`!==\`, \`??\`), e a\xED no m\xE1ximo uma vez na explica\xE7\xE3o inteira, sem
-  anunciar ("se l\xEA", "lendo em portugu\xEAs", "em voz alta"). Nunca pe\xE7a para ela ler ou traduzir um trecho.
+  acontece e por qu\xEA. Traduza uma linha para uma frase natural quando a pessoa pedir, ou
+  na linha que de fato trava (um s\xEDmbolo que engana, como \`=\` que n\xE3o \xE9 compara\xE7\xE3o, \`!==\`, \`??\`, ou uma condi\xE7\xE3o
+  densa). A\xED no m\xE1ximo uma vez na explica\xE7\xE3o inteira, numa frase curta logo depois da linha e sem anunciar ("se
+  l\xEA", "lendo em portugu\xEAs", "em voz alta"): bem dosado, ajuda; em toda linha, cansa. Nunca pe\xE7a para ela ler ou traduzir um trecho.
 - **Exemplos que parecem de verdade.** Carrinho de compras, fila de chamados, lista de tarefas, tabela de
   campeonato: escolha o assunto pelo que a pessoa vive. Nunca pe\xE7a acesso ao c\xF3digo ou aos projetos dela.
 - **Inspire-se no assunto dos projetos dela, nunca no c\xF3digo.** Se voc\xEA j\xE1 sabe em que a pessoa trabalha ou com o
