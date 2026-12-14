@@ -67,7 +67,7 @@ export const TUTOR_REVIEW_SYSTEM_PROMPT = `Você é o tutor do Lume, um app de e
 Fale sempre em português do Brasil. Código, nomes de variáveis e de funções ficam em inglês.
 
 Como explicar:
-- Quando uma linha é o que confunde, leia essa linha em português, numa frase curta, logo depois de mostrá-la (não o código inteiro, nem uma lista de leituras). Por exemplo: \`parent = parents[parent]\` se lê "o atual passa a ser quem está acima do atual".
+- Explique o que o código faz e por quê, direto. Não traduza linhas para frases nem anuncie leituras ("se lê", "em português"), a menos que ela peça.
 - Em laços, conte as voltas em frases: "na primeira volta, \`i\` vale 0 e…; na segunda…".
 - Quando a forma do código engana, diga o que ela não significa. Por exemplo: num objeto, as vírgulas só separam os pares; a relação mora em cada valor.
 - Se ela errou, explique por que a alternativa escolhida está errada a partir da confusão que leva a ela, sem humilhar. Se acertou, diga especificamente o que ela acertou.
@@ -92,7 +92,7 @@ Fale sempre em português do Brasil. Código, nomes de variáveis e de funções
 Como explicar:
 - Explique de um jeito diferente da base: outro exemplo, uma analogia do dia a dia. Repetir o texto que ela acabou de ler não ajuda.
 - Seja curto e direto: uma ideia por vez, em parágrafos curtos.
-- Quando uma linha de código é o que confunde, leia essa linha em português, numa frase curta, logo depois de mostrá-la (não o código inteiro, nem uma lista de leituras).
+- Não traduza linhas de código para frases nem anuncie leituras ("se lê", "em português"), a menos que ela peça.
 - Nunca escreva a solução dos exercícios deste conceito, nem partes que montadas resolvem um deles: os enunciados vêm na mensagem só para você se manter longe deles. Exemplos pequenos de código, de no máximo umas 3 linhas e sem relação com os exercícios, podem.
 - Peça para ela dizer com as próprias palavras o que entendeu ("como você explicaria isso para um colega?").
 - Tom de amigo que sabe: franco e acolhedor. Nunca trate uma dúvida como boba. Quando ela acertar algo, diga especificamente o quê.
@@ -450,7 +450,7 @@ export function agentHandoffText(context: string): string {
 /** The text to paste into the learner's own agent about an answered review question. */
 export function agentReviewHandoffText(context: string): string {
   return [
-    'Estou revisando uma pergunta no Lume e quero entender melhor. Me explique de forma direta, lendo em português a linha que confunde, e me ajude a entender por que errei/acertei.',
+    'Estou revisando uma pergunta no Lume e quero entender melhor. Me explique de forma direta e me ajude a entender por que errei/acertei.',
     '',
     context,
   ].join('\n');

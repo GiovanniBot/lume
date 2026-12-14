@@ -238,9 +238,9 @@ describe('buildReviewTutorContext', () => {
 });
 
 describe('review tutor prompt', () => {
-  it('reads code aloud, may explain the answer and stays stable', () => {
+  it('explains directly, may explain the answer and stays stable', () => {
     expect(TUTOR_REVIEW_SYSTEM_PROMPT).toContain('Ela já respondeu');
-    expect(TUTOR_REVIEW_SYSTEM_PROMPT).toContain('leia essa linha em português');
+    expect(TUTOR_REVIEW_SYSTEM_PROMPT).toContain('Não traduza linhas');
     expect(TUTOR_REVIEW_SYSTEM_PROMPT).toContain('Não use HTML');
     expect(TUTOR_REVIEW_SYSTEM_PROMPT).not.toMatch(/\$\{|Date|\d{4}-\d{2}-\d{2}/);
   });
@@ -384,7 +384,7 @@ describe('lesson tutor prompt', () => {
     expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('ainda não fez os exercícios');
     expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('Explique de um jeito diferente da base');
     expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('Nunca escreva a solução dos exercícios deste conceito');
-    expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('leia essa linha em português');
+    expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('Não traduza linhas');
     expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('com as próprias palavras');
     expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('reaproveite as analogias que funcionaram');
     expect(TUTOR_LESSON_SYSTEM_PROMPT).toContain('Não use HTML');
