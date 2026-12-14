@@ -22,8 +22,8 @@ const CODIGO: Tab = { path: '/codigo', label: 'Código', icon: AREA_ICONS.code, 
 // The ready-made trails and the modules of the learner's own.
 const TRILHAS: Tab = { path: '/trilhas', label: 'Trilhas', icon: AREA_ICONS.trails, area: 'trails' };
 
-/** The phone and tablet tab bar: five destinations; Anotações and Configurações (with the agent) live under Perfil. */
-export const TABS: readonly Tab[] = [HOJE, MAPA, CODIGO, TRILHAS, { path: '/perfil', label: 'Perfil', icon: AREA_ICONS.profile, area: 'profile', also: ['/configuracoes', '/anotacoes'] }];
+/** The phone and tablet tab bar: five destinations; Anotações, the Diário and Configurações (with the agent) live under Perfil. */
+export const TABS: readonly Tab[] = [HOJE, MAPA, CODIGO, TRILHAS, { path: '/perfil', label: 'Perfil', icon: AREA_ICONS.profile, area: 'profile', also: ['/configuracoes', '/anotacoes', '/diario'] }];
 
 /** The desktop sidebar has room: Anotações is a destination of its own… */
 export const SIDEBAR_MAIN: readonly Tab[] = [
@@ -32,7 +32,8 @@ export const SIDEBAR_MAIN: readonly Tab[] = [
   CODIGO,
   TRILHAS,
   { path: '/anotacoes', label: 'Anotações', icon: AREA_ICONS.notes, area: 'notes' },
-  { path: '/perfil', label: 'Perfil', icon: AREA_ICONS.profile, area: 'profile' },
+  // The study diary is reached from Perfil only, so Perfil stays highlighted there.
+  { path: '/perfil', label: 'Perfil', icon: AREA_ICONS.profile, area: 'profile', also: ['/diario'] },
 ];
 
 /** …and the agent and the settings sit in a second group near the bottom. */

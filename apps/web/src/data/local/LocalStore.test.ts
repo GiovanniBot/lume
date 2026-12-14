@@ -290,6 +290,15 @@ describe('study diary', () => {
     expect((await store.exportMyData()).journal).toHaveLength(4);
   });
 
+  it('deletes only the chosen entry', async () => {
+    await store.addJournalEntries([note('fica'), note('sai')]);
+    const gone = (await store.listJournal()).find((entry) => entry.text === 'sai');
+    await store.deleteJournalEntry(gone!.id);
+    expect((await store.listJournal()).map((entry) => entry.text)).toEqual(['fica']);
+    await store.deleteJournalEntry('nao-existe');
+    expect(await store.listJournal()).toHaveLength(1);
+  });
+
   it('refuses invalid notes and unknown concepts, adding none', async () => {
     await expect(store.addJournalEntries([note('boa'), note('   ')])).rejects.toThrow('Precisa de pelo menos 1 caractere(s).');
     await expect(store.addJournalEntries([note('x'.repeat(TEXT_LIMITS.journalText + 1))])).rejects.toThrow(`Use no máximo ${TEXT_LIMITS.journalText} caracteres.`);

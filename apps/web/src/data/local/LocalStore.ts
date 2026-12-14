@@ -289,6 +289,10 @@ export class LocalStore implements LocalDataStore {
     return options.limit === undefined ? entries : entries.slice(0, options.limit);
   }
 
+  async deleteJournalEntry(id: string): Promise<void> {
+    await (await this.db).delete('journal', id);
+  }
+
   // --- notes -----------------------------------------------------------------
 
   async listNotes(options: { conceptId?: string; lessonId?: string } = {}): Promise<Note[]> {

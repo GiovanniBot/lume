@@ -1,5 +1,5 @@
 import { COUNT_LIMITS, TEXT_LIMITS, type Profile as ProfileData, type Track } from '@lume/core';
-import { ChevronRight, NotebookPen, Settings as SettingsIcon, Signpost } from 'lucide-react';
+import { BookOpenText, ChevronRight, NotebookPen, Settings as SettingsIcon, Signpost } from 'lucide-react';
 import { useCallback, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { TextField } from '../../components/TextField';
 import { ModuleChips } from '../../components/TrailCards';
 import { useStore } from '../../data/storeContext';
 import { useLoad } from '../../data/useLoad';
+import { useJournalCount } from '../../data/useJournalCount';
 import { useNotesCount } from '../../data/useNotesCount';
 import { plural } from '../../lib/format';
 import { currentTrail, trailName } from '../../lib/trails';
@@ -30,6 +31,7 @@ export function Profile() {
       <ProfileForm initial={profile.data} />
       <StudyTracksCard initial={profile.data.studyTracks} />
       <NotesRow />
+      <JournalRow />
     </Screen>
   );
 }
@@ -131,6 +133,27 @@ function NotesRow() {
           <span className="font-bold">Anotações</span>
           <span className="text-sm text-muted-foreground">
             {count > 0 ? `${plural(count, 'trecho guardado', 'trechos guardados')} das bases` : 'Os trechos que você guardar das bases.'}
+          </span>
+        </span>
+        <ChevronRight size={20} className="flex-none text-muted-foreground" aria-hidden />
+      </span>
+    </Link>
+  );
+}
+
+/** "Diário de estudo": what the agent and the tutor noted about the learner's study, as one row with the count. */
+function JournalRow() {
+  const count = useJournalCount();
+  return (
+    <Link to="/diario" className="group block rounded-xl text-foreground no-underline">
+      <span className="flex min-h-16 items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-[translate,border-color,box-shadow] duration-200 ease-lume group-hover:-translate-y-0.5 group-hover:border-muted-foreground group-hover:shadow-float md:px-6">
+        <span className="grid size-10 flex-none place-items-center rounded-lg bg-accent text-primary" aria-hidden>
+          <BookOpenText size={20} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="font-bold">Diário de estudo</span>
+          <span className="text-sm text-muted-foreground">
+            {count > 0 ? `${plural(count, 'anotação', 'anotações')} que o seu agente lê` : 'O que o seu agente anota sobre o seu estudo.'}
           </span>
         </span>
         <ChevronRight size={20} className="flex-none text-muted-foreground" aria-hidden />

@@ -120,6 +120,8 @@ interface BaseStore {
   addJournalEntries(entries: readonly JournalEntryInput[]): Promise<void>;
   /** The study diary, newest first; with `conceptId`, only that concept's notes. */
   listJournal(options?: { conceptId?: string; limit?: number }): Promise<JournalEntry[]>;
+  /** Removes one diary entry, so the agent stops reading it. */
+  deleteJournalEntry(id: string): Promise<void>;
 
   /** Notes ("anotações"), newest first; with `conceptId` or `lessonId`, only that concept's or lesson's. */
   listNotes(options?: { conceptId?: string; lessonId?: string }): Promise<Note[]>;

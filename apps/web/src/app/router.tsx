@@ -57,6 +57,8 @@ export const router = createBrowserRouter([
           // The path used to have its own page; it lives in the Trilha now (`?fim=1` kept for the end card).
           { path: '/caminho', element: <PathRedirect /> },
           { path: '/anotacoes', lazy: async () => ({ Component: (await import('../screens/notes/Notes')).Notes }) },
+          // An inner screen of Perfil: the study diary the agent reads, to review and prune.
+          { path: '/diario', lazy: async () => ({ Component: (await import('../screens/journal/Journal')).Journal }) },
           // The agent setup lives in Configurações now; old links (and their #pacote) still land there.
           { path: '/agente', element: <AgentRedirect /> },
           { path: '/perfil', lazy: async () => ({ Component: (await import('../screens/tabs/Profile')).Profile }) },

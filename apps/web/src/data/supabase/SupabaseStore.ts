@@ -346,6 +346,13 @@ export class SupabaseStore implements CloudDataStore {
     return unwrap(await query).map(toJournalEntry);
   }
 
+  async deleteJournalEntry(id: string) {
+    if (!UUID.test(id)) return;
+    // RLS (journal_delete) limits this to the learner's own rows.
+    const { error } = await this.client.from('journal').delete().eq('id', id);
+    if (error) throw dataError(error);
+  }
+
   // --- notes -----------------------------------------------------------------
 
   async listNotes(options: { conceptId?: string; lessonId?: string } = {}) {

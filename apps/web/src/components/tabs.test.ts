@@ -22,6 +22,7 @@ describe('the phone tab bar', () => {
     expect(tabBar('/configuracoes')).toBe('Perfil');
     expect(tabBar(AGENT_PATH)).toBe('Perfil');
     expect(tabBar('/anotacoes')).toBe('Perfil');
+    expect(tabBar('/diario')).toBe('Perfil');
   });
 });
 
@@ -36,6 +37,7 @@ describe('the desktop sidebar', () => {
     expect(sidebar('/configuracoes')).toBe('Configurações');
     expect(sidebar('/anotacoes')).toBe('Anotações');
     expect(sidebar('/perfil')).toBe('Perfil');
+    expect(sidebar('/diario')).toBe('Perfil');
     expect(sidebar('/trilhas')).toBe('Trilhas');
   });
 });
