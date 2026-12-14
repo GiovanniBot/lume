@@ -469,7 +469,7 @@ function ReviewSession({ data, onReload, newIds }: { data: LoadedStudyData; onRe
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           <motion.main
             key={peek === null ? `live-${state.position}` : `peek-${peek}`}
-            className="flex flex-1 flex-col gap-4 px-4 pt-3 pb-6 lg:min-w-0 lg:pt-6 lg:pb-16"
+            className="flex min-w-0 flex-1 flex-col gap-4 px-4 pt-3 pb-6 lg:pt-6 lg:pb-16"
             custom={direction}
             variants={SLIDE}
             initial="enter"

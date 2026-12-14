@@ -12,9 +12,10 @@ import { ModuleIcon } from './ModuleIcon';
 export function ModuleBadge({ track, children, className }: { track: Track; children: ReactNode; className?: string }) {
   const tint = MODULE_TINTS[track];
   return (
-    <Badge variant="outline" className={cn('gap-1.5 pl-2.5', tint.edge, tint.ink, className)}>
-      <ModuleIcon track={track} size={13} variant="bare" />
-      {children}
+    // Never wider than its row: a long "Módulo · Conceito" ends in "…" instead of scrolling the page sideways.
+    <Badge variant="outline" className={cn('max-w-full min-w-0 gap-1.5 pl-2.5', tint.edge, tint.ink, className)}>
+      <ModuleIcon track={track} size={13} variant="bare" className="shrink-0" />
+      <span className="min-w-0 truncate">{children}</span>
     </Badge>
   );
 }
