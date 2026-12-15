@@ -2,6 +2,7 @@ import {
   buildSummaryTurns,
   buildTutorTurns,
   parseSummaryNotes,
+  SummaryParseError,
   TUTOR_CONTEXT_LIMITS,
   TUTOR_MESSAGE_MAX,
   TUTOR_SUMMARY_SYSTEM_PROMPT,
@@ -69,8 +70,13 @@ const END_NOTES: Partial<Record<ChatEnd, string>> = {
 
 const SUMMARY_ERROR = 'Não deu para resumir a conversa agora. Tente de novo daqui a pouco.';
 const SAVE_ERROR = 'Não foi possível guardar agora. Confira sua conexão e tente de novo.';
-/** The summary is a few short notes in JSON: a small cap on the learner's own account. */
-const SUMMARY_MAX_TOKENS = 1024;
+/**
+ * The summary is a few short notes in JSON, but models that think before answering (Gemini 2.5, OpenAI's reasoning
+ * models) spend this same budget on their thinking: too small a cap cut the JSON off and the summary failed.
+ */
+const SUMMARY_MAX_TOKENS = 4096;
+/** A reply that could not be read as notes (cut off, or not JSON) is asked for once more before giving up. */
+const SUMMARY_ATTEMPTS = 2;
 
 interface TutorChatOptions {
   /** The tag around the context (`estado_do_exercicio` by default). */
@@ -278,25 +284,33 @@ export function useTutorChat(
     setError(null);
     setNote(null);
     setSummary({ status: 'working' });
-    let reply = '';
+    const turnsToRead = buildSummaryTurns(history, contextRef.current(profile, journal));
     try {
-      const end = await PROVIDERS[settings.provider].streamChat({
-        apiKey: settings.apiKey,
-        model: settings.model,
-        system: TUTOR_SUMMARY_SYSTEM_PROMPT,
-        turns: buildSummaryTurns(history, contextRef.current(profile, journal)),
-        maxTokens: SUMMARY_MAX_TOKENS,
-        signal: abort.signal,
-        onText: (delta) => {
-          reply += delta;
-        },
-      });
-      if (!shown()) return [];
-      if (end === 'stopped') {
-        setSummary(null);
-        return [];
+      let notes: SummaryNote[] | null = null;
+      for (let attempt = 1; notes === null; attempt++) {
+        let reply = '';
+        const end = await PROVIDERS[settings.provider].streamChat({
+          apiKey: settings.apiKey,
+          model: settings.model,
+          system: TUTOR_SUMMARY_SYSTEM_PROMPT,
+          turns: turnsToRead,
+          maxTokens: SUMMARY_MAX_TOKENS,
+          signal: abort.signal,
+          onText: (delta) => {
+            reply += delta;
+          },
+        });
+        if (!shown()) return [];
+        if (end === 'stopped') {
+          setSummary(null);
+          return [];
+        }
+        try {
+          notes = parseSummaryNotes(reply);
+        } catch (caught: unknown) {
+          if (!(caught instanceof SummaryParseError) || attempt >= SUMMARY_ATTEMPTS) throw caught;
+        }
       }
-      const notes = parseSummaryNotes(reply);
       if (notes.length === 0) {
         // Nothing worth keeping: the button waits for new messages.
         markSummarized(history, history.length);

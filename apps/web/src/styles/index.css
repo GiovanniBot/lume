@@ -392,8 +392,6 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    /* Nothing may push the page sideways on a phone; a sideways scroll also confuses iPhone's fixed tab bar. */
-    overflow-x: clip;
     /* Browser surfaces carry the palette too: thin warm scrollbars, a warm selection and caret. */
     scrollbar-color: var(--border) transparent;
   }
