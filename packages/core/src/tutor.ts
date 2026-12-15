@@ -363,6 +363,7 @@ Regras:
 - Nada de julgamento sobre o nível da pessoa: descreva o que aconteceu, não quem ela é.
 - Não repita o que já está em "O que já se sabe sobre como a pessoa aprende isto".
 - Se não houver nada que valha guardar, devolva a lista vazia.
+- Dentro dos textos, nunca use aspas retas ("): para citar uma palavra ou frase, use aspas curvas (“ ”).
 
 Responda só com JSON, sem texto antes ou depois, neste formato:
 {"notes":[{"kind":"insight","text":"…","learnerWords":true}]}

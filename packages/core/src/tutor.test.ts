@@ -499,6 +499,17 @@ describe('parseSummaryNotes', () => {
     expect(notes[2]!.text.endsWith('…')).toBe(true);
   });
 
+  it('reads notes that quote the learner with curly quotes inside the text', () => {
+    const reply = '{"notes":[{"kind":"difficulty","text":"Disse “acho” mesmo sabendo a resposta; chamou a dimensão de “granularidade”.","learnerWords":false}]}';
+    expect(parseSummaryNotes(reply)).toEqual([
+      { kind: 'difficulty', text: 'Disse “acho” mesmo sabendo a resposta; chamou a dimensão de “granularidade”.', learnerWords: false },
+    ]);
+  });
+
+  it('asks the summary for curly quotes inside the notes, so straight ones cannot break the JSON', () => {
+    expect(TUTOR_SUMMARY_SYSTEM_PROMPT).toContain('nunca use aspas retas');
+  });
+
   it('throws a SummaryParseError on garbage', () => {
     for (const garbage of ['', 'Não encontrei nada para anotar.', '{"notes": [', '{"notas":[]}', '"texto"', '{"notes":"nada"}']) {
       expect(() => parseSummaryNotes(garbage)).toThrow(SummaryParseError);
